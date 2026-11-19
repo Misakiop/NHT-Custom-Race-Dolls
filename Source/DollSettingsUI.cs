@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
@@ -544,6 +544,7 @@ namespace NHT_CustomDolls
                 {
                     if (st != null) { st.drawAllHairLayers = v; st.Write(); Bootstrap.ResetHairState(); Dolls.Invalidate(); }
                 });
+                Note(view, ref y, "NHTCD_DrawAllHairLayersHint");
                 ToggleRow(view, ref y, "NHTCD_NonHarHairShadow", st == null || st.nonHarHairShadow, delegate (bool v)
                 {
                     if (st != null) { st.nonHarHairShadow = v; st.Write(); Dolls.Invalidate(); }
@@ -669,11 +670,17 @@ namespace NHT_CustomDolls
                 {
                     if (st != null) { st.enableAddonFollow = v; st.Write(); Dolls.Invalidate(); }
                 });
+                Note(view, ref y, "NHTCD_AddonFollowHint");
                 ToggleRow(view, ref y, "NHTCD_EnableHitboxOffset", st == null || st.enableHitboxOffset, delegate (bool v)
                 {
                     if (st != null) { st.enableHitboxOffset = v; st.Write(); Dolls.Invalidate(); }
                 });
-                Note(view, ref y, "NHTCD_AddonsHint");
+                Note(view, ref y, "NHTCD_HitboxOffsetHint");
+                ToggleRow(view, ref y, "NHTCD_EnableFollowAutoCorrect", st != null && st.autoCorrectFollowParts, delegate (bool v)
+                {
+                    if (st != null) { st.autoCorrectFollowParts = v; st.Write(); }
+                });
+                Note(view, ref y, "NHTCD_FollowAutoCorrectHint");
                 y += 6f;
 
                 // ---- debug ----

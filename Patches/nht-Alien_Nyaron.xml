@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-16 05:21
+  由 NHT Anatomy Editor 生成 · 2026-11-19 23:03
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：9 段
@@ -166,6 +166,7 @@
         <!-- 自定义部位 · 尾巴 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_AlienNyaronNRCatTail</defName>
+        <label>尾巴</label>
         <imagePath>Things/Pawn/Addons/Tails/Tail_east</imagePath>
         <position>
         <x>-95</x>
@@ -180,7 +181,7 @@
         <bondageScale>1.00</bondageScale>
         <width>3</width>
         <height>3</height>
-        <hitboxScale><x>0.28</x><y>0.28</y></hitboxScale>
+        <hitboxScale><x>0.64</x><y>0.64</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
         <w>214.7</w>
@@ -188,12 +189,18 @@
         <dx>-6.2</dx>
         <dy>-19.9</dy>
         </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Alien_Nyaron_AlienNyaronNRCatTail</key>
+        <labelCn>尾巴</labelCn>
+        <labelEn>Tail</labelEn>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
         <!-- 自定义部位 · 尾巴（灰） -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_AlienNyaronNRCatTail_NHTCD_Gray</defName>
+        <label>尾巴（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Nyaron/Alien_Nyaron_AlienNyaronNRCatTail</imagePath>
         <position>
         <x>-95</x>
@@ -208,7 +215,7 @@
         <bondageScale>1.00</bondageScale>
         <width>3</width>
         <height>3</height>
-        <hitboxScale><x>0.28</x><y>0.28</y></hitboxScale>
+        <hitboxScale><x>0.64</x><y>0.64</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
         <w>214.7</w>
@@ -216,11 +223,16 @@
         <dx>-6.2</dx>
         <dy>-19.9</dy>
         </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>尾巴（灰）</labelCn>
+        <labelEn>Tail_east</labelEn>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 躯干 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleTorso</defName>
+        <label>躯干</label>
         <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
         <position>
         <x>2</x>
@@ -235,11 +247,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.74</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>躯干</labelCn>
+        <labelEn>Torso</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右腿 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleLegLeft</defName>
+        <label>右腿</label>
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>-45</x>
@@ -254,11 +273,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.8</x><y>0.88</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右腿</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左腿 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleLegRight</defName>
+        <label>左腿</label>
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>45</x>
@@ -273,11 +299,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.8</x><y>0.88</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左腿</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 颈部 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleNeck</defName>
+        <label>颈部</label>
         <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
         <position>
         <x>1</x>
@@ -292,11 +325,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.9</x><y>0.74</y></hitboxScale>
+        <hitboxScale><x>0.95</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>颈部</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右肩 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleShoulderLeft</defName>
+        <label>右肩</label>
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>-81.5</x>
@@ -311,11 +351,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.73</x><y>0.79</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肩</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左肩 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleShoulderRight</defName>
+        <label>左肩</label>
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>81.5</x>
@@ -330,11 +377,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.73</x><y>0.79</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肩</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右臂 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleArmLeft</defName>
+        <label>右臂</label>
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>-107</x>
@@ -349,11 +403,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.74</x><y>0.73</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右臂</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左臂 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleArmRight</defName>
+        <label>左臂</label>
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>107</x>
@@ -368,11 +429,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.74</x><y>0.73</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左臂</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右脚 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleFeetLeft</defName>
+        <label>右脚</label>
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>-47.5</x>
@@ -387,11 +455,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.8</x><y>0.77</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右脚</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左脚 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleFeetRight</defName>
+        <label>左脚</label>
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>47.5</x>
@@ -406,11 +481,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.8</x><y>0.77</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左脚</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 头部 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleHead</defName>
+        <label>头部</label>
         <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
         <position>
         <x>0</x>
@@ -425,11 +507,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.92</x><y>0.92</y></hitboxScale>
+        <hitboxScale><x>0.96</x><y>0.96</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头部</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右手 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleHandLeft</defName>
+        <label>右手</label>
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>-121</x>
@@ -444,11 +533,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.88</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左手 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_FemaleHandRight</defName>
+        <label>左手</label>
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>121</x>
@@ -463,11 +559,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.88</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 骨盆 -->
         <NiceHealthTab.DollBone>
         <defName>Alien_Nyaron_FemalePelvis</defName>
+        <label>骨盆</label>
         <imagePath>HediffTab/Bones/Pelvis</imagePath>
         <position>
         <x>0</x>
@@ -482,12 +585,19 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.75</x><y>0.8</y></hitboxScale>
+        <hitboxScale><x>0.88</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>骨盆</labelCn>
+        <labelEn>Pelvis</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollBone>
         <!-- 脊柱 -->
         <NiceHealthTab.DollBone>
         <defName>Alien_Nyaron_FemaleSpine</defName>
+        <label>脊柱</label>
         <imagePath>HediffTab/Bones/Spine</imagePath>
         <position>
         <x>0</x>
@@ -502,12 +612,19 @@
         <bondageScale>1.00</bondageScale>
         <width>0.7</width>
         <height>0.7</height>
-        <hitboxScale><x>0.99</x><y>0.82</y></hitboxScale>
+        <hitboxScale><x>1</x><y>0.91</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>脊柱</labelCn>
+        <labelEn>Spine</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollBone>
         <!-- 鼻子 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleNose</defName>
+        <label>鼻子</label>
         <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
         <position>
         <x>0</x>
@@ -522,12 +639,19 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <hitboxScale><x>0.94</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>鼻子</labelCn>
+        <labelEn>Nose</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 左眼 -->
         <NiceHealthTab.DollEye>
         <defName>Alien_Nyaron_FemaleEyeLeft</defName>
+        <label>左眼</label>
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
         <position>
         <x>18</x>
@@ -542,11 +666,18 @@
         <bondageScale>1.00</bondageScale>
         <width>0.6</width>
         <height>0.6</height>
-        <hitboxScale><x>0.73</x><y>0.73</y></hitboxScale>
+        <hitboxScale><x>0.86</x><y>0.86</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼</labelCn>
+        <labelEn>Left eye</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollEye>
         <!-- 右眼 -->
         <NiceHealthTab.DollEye>
         <defName>Alien_Nyaron_FemaleEyeRight</defName>
+        <label>右眼</label>
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
         <position>
         <x>-18</x>
@@ -561,11 +692,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-0.6</width>
         <height>0.6</height>
-        <hitboxScale><x>0.73</x><y>0.73</y></hitboxScale>
+        <hitboxScale><x>0.86</x><y>0.86</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼</labelCn>
+        <labelEn>Right eye</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollEye>
         <!-- 左耳 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_Alien_Nyaron_u5de6u8033</defName>
+        <label>左耳</label>
         <imagePath>Things/Pawn/Addons/Ears/Cat_LeftFrontEar_south</imagePath>
         <position>
         <x>-8</x>
@@ -580,7 +718,7 @@
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
         <height>1.3</height>
-        <hitboxScale><x>0.55</x><y>0.66</y></hitboxScale>
+        <hitboxScale><x>0.77</x><y>0.83</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
         <w>45.5</w>
@@ -588,12 +726,18 @@
         <dx>41.6</dx>
         <dy>-41.6</dy>
         </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Alien_Nyaron_Alien_Nyaron_u5de6u8033</key>
+        <labelCn>左耳</labelCn>
+        <labelEn>Left ear</labelEn>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
         <!-- 左耳（灰） -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_Alien_Nyaron_u5de6u8033_NHTCD_Gray</defName>
+        <label>左耳（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Nyaron/Alien_Nyaron_Alien_Nyaron_u5de6u8033</imagePath>
         <position>
         <x>-8</x>
@@ -608,7 +752,7 @@
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
         <height>1.3</height>
-        <hitboxScale><x>0.55</x><y>0.66</y></hitboxScale>
+        <hitboxScale><x>0.77</x><y>0.83</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
         <w>45.5</w>
@@ -616,11 +760,16 @@
         <dx>41.6</dx>
         <dy>-41.6</dy>
         </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左耳（灰）</labelCn>
+        <labelEn>left ear</labelEn>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右耳 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_Alien_Nyaron_u53f3u8033</defName>
+        <label>右耳</label>
         <imagePath>Things/Pawn/Addons/Ears/Cat_RightFrontEar_south</imagePath>
         <position>
         <x>5</x>
@@ -635,7 +784,7 @@
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
         <height>1.3</height>
-        <hitboxScale><x>0.55</x><y>0.66</y></hitboxScale>
+        <hitboxScale><x>0.77</x><y>0.83</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
         <w>45.5</w>
@@ -643,12 +792,18 @@
         <dx>-41.6</dx>
         <dy>-41.6</dy>
         </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Alien_Nyaron_Alien_Nyaron_u53f3u8033</key>
+        <labelCn>右耳</labelCn>
+        <labelEn>Right ear</labelEn>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
         <!-- 右耳（灰） -->
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Nyaron_Alien_Nyaron_u53f3u8033_NHTCD_Gray</defName>
+        <label>右耳（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Nyaron/Alien_Nyaron_Alien_Nyaron_u53f3u8033</imagePath>
         <position>
         <x>5</x>
@@ -663,7 +818,7 @@
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
         <height>1.3</height>
-        <hitboxScale><x>0.55</x><y>0.66</y></hitboxScale>
+        <hitboxScale><x>0.77</x><y>0.83</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
         <w>45.5</w>
@@ -671,11 +826,16 @@
         <dx>-41.6</dx>
         <dy>-41.6</dy>
         </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右耳（灰）</labelCn>
+        <labelEn>right ear</labelEn>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 大脑 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleBrain</defName>
+        <label>大脑</label>
         <imagePath>HediffTab/Organs/Brain</imagePath>
         <position>
         <x>1</x>
@@ -690,12 +850,19 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.9</x><y>0.9</y></hitboxScale>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>大脑</labelCn>
+        <labelEn>Brain</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 心脏 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleHeart</defName>
+        <label>心脏</label>
         <imagePath>HediffTab/Organs/Heart</imagePath>
         <position>
         <x>4.5</x>
@@ -710,12 +877,19 @@
         <bondageScale>1.00</bondageScale>
         <width>0.85</width>
         <height>0.85</height>
-        <hitboxScale><x>0.75</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>心脏</labelCn>
+        <labelEn>Heart</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 右肾 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleKidneyLeft</defName>
+        <label>右肾</label>
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>-37.5</x>
@@ -730,12 +904,19 @@
         <bondageScale>1.00</bondageScale>
         <width>-0.85</width>
         <height>0.85</height>
-        <hitboxScale><x>0.8</x><y>0.7</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肾</labelCn>
+        <labelEn>Right kidney</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 左肾 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleKidneyRight</defName>
+        <label>左肾</label>
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>37.5</x>
@@ -750,12 +931,19 @@
         <bondageScale>1.00</bondageScale>
         <width>0.85</width>
         <height>0.85</height>
-        <hitboxScale><x>0.8</x><y>0.7</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肾</labelCn>
+        <labelEn>Left kidney</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 肝脏 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleLiver</defName>
+        <label>肝脏</label>
         <imagePath>HediffTab/Organs/Liver</imagePath>
         <position>
         <x>-25.5</x>
@@ -770,12 +958,19 @@
         <bondageScale>1.00</bondageScale>
         <width>0.85</width>
         <height>0.85</height>
-        <hitboxScale><x>0.75</x><y>0.87</y></hitboxScale>
+        <hitboxScale><x>0.88</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>肝脏</labelCn>
+        <labelEn>Liver</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 右肺 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleLungLeft</defName>
+        <label>右肺</label>
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>-23.5</x>
@@ -790,12 +985,19 @@
         <bondageScale>1.00</bondageScale>
         <width>-0.85</width>
         <height>0.85</height>
-        <hitboxScale><x>0.77</x><y>0.7</y></hitboxScale>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肺</labelCn>
+        <labelEn>Right lung</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 左肺 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleLungRight</defName>
+        <label>左肺</label>
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>23.5</x>
@@ -810,12 +1012,19 @@
         <bondageScale>1.00</bondageScale>
         <width>0.85</width>
         <height>0.85</height>
-        <hitboxScale><x>0.77</x><y>0.7</y></hitboxScale>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肺</labelCn>
+        <labelEn>Left lung</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 胃 -->
         <NiceHealthTab.DollOrgan>
         <defName>Alien_Nyaron_FemaleStomach</defName>
+        <label>胃</label>
         <imagePath>HediffTab/Organs/Stomach</imagePath>
         <position>
         <x>19.5</x>
@@ -830,12 +1039,19 @@
         <bondageScale>1.00</bondageScale>
         <width>0.85</width>
         <height>0.85</height>
-        <hitboxScale><x>0.75</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胃</labelCn>
+        <labelEn>Stomach</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 胸腔 -->
         <NiceHealthTab.DollBone>
         <defName>Alien_Nyaron_FemaleRibcage</defName>
+        <label>胸腔</label>
         <imagePath>HediffTab/Bones/Ribcage</imagePath>
         <position>
         <x>0</x>
@@ -850,7 +1066,13 @@
         <bondageScale>1.00</bondageScale>
         <width>0.9</width>
         <height>0.9</height>
-        <hitboxScale><x>0.77</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0.89</x><y>0.98</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胸腔</labelCn>
+        <labelEn>Ribcage</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>30</extraLayer>
         </NiceHealthTab.DollBone>
         </value>

@@ -47,10 +47,11 @@
   <NHTCD_HarHairTint>HAR 发色显示</NHTCD_HarHairTint>
   <NHTCD_EnableHairOverlay>原版发型补画层</NHTCD_EnableHairOverlay>
   <NHTCD_ShowHairInXray>骨骼 / 器官视图显示头发</NHTCD_ShowHairInXray>
-  <NHTCD_DrawAllHairLayers>画出所有发型层</NHTCD_DrawAllHairLayers>
+  <NHTCD_DrawAllHairLayers>画出所有发型层（附加层）</NHTCD_DrawAllHairLayers>
+  <NHTCD_DrawAllHairLayersHint>开启后会把同一发型的所有后层/侧层都画出来；容易出现多层叠加，默认关闭。</NHTCD_DrawAllHairLayersHint>
   <NHTCD_HairCoords>头发坐标</NHTCD_HairCoords>
   <NHTCD_HarHairCoords>HAR 发型使用游戏内坐标</NHTCD_HarHairCoords>
-  <NHTCD_HarHairCoordsHint>关闭后 HAR 发型改用编辑器坐标；仅影响 HAR 种族。</NHTCD_HarHairCoordsHint>
+  <NHTCD_HarHairCoordsHint>开启时使用游戏内坐标；关闭时使用编辑器坐标。仅影响 HAR 种族。</NHTCD_HarHairCoordsHint>
   <NHTCD_VanillaCoords>非 HAR 发型使用自定义坐标</NHTCD_VanillaCoords>
   <NHTCD_DetectedVanillaRaces>使用原版发型的种族</NHTCD_DetectedVanillaRaces>
   <NHTCD_AutoFixHair>自动校正发型错位（首次检测后缓存）</NHTCD_AutoFixHair>
@@ -71,12 +72,29 @@
   <!-- ===== addons & debug ===== -->
   <NHTCD_EnableAddonFollow>HAR 附加层跟随（光环 / 呆毛 / 尾巴）</NHTCD_EnableAddonFollow>
   <NHTCD_EnableHitboxOffset>命中框偏移（编辑器导出）</NHTCD_EnableHitboxOffset>
-  <NHTCD_AddonsHint>关闭附加层跟随后，光环、呆毛等改为按静态贴图绘制；关闭命中框偏移后，编辑器中的偏移不生效。</NHTCD_AddonsHint>
+  <NHTCD_EnableFollowAutoCorrect>自动变化部位位置矫正（手动）</NHTCD_EnableFollowAutoCorrect>
+  <NHTCD_FollowAutoCorrectHint>开启后，在健康面板选中自动变换部位（光环/耳朵/尾巴等）可点「矫正」，把该部位的 X/Y 滑条直接设为矫正后的位置；不会实时叠加。默认关闭。</NHTCD_FollowAutoCorrectHint>
+  <NHTCD_AddonFollowHint>关闭后，光环、呆毛、尾巴等 HAR 附加层按静态贴图绘制，不再跟随娃娃的头部/身体位置。</NHTCD_AddonFollowHint>
+  <NHTCD_HitboxOffsetHint>关闭后，编辑器里设置的命中框大小与偏移不生效，恢复原版命中框。</NHTCD_HitboxOffsetHint>
   <NHTCD_Debug>调试模式</NHTCD_Debug>
   <NHTCD_ResetHairDiag>重新输出头发诊断</NHTCD_ResetHairDiag>
 
   <!-- ===== hair window ===== -->
   <NHTCD_WinTitle>发型位置</NHTCD_WinTitle>
+  <NHTCD_WinPos>位置</NHTCD_WinPos>
+  <NHTCD_WinHair>发型</NHTCD_WinHair>
+  <NHTCD_PartWing>翅膀</NHTCD_PartWing>
+  <NHTCD_PartWingL>左翼</NHTCD_PartWingL>
+  <NHTCD_PartWingR>右翼</NHTCD_PartWingR>
+  <NHTCD_PartTail>尾巴</NHTCD_PartTail>
+  <NHTCD_PartEar>耳朵</NHTCD_PartEar>
+  <NHTCD_PartEarL>左耳</NHTCD_PartEarL>
+  <NHTCD_PartEarR>右耳</NHTCD_PartEarR>
+  <NHTCD_PartHalo>光环</NHTCD_PartHalo>
+  <NHTCD_PartHorn>角</NHTCD_PartHorn>
+  <NHTCD_PartAhoge>呆毛</NHTCD_PartAhoge>
+  <NHTCD_PartAntenna>触角</NHTCD_PartAntenna>
+  <NHTCD_PartHair>头发</NHTCD_PartHair>
   <NHTCD_WinReset>重置</NHTCD_WinReset>
   <NHTCD_WinMaster>使用自定义坐标</NHTCD_WinMaster>
   <NHTCD_WinSync>与全族同步</NHTCD_WinSync>
@@ -91,4 +109,8 @@
   <NHTCD_WarnMore>更多选项见 设置 → NHT 自定义娃娃。</NHTCD_WarnMore>
   <NHTCD_RjwHairOverChest>发型遮挡胸部</NHTCD_RjwHairOverChest>
   <NHTCD_RjwHairOverChestHint>开启后头发会画在胸部与乳头之上；关闭则恢复 RJW 原样（胸部盖住头发）。</NHTCD_RjwHairOverChestHint>
+  <NHTCD_WinResetAll>全部重置</NHTCD_WinResetAll>
+  <NHTCD_WinResetAllConfirm>确认重置？</NHTCD_WinResetAllConfirm>
+  <NHTCD_WinRecorrect>重新矫正</NHTCD_WinRecorrect>
+  <NHTCD_WarnPart>部位与发型的调整都会立即生效；「全部重置」会清除当前种族/小人下的全部部位参数与发型参数。</NHTCD_WarnPart>
 </LanguageData>

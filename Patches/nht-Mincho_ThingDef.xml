@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-16 05:21
+  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：29 个 · 补丁操作：8 段
@@ -182,6 +182,7 @@
         <!-- 躯干 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_FemaleTorso</defName>
+        <label>躯干</label>
         <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
         <position>
         <x>2</x>
@@ -196,11 +197,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.74</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>躯干</labelCn>
+        <labelEn>Torso</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右腿 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_FemaleLegLeft</defName>
+        <label>右腿</label>
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>-45</x>
@@ -215,11 +223,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.8</x><y>0.88</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右腿</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左腿 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_FemaleLegRight</defName>
+        <label>左腿</label>
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>45</x>
@@ -234,11 +249,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.8</x><y>0.88</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左腿</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 颈部 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_FemaleNeck</defName>
+        <label>颈部</label>
         <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
         <position>
         <x>1</x>
@@ -253,11 +275,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.9</x><y>0.74</y></hitboxScale>
+        <hitboxScale><x>0.95</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>颈部</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右肩 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_FemaleShoulderLeft</defName>
+        <label>右肩</label>
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>-81.5</x>
@@ -272,11 +301,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.73</x><y>0.79</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肩</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左肩 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_FemaleShoulderRight</defName>
+        <label>左肩</label>
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>81.5</x>
@@ -291,11 +327,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.73</x><y>0.79</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肩</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右臂 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefRightShoulderShoulder</defName>
+        <label>右臂</label>
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>-107</x>
@@ -310,11 +353,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.74</x><y>0.73</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右臂</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左臂 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefLeftShoulderShoulder</defName>
+        <label>左臂</label>
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>107</x>
@@ -329,11 +379,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.74</x><y>0.73</y></hitboxScale>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左臂</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右脚 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefRightLegLeg</defName>
+        <label>右脚</label>
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>-47.5</x>
@@ -348,11 +405,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.8</x><y>0.77</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右脚</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左脚 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefLeftLegLeg</defName>
+        <label>左脚</label>
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>47.5</x>
@@ -367,11 +431,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.8</x><y>0.77</y></hitboxScale>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左脚</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 头部 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_FemaleHead</defName>
+        <label>头部</label>
         <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
         <position>
         <x>0</x>
@@ -386,11 +457,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.92</x><y>0.92</y></hitboxScale>
+        <hitboxScale><x>0.96</x><y>0.96</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头部</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 自定义部位 · 右耳 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefSlimeHeadHead</defName>
+        <label>右耳</label>
         <imagePath>Custom/mincho/Crop_Ear_east.png_37ceb5f1</imagePath>
         <position>
         <x>-58</x>
@@ -405,12 +483,19 @@
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
         <height>1.3</height>
-        <hitboxScale><x>0.9</x><y>0.9</y></hitboxScale>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右耳</labelCn>
+        <labelEn>Right ear</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
         <!-- 自定义部位 · 右耳（灰） -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefSlimeHeadHead_NHTCD_Gray</defName>
+        <label>右耳（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Mincho/Mincho_ThingDef_MinchoThingDefSlimeHeadHead</imagePath>
         <position>
         <x>-58</x>
@@ -425,11 +510,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
         <height>1.3</height>
-        <hitboxScale><x>0.9</x><y>0.9</y></hitboxScale>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右耳（灰）</labelCn>
+        <labelEn>Ear_east.png</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 自定义部位 · 左耳 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefSlimeHeadHead_2</defName>
+        <label>左耳</label>
         <imagePath>Custom/mincho/Crop_Ear_east.png_37ceb5f1</imagePath>
         <position>
         <x>56</x>
@@ -444,12 +536,19 @@
         <bondageScale>1.00</bondageScale>
         <width>-1.3</width>
         <height>1.3</height>
-        <hitboxScale><x>0.9</x><y>0.9</y></hitboxScale>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左耳</labelCn>
+        <labelEn>Left ear</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
         <!-- 自定义部位 · 左耳（灰） -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefSlimeHeadHead_2_NHTCD_Gray</defName>
+        <label>左耳（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Mincho/Mincho_ThingDef_MinchoThingDefSlimeHeadHead_2</imagePath>
         <position>
         <x>56</x>
@@ -464,11 +563,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1.3</width>
         <height>1.3</height>
-        <hitboxScale><x>0.9</x><y>0.9</y></hitboxScale>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左耳（灰）</labelCn>
+        <labelEn>Ear_east.png</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 右手 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefRightShoulderShoulder_2</defName>
+        <label>右手</label>
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>-121</x>
@@ -483,11 +589,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-1</width>
         <height>1</height>
-        <hitboxScale><x>0.88</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左手 -->
         <NiceHealthTab.DollBodyPart>
         <defName>Mincho_ThingDef_MinchoThingDefLeftShoulderShoulder_2</defName>
+        <label>左手</label>
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>121</x>
@@ -502,11 +615,18 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.88</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollBodyPart>
         <!-- 左眼 -->
         <NiceHealthTab.DollEye>
         <defName>Mincho_ThingDef_MinchoThingDefMinchoEyespot</defName>
+        <label>左眼</label>
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
         <position>
         <x>18</x>
@@ -521,11 +641,18 @@
         <bondageScale>1.00</bondageScale>
         <width>0.6</width>
         <height>0.6</height>
-        <hitboxScale><x>0.73</x><y>0.73</y></hitboxScale>
+        <hitboxScale><x>0.86</x><y>0.86</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼</labelCn>
+        <labelEn>Left eye</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollEye>
         <!-- 右眼 -->
         <NiceHealthTab.DollEye>
         <defName>Mincho_ThingDef_MinchoThingDefMinchoEyespot_2</defName>
+        <label>右眼</label>
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
         <position>
         <x>-18</x>
@@ -540,11 +667,18 @@
         <bondageScale>1.00</bondageScale>
         <width>-0.6</width>
         <height>0.6</height>
-        <hitboxScale><x>0.73</x><y>0.73</y></hitboxScale>
+        <hitboxScale><x>0.86</x><y>0.86</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼</labelCn>
+        <labelEn>Right eye</labelEn>
+        </li>
+        </modExtensions>
         </NiceHealthTab.DollEye>
         <!-- 大脑 -->
         <NiceHealthTab.DollOrgan>
         <defName>Mincho_ThingDef_FemaleBrain</defName>
+        <label>大脑</label>
         <imagePath>HediffTab/Organs/Brain</imagePath>
         <position>
         <x>1</x>
@@ -559,12 +693,19 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.9</x><y>0.9</y></hitboxScale>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>大脑</labelCn>
+        <labelEn>Brain</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         <!-- 心脏 -->
         <NiceHealthTab.DollOrgan>
         <defName>Mincho_ThingDef_MinchoThingDefMinchoCore</defName>
+        <label>心脏</label>
         <imagePath>HediffTab/Organs/Heart</imagePath>
         <position>
         <x>4.5</x>
@@ -579,7 +720,13 @@
         <bondageScale>1.00</bondageScale>
         <width>0.85</width>
         <height>0.85</height>
-        <hitboxScale><x>0.75</x><y>0.75</y></hitboxScale>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>心脏</labelCn>
+        <labelEn>Heart</labelEn>
+        </li>
+        </modExtensions>
         <extraLayer>0</extraLayer>
         </NiceHealthTab.DollOrgan>
         </value>

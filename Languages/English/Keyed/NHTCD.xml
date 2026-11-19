@@ -47,10 +47,11 @@
   <NHTCD_HarHairTint>Show HAR hair color</NHTCD_HarHairTint>
   <NHTCD_EnableHairOverlay>Vanilla hair overlay</NHTCD_EnableHairOverlay>
   <NHTCD_ShowHairInXray>Show hair in Bones / Organs view</NHTCD_ShowHairInXray>
-  <NHTCD_DrawAllHairLayers>Draw every hair layer</NHTCD_DrawAllHairLayers>
+  <NHTCD_DrawAllHairLayers>Draw every hair layer (extra layers)</NHTCD_DrawAllHairLayers>
+  <NHTCD_DrawAllHairLayersHint>Draws every back/side layer of the same hairstyle; layers can stack. Off by default.</NHTCD_DrawAllHairLayersHint>
   <NHTCD_HairCoords>Hair coordinates</NHTCD_HairCoords>
   <NHTCD_HarHairCoords>Use in-game coordinates for HAR hair</NHTCD_HarHairCoords>
-  <NHTCD_HarHairCoordsHint>When off, HAR hair uses the editor coordinates. HAR races only.</NHTCD_HarHairCoordsHint>
+  <NHTCD_HarHairCoordsHint>On: in-game coordinates. Off: editor coordinates. HAR races only.</NHTCD_HarHairCoordsHint>
   <NHTCD_VanillaCoords>Use custom coordinates for non-HAR hair</NHTCD_VanillaCoords>
   <NHTCD_DetectedVanillaRaces>Races using vanilla hair</NHTCD_DetectedVanillaRaces>
   <NHTCD_AutoFixHair>Auto-correct misplaced hair (cached after first check)</NHTCD_AutoFixHair>
@@ -71,12 +72,29 @@
   <!-- ===== addons & debug ===== -->
   <NHTCD_EnableAddonFollow>Follow HAR addons (halo / ahoge / tail)</NHTCD_EnableAddonFollow>
   <NHTCD_EnableHitboxOffset>Hitbox offset (from the editor)</NHTCD_EnableHitboxOffset>
-  <NHTCD_AddonsHint>With addon follow off, halos and ahoge are drawn as static textures. With hitbox offset off, offsets authored in the editor are ignored.</NHTCD_AddonsHint>
+  <NHTCD_EnableFollowAutoCorrect>Auto-correct follow part positions (manual)</NHTCD_EnableFollowAutoCorrect>
+  <NHTCD_FollowAutoCorrectHint>When enabled, select a follow part (halo/ears/tail) in the health panel and press Re-correct to write the corrected position into its X/Y sliders; no live offset is applied. Off by default.</NHTCD_FollowAutoCorrectHint>
+  <NHTCD_AddonFollowHint>When off, HAR addons (halo, ahoge, tail) are drawn as static textures and no longer follow the doll's head/body position.</NHTCD_AddonFollowHint>
+  <NHTCD_HitboxOffsetHint>When off, hitbox size/offset authored in the editor is ignored and the vanilla hitbox is used.</NHTCD_HitboxOffsetHint>
   <NHTCD_Debug>Debug mode</NHTCD_Debug>
   <NHTCD_ResetHairDiag>Re-print hair diagnostics</NHTCD_ResetHairDiag>
 
   <!-- ===== hair window ===== -->
   <NHTCD_WinTitle>Hair position</NHTCD_WinTitle>
+  <NHTCD_WinPos>Position</NHTCD_WinPos>
+  <NHTCD_WinHair>Hair</NHTCD_WinHair>
+  <NHTCD_PartWing>Wing</NHTCD_PartWing>
+  <NHTCD_PartWingL>Left wing</NHTCD_PartWingL>
+  <NHTCD_PartWingR>Right wing</NHTCD_PartWingR>
+  <NHTCD_PartTail>Tail</NHTCD_PartTail>
+  <NHTCD_PartEar>Ear</NHTCD_PartEar>
+  <NHTCD_PartEarL>Left ear</NHTCD_PartEarL>
+  <NHTCD_PartEarR>Right ear</NHTCD_PartEarR>
+  <NHTCD_PartHalo>Halo</NHTCD_PartHalo>
+  <NHTCD_PartHorn>Horn</NHTCD_PartHorn>
+  <NHTCD_PartAhoge>Ahoge</NHTCD_PartAhoge>
+  <NHTCD_PartAntenna>Antenna</NHTCD_PartAntenna>
+  <NHTCD_PartHair>Hair</NHTCD_PartHair>
   <NHTCD_WinReset>Reset</NHTCD_WinReset>
   <NHTCD_WinMaster>Use custom coordinates</NHTCD_WinMaster>
   <NHTCD_WinSync>Sync to whole race</NHTCD_WinSync>
@@ -91,4 +109,8 @@
   <NHTCD_WarnMore>More options: Options → NHT Custom Dolls.</NHTCD_WarnMore>
   <NHTCD_RjwHairOverChest>Hair covers the chest</NHTCD_RjwHairOverChest>
   <NHTCD_RjwHairOverChestHint>When on, hair is drawn above the chest and nipples. Turn it off to restore the original RJW order (chest over hair).</NHTCD_RjwHairOverChestHint>
+  <NHTCD_WinResetAll>Reset all</NHTCD_WinResetAll>
+  <NHTCD_WinResetAllConfirm>Confirm reset?</NHTCD_WinResetAllConfirm>
+  <NHTCD_WinRecorrect>Re-correct</NHTCD_WinRecorrect>
+  <NHTCD_WarnPart>Part and hair adjustments apply immediately. Reset all clears every part and hair setting for this race/pawn.</NHTCD_WarnPart>
 </LanguageData>

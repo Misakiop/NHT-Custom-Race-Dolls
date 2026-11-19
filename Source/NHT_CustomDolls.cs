@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ namespace NHT_CustomDolls
         public string toBody = "";
     }
 
-    // 编辑器生成的按条件切换贴图：颜色变体 / 异种 / 基因 / 优先级
+    // 编辑器生成的按条件切换贴图：颜色变体 / 异种 / 基因 / 优先
     public class ColorVariantDef : Def
     {
         public string race = "*";
@@ -43,7 +43,7 @@ namespace NHT_CustomDolls
         public float height = float.NaN;
     }
 
-    // 编辑器自动识别：这些部位跟随小人当前发色（HAR bodyAddon colorChannel=hair）
+    // 编辑器自动识别：这些部位跟随小人当前发色（HAR bodyAddon colorChannel=hair
     public class HairTintDef : Def
     {
         public string race = "*";
@@ -85,15 +85,15 @@ namespace NHT_CustomDolls
         public bool tintVanillaHair = true;
         // 非 HAR 发型使用编辑器/游戏内坐标（默认关 = 保持 NHT 原版几何）
         public bool vanillaHairUseEditor = false;
-        // HAR 发型使用游戏内坐标（默认开）
+        // HAR 发型使用游戏内坐标（默认开
         public bool harHairUseEditor = true;
         // HAR 发色显示（默认开）：关掉 = HAR 头发不按发色染色
         public bool harHairTint = true;
-        // 自动校正发型错位（默认开）
+        // 自动校正发型错位（默认开
         public bool autoFixHair = true;
         // 自动校正缓存： "race|shiftFrac"
         public List<string> hairAutoFix = new List<string>();
-        // 开启了「与全族同步」的小人（thingID）
+        // 开启了「与全族同步」的小人（thingID
         public List<string> hairSyncPawns = new List<string>();
         // 手动拖动过滑条的小人（自动校正用更宽的阈值）
         public List<string> hairManualPawns = new List<string>();
@@ -102,19 +102,17 @@ namespace NHT_CustomDolls
         public List<string> pawnColor = new List<string>();
         // 按小人保存的坐标调整： "pawnID|scale|ox|oy"
         public List<string> hairPawnOverrides = new List<string>();
-        // 按种族强制关闭「色彩显示」（默认空；需要灰显的种族由玩家在设置页手动添加）。
+        // 按种族强制关闭「色彩显示」（默认空；需要灰显的种族由玩家在设置页手动添加）
         public List<string> colorOffRaces = new List<string>();
-        // v6：编辑器「默认开色彩」开关导出的种族；每个种族只迁移一次，之后玩家手动开关不被覆盖。
+        // v6：编辑器「默认开色彩」开关导出的种族；每个种族只迁移一次，之后玩家手动开关不被覆盖
         public List<string> colorDefaultOnDone = new List<string>();
         // v5：Monolyn / Epona Unicorn 默认开色彩，只有它们的发型不乘发色
-        // （由 Dolls.HairTintOffRace 单独处理）。
+        // （由 Dolls.HairTintOffRace 单独处理）
         public bool colorDefaultsV5;
         // 旧版每次读档都把 Mincho_ThingDef 强塞进 colorOffRaces（导致「色彩显示」永远回不到开）：
-        // 用这个一次性标记做迁移，之后不再强制加回。
+        // 用这个一次性标记做迁移，之后不再强制加回
         public bool minchoColorFixV1;
         // 旧版齿轮窗把「本人」的色彩状态写成了全局 desatColorsOn / tintVanillaHair，一旦落盘
-        // 所有种族都变灰、而且本窗口再也写不回来（t8/t9 症状 2/4）。用这个一次性标记做迁移，
-        // 只在「两个开关同时为 false」的旧签名下恢复 true；只改内存，不 Write()。
         public bool colorFixV2;
         // 关掉坐标的种族：key = race defName
         public List<string> vanillaHairOff = new List<string>();
@@ -128,16 +126,20 @@ namespace NHT_CustomDolls
         public bool enableHairTintOverlay = true;
         // HAR bodyAddon 跟随（光环/呆毛等按实际 addon 贴图和颜色绘制）
         public bool enableAddonFollow = true;
-        // 命中框偏移（编辑器导出的 HitboxOffsetExtension）
+        // 命中框偏移（编辑器导出的 HitboxOffsetExtension
         public bool enableHitboxOffset = true;
+        // t182：自动变化部位（光环/耳朵/尾巴等 AddonFollow）的运行时位置矫正（默认关闭）
+        public bool autoCorrectFollowParts = false;
+        // t189：一次修复——旧 bug 把发型 scale 写进了部位条目，这里统一把部位缩放改回 1.0
+        public bool partScaleFixV1 = false;
+        // t189：已自动矫正过的部位 key（<base>#part:<defName>），避免重复自动触发
+        public List<string> autoCorrectedParts = new List<string>();
         // 护甲图标位置（消费编辑器导出的 notifyPosition；关闭后图标回到 NHT 默认的部位矩形中心）
         public bool armorIconOffset = true;
-        // 异种/基因/状态颜色变体（ColorVariantDef）
+        // 异种/基因/状态颜色变体（ColorVariantDef
         public bool enableColorVariants = true;
         // 非HAR发型阴影：开（默认）= 关色彩时由本模组按灰度画（保留贴图明暗）；
-        // 关 = 关色彩时不插手，交回 NHT 原生 DrawHairClipped，显示原版发型
         public bool nonHarHairShadow = true;
-        // 内置补丁：Nice Health Tab - RJW Genitalia 的面板/按钮/肛门窗口随娃娃列尺寸自适应，
         // 并让 LFS 等自绘列也能应用部位状态（默认关闭；开关在设置页「内置补丁」栏）。
         public bool rjwLayoutAdapt = false;
         // 内置补丁：RJW 的胸部/乳头画在头发层之下，让长发盖住它们（关闭 = RJW 原样，胸盖头发）。
@@ -174,6 +176,10 @@ namespace NHT_CustomDolls
             Scribe_Values.Look(ref enableHairTintOverlay, "enableHairTintOverlay", true);
             Scribe_Values.Look(ref enableAddonFollow, "enableAddonFollow", true);
             Scribe_Values.Look(ref enableHitboxOffset, "enableHitboxOffset", true);
+            Scribe_Values.Look(ref autoCorrectFollowParts, "autoCorrectFollowParts", false);
+            Scribe_Values.Look(ref partScaleFixV1, "partScaleFixV1", false);
+            Scribe_Collections.Look(ref autoCorrectedParts, "autoCorrectedParts", LookMode.Value);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && autoCorrectedParts == null) autoCorrectedParts = new List<string>();
             Scribe_Values.Look(ref armorIconOffset, "armorIconOffset", true);
             Scribe_Values.Look(ref enableColorVariants, "enableColorVariants", true);
             Scribe_Values.Look(ref nonHarHairShadow, "nonHarHairShadow", true);
@@ -208,15 +214,11 @@ namespace NHT_CustomDolls
                 if (colorDefaultOnDone == null) colorDefaultOnDone = new List<string>();
                 // 旧版 bug：每次 PostLoadInit 都无条件把 Mincho_ThingDef 加进 colorOffRaces，
                 // 使得 ColorOff(Mincho) 恒真、「色彩显示」永远回不到开。这里只改内存、不 Write()
-                // （Scribe 读取过程中重入写盘不安全）；minchoColorFixV1 会随下次正常保存落盘，
-                // 期间每次读档重复 Remove 是幂等无害的。
                 if (!minchoColorFixV1)
                 {
                     minchoColorFixV1 = true;
                     colorOffRaces.Remove("Mincho_ThingDef");
                 }
-                // t10-P9：一次性恢复被旧齿轮窗写坏的全局色彩开关。只认「两个开关同时为 false」这个
-                // 旧签名（只关 tintVanillaHair 可能是用户主动关的「原版发型上色」，不能动）。
                 // 同样只改内存、不 Write()，标记/开关随下次正常保存一起落盘。
                 if (!colorFixV2)
                 {
@@ -231,9 +233,8 @@ namespace NHT_CustomDolls
                         Dolls.LogDebug("color:restore", "[NHT color] restore desatColorsOn=true (legacy)");
                     }
                 }
-                // v5：Monolyn / Epona Unicorn 改为默认开色彩，只让发型不乘发色。
                 // 旧默认表曾把这两族整族写进 colorOffRaces（连身体一起灰），
-                // 这里一次性移出；之后玩家手动开关不会被覆盖。
+                // 这里一次性移出；之后玩家手动开关不会被覆盖
                 if (!colorDefaultsV5)
                 {
                     colorDefaultsV5 = true;
@@ -261,8 +262,6 @@ namespace NHT_CustomDolls
                 desatOff = new List<string>();
             }
             // t43：读档/存档是低频事件，顺手把调试日志缓冲落盘（不依赖 0.5s 节流，
-            // 保证「读档后立刻看文件」也能看到本会话 header 与之前累积的行）。
-            // t47-B1：外层再加一次开关判断（双保险），默认 debug=false 时这里完全不碰磁盘。
             if ((Scribe.mode == LoadSaveMode.PostLoadInit || Scribe.mode == LoadSaveMode.Saving)
                 && Dolls.DbgFile.Enabled)
             {
@@ -280,10 +279,8 @@ namespace NHT_CustomDolls
         {
             Settings = GetSettings<CustomDollsSettings>();
             try { Settings.CleanupAnchorLeftovers(); } catch (Exception) { }
-            // t120：必须在这里装——def 加载（ThingDef.PostLoad）早于 [StaticConstructorOnStartup]，
-            // 晚一步就拦不住 Nice Health Tab 在 ShaderTypeDef.get_Shader 上提前初始化 Assets。
             // t121：仅 1.7（Waylith/无 Unity）需要；1.6 是 Mono+Unity，不走这个守卫。
-#if !NHT_16
+            #if !NHT_16
             ShaderLoadGuard.Install();
 #endif
         }
@@ -503,6 +500,9 @@ namespace NHT_CustomDolls
 
         private static string Fmt(float v) { return v.ToString("F4", System.Globalization.CultureInfo.InvariantCulture); }
 
+        // t183：部位滑块的缓存版本；Set/Clear 时自增，PartTuning 据此清缓存。
+        public static int Version;
+
         /// <summary>HAR 的值是「画布比例」，超出这个范围说明是旧版按像素保存的残留值。</summary>
         public static bool ValidHarValues(float scale, float ox, float oy)
         {
@@ -544,10 +544,11 @@ namespace NHT_CustomDolls
                 if (parts.Length == 4 && parts[0] == race)
                 {
                     if (dst[i] == val) return;
-                    dst[i] = val; st.Write(); return;
+                    dst[i] = val; Version++; st.Write(); return;
                 }
             }
             dst.Add(val);
+            Version++;
             st.Write();
         }
 
@@ -562,7 +563,126 @@ namespace NHT_CustomDolls
                 string[] parts = (dst[i] ?? "").Split('|');
                 if (parts.Length == 4 && parts[0] == race) dst.RemoveAt(i);
             }
+            Version++;
             st.Write();
+        }
+
+        // t188：矫正只改 X/Y，保留原有缩放；没有条目时按部位默认缩放 1.0 新建。
+        // 之前用窗口里的 scale 写入，会把部位缩放改成当前滑条值（Yuran 耳朵被拉长/缩放被重置的根因）。
+        public static void SetOffset(string race, float ox, float oy)
+        {
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st == null || string.IsNullOrEmpty(race)) return;
+            List<string> dst = race.StartsWith("p") ? st.hairPawnOverrides : st.hairOverrides;
+            if (dst == null) return;
+            for (int i = 0; i < dst.Count; i++)
+            {
+                string[] parts = (dst[i] ?? "").Split('|');
+                if (parts.Length != 4 || parts[0] != race) continue;
+                float sc;
+                if (!float.TryParse(parts[1], out sc)) sc = 1f;
+                string nv = race + "|" + Fmt(sc) + "|" + Fmt(ox) + "|" + Fmt(oy);
+                if (dst[i] == nv) return;
+                dst[i] = nv; Version++; st.Write(); return;
+            }
+            dst.Add(race + "|" + Fmt(1f) + "|" + Fmt(ox) + "|" + Fmt(oy));
+            Version++; st.Write();
+        }
+
+        // t189：一次修复——旧版矫正把发型 scale 写进了 #part: 条目（Yuran 右耳 0.78 把耳朵拉长/缩小）。
+        // 部位参数的缩放默认是 1.0；只重置缩放，X/Y 保留。
+        public static void FixPartScalesV1()
+        {
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st == null) return;
+            int n = FixPartScalesList(st.hairOverrides) + FixPartScalesList(st.hairPawnOverrides);
+            if (n > 0) { Version++; st.Write(); }
+        }
+
+        private static int FixPartScalesList(List<string> list)
+        {
+            if (list == null) return 0;
+            int n = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                string[] p = (list[i] ?? "").Split('|');
+                if (p.Length != 4 || p[0].IndexOf("#part:", StringComparison.Ordinal) < 0) continue;
+                string nv = p[0] + "|" + Fmt(1f) + "|" + p[2] + "|" + p[3];
+                if (list[i] != nv) { list[i] = nv; n++; }
+            }
+            return n;
+        }
+
+        // t178：警告窗「全部重置」——清掉该作用域下的所有部位条目（<key>#part:<defName>），
+        // 发型条目不动（发型有自己的「重置」按钮）。返回删除条数
+        public static int ClearPartPrefix(string baseKey)
+        {
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st == null || string.IsNullOrEmpty(baseKey)) return 0;
+            string prefix = baseKey + "#part:";
+            int removed = 0;
+            removed += RemovePartPrefix(st.hairOverrides, prefix);
+            removed += RemovePartPrefix(st.hairPawnOverrides, prefix);
+            if (removed > 0) { Version++; st.Write(); }
+            return removed;
+        }
+
+        // t195：本人模式「全部重置」——只给当前小人写部位默认值（1/0/0），
+        // 让本人条目覆盖种族旧值，但不动种族条目。
+        public static int ResetPartsForPawn(string race, int pawnId)
+        {
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st == null || string.IsNullOrEmpty(race) || pawnId < 0) return 0;
+            string rk = race + "#part:";
+            string pk = "p" + pawnId + "#part:";
+            List<string> defs = new List<string>();
+            CollectPartDefs(st.hairOverrides, rk, defs);
+            CollectPartDefs(st.hairPawnOverrides, rk, defs);
+            CollectPartDefs(st.hairOverrides, pk, defs);
+            CollectPartDefs(st.hairPawnOverrides, pk, defs);
+            if (defs.Count == 0) return 0;
+            if (st.hairPawnOverrides == null) st.hairPawnOverrides = new List<string>();
+            int changed = 0;
+            foreach (string d in defs)
+            {
+                string key = pk + d;
+                string val = key + "|1.0000|0.0000|0.0000";
+                int idx = st.hairPawnOverrides.FindIndex(s => s != null && s.Split('|')[0] == key);
+                if (idx >= 0)
+                {
+                    if (st.hairPawnOverrides[idx] != val) { st.hairPawnOverrides[idx] = val; changed++; }
+                }
+                else { st.hairPawnOverrides.Add(val); changed++; }
+            }
+            if (changed > 0) { Version++; st.Write(); }
+            return changed;
+        }
+
+        private static void CollectPartDefs(List<string> list, string prefix, List<string> defs)
+        {
+            if (list == null) return;
+            foreach (string entry in list)
+            {
+                if (string.IsNullOrEmpty(entry)) continue;
+                string[] parts = entry.Split('|');
+                if (parts.Length != 4) continue;
+                if (parts[0].StartsWith(prefix, StringComparison.Ordinal))
+                    if (!defs.Contains(parts[0].Substring(prefix.Length))) defs.Add(parts[0].Substring(prefix.Length));
+            }
+        }
+
+        private static int RemovePartPrefix(List<string> list, string prefix)
+        {
+            if (list == null) return 0;
+            int removed = 0;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                string entry = list[i] ?? "";
+                int bar = entry.IndexOf('|');
+                string key = bar < 0 ? entry : entry.Substring(0, bar);
+                if (key.StartsWith(prefix, StringComparison.Ordinal)) { list.RemoveAt(i); removed++; }
+            }
+            return removed;
         }
 
         public static bool VanillaRaceOff(string race)
@@ -597,7 +717,7 @@ namespace NHT_CustomDolls
         }
 
         // v6：编辑器「默认开色彩」开关导出的种族——启动时从 colorOffRaces 移出一次并记入
-        // colorDefaultOnDone；之后玩家在设置里手动关色彩不会被覆盖。
+        // colorDefaultOnDone；之后玩家在设置里手动关色彩不会被覆盖
         internal static void ApplyHairColorModeDefaults()
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
@@ -636,11 +756,8 @@ namespace NHT_CustomDolls
         private static int logCount;
         private static bool logMuted;
 
-        /* t52：本帧被 ApplyColorVariant 镜像（tailRight）的部位 id，-1 = 本帧无镜像部位。
-           护甲图标补丁用它决定偏移是否取反：不能再看 def.width 符号，
-           因为 ArmorIconOffsetPatch.Postfix 执行时 RestoreColorVariant 可能已把 width 还原成正数。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         public static int ArmorMirrorBodyPart = -1;
-        // t52b：本帧每个部位「宿主实际绘制用」的 position / width（ApplyColorVariant 改完、RestoreColorVariant 之前抓取）。
         // 护甲图标在 Postfix 里必须用这份数据，否则 read 到的 def 可能已被还原（镜像状态下 pos/width 回到原值）。
         public static readonly Dictionary<string, Vector3> ArmorDrawn = new Dictionary<string, Vector3>();
 
@@ -750,7 +867,7 @@ namespace NHT_CustomDolls
 
             public static void Write(string line)
             {
-                // t47-B1：未启用时直接返回，且不触发 EnsureInit（InitTried 留给真正启用后的第一次写）
+                // t47-B1：未启用时直接返回，且不触发 EnsureInit（InitTried 留给真正启用后的第一次写
                 if (!Enabled) return;
                 if (stopped || line == null) return;
                 try
@@ -860,7 +977,7 @@ namespace NHT_CustomDolls
         private static Dictionary<string, NhtHandPartOverride> handOverrideCache;
         private static Dictionary<string, List<NhtHandPartOverride>> handOverrideByRacePart;
 
-        /* t127：手/脚娃娃的按种族部位覆盖（编辑器导出 NhtHandPartOverride） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         // t128：没有导出任何 NhtHandPartOverride 时，两只手/脚钩子必须完全不介入。
         private static int handOverrideCount = -1;
         public static bool HasHandOverrides()
@@ -903,7 +1020,6 @@ namespace NHT_CustomDolls
             NhtHandPartOverride v;
             if (handOverrideCache.TryGetValue(race + "|" + doll + "|" + part, out v)) return v;
             // t128：导出的 doll 名与运行时娃娃名可能不一致（HandDoll / HandsDoll 等）。
-            // 精确键没命中时，按 race|part 回退；同一条目唯一才采用，避免张冠李戴。
             List<NhtHandPartOverride> cands;
             if (handOverrideByRacePart != null && handOverrideByRacePart.TryGetValue(race + "|" + part, out cands) && cands != null && cands.Count == 1)
                 return cands[0];
@@ -991,7 +1107,7 @@ namespace NHT_CustomDolls
                 seen.Add(d.defName);
                 vanillaCache.Add(d);
             }
-            /* 按 Male / Female / Fat / Hulk / 其它 的顺序排，方便阅读 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             List<string> order = new List<string> { "Male", "Female", "Fat", "Hulk" };
             vanillaCache.Sort(delegate (HumanlikeDoll a, HumanlikeDoll b)
             {
@@ -1098,8 +1214,7 @@ namespace NHT_CustomDolls
             return "*";
         }
 
-        /* RJW 等附加形态（如 Mincho 的 Slime_YR_Bote）没有独立画布时，
-           去掉配置的后缀后复用主形态（Slime）的 Doll。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         public static BodyAliasDef FindAlias(string race, string body)
         {
             try
@@ -1123,7 +1238,7 @@ namespace NHT_CustomDolls
                 if (string.IsNullOrEmpty(body) || body == "*") return body;
                 BodyAliasDef alias = FindAlias(null, body);
                 if (alias != null) return alias.toBody;
-                // 已有精确形态的 Doll 时不走别名（允许以后为附加形态单独建画布）
+                // 已有精确形态的 Doll 时不走别名（允许以后为附加形态单独建画布
                 foreach (HumanlikeDoll d0 in DefDatabase<HumanlikeDoll>.AllDefs)
                 {
                     if (d0 != null && d0.bodytype == body) return body;
@@ -1220,7 +1335,6 @@ namespace NHT_CustomDolls
             string race = pawn.def.defName;
             List<HumanlikeDoll> list = ForRace(race);
             // t116：只做异种的模组（Expie 这类）不改种族，小人仍是 Human；
-            // 这类娃娃的 <xenotype> 写的是 XenotypeDef 名，按小人的异种再查一次。
             if (list == null || list.Count == 0)
             {
                 string xen = XenotypeOf(pawn);
@@ -1289,7 +1403,7 @@ namespace NHT_CustomDolls
             HairFix.ResetFitCache();
         }
 
-        /* t23-C1：齿轮窗口需要在不暴露 HairFix 的前提下判断「坐标按画布单位」。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         internal static bool CanvasRace(ThingDef def)
         {
             return HairFix.CanvasRace(def);
@@ -1311,7 +1425,7 @@ namespace NHT_CustomDolls
                         sb.Append(a.from).Append("->").Append(a.to);
                         n++;
                     }
-                    Log.Message("[NHT build] t161 layers=" + DefDatabase<HairLayerDef>.AllDefsListForReading.Count + " loaded, debug=" + (CustomDollsMod.Settings != null && CustomDollsMod.Settings.debug)
+                    Log.Message("[NHT build] t196 layers=" + DefDatabase<HairLayerDef>.AllDefsListForReading.Count + " loaded, debug=" + (CustomDollsMod.Settings != null && CustomDollsMod.Settings.debug)
                         + " raceAlias=" + n + (n > 0 ? (" [" + sb.ToString() + "]") : ""));
                 }
                 catch (Exception e) { Log.Message("[NHT build] alias dump failed: " + e.GetType().Name); }
@@ -1443,8 +1557,7 @@ namespace NHT_CustomDolls
                     Log.Message("[NHT Custom Dolls] vanilla hair skip hooks=" + hairDrawHooks);
                     Log.Message("[NHT Custom Dolls] hair hook on " + widgetType.FullName + ".DrawMainDoll, part hooks=" + partHooks);
 
-                    /* t111（临时诊断）：健康面板悬浮为什么没有部位名。
-                       DrawTooltips 每帧末尾都会被调用，这里把 ctx 的悬浮状态按 30 帧节流打出来。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
                     if (Dolls.DebugOn) try
                     {
                         MethodInfo drawTips = AccessTools.Method(widgetType, "DrawTooltips");
@@ -1455,7 +1568,7 @@ namespace NHT_CustomDolls
                             Log.Message("[NHT hover] tooltip diag hook installed");
                         }
                         else Log.Message("[NHT hover] DrawTooltips not found");
-                        // t112（临时诊断）：看提示有没有登记进 TooltipHandler、登记时 ctx 里的文本是否还在。
+                        // t112（临时诊断）：看提示有没有登记进 TooltipHandler、登记时 ctx 里的文本是否还在
                         try
                         {
                             Type th = AccessTools.TypeByName("Verse.TooltipHandler");
@@ -1529,9 +1642,7 @@ namespace NHT_CustomDolls
         public static Rect HairGearLegacyLocal;
         public static Rect HairGearLegacyScreen;
 
-        /* t79：HairGearRect 记录的是「绘制时所在 GUI 组」的局部坐标（检视面板内部），
-           而 Window.windowRect 是屏幕坐标。检视面板本身是个 MainTabWindow，
-           把局部坐标加上它的 windowRect 才是屏幕坐标。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         public static Rect GearInScreen(Rect local)
         {
             try
@@ -1547,13 +1658,10 @@ namespace NHT_CustomDolls
             catch (Exception) { }
             return local;
         }
-        /* t23-B：点齿轮那一下会先被「点外面」关掉窗口，同一帧 DrawHairGear 又会重开。
-           记录「本帧这次关闭来自齿轮点击」，让 DrawHairGear 吞掉该点击，形成确定性 toggle。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         internal static int gearCloseFrame = -1;
 
-        /* t107：判断「这次左键是不是点在齿轮上」。
-           齿轮记录的是面板局部坐标，窗口回调拿到的是窗口局部坐标，两者都不能直接比较，
-           统一换算到 UI 屏幕坐标（GearInScreen 兜底），否则关窗后同帧又会被重开。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         public static bool GearUnderMouseUI()
         {
             try
@@ -1698,7 +1806,6 @@ namespace NHT_CustomDolls
 
                 BodyDef body = pawn.def.race.body;
                 // t108：不再跳过 Human —— Miho 这类「原版 Human 身体 + 64+ 自定义部位」
-                // 正是需要现场补 64..96 槽位的情形（否则耳朵/尾巴会被判成无效槽位而整条消失）。
                 if (body == null) return;
 
                 // NHT keeps the real mapping in its settings dictionary; the renderer however
@@ -1708,8 +1815,6 @@ namespace NHT_CustomDolls
                 Dictionary<int, int> existing = RemapDict(__result);
                 if (existing == null)
                 {
-                    // NHT 没给这张身体建对照表（Ratkin / Wolfein 这种）：现场构建。
-                    // t129：绝不能把结果写回 __result —— 没有 def 的身体拿到的是 NHT 全局共享的
                     // "*" 默认实例，写进去会污染之后所有身体（1.6 下半身消失的根因）。
                     existing = BuildRemap(body);
                     if (existing.Count == 0) return;
@@ -1746,13 +1851,9 @@ namespace NHT_CustomDolls
                         checkedSlots++;
                         if (slotBad) { mismatched++; bad.Add(kv.Key); }
                     }
-                    // t128：只做「按名字 + 左右侧」的逐槽局部修正；绝不整表重建、绝不删除条目。
-                    // 整表重建（t126）会把手臂/腿这类高槽位判成无效，娃娃只剩躯干以上。
-
-                    // t129：但如果这张表明显是别的身体写的（跨身体污染）或错位/缺槽过多，
                     // 就丢弃它、按本身体重建 —— 绝不能让 Ratkin 用 Milira 的表。
                     // 注意：污染表常见形态是「0..45 正确 + 46..63 缺失 + 64..99 多余」，
-                    // 缺失的槽位不会出现在 existing 里，所以必须单独数缺失数。
+                    // 缺失的槽位不会出现在 existing 里，所以必须单独数缺失数
                     int missingSlots = 0;
                     for (int s = 0; s < NHT_SLOT_DEFS.Length; s++)
                     {
@@ -1796,7 +1897,7 @@ namespace NHT_CustomDolls
                         }
                         Log.Message("[NHT remap] " + body.defName + " | " + string.Join(",", remapDesc.ToArray()));
 
-                        // 把对照表写到编辑器目录，供“按真实槽位修正对照表”使用
+                        // 把对照表写到编辑器目录，供“按真实槽位修正对照表”使
                         try
                         {
                             string dir = null;
@@ -1825,7 +1926,7 @@ namespace NHT_CustomDolls
                                 }
                                 sb.Append("]}");
                                 System.IO.File.WriteAllText(path, sb.ToString());
-                                // 每个身体单独一份，避免被别的种族覆盖
+                                // 每个身体单独一份，避免被别的种族覆
                                 string perBody = System.IO.Path.Combine(metaDir, "body-map-" + body.defName + ".json");
                                 System.IO.File.WriteAllText(perBody, sb.ToString());
                                 Log.Message("[NHT body map] written " + perBody);
@@ -1879,7 +1980,7 @@ namespace NHT_CustomDolls
         }
 
 
-        /* NHT 的 64 格部位布局（按 def 名，顺序即槽位） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         private static readonly string[] NHT_SLOT_DEFS = new string[] { "Torso", "Ribcage", "Sternum", "Pelvis", "Spine", "Stomach", "Heart", "Lung", "Lung", "Kidney", "Kidney", "Liver", "Neck", "Head", "Skull", "Brain", "Eye", "Eye", "Ear", "Ear", "Nose", "Jaw", "Tongue", "Shoulder", "Clavicle", "Arm", "Humerus", "Radius", "Hand", "Finger", "Finger", "Finger", "Finger", "Finger", "Shoulder", "Clavicle", "Arm", "Humerus", "Radius", "Hand", "Finger", "Finger", "Finger", "Finger", "Finger", "Waist", "Leg", "Femur", "Tibia", "Foot", "Toe", "Toe", "Toe", "Toe", "Toe", "Leg", "Femur", "Tibia", "Foot", "Toe", "Toe", "Toe", "Toe", "Toe" };
         /* 与 NHT_SLOT_DEFS 一一对应的左右标签（空串=不分左右）。
            没有它就只能按 def 名匹配，遇到“种族比人类少一节手指/脚趾”的身体（Yuran 4 指 3 趾）
@@ -1916,7 +2017,7 @@ namespace NHT_CustomDolls
             return NormPartLabel(lab);
         }
 
-        /* t125：左右标签判定（用于修正“左手指槽位指向右手部位”这类跨侧错配）。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         private static int RemapMatchCount(Dictionary<int, int> map, List<BodyPartRecord> ap)
         {
             int n = 0;
@@ -1957,12 +2058,10 @@ namespace NHT_CustomDolls
             return 0;
         }
 
-        /* 没有现成对照表时，按 def + 左右标签把身体部位对到 NHT 槽位；多余部位排到 64+ */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         private static Dictionary<int, int> BuildRemap(BodyDef body)
         {
             // t138：按「槽位顺序 vs 身体顺序」做最长公共子序列对齐（跳过翅膀/角/尾巴/光环等额外部位），
-            // 只允许名字（去掉种族前缀）与左右侧一致的位置配对。相比逐槽贪心，
-            // 插入部位再多也只会整体平移，不会把脚趾配到脚背上；Mincho 这类少部位身体也不会整段丢失。
             Dictionary<int, int> map = new Dictionary<int, int>();
             if (body == null) return map;
             List<BodyPartRecord> all = body.AllParts;
@@ -2060,7 +2159,7 @@ namespace NHT_CustomDolls
            draws the doll we point the pawn's HairDef at the addon texture that matches the pawn's
            chosen variant, then restore it — the map rendering is untouched. */
 
-        /* 夹层绘制：NHT 每画一个部位都会调用 DollDrawer.DrawPart */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         [HarmonyPatch]
         public static void ResetHairDiag()
         {
@@ -2101,7 +2200,7 @@ namespace NHT_CustomDolls
                 public readonly List<string> extraPath = new List<string>();
                 public readonly List<int> backExtra = new List<int>();
                 public readonly List<string> backExtraPath = new List<string>();
-                // t118：侧层（Yuran SideHair / hairB）——画在后脑层之上、前层之下
+                // t118：侧层（Yuran SideHair / hairB）——画在后脑层之上、前层之
                 public readonly List<int> side = new List<int>();
                 public readonly List<string> sidePath = new List<string>();
                 public readonly List<string> skipped = new List<string>();
@@ -2124,14 +2223,13 @@ namespace NHT_CustomDolls
             private static readonly List<string> hairTintLogged = new List<string>();
             private static readonly Dictionary<Texture2D, Texture2D> grayHairCache = new Dictionary<Texture2D, Texture2D>();
 
-            // 编辑器开关导出的「发型不乘发色」种族（HairColorModeDef.tintOff），只建一次。
+            // 编辑器开关导出的「发型不乘发色」种族（HairColorModeDef.tintOff），只建一次
             private static Dictionary<string, bool> hairTintOffDefRaces;
             // t148：编辑器「发型组合」覆盖（按种族 + 当前 HairDef 匹配）
             private static HairLayerDef hairLayerDef;
             private static string hairLayerKey;
 
             // Monolyn / Epona Unicorn 的发型贴图本身已带颜色，再乘一次发色会变脏；
-            // 只对这些族跳过「发色相乘」，WantGrayHair/GrayOrFlat 的灰度图路径保持不变。
             internal static bool HairTintOffRace(string race)
             {
                 if (string.IsNullOrEmpty(race)) return false;
@@ -2161,8 +2259,6 @@ namespace NHT_CustomDolls
                 if (pawn == null || pawn.def == null) return false;
                 CustomDollsSettings st = CustomDollsMod.Settings;
                 if (st == null) return false;
-                // 有效色彩 = 全局开关 AND 本种族/本人开关。以前只在“全局关色彩”时才走到
-                // 后面的逐人判断，于是「个人/种族关色彩」时头发不换灰度图（Epona 的发型
                 // 关色后仍显示彩图就是这个原因）。
                 bool raceOff = HairTuning.ColorOff(pawn.def.defName);
                 bool colorOn = st.desatColorsOn && !raceOff;
@@ -2222,11 +2318,10 @@ namespace NHT_CustomDolls
                 catch (Exception) { return src; }
             }
 
-            /* 读贴图像素（不可读时经 RenderTexture 转存）；失败返回 null */
-            /* t12-B：纯色平涂灰 —— t53 起停用（设置改为「非HAR发型阴影」，关=不插手交给原生绘制）。
-               GrayHairTex 保留贴图明暗，作为唯一的灰化实现。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
 
-            /* 所有「头发/附加层应为灰」的绘制点统一走这里（t53 起不再有纯色平涂分支，始终保留贴图明暗） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static Texture2D GrayOrFlat(Texture2D src)
             {
                 return GrayHairTex(src);
@@ -2248,8 +2343,6 @@ namespace NHT_CustomDolls
             private static Texture2D haloOldTex;
             private static readonly Dictionary<string, Texture2D> haloRotCache = new Dictionary<string, Texture2D>();
             private static bool haloApplyLogged;
-            // t113：AddonFollow 换上去的是「整张画布」贴图（Nyaron 耳朵 256×256、尾巴 128×128），
-            // 而宿主 DollBodyPartDef.GetRect 用 width × 当前贴图像素尺寸 算盒子 —— 直接换图会把
             // 绘制框/命中框放大约 6 倍，鼠标悬在可见部位上时框并不在那里（表现为没有部位名）。
             // 这里把换上去的贴图裁到 alpha 包围盒，并按「静态贴图尺寸 / 裁后尺寸」折算 width/height，
             // 使盒子与静态贴图完全一致；裁完仍全透明的（尾巴 _south 是 355 字节空图）跳过换图。
@@ -2289,7 +2382,7 @@ namespace NHT_CustomDolls
 
             private static bool LooksLikeLegacyTriple(float s, float x, float y, HairFitDef f)
             {
-                // 画布兜底三元组
+                // 画布兜底三元
                 if (Mathf.Abs(s - 0.78f) < 0.02f && Mathf.Abs(x) < 0.02f && Mathf.Abs(y + 0.21f) < 0.02f) return true;
                 // 原版（vanilla*）三元组
                 if (f != null
@@ -2362,8 +2455,7 @@ namespace NHT_CustomDolls
                     {
                         ThingDef rd = DefDatabase<ThingDef>.GetNamedSilentFail(race);
                         // t10-P8/t23-C2：Dummy-HAR（如 Mincho）与「有种族 FitDef 的非 HAR」（如 Ratkin）
-                        // 都由 DrawVanillaHairColored 按画布单位绘制，权限/校验必须与真 HAR 同口径，
-                        // 否则齿轮窗会按原版像素单位写值（1.172 / -23.805 这类脏值直接生效）。
+                        // 否则齿轮窗会按原版像素单位写值（1.172 / -23.805 这类脏值直接生效）
                         canvasRace = rd != null && CanvasRace(rd);
                     }
                     catch (Exception) { }
@@ -2379,7 +2471,6 @@ namespace NHT_CustomDolls
                     {
                         bool synced = pid >= 0 && HairTuning.SyncPawn(pid);
                         bool byPawn = !synced && pid >= 0 && HairTuning.TryGet("p" + pid, out os, out oxx, out oyy);
-                        // 旧版游戏内滑条按像素保存过，读回来后会把头发甩到屏幕外。
                         // HAR 的合法范围是 ±1 画布单位、0.1–2.5 倍；超出就丢弃这条残留覆盖。
                         if (byPawn && canvasRace && !HairTuning.ValidHarValues(os, oxx, oyy))
                         {
@@ -2389,7 +2480,7 @@ namespace NHT_CustomDolls
                             if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid pawn override p" + pid);
                         }
                         // t80：映射族群历史上被冻结成「默认三元组」的残留，每人每局只迁移一次；
-                        // 之后按目标种族的值正常读写，不再反复扫描/清理。
+                        // 之后按目标种族的值正常读写，不再反复扫描/清理
                         if (aliasedRace && byPawn && pid >= 0 && !aliasCleanedPawns.Contains(pid))
                         {
                             aliasCleanedPawns.Add(pid);
@@ -2416,11 +2507,9 @@ namespace NHT_CustomDolls
                         {
                             float fs, fx0, fy0;
                             // t23-C2：画布种族固定的是 HairFitDef 三元组（HairScale/Off 在无覆盖时就是
-                            // hairFit.scale/offsetX/offsetY），非画布种族仍固定 vanilla*（像素语义）
                             if (canvasRace) { fs = HairScale(0.78f); fx0 = HairOffX(0f); fy0 = HairOffY(-0.21f); }
                             else if (hairFit != null) { fs = hairFit.vanillaScale; fx0 = hairFit.vanillaOffsetX; fy0 = hairFit.vanillaOffsetY; }
                             else { fs = 1f; fx0 = 0f; fy0 = 0f; }
-                            // t80：与种族值完全相同的「冻结」没有信息量，不写盘 —— 避免再造出一批
                             // 看起来像默认值、需要以后再清理的覆盖。
                             bool sameAsFit = canvasRace && hairFit != null
                                 && Mathf.Abs(fs - hairFit.scale) < 0.001f
@@ -2483,7 +2572,7 @@ namespace NHT_CustomDolls
             }
 
             /* locate the hair addons (main + background) inside alienPartGenerator.bodyAddons */
-            /* 设置里切换「画出所有发型层」后，必须清掉按种族缓存的附加件索引，否则旧结果一直生效 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             public static void ResetCache()
             {
                 try
@@ -2564,7 +2653,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
 
-            /* ---------------- 自动校正：头发内容顶部 vs 头顶 ---------------- */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly Dictionary<string, int> bboxTopCache = new Dictionary<string, int>();
             private static readonly List<string> autoFixLogged = new List<string>();
 
@@ -2581,7 +2670,7 @@ namespace NHT_CustomDolls
                     try { px = t.GetPixels32(); } catch (Exception) { px = null; }
                     if (px == null || px.Length != t.width * t.height)
                     {
-                        // 贴图不可读：拷到临时 RenderTexture 再读回
+                        // 贴图不可读：拷到临时 RenderTexture 再读
                         Texture2D copy = null;
                         RenderTexture rt = null;
                         RenderTexture prev = RenderTexture.active;
@@ -2655,11 +2744,11 @@ namespace NHT_CustomDolls
                 return false;
             }
 
-            /* 返回需要额外下移/上移的像素（正=下移），并按种族缓存 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static float AutoFixShift(string race, Texture2D tex, Rect[] pending, Rect dollRect, float k, Pawn pawn, out float scaleMul)
             {
                 scaleMul = 1f;
-                float rh = FitH(dollRect);   // t63：用拟合后的实际高度做比例基准（没有 UI 介入时等于矩形高）
+                float rh = FitH(dollRect);   // t63：用拟合后的实际高度做比例基准（没有 UI 介入时等于矩形高
                 try
                 {
                     CustomDollsSettings st = CustomDollsMod.Settings;
@@ -2725,7 +2814,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { return 0f; }
             }
 
-            /* 读 HAR addon 的定位信息：alignWithHead + offsets.south.layerOffset */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static AddonMeta ReadAddonMeta(object ad)
             {
                 AddonMeta m = new AddonMeta();
@@ -2752,12 +2841,7 @@ namespace NHT_CustomDolls
                 return m;
             }
 
-            /* t161：不要再用「基础 path + 变体号」拼 HAR addon 贴图。
-               HAR 的真实规则在 ExtendedGraphicTop.GetPath：
-                 - 男性 DR_Male 的 variantCount=1，7 % 1 = 0 → 路径不带数字；
-                 - 女性 DR 有 13 个变体，7 → DR7；
-                 - 黑龙基因会换成 Black/DR（或 Black/DR_Male）。
-               直接反射调用 HAR 自己的 GetPath，才能和游戏世界一致。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly Dictionary<Type, MethodInfo> addonPathMethods = new Dictionary<Type, MethodInfo>();
             private static bool addonPathWarned;
             private static string ResolveAddonPath(Pawn pawn, int index, int variant)
@@ -2862,7 +2946,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { return ""; }
             }
 
-            /* 默认娃娃的头部位置（优先 bodytype=*，其次 Female，最后按 defName） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly Dictionary<string, Vector2> refHeadCache = new Dictionary<string, Vector2>();
 
             private static bool RefHead(string race, out float rx, out float ry)
@@ -2920,7 +3004,7 @@ namespace NHT_CustomDolls
                 return false;
             }
 
-            /* 只把真正的 HairB / MRHairB10 当后层；HairBangs / HairBase 这类前发不能误判 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool PathHasHairB(string pt)
             {
                 int i = 0;
@@ -2936,8 +3020,7 @@ namespace NHT_CustomDolls
                 }
             }
 
-            /* t117：Yuran 这类把「后脑层」写成数值前加 A（YR_hairA5 / InHair/YR_hairA）。
-               规则与 HairB 完全相同，否则 HairA 会被当成前层头发。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool PathHasHairA(string pt)
             {
                 return PathHasHairLetter(pt, 'A');
@@ -2963,7 +3046,6 @@ namespace NHT_CustomDolls
             {
                 string hairKey = (pawn == null || pawn.story == null || pawn.story.hairDef == null) ? "" : (pawn.story.hairDef.defName ?? "");
                 // 注意：这里不能在给 cur 赋值前提前 return。cur 是静态字段，提前返回会把上一个
-                // 种族/小人的 AddonSet 留给当前 pawn（Bald 的 HAR 种族们曾因此整族发型串错/消失）。
                 string key = (raceDef == null ? "?" : raceDef.defName) + "|" + hairKey + "|" + AddonVariantSignature(pawn);
                 AddonSet cached;
                 if (!Dolls.DebugOn && addonSets.TryGetValue(key, out cached)) { cur = cached; WriteHairMap(raceDef, cached); return; }
@@ -2985,7 +3067,6 @@ namespace NHT_CustomDolls
                     List<int> activeVariants = AddonVariantsOf(pawn);
                     for (int i = 0; i < addons.Count; i++)
                     {
-                        // t153：HAR 的 addonVariants 是「这只 pawn 实际激活的 addon」；
                         // 负数=没有（例如女性发、Black 基因发在普通个体上），必须跳过，
                         // 否则第一层发会被选成 variant=-1，Draw 直接 return，宿主原生发又顶上来。
                         if (activeVariants != null && i < activeVariants.Count && activeVariants[i] < 0)
@@ -3010,7 +3091,7 @@ namespace NHT_CustomDolls
                         if (pt.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) < 0 && !isAhoge) continue;
                         if (isAhoge)
                         {
-                            // 呆毛/额发：单独一层，画在头发之上；addonB/addonC 是同一套贴图的重复目录，只收一次
+                            // 呆毛/额发：单独一层，画在头发之上；addonB/addonC 是同一套贴图的重复目录，只收一
                             string normAhoge = pt.Replace("/addonC/", "/addonB/");
                             string lowNm = nm.ToLowerInvariant();
                             bool dupAhoge = false;
@@ -3034,7 +3115,6 @@ namespace NHT_CustomDolls
                                  || nm.IndexOf("back", StringComparison.OrdinalIgnoreCase) >= 0
                                  || pt.IndexOf("HairBack", StringComparison.OrdinalIgnoreCase) >= 0
                                  // Koelime 这类：路径就叫 BackHairs/Koelime_BackHair（BackHair 不是 HairBack）
-                                 || pt.IndexOf("BackHair", StringComparison.OrdinalIgnoreCase) >= 0
                                  || pt.IndexOf("Hair_Back", StringComparison.OrdinalIgnoreCase) >= 0
                                  || pt.IndexOf("Background", StringComparison.OrdinalIgnoreCase) >= 0
                                  || pt.IndexOf("/addonB/", StringComparison.OrdinalIgnoreCase) >= 0
@@ -3058,14 +3138,14 @@ namespace NHT_CustomDolls
                             }
                             else if (thisA && cur.bg >= 0 && PathHasHairB(cur.bgPath))
                             {
-                                // 顺序反了：先把误当后层的 B 挪到侧层，A 才是后脑层
+                                // 顺序反了：先把误当后层的 B 挪到侧层，A 才是后脑
                                 cur.side.Add(cur.bg); cur.sidePath.Add(cur.bgPath);
                                 cur.bg = i; cur.bgPath = pt;
                             }
                             else if (cur.bg < 0) { cur.bg = i; cur.bgPath = pt; }
                             else if (string.Equals(pt.Replace("/addonC/", "/addonB/"), cur.bgPath.Replace("/addonC/", "/addonB/"), StringComparison.OrdinalIgnoreCase))
                             {
-                                // addonB/addonC 是同一套后层贴图的重复目录：只画一次
+                                // addonB/addonC 是同一套后层贴图的重复目录：只画一
                                 cur.skipped.Add(nm + " -> " + pt + " (duplicate bg)");
                             }
                             else if (allLayersBg) { cur.backExtra.Add(i); cur.backExtraPath.Add(pt); }
@@ -3098,7 +3178,7 @@ namespace NHT_CustomDolls
                             }
                             else if (allLayers)
                             {
-                                // 旧行为：其它发型也叠着画
+                                // 旧行为：其它发型也叠着
                                 cur.extra.Add(i); cur.extraPath.Add(pt); cur.meta[i] = meta; cur.meta[i] = meta;
                             }
                             else
@@ -3116,7 +3196,6 @@ namespace NHT_CustomDolls
                         dump.Append("\n  [" + i + "] " + (nm2 == null ? "?" : (nm2.GetValue(ad2) as string))
                             + " -> " + (pt2 == null ? "?" : (pt2.GetValue(ad2) as string)));
                     }
-                    // t38：debug 打开时 InitAddons 每帧重建 addon 表，这两条会被每帧刷一遍 —— 同种族只留第一条
                     // t43：同时写一份到 Config/NHTCD_Debug.log（Player.log 的限流行为不变）
                     if (Dolls.DebugOn)
                     {
@@ -3239,13 +3318,10 @@ namespace NHT_CustomDolls
                 int variant = variants[index];
                 if (variant < 0) return;              // 负数才是“没有”
 
-                // t161：优先用 HAR 自己解析出的路径（性别/基因/变体数都会影响），
-                // 只有拿不到时才退回旧的 path+变体号。
                 string drawPath = ResolveAddonPath(pawn, index, variant);
                 if (string.IsNullOrEmpty(drawPath)) drawPath = variant > 0 ? path + variant : path;
                 string full = drawPath + "_south";
                 Texture2D tex = ContentFinder<Texture2D>.Get(full, false);
-                // Viska 这类后发在 south 方向只有 1×1 占位，真正的图在 north；
                 // 后层没有方向差异，直接回退到 _north。
                 if (tex != null && (tex.width <= 1 || tex.height <= 1))
                 {
@@ -3311,7 +3387,6 @@ namespace NHT_CustomDolls
                 Texture2D htex = WantGrayHair(pawn) ? GrayOrFlat(tex) : tex;
                 GUI.DrawTexture(r, htex, ScaleMode.StretchToFill, true);
                 // t38：这条每帧每个发件都会走（t37 日志里 4926 条/档，约占全文 4 成），改走统一限流：
-                // 同一 race + 贴图只留第一条；信息量保持（label / 贴图 / rect）。debug 关闭时 LogOnce 直接 false，不拼字符串。
                 if (Dolls.DebugOn)
                 {
                     // t43：统一入口 —— 文件通道不受 Player.log 200 条上限影响
@@ -3332,7 +3407,6 @@ namespace NHT_CustomDolls
                above the hair layer, so the authored layer actually orders hair against parts */
 
             /* 头发画完后，把层级高于头发的部位（光环等）补画一遍，保证它们在最上面 */
-            // t63：部位自身的绘制层级（宿主类 DollBodyPartDef 的 public 字段 layer，int）。
             // 反射字段名用 DumpIl 实测确认过；取不到时返回 int.MinValue（保守处理：不跳过，照旧重画）。
             private static readonly Dictionary<Type, FieldInfo> partLayerFields = new Dictionary<Type, FieldInfo>();
             private static void RedrawAboveHair(object widget, Pawn pawn, Rect dollRect)
@@ -3396,8 +3470,6 @@ namespace NHT_CustomDolls
                         topVanilla.TryGetValue(defName0, out vanillaOnly);
                         if (vanillaOnly && (!tintOn || raceHasHarHair)) continue;   // 联动置顶只在非 HAR 上色开启时生效
                         // t63b：**不做去重** —— 用户的置顶重画/联动是给非 HAR 上色用的：重画后头发会压住
-                        // layer 高于发层的部位，所以必须先画头发、再把这类部位重画一遍。层级语义不能被改写。
-                        // 双显改为「重画时套用当前颜色变体」（见下方 queue 绘制循环），两份像素一致即不再错位。
                         queue.Add(new KeyValuePair<int, object>(topLevel[defName0], pt));
                     }
                     queue.Sort(delegate (KeyValuePair<int, object> a, KeyValuePair<int, object> b) { return a.Key.CompareTo(b.Key); });
@@ -3425,7 +3497,6 @@ namespace NHT_CustomDolls
                                     if (gdn is string && (string)gdn == defName + GraySuffix) { grayPt = gp; break; }
                                 }
                                 // t10-P10：想要灰件却没有灰件时回退彩色（宁可颜色不对，也不能整块消失），
-                                // 并留一条一次性日志，复测时能直接判定走了哪条回退。
                                 if (grayPt == null)
                                 {
                                     // t47-F1：每帧每部位路径，debug 关闭时不拼串
@@ -3450,7 +3521,6 @@ namespace NHT_CustomDolls
                         if (string.IsNullOrEmpty(img2)) continue;
                         Texture2D t = ContentFinder<Texture2D>.Get(img2 + "_south", false) ?? ContentFinder<Texture2D>.Get(img2, false);
                         if (t == null) continue;
-                        // t63：仍要进入重画的部位（自身层级低于发层）必须按「当前生效的颜色变体」画，
                         // 否则异种形态下会画出「基础外形 + 基础配色」的重影（变体只改运行时字段，def 仍是基础值）。
                         try
                         {
@@ -3512,9 +3582,6 @@ namespace NHT_CustomDolls
             // t65：置顶部位只画一次。
             // RedrawAboveHair 的用途是把「会被我们的非 HAR 头发盖住」的部位在头发之后补画一遍；
             // 但宿主在常规阶段已经把同一件画过一次，两份像素重叠 —— 对带 alpha 的件（腮/提灯）会叠出「两层」。
-            // 这里把置顶部位从常规阶段摘掉（Prefix 返回 false），只保留重画那一次：
-            // 头发插入逻辑（本方法同帧照常执行）、层级语义、重画时机都不变，只是不再重复上色。
-            // 判定与 RedrawAboveHair 的收集条件保持一致；X 光模式不摘（那一轮重画会整体 return）。
             private static bool DeferTopPart(object[] args)
             {
                 try
@@ -3549,7 +3616,7 @@ namespace NHT_CustomDolls
                     }
                     if (!found) return false;
                     // 与 RedrawAboveHair 一致：联动置顶只在「非 HAR + 上色开启」时才会被重画，
-                    // 其余情况重画阶段会跳过它，这里也就不能摘（否则部位直接消失）。
+                    // 其余情况重画阶段会跳过它，这里也就不能摘（否则部位直接消失）
                     bool tintOn = CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair;
                     bool raceHasHarHair = curPawn != null && curPawn.def != null && RaceHasHairAddon(curPawn.def);
                     if (vanillaOnly && (!tintOn || raceHasHarHair)) return false;
@@ -3570,11 +3637,10 @@ namespace NHT_CustomDolls
             private static Rect hairLastRect;
             private static Texture2D hairLastTex;
             private static bool hairPending;
-            /* t23-B：齿轮开关日志改用 Dolls.LogOnce，避免每帧刷屏（原 hairGearLogged 一次性标记已移除） */
-            /* Dummy-HAR（全 Dummy addon）种族：本帧是否已经在部件栈的发层位置画过
-               —— 防止 PartPrefix 与 Postfix 各画一层（重影） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool vanillaMidDrawn;
-            /* t64 诊断：某个 doll 名下的所有部位定义只列一次 —— 用来确认「同一 bodyPartId 是否有第二份 Def」。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly List<string> partsDumped = new List<string>();
             private static void DumpDollParts(string race)
             {
@@ -3611,20 +3677,19 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
 
-            /* t12-A：AddonFollow 部位（光环/呆毛/尾巴）本帧是否应为灰 —— 由 SkipPart 写入，
-               绘制处（ApplyHalo / TryGrayAddonFollowStatic）读取；每格都会先重置，不会串到下一个部位 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool addonFollowWantGray;
-            /* t12-A3：不走 ApplyHalo 的 AddonFollow 部位把 def.tex 临时换成灰化贴图，PartPostfix 还原 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool addonGrayActive;
             private static object addonGrayPart;
             private static FieldInfo addonGrayField;
             private static Texture2D addonGrayOld;
-            /* 诊断日志去重（DebugOn 时每个 race/原因只打一次，避免刷爆 Player.log） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly List<string> nullHairLogged = new List<string>();
             private static readonly List<string> hairBackLogged = new List<string>();
             private static readonly List<string> hairGateLogged = new List<string>();
             private static readonly List<string> hairRectLogged = new List<string>();
-            /* 灰贴图生成失败（退回原图 ⇒ 看起来仍是白色）的 race 去重 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly List<string> grayFailLogged = new List<string>();
             /* DummyHarVanillaFit 的种族级缓存（hairFits 重载时清空） */
             private static Dictionary<string, bool> dummyFitCache;
@@ -3652,8 +3717,6 @@ namespace NHT_CustomDolls
             private static void ApplyVanillaRect(object[] args, Pawn pawn)
             {
                 if (args == null || pawn == null || pawn.def == null) return;
-                // t23-C3：按画布单位绘制的种族（真 HAR + 有 FitDef 的非 HAR）不能再把同一份数值
-                // 当像素二次应用到宿主 Rect 上（会与画布偏移叠加成错误位置/甩飞）。
                 // 无 FitDef 的非 HAR 种族保留原来的 px 通道（R6），那是它们唯一的坐标入口。
                 if (RaceHasHairAddon(pawn.def) || HasRaceFit(pawn.def.defName)) return;
                 float sc, ox, oy;
@@ -3686,7 +3749,7 @@ namespace NHT_CustomDolls
                     bool hasRaceFit = hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out raceFit)
                         && raceFit != null && !string.IsNullOrEmpty(raceFit.race) && raceFit.race != "*";
                     if (hairLayerDef != null && !hairLayerDef.nativeFront) return true; // 编辑器组合层接管正面
-                    // t149：回退全局抑制（t148 导致大量 HAR 种族原生发消失）；只在明确的组合层接管时抑制。
+                    // t149：回退全局抑制（t148 导致大量 HAR 种族原生发消失）；只在明确的组合层接管时抑制
                     if (!st.tintVanillaHair || !st.desatColorsOn) return false;
                     bool gTint = !HairTuning.ColorOff(pawn.def.defName);
                     bool pTint = (pawn.thingIDNumber >= 0 && !HairTuning.SyncPawn(pawn.thingIDNumber))
@@ -3697,7 +3760,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { return false; }
             }
 
-            /* 每帧是否已经把 NHT 的白发改成发色（改了就不用再叠我们的彩色层） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool hairRecolored;
             private static bool hairColorLogged;
 
@@ -3716,13 +3779,13 @@ namespace NHT_CustomDolls
                     if (pawn == null) pawn = curPawn;
                     if (pawn == null) return true;
 
-                    // t152：卡片是「手动覆盖」；命中卡片时不再让自动匹配/宿主原生发参与。
+                    // t152：卡片是「手动覆盖」；命中卡片时不再让自动匹配/宿主原生发参与
                     if (hairLayerDef != null && curPawn == pawn && !hairLayerDef.nativeFront)
                     {
                         Dolls.LogDebug("hair:card:" + pawn.def.defName + ":" + hairLayerDef.defName, "[NHT hair] card override race=" + pawn.def.defName + " def=" + hairLayerDef.defName);
                         return false;
                     }
-                    // t152：没有卡片时，显式正面发 addon（Dragonian）接管，跳过原生 HairDef。
+                    // t152：没有卡片时，显式正面发 addon（Dragonian）接管，跳过原生 HairDef
                     if (hairLayerDef == null && curPawn == pawn && AutoFrontHairAddon(pawn, cur))
                     {
                         Dolls.LogDebug("hair:autofront:" + pawn.def.defName + ":" + cur.mainPath, "[NHT hair] auto front addon race=" + pawn.def.defName + " path=" + cur.mainPath);
@@ -3730,9 +3793,6 @@ namespace NHT_CustomDolls
                     }
 
                     // HAR 但 bodyAddon 全是 Dummy：NHT 的固定 headOverlay 会忽略编辑器坐标，
-                    // 直接跳过它，统一由 NHT 自己按 HairFitDef 画（见 PartPrefix / Postfix）。
-                    // 注意：HairDrawPrefix 会吃掉宿主 DrawHairClipped 并把头发画在「头部位」图层里，
-                    // 而 Mincho 的耳朵/其它 3~4 层部位是在头之后绘制的，会盖住头发 —— 所以这里必须跳过。
                     if (DummyHarHairWithFit(pawn) || DummyHarVanillaFit(pawn)) return false;
 
                     // 非 HAR + 色彩显示：不让 NHT 用平色画头发，改由我们自己用“贴图 × 发色”画（保留贴图自带的阴影/高光）
@@ -3754,11 +3814,9 @@ namespace NHT_CustomDolls
                         if (vanillaDraw)
                         {
                             // t53：关闭「非HAR发型阴影」时，关色彩下完全不插手 —— 交回 NHT 原生 DrawHairClipped，
-                            // 显示原版发型（用户选择「交给原生路径」，几何/明暗都由游戏决定）。
                             if (WantGrayHair(pawn) && CustomDollsMod.Settings != null
                                 && !CustomDollsMod.Settings.nonHarHairShadow)
                                 return true;
-                            // t23-C3：这里原本先调 ApplyVanillaRect 把宿主 Rect 按像素改一遍，再记录/重画；
                             // 画布种族现在由 ApplyVanillaRect 提前 return，同帧只剩下面 2649 那次调用（对它们也是 no-op），
                             // 删除这次重复调用，避免「同帧两次 px 变换」的历史隐患。
                             for (int ci = 0; ci < __args.Length; ci++)
@@ -3769,7 +3827,7 @@ namespace NHT_CustomDolls
                             if (hairLastTex != null)
                             {
                                 if (IsXray(curWidget)) { return false; }
-                                // 就地重画：层级与 NHT 原本调用位置一致，置顶重画/联动置顶仍然在后面
+                                // 就地重画：层级与 NHT 原本调用位置一致，置顶重画/联动置顶仍然在后
                                 try
                                 {
                                     float kk = HairK(curRect);
@@ -3803,7 +3861,7 @@ namespace NHT_CustomDolls
 
                     ApplyVanillaRect(__args, pawn);
 
-                    // 变换与色彩开关无关：关色彩时也要能调整原版白发
+                    // 变换与色彩开关无关：关色彩时也要能调整原版白
                     if (!SkipVanillaHairNow(pawn)) return true;
 
                     // NHT 的 DrawHairClipped(..., Color color)：优先直接把颜色改成发色（形状/裁切完全交给 NHT）
@@ -3827,7 +3885,6 @@ namespace NHT_CustomDolls
                         }
                     }
 
-                    // 没有颜色参数 → 跳过 NHT 的白发，由我们的彩色层代替
                     
                     if (!hairSkipLogged)
                     {
@@ -3932,7 +3989,7 @@ namespace NHT_CustomDolls
                     if (Dolls.DebugOn && Dolls.LogOnce("gear:rects:" + pawn.def.defName))
                         Log.Message("[NHT gear] host buttons hands=" + hostHands + " feet=" + hostFeet + " gear=" + btn + " dollRect=" + dollRect);
                     Bootstrap.HairGearRect = btn;
-                    // t82：动态换算到屏幕 UI 坐标（不依赖任何面板 windowRect）
+                    // t82：动态换算到屏幕 UI 坐标（不依赖任何面板 windowRect
                     try
                     {
                         Vector2 gsp = UI.GUIToScreenPoint(new Vector2(btn.x, btn.y));
@@ -4018,8 +4075,8 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
 
-            /* t75：把设置小窗口摆到齿轮右侧，窗口左下角与齿轮底边对齐，且不遮挡齿轮 */
-            /* HAR 的 bodyAddon 全是 Dummy / 空图：没有真正的主发层可画 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool DummyHarHair()
             {
                 return cur != null && cur.main < 0 && cur.bg < 0;
@@ -4035,12 +4092,10 @@ namespace NHT_CustomDolls
                     && f != null && !string.IsNullOrEmpty(f.race) && f.race != "*";
             }
 
-            /* HAR 种族但 bodyAddon 里没有真正的头发（全是 Dummy，cur.main=-1）+ 配了种族级 HairFit：
-               这类种族既不该交给 NHT 的固定 headOverlay（坐标不跟编辑器），也不能让「色彩显示」之类的
-               开关决定头发存不存在。头发由 NHT 自己按 HairFitDef.layer 画进部件栈（见 PartPrefix）。 */
             /* t10-P8：def 级判定（不依赖 cur 的 addon 状态，UseFit / 齿轮窗可以直接用）。
                条件 = 是 HAR 种族（有 AlienSettings）+ 没有真发 addon（全 Dummy）+ 配了种族级 HairFit。
                非 HAR 的原版发型种族 AlienSettings==null，仍然走原来的原版路径。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool DummyHarVanillaFit(ThingDef def)
             {
                 if (def == null || string.IsNullOrEmpty(def.defName)) return false;
@@ -4076,7 +4131,7 @@ namespace NHT_CustomDolls
                 return ok;
             }
 
-            /* 只有「当前小人正好是 Dummy 发 addon 状态」时才认，保证绘制路径与修复前一致 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool DummyHarVanillaFit(Pawn pawn)
             {
                 return pawn != null && pawn.def != null && DummyHarHair() && DummyHarVanillaFit(pawn.def);
@@ -4090,8 +4145,7 @@ namespace NHT_CustomDolls
                 return RaceHasHairAddon(def) || DummyHarVanillaFit(def);
             }
 
-            /* t23-C1：该种族是否有精确键的种族级 HairFitDef（排除 "*" 兜底）。
-               有 FitDef 就说明头发由本模组按画布单位绘制，坐标参数只能是画布语义。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             internal static bool HasRaceFit(string race)
             {
                 // t76：种族映射后按目标种族取 FitDef（否则 Destrier 永远被判成「没有种族级发型数据」）
@@ -4130,7 +4184,7 @@ namespace NHT_CustomDolls
             {
                 bool dummyHar = RaceHasHairAddon(pawn.def) && DummyHarHair();
                 // Dummy-HAR 种族（如 Mincho）的头发只有这一条绘制入口，不能受「原版发型补画层」开关影响，
-                // 否则关掉开关（或「色彩显示」把它写坏）就会整层消失。
+                // 否则关掉开关（或「色彩显示」把它写坏）就会整层消失
                 bool dummyHarFit = DummyHarVanillaFit(pawn);
                 if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableHairTintOverlay
                     && !dummyHar && !dummyHarFit) return;
@@ -4147,7 +4201,7 @@ namespace NHT_CustomDolls
 
 
                     // 用编辑器「HAR 头发」里导出的参数：缩放 = 头宽的倍数（1.0 = 和头一样宽），
-                    // 偏移 = 以娃娃高度为单位（负数向上）；位置以头部部位为中心
+                    // 偏移 = 以娃娃高度为单位（负数向上）；位置以头部部位为中
                     UseFit(pawn.def.defName);
                     float sc = HairScale(1.15f);
                     float ox = HairOffX(0f);
@@ -4174,7 +4228,7 @@ namespace NHT_CustomDolls
                     if (tv && HairTintOffRace(pawn.def.defName)) tv = false;
                     // 灰度判定：WantGrayHair 在「全局色彩打开」时会一律返回 false（它只在全局关色彩时
                     // 才去看种族/本人旗标）。而「色彩显示」现在只写 per-race / per-pawn 状态，
-                    // 所以对 Dummy-HAR 种族要额外并入这条判定，否则关色时头发会被画成纯白。
+                    // 所以对 Dummy-HAR 种族要额外并入这条判定，否则关色时头发会被画成纯白
                     bool gray = WantGrayHair(pawn);
                     if (!gray && dummyHarFit)
                     {
@@ -4186,12 +4240,12 @@ namespace NHT_CustomDolls
                             gray = raceOff;
                     }
                     Color old = GUI.color;
-                    // 灰度分支用灰贴图（自带去色），保持白色；否则沿用原来的「是否乘发色」逻辑。
+                    // 灰度分支用灰贴图（自带去色），保持白色；否则沿用原来的「是否乘发色」逻辑
                     GUI.color = gray ? Color.white : (tv ? pawn.story.HairColor : Color.white);
                     Texture2D ctex = gray ? GrayOrFlat(tex) : tex;
                     if (gray && ReferenceEquals(ctex, tex) && Dolls.DebugOn)
                     {
-                        // 灰贴图生成失败（读像素异常）时会退回原图，看起来仍是白色：每个 race 记一次。
+                        // 灰贴图生成失败（读像素异常）时会退回原图，看起来仍是白色：每个 race 记一次
                         string gk = pawn.def.defName ?? "?";
                         if (!grayFailLogged.Contains(gk))
                         {
@@ -4211,7 +4265,6 @@ namespace NHT_CustomDolls
             private static void LoadHairLayerDef(Pawn pawn)
             {
                 // t160：缓存命中时必须保留上一帧的 hairLayerDef，否则卡片判定变成“没有卡片”，
-                // Prefix 就不会清空 cur，addon 主发（Viska 的 Hair2_mawei）会压到正面，
                 // HairDrawPrefix 也拦不到宿主发。只在真正重新扫描前才清空。
                 if (pawn == null || pawn.def == null) { hairLayerDef = null; return; }
                 string race = pawn.def.defName ?? "";
@@ -4261,7 +4314,7 @@ namespace NHT_CustomDolls
             {
                 if (pawn == null || string.IsNullOrEmpty(path)) return;
                 Texture2D tex = null;
-                // t148：允许编辑器把方向写死（_north / _south / _east / _west）
+                // t148：允许编辑器把方向写死（_north / _south / _east / _west
                 bool hasDir = path.EndsWith("_north") || path.EndsWith("_south")
                     || path.EndsWith("_east") || path.EndsWith("_west");
                 if (hasDir)
@@ -4351,7 +4404,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
 
-            /* 静默不画路径的日志：DebugOn 时每个 race+原因只记一次（上次日志已触发消息上限） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static void LogNullHair(Pawn pawn, string reason)
             {
                 try
@@ -4366,7 +4419,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
 
-            /* NHT 的器官/骨骼视图：FilterMode != None 时不该画头发 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool xrayLogged;
 
             private static object ReadEnumLike(object host, string nm)
@@ -4388,7 +4441,6 @@ namespace NHT_CustomDolls
                 if (CustomDollsMod.Settings != null && CustomDollsMod.Settings.showHairInXray) return true;
                 if (hairFits == null) LoadHairFits();
                 // t50：按当前小人重新查表。原来只在 hairFit==null 时才 UseFit，
-                // 换种族后的首帧会读到上一个种族的 showInXray（偶发仍显示/偶发误隐藏）。
                 if (curPawn != null && curPawn.def != null) UseFit(curPawn.def.defName);
                 return hairFit != null && hairFit.showInXray;
             }
@@ -4427,7 +4479,7 @@ namespace NHT_CustomDolls
 
 
 
-            /* 取参数里的 layer（int 字段/属性） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static int LayerOfArg(object a)
             {
                 if (a == null) return -1;
@@ -4439,13 +4491,13 @@ namespace NHT_CustomDolls
                 return -1;
             }
 
-            /* 当前种族头发层级：来自补丁里导出的 HairFitDef.layer（不是写死的） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static int HairLayerNow()
             {
                 return hairFit == null ? 15 : Mathf.RoundToInt(hairFit.layer);
             }
 
-            /* ---------------- 部位颜色（灰度图） ---------------- */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
 
             private const string GraySuffix = "_NHTCD_Gray";
             private static readonly List<string> skipLogged = new List<string>();
@@ -4500,7 +4552,7 @@ namespace NHT_CustomDolls
                 return null;
             }
 
-            /* 主娃娃实例（curWidget 上的 HumanlikeDoll 字段）；手/脚等附属娃娃是另一个实例 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static HumanlikeDoll MainDollOf(object widget)
             {
                 if (widget == null) return null;
@@ -4525,8 +4577,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { return null; }
             }
 
-            /* 手/脚等附属娃娃也会走 DrawPart：它们的 rect 与主娃娃不同，
-               不能在它们的部件栈里画主娃娃的头发（会错位/重影），只交给主娃娃那次。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             /* t62：宿主 DollRenderer.DrawDoll 会先 Doll.Fit(outer) 把娃娃按 min(宽比,高比)
                缩放并居中。改版 UI（如 [LFS] UI Rethemed）给出的矩形宽高比与 BoundingBox
                不同时，娃娃实际只占矩形的一部分，而头发仍按矩形宽度换算（k = width/512）
@@ -4564,8 +4615,7 @@ namespace NHT_CustomDolls
                     curFitK = fit;
                     curFitBbW = bb.width; curFitBbH = bb.height;
                     float fw = fit * bb.width;
-                    /* t63：矩形宽高比与 BoundingBox 明显不符（>5%）⇒ 有 UI 模组改了布局。
-                       打一行诊断，方便以后遇到别的 UI mod 时直接定位。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
                     float arRect = outer.height > 0.01f ? outer.width / outer.height : 0f;
                     float arBb = bb.height > 0.01f ? bb.width / bb.height : 0f;
                     if (Dolls.DebugOn && curPawn != null && arBb > 0.01f
@@ -4615,7 +4665,7 @@ namespace NHT_CustomDolls
                 return dollRect.width / 512f;
             }
 
-            /* 拟合后娃娃的实际高度 / 宽度（没有 UI 介入时等于矩形的高 / 宽） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static float FitH(Rect dollRect)
             {
                 if (curFitK > 0f && curFitBbH > 0f && SameRectW(dollRect)) return curFitK * curFitBbH;
@@ -4652,7 +4702,7 @@ namespace NHT_CustomDolls
                 return d == null ? null : d.defName;
             }
 
-            /* 这一族里有没有生成好的灰色部位（没有就别跳过正常件，否则整件消失） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static bool HasGrayTwin(object widget, string baseName)
             {
                 if (widget == null || string.IsNullOrEmpty(baseName)) return false;
@@ -4683,7 +4733,7 @@ namespace NHT_CustomDolls
                                     object gdn = AccessTools.Field(gp.GetType(), "defName") == null ? null
                                         : AccessTools.Field(gp.GetType(), "defName").GetValue(gp);
                                     // 灰件定义在、但对应 PNG 没写进 Textures/ 时，不能算“有灰件”，
-                                    // 否则正常件被跳过、灰件又没有贴图，部位会直接消失。
+                                    // 否则正常件被跳过、灰件又没有贴图，部位会直接消失
                                     FieldInfo gtf = AccessTools.Field(gp.GetType(), "tex");
                                     Texture2D gtex = gtf == null ? null : gtf.GetValue(gp) as Texture2D;
                                     if (gdn is string && (string)gdn == baseName + GraySuffix)
@@ -4697,7 +4747,7 @@ namespace NHT_CustomDolls
                     }
                 }
                 catch (Exception) { }
-                // 贴图还没加载好时先不缓存“没有灰件”，否则之后不会再检查
+                // 贴图还没加载好时先不缓存“没有灰件”，否则之后不会再检
                 if (found || !sawDef) grayTwinCache[baseName] = found;
                 return found;
             }
@@ -4710,7 +4760,6 @@ namespace NHT_CustomDolls
                     if (CustomDollsMod.Settings != null)
                     {
                         // 总开关关闭 / 该种族强制关闭色彩：所有有灰件的部位一律走灰度，
-                        // 不再只限 DesatPartsDef 里登记过的部位。
                         bool raceOff = HairTuning.ColorOff(race);
                         if (!CustomDollsMod.Settings.desatColorsOn || raceOff)
                             return true;
@@ -4733,7 +4782,7 @@ namespace NHT_CustomDolls
             /* true = 这一格不要画；正常件/灰件按设置二选一 */
             private static bool SkipPart(object[] args)
             {
-                // t14-D3：先重置，保证任何早退（part 为空/名字为空）都不会让上一格的 wantGray 残留到本帧后续绘制
+                // t14-D3：先重置，保证任何早退（part 为空/名字为空）都不会让上一格的 wantGray 残留到本帧后续绘
                 addonFollowWantGray = false;
                 object part = PartDefOfArgs(args);
                 if (part == null) return false;
@@ -4745,8 +4794,6 @@ namespace NHT_CustomDolls
                 string race = curPawn != null && curPawn.def != null ? curPawn.def.defName : null;
                 string doll = DollNameOf(curWidget);
                 // t12-A1：附加层（光环/呆毛/尾巴）也要跟随「色彩显示」。灰件（168×175 静态图）仍然永远跳过 ——
-                // 用它替换 512×512 活体贴图会缩到 33%；这里只记下「这一格应为灰」，绘制处再把活体贴图
-                // 运行时灰度化（ApplyHalo / TryGrayAddonFollowStatic）。
                 if (AddonFollowPartCached(race, doll, baseName))
                 {
                     addonFollowWantGray = WantGrayNow(curPawn, race, doll, baseName, id);
@@ -4756,8 +4803,6 @@ namespace NHT_CustomDolls
                     return isGray;
                 }
                 bool wantGray = WantGrayNow(curPawn, race, doll, baseName, id);
-                // 没生成灰件 → 正常件照画，不能把它跳过（否则部位直接消失）。
-                // 反过来，只要有灰件就允许切换：不再要求 DesatPartsDef 里登记过，
                 // 这样「种族强制关色彩」和旧补丁（没有 DesatPartsDef）也能正常变灰。
                 if (wantGray && !isGray && !HasGrayTwin(curWidget, baseName)) return false;
                 if (CustomDollsMod.Settings != null && CustomDollsMod.Settings.debug && !skipLogged.Contains(name))
@@ -4767,7 +4812,7 @@ namespace NHT_CustomDolls
                     bool master = CustomDollsMod.Settings == null || CustomDollsMod.Settings.desatColorsOn;
                     bool hasTwin = HasGrayTwin(curWidget, baseName);
                     bool partOn = Desat.PartOn(race, doll, baseName, id);
-                    // t43：走统一入口（文件通道 + Player.log）
+                    // t43：走统一入口（文件通道 + Player.log
                     Dolls.LogDebug("desat:" + name, "[NHT desat skip] " + name + " race=" + race + " id=" + id + " gray=" + isGray
                         + " want=" + wantGray + " ctl=" + ctl + " masterOn=" + master + " hasTwin=" + hasTwin
                         + " partOn=" + partOn + " skip=" + (isGray != wantGray));
@@ -4775,7 +4820,7 @@ namespace NHT_CustomDolls
                 return isGray != wantGray;   // 需要灰却画正常件 / 不需要灰却画灰件 → 跳过
             }
 
-            /* NHT 每画一个部位都会经过这里：按层级把头发插进去 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly Dictionary<object, Tuple<string, Texture2D, Vector2, float, float>> colorVariantSaved = new Dictionary<object, Tuple<string, Texture2D, Vector2, float, float>>();
 
             private static bool HasGene(Pawn pawn, string defName)
@@ -4821,7 +4866,7 @@ namespace NHT_CustomDolls
                 return true;
             }
 
-            /* ---------- 尾巴左右：HAR 每个 pawn 的 addonVariants ---------- */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly Dictionary<string, int> tailAddonIndexCache = new Dictionary<string, int>();
 
             private static object RGet(object obj, string name)
@@ -4949,7 +4994,6 @@ namespace NHT_CustomDolls
                     string hitDef = null;
                     ColorVariantPart hit = FindColorVariant(baseName, race, body, isGray, out usePath, out hitDef);
                     bool grayFallback = false;
-                    // t10-P10：灰变体路径缺失时回退彩色（否则 ApplyColorVariant 提前 return，
                     // 部位会保留 def 里的画布默认灰图 —— t8 症状 4 的「只剩基础灰尾」）
                     if (isGray && hit == null)
                     {
@@ -5039,7 +5083,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
 
-            /* t127：手/脚娃娃的按种族部位覆盖 —— 套用后由 Postfix 立刻还原（Def 是共享对象） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static readonly Dictionary<object, Tuple<string, Texture2D, Vector2, float, float>> handOvSaved = new Dictionary<object, Tuple<string, Texture2D, Vector2, float, float>>();
 
             private static readonly List<string> handLogged = new List<string>();
@@ -5345,8 +5389,6 @@ namespace NHT_CustomDolls
             {
                 // t43：一次性日志 —— Player.log 仍只打第一条（保持原行为），同时写一份到文件通道
                 // t47-F2：文件通道必须用 LogDebugFile；若走 LogDebug 会再经 LogOnce→Log.Message，
-                // 让首条在 Player.log 出现两次、且后续不同 msg 各多打一条。
-                // t123：Player.log 侧同样只在 debug 下输出（文件通道仍按 debug 判断）
                 if (!haloApplyLogged && Dolls.DebugOn)
                 {
                     haloApplyLogged = true;
@@ -5602,7 +5644,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { return null; }
             }
 
-            /* 光环：读小人 AlienComp.addonGraphics 里当前实际的光环贴图和颜色 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static void ApplyHalo(object[] args)
             {
                 haloActive = false;
@@ -5619,7 +5661,6 @@ namespace NHT_CustomDolls
                 string wantAddon = fp.addon;
                 float wantRot = fp.rot;
                 // t72：HAR 的占位 addon（Blank）没有任何图案，套上去会把部位画成空白。
-                // 遇到 Blank 直接放行，保留 def 自带的贴图（Epona 尾巴曾因此整条消失）。
                 if (string.Equals(wantAddon, "Blank", StringComparison.OrdinalIgnoreCase)
                     || (!string.IsNullOrEmpty(wantPath) && wantPath.EndsWith("/Blank", StringComparison.OrdinalIgnoreCase)))
                 {
@@ -5707,8 +5748,6 @@ namespace NHT_CustomDolls
                     Texture2D tinted = TintedTexture(src, col, maskTex);
                     if (tinted == null) tinted = src;
                     // t12-A2：光环跟随「色彩显示」—— 在 addon 染色之后、旋转之前把活体贴图灰度化。
-                    // 只改像素、尺寸不变（512×512 仍是 512×512）⇒ rect/层级/旋转几何完全不变；
-                    // 灰件（168×175 静态图）不参与，避免缩到 33%。
                     bool graySwap = addonFollowWantGray;
                     if (graySwap)
                     {
@@ -5726,7 +5765,6 @@ namespace NHT_CustomDolls
                     int abx, aby, abw, abh;
                     if (!AlphaBBox(rot, out abx, out aby, out abw, out abh))
                     {
-                        // t113：换上去的方向是空图（Nyaron 尾巴 _south 只有 355 字节）——保持 def 自带贴图，
                         // 否则部位被画成空白，而且盒子按空图尺寸算，命中框也不对。
                         LogOnceHalo("skip blank swap part=" + pn + " path=" + path + " " + rot.width + "x" + rot.height);
                         return;
@@ -5750,6 +5788,8 @@ namespace NHT_CustomDolls
                     tf.SetValue(def, swapTex);
                     if (wScale != 1f || hScale != 1f)
                     {
+                        // t192：按用户要求回滚到 t187 的耳朵行为——只找 public 字段，
+                        // wF/hF 为 null 时跳过尺寸补偿，避免叠加还原状态导致耳朵被拉长。
                         FieldInfo wF = typeof(DollBodyPartDef).GetField("width", BindingFlags.Instance | BindingFlags.Public);
                         FieldInfo hF = typeof(DollBodyPartDef).GetField("height", BindingFlags.Instance | BindingFlags.Public);
                         if (wF != null && hF != null)
@@ -5817,8 +5857,7 @@ namespace NHT_CustomDolls
                 catch (Exception e) { Log.Message("[NHTCD halo] diag failed: " + e.Message); }
             }
 
-            /* 耳朵/尾巴等 colorChannel=hair 的部位：用小人当前发色做 tint。
-               NHT 的 DrawPart 走 GUI.DrawTexture，GUI.color 会直接乘到贴图上。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static void ApplyHairTint(object[] args)
             {
                 hairTintActive = false;
@@ -5877,9 +5916,6 @@ namespace NHT_CustomDolls
             /// <summary>
             /// t12-A3：不走 ApplyHalo 的 AddonFollow 部位（呆毛/尾巴等直接用 def.tex 绘制的部件）。
             /// 本帧若「应为灰」，就把 def.tex 临时换成运行时灰度化的活体贴图 —— 像素尺寸与 def 几何都不变，
-            /// 所以 rect/旋转/层级/alpha 全部保持原样；灰件（NHTCD_Gray，168×175）永远不参与。
-            /// PartPostfix 负责还原，避免污染 Def 数据库的共享 tex。
-            /// </summary>
             private static void TryGrayAddonFollowStatic(object[] args)
             {
                 addonGrayActive = false;
@@ -5918,9 +5954,7 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
 
-            /* t148：RJW 的 NHTRJW_* 部位是它自己注入的 Def，不经过编辑器的整体缩放。
-               画之前围绕身体中心把 position/width/height 乘上 DollScaleDef.scale，
-               画完立刻还原（Def 是共享对象）。只处理以 NHTRJW_ 开头的部位，不碰我们的部位。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static void ApplyRjwScale(object[] args)
             {
                 try
@@ -5984,7 +6018,7 @@ namespace NHT_CustomDolls
                     ApplyHalo(__args);
                     // t12-A3：光环以外的 AddonFollow 部位（呆毛/尾巴）按同一份 wantGray 换灰化贴图
                     TryGrayAddonFollowStatic(__args);
-                    // t52b：抓「宿主真正用来画这个部位」的 position/width 快照，给护甲图标补丁用
+                    // t52b：抓「宿主真正用来画这个部位」的 position/width 快照，给护甲图标补丁
                     RecordDrawnPart(__args);
 
                     int layer = -1;
@@ -6000,20 +6034,14 @@ namespace NHT_CustomDolls
                     if (mainDrawn || !cross) return !deferThis;
 
                     // Dummy-HAR（bodyAddon 全 Dummy）种族：按 HairFitDef 把「原版发型贴图」画在这个发层位置
-                    // （Mincho: layer16 = 头/眼之上、brain/heart 之下），否则会被后画的耳朵等部位盖住。
-                    // 附属娃娃（手/脚）的 rect 不同，不在它们的部件栈里画。
                     bool midHair = DummyHarVanillaFit(curPawn) && !IsOtherDollArgs(__args);
                     if (midHair)
                     {
-                        // t36：层内插入链自己也要过 Xray 门。Prefix 在 Xray 下通常会把 curPawn 置空，
-                        // 让整个 PartPrefix 提前返回；但只要 Prefix 这一帧没跑到（宿主从别的入口画同一部件栈），
-                        // curPawn 就会是上一帧留下的值，头发便漏画到器官/骨骼页上。
-                        // 这里用与 Postfix 完全相同的判定兜底；隐藏时置 vanillaMidDrawn=true，
                         // 让 Postfix 知道「这条已处理、别再补画」，同时不动 curPawn（避免影响后续帧）。
                         if (IsXray(curWidget) && !HairVisibleInXray())
                         {
                             vanillaMidDrawn = true;
-                            // t48-F1：debug 关闭时连 key 都不拼（每帧路径）
+                            // t48-F1：debug 关闭时连 key 都不拼（每帧路径
                             if (Dolls.DebugOn)
                                 Dolls.LogDebug("xray-hide:" + curPawn.def.defName,
                                     "[NHT hair] hidden in xray race=" + curPawn.def.defName);
@@ -6022,7 +6050,7 @@ namespace NHT_CustomDolls
                         {
                             DrawVanillaHairColored(curPawn, curRect);
                             vanillaMidDrawn = true;
-                            // 验收用：确认头发真的画在部件栈的 layer16 位置（而不是外面的最上层兜底）
+                            // 验收用：确认头发真的画在部件栈的 layer16 位置（而不是外面的最上层兜底
                             if (Dolls.DebugOn && !hairGateLogged.Contains("layer:" + curPawn.def.defName))
                             {
                                 hairGateLogged.Add("layer:" + curPawn.def.defName);
@@ -6084,7 +6112,7 @@ namespace NHT_CustomDolls
                     haloPart = null; haloField = null; haloOldTex = null;
                     haloActive = false;
                 }
-                // t12-A3：还原被临时灰度化的 AddonFollow 部位 def.tex（Def 是全局共享的，必须每帧还原）
+                // t12-A3：还原被临时灰度化的 AddonFollow 部位 def.tex（Def 是全局共享的，必须每帧还原
                 if (addonGrayActive)
                 {
                     if (addonGrayPart != null && addonGrayField != null) { try { addonGrayField.SetValue(addonGrayPart, addonGrayOld); } catch (Exception) { } }
@@ -6113,9 +6141,8 @@ namespace NHT_CustomDolls
                     ComputeFit(__instance, dollRect);   // t62b：矩形不变，按 Doll.Fit 的实际缩放换算头发
                     drawnThisFrame = false; mainDrawn = false; extrasDrawn = false; lastLayer = int.MinValue; 
                     hairRecolored = false;
-                    Dolls.ArmorMirrorBodyPart = -1;   // t52：每帧重置镜像部位记录
+                    Dolls.ArmorMirrorBodyPart = -1;   // t52：每帧重置镜像部位记
                     Dolls.ArmorDrawn.Clear();          // t52b：每帧重置「绘制时快照」
-                    hairPending = false;
                     vanillaMidDrawn = false;
                     headDeltaValid = false;
                     bool xrayHide = false;
@@ -6146,10 +6173,9 @@ namespace NHT_CustomDolls
                     if (hairLayerDef != null && hairLayerDef.back != null)
                         for (int bi = 0; bi < hairLayerDef.back.Count; bi++) DrawHairPath(pawn, curRect, hairLayerDef.back[bi]);
                     Draw(__instance, pawn, curRect, cur.bg, cur.bgPath);      // 后层：先画，压在所有部位后面
-                    // t141：原版 HairDef 的后脑层（*_back_south），和其它后层一样画在部件栈之前
                     if (cur.main < 0) DrawVanillaHairBack(pawn, curRect);
                     for (int s = 0; s < cur.side.Count; s++)
-                        Draw(__instance, pawn, curRect, cur.side[s], cur.sidePath[s]);   // 侧层（Yuran SideHair）
+                        Draw(__instance, pawn, curRect, cur.side[s], cur.sidePath[s]);   // 侧层（Yuran SideHair
                     for (int b = 0; b < cur.backExtra.Count; b++)
                         Draw(__instance, pawn, curRect, cur.backExtra[b], cur.backExtraPath[b]);
                     if (hairFit != null && !hairFit.front)
@@ -6188,17 +6214,13 @@ namespace NHT_CustomDolls
                     }
 
                     // t50：骨骼/器官视图下，顶层兜底也必须隐藏。
-                    // 骨骼页只画 DollBone（layer 9/10/11），永远跨不过头发层，PartPrefix 的 midHair 分支
-                    // 不会触发；不在这里挡的话 DrawVanillaHairColored 会按娃娃中心把头发画在骨架正中。
+                    // 不会触发；不在这里挡的话 DrawVanillaHairColored 会按娃娃中心把头发画在骨架正中
                     if (curPawn != null && IsXray(curWidget) && !HairVisibleInXray()) curPawn = null;
 
                     // 原版 HairDef 种族：按发色补画一层（开关打开时才画）。
-                    // Mincho 这种 HAR 但 addon 全是 Dummy 的种族，NHT overlay 已被跳过，
-                    // 这里必须画，否则头发会整个消失。
                     bool dummyHarNow = curPawn != null && RaceHasHairAddon(curPawn.def) && DummyHarHair();
-                    // Dummy-HAR（全 Dummy addon）种族：头发存在与否不能挂在「色彩显示 / 原版发型补画层」开关上，
                     // 否则关掉色彩就会整层消失。正常情况下它已在 PartPrefix 的发层位置画过（vanillaMidDrawn），
-                    // 只有没插进去时（例如部件栈里没有 layer>=16 的插入点）才在这里兜底画。
+                    // 只有没插进去时（例如部件栈里没有 layer>=16 的插入点）才在这里兜底画
                     bool dummyHarFitNow = curPawn != null && DummyHarVanillaFit(curPawn);
                     if (curPawn != null && cur.main < 0 && !hairRecolored && !selfHair && !vanillaMidDrawn
                         && (dummyHarNow || dummyHarFitNow
@@ -6228,11 +6250,12 @@ namespace NHT_CustomDolls
 
                     
                     // 呆毛/额发层（独立附加件，画在普通头发之上）
-                    if (curPawn != null && cur.main >= 0)
+                    // t186：HAR 的 addonGraphics 有时会同时给出基础呆毛与角色专属呆毛，
+                    // 同一娃娃只画第一条（首选/基础），避免叠成两层。
+                    if (curPawn != null && cur.main >= 0 && cur.over.Count > 0)
                     {
                         UseFit(curPawn.def.defName);
-                        for (int oi = 0; oi < cur.over.Count; oi++)
-                            Draw(null, curPawn, curRect, cur.over[oi], cur.overPath[oi]);
+                        Draw(null, curPawn, curRect, cur.over[0], cur.overPath[0]);
                     }
 
                     if (curPawn != null && curWidget != null) RedrawAboveHair(curWidget, curPawn, curRect); 
@@ -6250,7 +6273,7 @@ namespace NHT_CustomDolls
 
     
 
-/* 每个种族一份：HAR 附加件在 NHT 娃娃上的缩放与偏移（1.0 = 铺满整身） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
 
 public class DesatPartRef
 {
@@ -6277,7 +6300,7 @@ class DesatPartsDef : Def
     public List<DesatPartRef> parts = new List<DesatPartRef>();
 }
 
-/* t84：窗口视觉辅助 —— 圆角块/分隔线/分区标题/开关行，全部运行时生成，不依赖贴图资源 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
 internal static class NhtUi
 {
     public static readonly Color Accent = new Color(1f, 0.62f, 0.14f);
@@ -6350,7 +6373,7 @@ internal static class NhtUi
         if (Mouse.IsOver(r)) Widgets.DrawBoxSolid(r, RowHover);
         Rect cb = new Rect(r.x + 2f, r.y + (r.height - 22f) * 0.5f, 22f, 22f);
         // t107：Checkbox 自己会处理点击；再叠加整行 ButtonInvisible 会「点两下 = 没变」，
-        // 所以这里只画不点，输入统一交给整行。
+        // 所以这里只画不点，输入统一交给整行
         Widgets.CheckboxDraw(cb.x, cb.y, on, false, 22f);
         Text.Anchor = TextAnchor.MiddleLeft;
         Widgets.Label(new Rect(cb.xMax + 6f, r.y, r.width - cb.width - 8f, r.height), label);
@@ -6378,6 +6401,8 @@ public class HairAdjustWindow : Window
     private bool RaceWide { get { return HairTuning.SyncPawn(pawnId); } }
     private float scale, ox, oy;
     private bool colorOnState;
+    private string partTarget;   // t164：非空 = 滑块控制该部位；null = 发型
+    private float partBaseScale = 1f;   // t190：部位在补丁里的默认缩放（width），滑条按绝对值显示
     private HairWarnWindow warn;
     private float lastScale = -999f, lastOx = -999f, lastOy = -999f;
 
@@ -6386,7 +6411,7 @@ public class HairAdjustWindow : Window
         get { return new Vector2(288f, 234f); }
     }
 
-    /* t63：滑块旁的 − / + 微调按钮，点一次走一个最小刻度 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
     private float NudgeBtn(Rect r, string label, float v, float step, float min, float max)
     {
         if (Widgets.ButtonText(r, label)) return Mathf.Clamp(v + step, min, max);
@@ -6406,8 +6431,6 @@ public class HairAdjustWindow : Window
             bool inWarn = warn != null && warn.windowRect.Contains(mp);
             if (!inWin && !inWarn)
             {
-                    // 齿轮本身由 DrawHairGear 负责开/关；这里不能先 Close，否则同一帧 Draw 又会重新打开。
-                    // t83：窗口回调里的 mousePosition 是窗口局部坐标，齿轮记录的是屏幕 UI 坐标，
                     // 必须用全局鼠标坐标比较，否则「点在齿轮上」永远判定不到 → 关掉又被同帧重开。
                     if (Bootstrap.GearUnderMouseUI()) return;   // t107：让 DrawHairGear 负责 toggle
                     Close();
@@ -6437,10 +6460,10 @@ public class HairAdjustWindow : Window
     public override void PostOpen()
     {
         base.PostOpen();
-        // t79：窗口跟在齿轮右侧，左下角与齿轮底边对齐，且不遮挡齿轮
+        // t79：窗口跟在齿轮右侧，左下角与齿轮底边对齐，且不遮挡齿
         Rect gLocal = Bootstrap.HairGearRect;
         Rect g = Bootstrap.HairGearScreenUI;
-        if (g.width <= 1f || g.height <= 1f) g = Bootstrap.GearInScreen(gLocal);   // 兜底：老路径
+        if (g.width <= 1f || g.height <= 1f) g = Bootstrap.GearInScreen(gLocal);   // 兜底：老路
         if (g.width <= 1f || g.height <= 1f) return;
         float w = windowRect.width, h = windowRect.height;
         float x = g.xMax + 6f;
@@ -6453,7 +6476,20 @@ public class HairAdjustWindow : Window
         if (Dolls.DebugOn) Log.Message("[NHT gear] window placed gearLocal=" + gLocal + " gearScreen=" + g + " -> " + windowRect + " screen=" + UI.screenWidth + "x" + UI.screenHeight);
     }
 
-    private string Key { get { return RaceWide || pawnId < 0 ? race : ("p" + pawnId); } }
+    private string Key
+    {
+        get
+        {
+            string k = RaceWide || pawnId < 0 ? race : ("p" + pawnId);
+            return string.IsNullOrEmpty(partTarget) ? k : (k + "#part:" + partTarget);
+        }
+    }
+
+    // t185：只有「自动变换」部位（在 AddonFollowDef 里登记过的）才显示「矫正」按钮。
+    public bool CanRecorrect
+    {
+        get { return !string.IsNullOrEmpty(partTarget) && AutoCorrect.HasFollow(partTarget); }
+    }
 
     public HairAdjustWindow(string race, bool isHar, int pawnId)
     {
@@ -6469,6 +6505,19 @@ public class HairAdjustWindow : Window
         closeOnCancel = true;
         doCloseX = false;
         draggable = true;
+        // t189：修掉旧 bug 写进部位条目的发型 scale；开启自动矫正时首次打开自动矫正一次
+        try
+        {
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st != null && !st.partScaleFixV1)
+            {
+                st.partScaleFixV1 = true;
+                HairTuning.FixPartScalesV1();
+                st.Write();
+            }
+            AutoCorrectFirstOpen();
+        }
+        catch (Exception) { }
         LoadValues();
     }
 
@@ -6499,7 +6548,7 @@ public class HairAdjustWindow : Window
     }
 
     // 代码里对 NivarianHair_LongStraightA 的默认纵向偏移；窗口显示/重置都用它，
-    // 保证「没拖过滑条」时显示 -0.23，拖过之后以保存的覆盖值为准（滑块不被锁死）。
+    // 保证「没拖过滑条」时显示 -0.23，拖过之后以保存的覆盖值为准（滑块不被锁死）
     private float HairDefDefaultOy(float fallback)
     {
         try
@@ -6515,49 +6564,64 @@ public class HairAdjustWindow : Window
     private void LoadValues()
     {
         float s0, x0, y0;
-        bool got = HairTuning.TryGet(Key, out s0, out x0, out y0);
-        // t23-C4：画布种族的旧 px 残留（|ox|>2 或 scale 越界）不读进滑块，直接清掉回落 Def 值，
-        // 否则面板会显示 -23.8 而滑块量程只有 ±2（写入后立刻又被判非法）。
-        if (got && canvasUnits && !HairTuning.ValidHarValues(s0, x0, y0))
+        bool isPart = !string.IsNullOrEmpty(partTarget);
+        if (isPart)
         {
-            HairTuning.Clear(Key);
-            got = false;
-            if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid override " + Key);
+            // t164：部位参数沿用同一套 hairOverrides/hairPawnOverrides，key 为 #part:<defName>；默认 1/0/0；不套 ValidHarValues（部位偏移允许到 ±200 画布单位）
+            bool gotP = HairTuning.TryGet(Key, out s0, out x0, out y0);
+            if (!gotP && !RaceWide && pawnId >= 0)
+                gotP = HairTuning.TryGet(race + "#part:" + partTarget, out s0, out x0, out y0);
+            scale = gotP ? s0 : 1f;
+            ox = gotP ? x0 : 0f;
+            oy = gotP ? y0 : 0f;
+            lastScale = scale; lastOx = ox; lastOy = oy;
+            partBaseScale = PartTuning.BaseWidth(DefDatabase<DollBodyPartDef>.GetNamedSilentFail(partTarget));
         }
-        if (!got && !RaceWide && pawnId >= 0)
-        {
-            got = HairTuning.TryGet(race, out s0, out x0, out y0);
-            if (got && canvasUnits && !HairTuning.ValidHarValues(s0, x0, y0))
-            {
-                HairTuning.Clear(race);
-                got = false;
-                if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid race override " + race);
-            }
-        }
-        if (got) { scale = s0; ox = x0; oy = y0; }
         else
         {
-            HairFitDef f = FindFit();
-            if (canvasUnits)
+            bool got = HairTuning.TryGet(Key, out s0, out x0, out y0);
+        // t23-C4：画布种族的旧 px 残留（|ox|>2 或 scale 越界）不读进滑块，直接清掉回落 Def 值，
+        // 否则面板会显示 -23.8 而滑块量程只有 ±2（写入后立刻又被判非法）。
+            if (got && canvasUnits && !HairTuning.ValidHarValues(s0, x0, y0))
             {
-                scale = f == null ? 0.78f : f.scale;
-                ox = f == null ? 0f : f.offsetX;
-                oy = HairDefDefaultOy(f == null ? -0.21f : f.offsetY);
+                HairTuning.Clear(Key);
+                got = false;
+                if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid override " + Key);
             }
+            if (!got && !RaceWide && pawnId >= 0)
+            {
+                got = HairTuning.TryGet(race, out s0, out x0, out y0);
+                if (got && canvasUnits && !HairTuning.ValidHarValues(s0, x0, y0))
+                {
+                    HairTuning.Clear(race);
+                    got = false;
+                    if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid race override " + race);
+                }
+            }
+            if (got) { scale = s0; ox = x0; oy = y0; }
             else
             {
-                scale = f == null ? 1f : f.vanillaScale;
-                ox = f == null ? 0f : f.vanillaOffsetX;
-                oy = f == null ? 0f : f.vanillaOffsetY;
+                HairFitDef f = FindFit();
+                if (canvasUnits)
+                {
+                    scale = f == null ? 0.78f : f.scale;
+                    ox = f == null ? 0f : f.offsetX;
+                    oy = HairDefDefaultOy(f == null ? -0.21f : f.offsetY);
+                }
+                else
+                {
+                    scale = f == null ? 1f : f.vanillaScale;
+                    ox = f == null ? 0f : f.vanillaOffsetX;
+                    oy = f == null ? 0f : f.vanillaOffsetY;
+                }
             }
+            lastScale = scale; lastOx = ox; lastOy = oy;
         }
-        lastScale = scale; lastOx = ox; lastOy = oy;
         // 设置小窗口每次换小人时同步「色彩显示」勾选状态，而不是只靠 OnGUI 里临时算
         try
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
             bool raceOff = HairTuning.ColorOff(race);
-            // t10-P9：勾选态与 DoWindowContents 同源 —— 同时反映全局总开关和本种族 ColorOff，
             // 否则全局关色时这里会显示「开」而实际画面全灰。
             bool globalColor = (st == null || st.desatColorsOn) && !raceOff;
             colorOnState = RaceWide
@@ -6585,39 +6649,371 @@ public class HairAdjustWindow : Window
 
     private void Flush()
     {
-        if (Mathf.Abs(scale - lastScale) < 1e-4f && Mathf.Abs(ox - lastOx) < 1e-4f && Mathf.Abs(oy - lastOy) < 1e-4f) return;
+        bool scaleChanged = Mathf.Abs(scale - lastScale) >= 1e-4f;
+        bool offChanged = Mathf.Abs(ox - lastOx) >= 1e-4f || Mathf.Abs(oy - lastOy) >= 1e-4f;
+        if (!scaleChanged && !offChanged) return;
         lastScale = scale; lastOx = ox; lastOy = oy;
-        HairTuning.Set(Key, scale, ox, oy);
-        Bootstrap.ResetFitCache();   // 让非 HAR 立即用新值重画
-        if (pawnId >= 0) HairTuning.MarkManual(pawnId);
+        // t189：部位只拖 X/Y 时不要覆盖缩放；只有缩放滑条动了才写 scale
+        if (!string.IsNullOrEmpty(partTarget) && !scaleChanged)
+            HairTuning.SetOffset(Key, ox, oy);
+        else
+            HairTuning.Set(Key, scale, ox, oy);
+        if (!string.IsNullOrEmpty(partTarget))
+        {
+            Dolls.LogDebug("part:flush:" + Key + ":" + scale.ToString("F2") + ":" + ox.ToString("F1") + ":" + oy.ToString("F1"),
+                "[NHTCD part] flush key=" + Key + " s=" + scale.ToString("F2") + " x=" + ox.ToString("F1") + " y=" + oy.ToString("F1"));
+            float rs, rx, ry;
+            bool rb = HairTuning.TryGet(Key, out rs, out rx, out ry);
+            int cnt = CustomDollsMod.Settings != null && CustomDollsMod.Settings.hairPawnOverrides != null
+                ? CustomDollsMod.Settings.hairPawnOverrides.Count : -1;
+            Dolls.LogDebug("part:rb:" + Key + ":" + rb + ":" + cnt,
+                "[NHTCD part] readback key=" + Key + " ok=" + rb + " count=" + cnt + " s=" + rs.ToString("F2"));
+        }
+        if (string.IsNullOrEmpty(partTarget))
+        {
+            Bootstrap.ResetFitCache();   // 让非 HAR 立即用新值重
+            if (pawnId >= 0) HairTuning.MarkManual(pawnId);
+            ClearAutoFix();
+        }
+    }
+
+    // t178：警告窗「全部重置」——只清部位条目（hairOverrides / hairPawnOverrides 里的 <key>#part:），
+    // 发型条目保留（发型有单独的「重置」）。清完刷新当前窗口与所有娃娃
+    public void ResetAllParts()
+    {
+        string baseKey = RaceWide || pawnId < 0 ? race : ("p" + pawnId);
+        // t195：全部重置 = 发型 + 部位，重置值 = 画布默认值。
+        // 全族同步：清掉种族覆盖，避免回落旧值；本人模式：只给当前小人写默认值，不动种族。
+        HairFitDef rf = FindFit();
+        if (RaceWide || pawnId < 0)
+        {
+            HairTuning.Clear(race);
+            HairTuning.ClearPartPrefix(race);
+            if (pawnId >= 0)
+            {
+                HairTuning.Clear("p" + pawnId);
+                HairTuning.ClearPartPrefix("p" + pawnId);
+            }
+        }
+        else
+        {
+            float ds = canvasUnits ? (rf == null ? 0.78f : rf.scale) : (rf == null ? 1f : rf.vanillaScale);
+            float dx = canvasUnits ? (rf == null ? 0f : rf.offsetX) : (rf == null ? 0f : rf.vanillaOffsetX);
+            float dy = canvasUnits ? HairDefDefaultOy(rf == null ? -0.21f : rf.offsetY) : (rf == null ? 0f : rf.vanillaOffsetY);
+            HairTuning.Set("p" + pawnId, ds, dx, dy);
+            HairTuning.ResetPartsForPawn(race, pawnId);
+        }
+        if (pawnId >= 0) HairTuning.ClearManual(pawnId);
         ClearAutoFix();
+        try
+        {
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st != null && st.autoCorrectedParts != null)
+            {
+                int m = st.autoCorrectedParts.RemoveAll(s => s != null &&
+                    (s.StartsWith(baseKey + "#part:", StringComparison.Ordinal) ||
+                     s.StartsWith(race + "#part:", StringComparison.Ordinal)));
+                if (m > 0) st.Write();
+            }
+        }
+        catch (Exception) { }
+        LoadValues();
+        Dolls.Invalidate();
+        if (Dolls.DebugOn) Log.Message("[NHTCD part] reset all key=" + baseKey);
+    }
+
+    // t184：警告窗「矫正」按钮 = 一次性把当前部位的滑条设成「目标位置 − 基准位置」，
+    // 之后绘制只做 base + 滑条，不再叠加任何 live 矫正。重复点同体型幂等（set，不是 add）。
+    public void RecorrectNow()
+    {
+        if (string.IsNullOrEmpty(partTarget)) return;
+        try
+        {
+            Pawn p = PawnById(pawnId);
+            if (p == null) return;
+            HumanlikeDoll d = Dolls.Pick(p);
+            if (d == null) return;
+            DollBodyPartDef def = DefDatabase<DollBodyPartDef>.GetNamedSilentFail(partTarget);
+            if (def == null) return;
+            Vector2 target;
+            if (!AutoCorrect.TryTarget(p, def, d, out target)) return;
+            PartTuning.Ensure();
+            Vector2 basePos = PartTuning.GetPos(def);
+            // t190：矫正 = 位置写入 X/Y，同时把缩放重置为部位默认 1.00（不是发型默认）。
+            HairTuning.Set(Key, 1f, target.x - basePos.x, target.y - basePos.y);
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st != null && st.autoCorrectedParts != null && !st.autoCorrectedParts.Contains(Key))
+            {
+                st.autoCorrectedParts.Add(Key);
+                st.Write();
+            }
+            LoadValues();
+            Dolls.Invalidate();
+        }
+        catch (Exception) { }
+    }
+
+    // t189：开启「自动变化部位位置矫正」后，首次打开面板自动矫正一次；已矫正过的部位标记后不再自动触发。
+    // t190：自动矫正同样把缩放重置为部位默认 1.00；全部重置会清标记，下次打开重新矫正。
+    private void AutoCorrectFirstOpen()
+    {
+        if (!AutoCorrect.Enabled) return;
+        CustomDollsSettings st = CustomDollsMod.Settings;
+        if (st == null || st.autoCorrectedParts == null) return;
+        Pawn p = PawnById(pawnId);
+        if (p == null) return;
+        HumanlikeDoll d = Dolls.Pick(p);
+        if (d == null) return;
+        string baseKey = RaceWide || pawnId < 0 ? race : ("p" + pawnId);
+        int n = 0;
+        List<DollBodyPartDef> parts = PartList();
+        for (int i = 0; i < parts.Count; i++)
+        {
+            DollBodyPartDef def = parts[i];
+            if (def == null || !AutoCorrect.HasFollow(def.defName)) continue;
+            string key = baseKey + "#part:" + def.defName;
+            if (st.autoCorrectedParts.Contains(key)) continue;
+            Vector2 target;
+            if (!AutoCorrect.TryTarget(p, def, d, out target)) continue;
+            PartTuning.Ensure();
+            Vector2 bp = PartTuning.GetPos(def);
+            HairTuning.Set(key, 1f, target.x - bp.x, target.y - bp.y);
+            st.autoCorrectedParts.Add(key);
+            n++;
+        }
+        if (n > 0) st.Write();
+    }
+
+    // t164：部位下拉。宿主 Doll 没有公开 parts，这里用 DefDatabase 按 defName 前缀 <doll>_ 归到当前娃娃；再按贴图名过滤掉头/身/器官/骨骼/四肢等基础部位，保留翅膀/尾巴/耳朵/光环/角/触角
+    private string DollName()
+    {
+        try
+        {
+            Pawn p = PawnById(pawnId);
+            HumanlikeDoll d = p != null ? Dolls.Pick(p) : null;
+            if (d == null)
+            {
+                List<HumanlikeDoll> list = Dolls.ForRace(race);
+                if (list != null && list.Count > 0) d = list[0];
+            }
+            return d != null ? d.defName : null;
+        }
+        catch (Exception) { return null; }
+    }
+
+    // t165：只保留可调整的非基础部位（翅膀/尾巴/耳朵/光环/角/呆毛/触角/头发）；基础器官、头/身/四肢不列出；灰色副本（_NHTCD_Gray）的贴图名就是部位 defName，直接排除
+    private static bool IsBasePart(DollBodyPartDef d)
+    {
+        if (d == null) return true;
+        if (!string.IsNullOrEmpty(d.defName) && d.defName.EndsWith("_NHTCD_Gray", StringComparison.OrdinalIgnoreCase)) return true;
+        string n = (PartTuning.TexName(d) ?? d.defName ?? "").ToLowerInvariant();
+        // t166：黑名单。只藏器官/头身/四肢/基础耳；翅膀/尾巴/光环/角/呆毛/触角/头发
+        // 以及没有这些关键字的自定义装饰全部保留，避免把合法装饰误藏
+        if (n.Contains("ear") && !n.Contains("left") && !n.Contains("right")) return true;
+        string[] hide = { "head", "torso", "body", "eye", "nose", "brain", "skull", "jaw", "organ", "bone",
+                          "arm", "leg", "hand", "foot", "feet", "neck", "pelvis", "kidney", "liver", "lung",
+                          "rib", "shoulder", "spine", "stomach", "heart", "intestine" };
+        for (int i = 0; i < hide.Length; i++)
+            if (n.Contains(hide[i])) return true;
+        return false;
+    }
+
+    // t173：编辑器里勾了「面板可控」的部位，即使被 IsBasePart 过滤也放进下
+    private static bool IsPanelAdjusted(DollBodyPartDef d)
+    {
+        if (d == null) return false;
+        if (!string.IsNullOrEmpty(d.defName) && d.defName.EndsWith("_NHTCD_Gray", StringComparison.OrdinalIgnoreCase)) return false;
+        PanelAdjustExtension e = d.GetModExtension<PanelAdjustExtension>();
+        return e != null && e.enabled;
+    }
+
+    private List<DollBodyPartDef> PartList()
+    {
+        List<DollBodyPartDef> list = CollectParts(DollName());
+        if (list.Count == 0)
+        {
+            // 体型/变体娃娃的 defName 可能与部位前缀不同，按种族把所有娃娃再试一次
+            List<HumanlikeDoll> all = Dolls.ForRace(race);
+            if (all != null)
+            {
+                for (int i = 0; i < all.Count && list.Count == 0; i++)
+                    list = CollectParts(all[i] != null ? all[i].defName : null);
+            }
+        }
+        return list;
+    }
+
+    private static List<DollBodyPartDef> CollectParts(string doll)
+    {
+        List<DollBodyPartDef> list = new List<DollBodyPartDef>();
+        if (string.IsNullOrEmpty(doll)) return list;
+        string prefix = doll + "_";
+        foreach (DollBodyPartDef d in DefDatabase<DollBodyPartDef>.AllDefsListForReading)
+        {
+            if (d == null || string.IsNullOrEmpty(d.defName)) continue;
+            if (!d.defName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+            if (IsBasePart(d) && !IsPanelAdjusted(d)) continue;
+            list.Add(d);
+        }
+        // t174：按面板里实际显示的名称排序（中文按拼音），同名再按 defName
+        // t176：排序键去掉左/右前缀，显示名不变，让左翼/右翼按“翼”挨在一起
+        Dictionary<DollBodyPartDef, string> labels = new Dictionary<DollBodyPartDef, string>();
+        Dictionary<DollBodyPartDef, string> sortKeys = new Dictionary<DollBodyPartDef, string>();
+        for (int i = 0; i < list.Count; i++)
+        {
+            DollBodyPartDef d = list[i];
+            string lb = PartLabel(d.defName);
+            labels[d] = string.IsNullOrEmpty(lb) ? (d.defName ?? "") : lb.Trim();
+            sortKeys[d] = PartSortKey(labels[d]);
+        }
+        list.Sort(delegate(DollBodyPartDef a, DollBodyPartDef b)
+        {
+            string la, lb, ka, kb;
+            if (!labels.TryGetValue(a, out la)) la = a.defName ?? "";
+            if (!labels.TryGetValue(b, out lb)) lb = b.defName ?? "";
+            if (!sortKeys.TryGetValue(a, out ka)) ka = la;
+            if (!sortKeys.TryGetValue(b, out kb)) kb = lb;
+            int c = string.Compare(ka, kb, StringComparison.CurrentCultureIgnoreCase);
+            if (c != 0) return c;
+            c = string.Compare(la, lb, StringComparison.CurrentCultureIgnoreCase);
+            return c != 0 ? c : string.Compare(a.defName, b.defName, StringComparison.OrdinalIgnoreCase);
+        });
+        return list;
+    }
+
+    // t176：排序用；只去掉显示名开头的左/右（或 Left/Right），不改显示文本
+    private static string PartSortKey(string label)
+    {
+        if (string.IsNullOrEmpty(label)) return "";
+        string s = label.Trim();
+        if (s.StartsWith("左", StringComparison.Ordinal) || s.StartsWith("右", StringComparison.Ordinal))
+            s = s.Substring(1).Trim();
+        else if (s.StartsWith("Left ", StringComparison.OrdinalIgnoreCase))
+            s = s.Substring(5).Trim();
+        else if (s.StartsWith("Right ", StringComparison.OrdinalIgnoreCase))
+            s = s.Substring(6).Trim();
+        return s;
+    }
+
+    // t165：下拉框显示游戏语言名称，不显示 defName / 贴图 id
+    private static string PartLabel(string defName)
+    {
+        DollBodyPartDef d = DefDatabase<DollBodyPartDef>.GetNamedSilentFail(defName);
+        // t172：编辑器导出的中/英文名（PartNameExtension）优先，按当前语言取；
+        // 其次才用 Def.label（t170 的单一语言回填），最后按贴图关键字猜
+        if (d != null)
+        {
+            PartNameExtension pne = d.GetModExtension<PartNameExtension>();
+            if (pne != null)
+            {
+                // t175：优先 Keyed 翻译（语言补丁可覆盖），失败再回退补丁内嵌的中/英文
+                if (!string.IsNullOrEmpty(pne.key))
+                {
+                    TaggedString tr;
+                    if (Translator.TryTranslate(pne.key, out tr) && !string.IsNullOrEmpty(tr.RawText)) return tr.RawText;
+                }
+                string picked = pne.Pick();
+                if (!string.IsNullOrEmpty(picked)) return picked;
+            }
+            string dl = d.label;
+            if (!string.IsNullOrEmpty(dl) && !string.Equals(dl, d.defName, StringComparison.OrdinalIgnoreCase))
+                return dl;
+        }
+        string tex = d != null ? PartTuning.TexName(d) : null;
+        string t = (string.IsNullOrEmpty(tex) ? defName : tex) ?? "";
+        t = t.ToLowerInvariant();
+        if (t.Contains("ear"))
+            return T(t.Contains("left") ? "NHTCD_PartEarL" : t.Contains("right") ? "NHTCD_PartEarR" : "NHTCD_PartEar");
+        if (t.Contains("wing"))
+            return T(t.Contains("left") ? "NHTCD_PartWingL" : t.Contains("right") ? "NHTCD_PartWingR" : "NHTCD_PartWing");
+        if (t.Contains("tail")) return T("NHTCD_PartTail");
+        if (t.Contains("halo")) return T("NHTCD_PartHalo");
+        if (t.Contains("horn")) return T("NHTCD_PartHorn");
+        if (t.Contains("ahoge")) return T("NHTCD_PartAhoge");
+        if (t.Contains("antenna")) return T("NHTCD_PartAntenna");
+        if (t.Contains("hair")) return T("NHTCD_PartHair");
+        string n = string.IsNullOrEmpty(tex) ? defName : tex;
+        n = n.Replace("Crop_", "");
+        string[] dirs = { "_south", "_north", "_east", "_west" };
+        for (int i = 0; i < dirs.Length; i++)
+            if (n.EndsWith(dirs[i], StringComparison.OrdinalIgnoreCase)) n = n.Substring(0, n.Length - dirs[i].Length);
+        return n;
+    }
+
+    private static string T(string key)
+    {
+        return Translator.Translate(key).ToString();
+    }
+
+    private void OpenPartMenu()
+    {
+        List<FloatMenuOption> opts = new List<FloatMenuOption>();
+        opts.Add(new FloatMenuOption(Translator.Translate("NHTCD_WinHair").ToString(), delegate
+        {
+            partTarget = null;
+            LoadValues();
+        }));
+        List<DollBodyPartDef> parts = PartList();
+        for (int i = 0; i < parts.Count; i++)
+        {
+            string def = parts[i].defName;
+            string label = PartLabel(def);
+            opts.Add(new FloatMenuOption(label, delegate
+            {
+                partTarget = def;
+                LoadValues();
+                Dolls.LogDebug("part:sel:" + def + ":" + Key, "[NHTCD part] select " + def + " key=" + Key);
+            }));
+        }
+        Find.WindowStack.Add(new FloatMenu(opts));
     }
 
     public override void DoWindowContents(Rect inRect)
     {
         Text.Font = GameFont.Small;
         // t85：贴近原版 —— 标题行（左标题、右重置）+ 一条分隔线；不做分区、不精简内容
-        Widgets.Label(new Rect(0f, 0f, inRect.width - 58f, 24f),
-            Translator.Translate("NHTCD_WinTitle").ToString() + " · " + race);
+        // t164：左边目标按钮（发型/部位），中间「位置」，右边重置
+        string targetLabel = string.IsNullOrEmpty(partTarget)
+            ? Translator.Translate("NHTCD_WinHair").ToString()
+            : PartLabel(partTarget);
+        // t165：按钮宽度贴合文字，不再固定 112
+        float bw = Mathf.Clamp(Text.CalcSize(targetLabel + " ▾").x + 14f, 48f, Mathf.Max(48f, inRect.width - 120f));
+        if (Widgets.ButtonText(new Rect(0f, 0f, bw, 22f), targetLabel + " ▾"))
+            OpenPartMenu();
+        // t177：按钮旁的文字用 Tiny，避免和「位置」标签抢宽度
+        GameFont prevFont = Text.Font;
+        Text.Font = GameFont.Tiny;
+        Widgets.Label(new Rect(bw + 6f, 3f, Mathf.Max(40f, inRect.width - bw - 6f - 58f), 18f),
+            Translator.Translate("NHTCD_WinPos").ToString() + " · " + race);
+        Text.Font = prevFont;
         if (Widgets.ButtonText(new Rect(inRect.width - 58f, 2f, 52f, 20f), Translator.Translate("NHTCD_WinReset").ToString()))
         {
-            HairFitDef rf = FindFit();
-            if (RaceWide || pawnId < 0)
+            if (!string.IsNullOrEmpty(partTarget))
             {
-                HairTuning.Clear(race);
+                HairTuning.Clear(Key);
+                LoadValues();
+                Dolls.Invalidate();
             }
             else
             {
-                // 本人模式：写成“默认值”本身，而不是清空——清空会回落到种族值（旧数据）
-                float ds = canvasUnits ? (rf == null ? 0.78f : rf.scale) : (rf == null ? 1f : rf.vanillaScale);
-                float dx = canvasUnits ? (rf == null ? 0f : rf.offsetX) : (rf == null ? 0f : rf.vanillaOffsetX);
-                float dy = canvasUnits ? HairDefDefaultOy(rf == null ? -0.21f : rf.offsetY) : (rf == null ? 0f : rf.vanillaOffsetY);
-                HairTuning.Set("p" + pawnId, ds, dx, dy);
+                HairFitDef rf = FindFit();
+                if (RaceWide || pawnId < 0)
+                {
+                    HairTuning.Clear(race);
+                }
+                else
+                {
+                    // 本人模式：写成“默认值”本身，而不是清空——清空会回落到种族值（旧数据）
+                    float ds = canvasUnits ? (rf == null ? 0.78f : rf.scale) : (rf == null ? 1f : rf.vanillaScale);
+                    float dx = canvasUnits ? (rf == null ? 0f : rf.offsetX) : (rf == null ? 0f : rf.vanillaOffsetX);
+                    float dy = canvasUnits ? HairDefDefaultOy(rf == null ? -0.21f : rf.offsetY) : (rf == null ? 0f : rf.vanillaOffsetY);
+                    HairTuning.Set("p" + pawnId, ds, dx, dy);
+                }
+                if (pawnId >= 0) HairTuning.ClearManual(pawnId);
+                ClearAutoFix();
+                LoadValues();
+                Dolls.Invalidate();
             }
-            if (pawnId >= 0) HairTuning.ClearManual(pawnId);
-            ClearAutoFix();
-            LoadValues();
-            Dolls.Invalidate();
         }
         Widgets.DrawLineHorizontal(0f, 26f, inRect.width);
         float y = 32f;
@@ -6647,7 +7043,20 @@ public class HairAdjustWindow : Window
             rn = NhtUi.Toggle(new Rect(0f, y, inRect.width, 22f), Translator.Translate("NHTCD_WinSync").ToString(), rn);
             if (rn != RaceWide)
             {
-                if (rn)
+                if (!string.IsNullOrEmpty(partTarget))
+                {
+                    // t164：部位 key 在「本人 / 全族」两条列表间切换，不碰发型 flag
+                    if (rn)
+                    {
+                        if (pawnId >= 0) HairTuning.Clear("p" + pawnId + "#part:" + partTarget);
+                    }
+                    else
+                    {
+                        HairTuning.Set("p" + pawnId + "#part:" + partTarget, scale, ox, oy);
+                    }
+                    HairTuning.SetSyncPawn(pawnId, rn);
+                }
+                else if (rn)
                 {
                     if (pawnId >= 0) HairTuning.Clear("p" + pawnId);
                     CustomDollsSettings stS = CustomDollsMod.Settings;
@@ -6659,9 +7068,6 @@ public class HairAdjustWindow : Window
                         // 颜色口径仍用 isHar（HAR 用 harHairTint，非 HAR 用 tintVanillaHair）
                         bool gc = isHar ? stS.harHairTint : stS.tintVanillaHair;
                         bool cc = HairTuning.GetPawnFlag(stS.pawnColor, pawnId, gc);
-                        // 旧版把「本人」的色彩状态写成了全局 desatColorsOn / tintVanillaHair：
-                        // 会连带改掉所有种族所有小人的色彩显示，而且 Mincho 这类 Dummy-HAR 种族的
-                        // 头发曾经就挂在 tintVanillaHair 门控上 → 关色彩时整层消失。
                         // 现在只把本人状态升级成「本种族」的 ColorOff，全局开关保持不变。
                         HairTuning.SetColorOff(race, !cc);   // 内部会 st.Write() 落盘
                     }
@@ -6697,8 +7103,7 @@ public class HairAdjustWindow : Window
                     // 关掉 Mincho 等种族的整个发层）。SetColorOff 内部会 st.Write()。
                     HairTuning.SetColorOff(race, !nc);
                     // t10-P9 单向语义：打开色彩时把全局总开关一并点亮（旧版把它写成 false 后没有任何
-                    // 窗口能写回来，用户只能去设置页救）；关闭时只写本种族 ColorOff，绝不用全局 false
-                    // 去关别人的颜色。
+                    // 去关别人的颜色
                     if (nc && !st.desatColorsOn)
                     {
                         st.desatColorsOn = true;
@@ -6715,17 +7120,20 @@ public class HairAdjustWindow : Window
         float sw = inRect.width - 144f;
         // t63：细调。滑块负责粗调，右侧 − / + 每点一次走一个最小刻度；
         // 画布单位步进 0.01，像素单位步进 1px。
+        bool isPart = !string.IsNullOrEmpty(partTarget);
         float stepS = 0.01f;
-        float stepO = canvasUnits ? 0.01f : 1f;
+        float stepO = isPart ? 0.5f : (canvasUnits ? 0.01f : 1f);
         // t23-C4：画布单位用 HairFitDef 的合法区间（与 HairTuning.ValidHarValues 一致），
-        // 像素单位保留旧量程，避免「写进去立刻被判非法」
-        float scMin = canvasUnits ? 0.05f : 0.5f;
-        float scMax = canvasUnits ? 3f : 1.8f;
-        float ofMin = canvasUnits ? -2f : -80f;
-        float ofMax = canvasUnits ? 2f : 80f;
+        // t190：部位滑条显示绝对缩放（补丁 width × 倍率），重置为补丁里的默认值。
+        float scMin = isPart ? 0.1f : (canvasUnits ? 0.05f : 0.5f);
+        float scMax = isPart ? 4f : (canvasUnits ? 3f : 1.8f);
+        float ofMin = isPart ? -200f : (canvasUnits ? -2f : -80f);
+        float ofMax = isPart ? 200f : (canvasUnits ? 2f : 80f);
         Widgets.Label(new Rect(0f, y, 52f, 20f), Translator.Translate("NHTCD_WinScale").ToString());
         Rect srect = new Rect(54f, y + 2f, sw, 18f);
-        if (canvasUnits)
+        float partBase = isPart ? partBaseScale : 1f;
+        float shown = isPart ? scale * partBase : scale;
+        if (canvasUnits && !isPart)
         {
             // 画布用对数刻度：0.36 大约在滑块 40% 的位置（线性刻度会紧贴最左边）
             float lr = Mathf.Log(scMax / scMin);
@@ -6733,15 +7141,18 @@ public class HairAdjustWindow : Window
             float t2 = Widgets.HorizontalSlider(srect, t, 0f, 1f);
             if (Mathf.Abs(t2 - t) > 0.0001f) scale = scMin * Mathf.Pow(scMax / scMin, t2);
             scale = Mathf.Round(scale * 100f) / 100f;
+            shown = scale;
         }
         else
         {
-            scale = Widgets.HorizontalSlider(srect, scale, scMin, scMax);
-            scale = Mathf.Round(scale * 100f) / 100f;
+            shown = Widgets.HorizontalSlider(srect, shown, scMin, scMax);
+            shown = Mathf.Round(shown * 100f) / 100f;
         }
-        scale = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", scale, -stepS, scMin, scMax);
-        scale = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", scale, stepS, scMin, scMax);
-        NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), scale.ToString("F2"));
+        shown = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", shown, -stepS, scMin, scMax);
+        shown = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", shown, stepS, scMin, scMax);
+        if (isPart) scale = shown / partBase;
+        else scale = shown;
+        NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), shown.ToString("F2"));
         y += 26f;
 
         Widgets.Label(new Rect(0f, y, 52f, 20f), Translator.Translate("NHTCD_WinX").ToString());
@@ -6750,7 +7161,7 @@ public class HairAdjustWindow : Window
         ox = Mathf.Round(ox * 100f) / 100f;
         ox = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", ox, -stepO, ofMin, ofMax);
         ox = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", ox, stepO, ofMin, ofMax);
-        NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), canvasUnits ? ox.ToString("F2") : (ox.ToString("F0") + "px"));
+        NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), isPart ? ox.ToString("F1") : (canvasUnits ? ox.ToString("F2") : (ox.ToString("F0") + "px")));
         y += 26f;
 
         Widgets.Label(new Rect(0f, y, 52f, 20f), Translator.Translate("NHTCD_WinY").ToString());
@@ -6759,26 +7170,24 @@ public class HairAdjustWindow : Window
         oy = Mathf.Round(oy * 100f) / 100f;
         oy = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", oy, -stepO, ofMin, ofMax);
         oy = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", oy, stepO, ofMin, ofMax);
-        NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), canvasUnits ? oy.ToString("F2") : (oy.ToString("F0") + "px"));
+        NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), isPart ? oy.ToString("F1") : (canvasUnits ? oy.ToString("F2") : (oy.ToString("F0") + "px")));
         y += 26f;
 
         Flush();
 
-        bool wantWarn = true;
+        // t180：警告条在「部位」目标下也保留（用户需要右下角的全部重置）
         if (warn != null && warn.harMode != canvasUnits) { warn.Close(); warn = null; }
-        if (wantWarn && warn == null)
+        if (warn == null)
         {
             warn = new HairWarnWindow();
-            warn.harMode = canvasUnits;   // t23-C4：警告条按「画布单位」而不是「是否 HAR」切换高度/文案
+            warn.harMode = canvasUnits;
+            warn.owner = this;            // t178：全部重置要拿到当前作用域的 key
             Find.WindowStack.Add(warn);
-        }
-        else if (!wantWarn && warn != null)
-        {
-            warn.Close();
-            warn = null;
         }
         if (warn != null)
         {
+            warn.harMode = canvasUnits;
+            warn.partMode = !string.IsNullOrEmpty(partTarget);
             warn.windowRect = new Rect(windowRect.x, windowRect.yMax - 1f, windowRect.width, warn.WinHeight);
         }
     }
@@ -6787,9 +7196,13 @@ public class HairAdjustWindow : Window
 public class HairWarnWindow : Window
 {
     public bool harMode;
-    public float WinHeight { get { return harMode ? 92f : 140f; } }
+    public bool partMode;           // t180：部位目标下也显示警告条与「全部重置
+    public HairAdjustWindow owner;   // t178
+    private bool resetArmed;
+    private int resetArmedAt;
+    public float WinHeight { get { return partMode ? 78f : (harMode ? 92f : 140f); } }
 
-    public override Vector2 InitialSize { get { return new Vector2(236f, WinHeight); } }
+    public override Vector2 InitialSize { get { return new Vector2(288f, WinHeight); } }
 
     protected override float Margin { get { return 0f; } }
 
@@ -6805,23 +7218,63 @@ public class HairWarnWindow : Window
 
     public override void DoWindowContents(Rect inRect)
     {
-        // 失去主窗口就自己关掉，避免“主窗口关了警告还在且关不掉”
+        // 失去主窗口就自己关掉，避免“主窗口关了警告还在且关不掉
         bool ownerAlive = false;
         foreach (Window w in Find.WindowStack.Windows) if (w is HairAdjustWindow) { ownerAlive = true; break; }
         if (!ownerAlive) { Close(); return; }
 
         Text.Font = GameFont.Tiny;
         GUI.color = new Color(1f, 0.85f, 0.55f);
-        string syncLine = Translator.Translate("NHTCD_WarnSync1").ToString() + "\n" + Translator.Translate("NHTCD_WarnSync2").ToString();
+        string syncLine = Translator.Translate("NHTCD_WarnSync1").ToString() + " " + Translator.Translate("NHTCD_WarnSync2").ToString();
         string moreLine = Translator.Translate("NHTCD_WarnMore").ToString();
-        string txt = harMode
-            ? syncLine + "\n" + moreLine
-            : Translator.Translate("NHTCD_WarnCurrent").ToString() + "\n"
-                + Translator.Translate("NHTCD_WarnNonHar").ToString() + "\n"
-                + syncLine + "\n" + moreLine;
-        Widgets.Label(new Rect(4f, 4f, inRect.width - 8f, inRect.height - 8f), txt);
+        // t180：发型/部位共用同一套排版；句子之间保留空格，交给 Widgets.Label 自动折行。
+        string txt;
+        if (partMode)
+        {
+            txt = Translator.Translate("NHTCD_WarnPart").ToString();
+        }
+        else if (harMode)
+        {
+            txt = syncLine + " " + moreLine;
+        }
+        else
+        {
+            txt = Translator.Translate("NHTCD_WarnCurrent").ToString()
+                + " " + Translator.Translate("NHTCD_WarnNonHar").ToString()
+                + " " + syncLine + " " + moreLine;
+        }
+        Widgets.Label(new Rect(4f, 2f, inRect.width - 8f, inRect.height - 28f), txt);
         GUI.color = Color.white;
         Text.Font = GameFont.Small;
+
+        // t178：右下角「全部重置」——第一次点击进入确认态，3 秒内再点才执行；
+        // 只清当前作用域（race 或 p<id>）下的所有部位条目，发型条目不动
+        if (owner != null)
+        {
+            if (resetArmed && Find.TickManager.TicksGame - resetArmedAt > 180) resetArmed = false;
+            Rect btn = new Rect(inRect.width - 120f, inRect.height - 24f, 116f, 22f);
+            // t184：只有开启「自动变化部位位置矫正」且当前选中的是部位时才显示「矫正」按钮；
+            // 按钮只做一次性滑条 set，不参与绘制。
+            if (AutoCorrect.Enabled && owner.CanRecorrect)
+            {
+                Rect fix = new Rect(btn.x - 92f, btn.y, 88f, 22f);
+                if (Widgets.ButtonText(fix, Translator.Translate("NHTCD_WinRecorrect").ToString()))
+                {
+                    owner.RecorrectNow();
+                    resetArmed = false;
+                }
+            }
+            string btnLabel = resetArmed
+                ? Translator.Translate("NHTCD_WinResetAllConfirm").ToString()
+                : Translator.Translate("NHTCD_WinResetAll").ToString();
+            // t196：二次确认态按钮变红，提示这一下会真的重置。
+            if (resetArmed) Widgets.DrawBoxSolid(btn, new Color(0.55f, 0.08f, 0.08f, 0.95f));
+            if (Widgets.ButtonText(btn, btnLabel, !resetArmed))
+            {
+                if (!resetArmed) { resetArmed = true; resetArmedAt = Find.TickManager.TicksGame; }
+                else { resetArmed = false; owner.ResetAllParts(); }
+            }
+        }
     }
 }
 
@@ -6851,7 +7304,6 @@ class HairColorModeDef : Def
     public bool tintOff = true;
 }
 
-/// <summary>编辑器「发型组合」：按贴图路径直接画前/后层（同层可多张）。
 /// nativeFront=true 时不画 front，交给游戏原本的 HairDef 画正面。</summary>
 class HairLayerDef : Def
 {
@@ -6897,9 +7349,48 @@ class HairLayerDef : Def
         public float dy = 0f;
     }
 
+    // t172：编辑器把部位的中英文名一起写进补丁，健康面板下拉框按当前语言显示；不再回落到 defName / 贴图 id。labelCn / labelEn 都为空时仍退回 Def.label
+    public class PartNameExtension : DefModExtension
+    {
+        // t175：Keyed 翻译键；有它时优先走 Translator，语言补丁可直接改译名
+        public string key = null;
+        public string labelCn = null;
+        public string labelEn = null;
+
+        public string Pick()
+        {
+            bool en = false;
+            try
+            {
+                LoadedLanguage al = LanguageDatabase.activeLanguage;
+                en = al != null && !string.IsNullOrEmpty(al.folderName)
+                    && al.folderName.StartsWith("English", StringComparison.OrdinalIgnoreCase);
+            }
+            catch { }
+            string v = en ? labelEn : labelCn;
+            if (string.IsNullOrEmpty(v)) v = en ? labelCn : labelEn;
+            return v;
+        }
+    }
+
+    // t173：被 IsBasePart 过滤掉的部位，可在编辑器里单独勾选加入健康面板下
+    public class PanelAdjustExtension : DefModExtension
+    {
+        public bool enabled = false;
+    }
+
+    internal struct PartDrawState
+    {
+        public DollBodyPartDef def;
+        public float scale;
+        public bool tuned;
+        public Vector2 pos;
+        public float w, h;
+    }
+
     internal static class HitboxOffsetContext
     {
-        private static readonly List<DollBodyPartDef> stack = new List<DollBodyPartDef>();
+        private static readonly List<PartDrawState> stack = new List<PartDrawState>();
 
         public static DollBodyPartDef CurrentDef
         {
@@ -6907,20 +7398,41 @@ class HairLayerDef : Def
             {
                 if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableHitboxOffset) return null;
                 if (stack.Count == 0) return null;
-                return stack[stack.Count - 1];
+                return stack[stack.Count - 1].def;
             }
         }
 
-        public static void Push(DollBodyPartDef p) { stack.Add(p); }
-        public static void Pop() { if (stack.Count > 0) stack.RemoveAt(stack.Count - 1); }
+        public static float CurrentScale
+        {
+            get { return stack.Count == 0 ? 1f : stack[stack.Count - 1].scale; }
+        }
+
+        // t167：DollDrawer.DrawPart 内部还会调 DollPartRenderer.DrawPart；同一个 def 在外层已经加过偏移/缩放，内层不能再加一次
+        public static bool IsTuning(DollBodyPartDef def)
+        {
+            if (def == null) return false;
+            for (int i = stack.Count - 1; i >= 0; i--)
+            {
+                if (stack[i].tuned && stack[i].def == def) return true;
+            }
+            return false;
+        }
+
+        public static void Push(PartDrawState p) { stack.Add(p); }
+
+        public static PartDrawState Pop()
+        {
+            if (stack.Count == 0) return default(PartDrawState);
+            PartDrawState p = stack[stack.Count - 1];
+            stack.RemoveAt(stack.Count - 1);
+            return p;
+        }
 
         public static Vector2? Current
         {
             get
             {
-                if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableHitboxOffset) return null;
-                if (stack.Count == 0) return null;
-                DollBodyPartDef p = stack[stack.Count - 1];
+                DollBodyPartDef p = CurrentDef;
                 if (p == null) return null;
                 HitboxOffsetExtension e = p.GetModExtension<HitboxOffsetExtension>();
                 if (e == null || (e.x == 0f && e.y == 0f)) return null;
@@ -6940,10 +7452,23 @@ class HairLayerDef : Def
             for (int i = 0; i < types.Length; i++)
             {
                 Type t = asm.GetType(types[i]);
-                if (t == null) continue;
-                MethodInfo m = AccessTools.Method(t, "DrawPart");
-                if (m == null) continue;
-                harmony.Patch(m, new HarmonyMethod(prefix), new HarmonyMethod(postfix));
+                if (t == null)
+                {
+                    Dolls.LogDebug("part:install:miss:" + types[i], "[NHTCD part] type not found: " + types[i] + " asm=" + asm.GetName().Name);
+                    continue;
+                }
+                // t166：DrawPart 有多个重载，AccessTools.Method 按名字取会歧义/取空；这里逐个重载都挂上，前缀用 object[] __args 自适应参数表；t168：两个 DrawPart 都是 static（ECMA-335 签名 calling convention 无 HASTHIS），
+                // 只给 Instance 的 GetMethods 返回 0 个，日志是 "patched DrawPart x0"。必须带 Static
+                int patched = 0;
+                MethodInfo[] methods = t.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                for (int k = 0; k < methods.Length; k++)
+                {
+                    MethodInfo m = methods[k];
+                    if (m.Name != "DrawPart" || m.IsAbstract) continue;
+                    harmony.Patch(m, new HarmonyMethod(prefix), new HarmonyMethod(postfix));
+                    patched++;
+                }
+                Dolls.LogDebug("part:install:" + t.Name, "[NHTCD part] patched DrawPart x" + patched + " on " + t.Name);
             }
             MethodInfo contracted = AccessTools.Method(typeof(GenUI), "ContractedBy", new Type[] { typeof(Rect), typeof(float), typeof(float) });
             if (contracted != null)
@@ -6953,8 +7478,115 @@ class HairLayerDef : Def
             }
         }
 
-        private static void Prefix(DollBodyPartDef __1) { HitboxOffsetContext.Push(__1); }
-        private static void Postfix() { HitboxOffsetContext.Pop(); }
+        private static readonly Dictionary<Type, PropertyInfo> pawnProps = new Dictionary<Type, PropertyInfo>();
+        private static readonly Dictionary<Type, FieldInfo> pawnFields = new Dictionary<Type, FieldInfo>();
+
+        // t169：DollRenderContext.Pawn 在宿主里是「字段」不是属性（IL: ldfld DollRenderContext::Pawn），
+        // 所以先找属性、再找字段；DrawPart 也可能直接收 Pawn
+        private static Pawn FindPawn(object[] args)
+        {
+            if (args == null) return null;
+            for (int i = 0; i < args.Length; i++)
+            {
+                Pawn direct = args[i] as Pawn;
+                if (direct != null) return direct;
+                object a = args[i];
+                if (a == null) continue;
+                Type t = a.GetType();
+                PropertyInfo pi;
+                if (!pawnProps.TryGetValue(t, out pi))
+                {
+                    pi = t.GetProperty("Pawn", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    pawnProps[t] = pi;
+                }
+                if (pi != null && typeof(Pawn).IsAssignableFrom(pi.PropertyType))
+                {
+                    try { return pi.GetValue(a, null) as Pawn; }
+                    catch (Exception) { }
+                }
+                FieldInfo fi;
+                if (!pawnFields.TryGetValue(t, out fi))
+                {
+                    fi = t.GetField("Pawn", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    pawnFields[t] = fi;
+                }
+                if (fi != null && typeof(Pawn).IsAssignableFrom(fi.FieldType))
+                {
+                    try { return fi.GetValue(a) as Pawn; }
+                    catch (Exception) { }
+                }
+            }
+            return null;
+        }
+
+        private static int partPrefixLogged;
+
+        // t166：不再声明 __1（DrawPart 有多个重载时 Harmony 只按参数名绑定会漏）；统一从 __args 里找 DollBodyPartDef / Pawn，所有重载共用同一个前缀
+        private static void Prefix(object[] __args)
+        {
+            PartDrawState st = new PartDrawState();
+            DollBodyPartDef def = FindDef(__args);
+            st.def = def;
+            st.scale = 1f;
+            PartTuning.Ensure();
+            Pawn pawn = FindPawn(__args);
+            if (partPrefixLogged < 20)
+            {
+                partPrefixLogged++;
+                Dolls.LogDebug("part:pfx:" + partPrefixLogged,
+                    "[NHTCD part] prefix def=" + (def != null ? def.defName : "null")
+                    + " pawn=" + (pawn != null ? pawn.thingIDNumber.ToString() : "null")
+                    + " hasPos=" + PartTuning.HasPos + " wf=" + (PartTuning.Wf != null) + " hf=" + (PartTuning.Hf != null));
+            }
+            try
+            {
+                float ts = 1f, tox = 0f, toy = 0f;
+                bool tuned = def != null && pawn != null && !HitboxOffsetContext.IsTuning(def)
+                    && PartTuning.TryGet(pawn, def, out ts, out tox, out toy);
+                if (def != null && tuned)
+                {
+                    PartTuning.Ensure();
+                    if (PartTuning.HasPos && PartTuning.Wf != null && PartTuning.Hf != null)
+                    {
+                        st.pos = PartTuning.GetPos(def);
+                        st.w = (float)PartTuning.Wf.GetValue(def);
+                        st.h = (float)PartTuning.Hf.GetValue(def);
+                        PartTuning.SetPos(def, new Vector2(st.pos.x + tox, st.pos.y + toy));
+                        PartTuning.Wf.SetValue(def, st.w * ts);
+                        PartTuning.Hf.SetValue(def, st.h * ts);
+                        st.tuned = true;
+                        st.scale = ts;
+                        Dolls.LogDebug("part:apply:" + def.defName + ":" + ts.ToString("F2") + ":" + tox.ToString("F1") + ":" + toy.ToString("F1"),
+                            "[NHTCD part] apply def=" + def.defName + " s=" + ts.ToString("F2") + " x=" + tox.ToString("F1") + " y=" + toy.ToString("F1"));
+                    }
+                }
+            }
+            catch (Exception) { }
+            HitboxOffsetContext.Push(st);
+        }
+
+        private static DollBodyPartDef FindDef(object[] args)
+        {
+            if (args == null) return null;
+            for (int i = 0; i < args.Length; i++)
+            {
+                DollBodyPartDef d = args[i] as DollBodyPartDef;
+                if (d != null) return d;
+            }
+            return null;
+        }
+
+        private static void Postfix()
+        {
+            PartDrawState st = HitboxOffsetContext.Pop();
+            if (!st.tuned || st.def == null) return;            try
+            {
+                PartTuning.SetPos(st.def, st.pos);
+                PartTuning.Wf.SetValue(st.def, st.w);
+                PartTuning.Hf.SetValue(st.def, st.h);
+            }
+            catch (Exception) { }
+        }
 
         private static FieldInfo defTexField, defWidthField, defHeightField;
 
@@ -6982,9 +7614,11 @@ class HairLayerDef : Def
                 float boxH = tex != null ? dh * tex.height : 0f;
                 float kx = boxW > 0f ? rect.width / boxW : 1f;
                 float ky = boxH > 0f ? rect.height / boxH : 1f;
-                float w = rectExt.w * kx, h = rectExt.h * ky;
+                // t164：部位整体缩放时，RectExt 的框也跟着缩（否则只缩贴图不缩判定框）
+                float ps = HitboxOffsetContext.CurrentScale;
+                float w = rectExt.w * kx * ps, h = rectExt.h * ky * ps;
                 Vector2 c = rect.center;
-                __result = new Rect(c.x + rectExt.dx * kx - w * 0.5f, c.y + rectExt.dy * ky - h * 0.5f, w, h);
+                __result = new Rect(c.x + rectExt.dx * kx * ps - w * 0.5f, c.y + rectExt.dy * ky * ps - h * 0.5f, w, h);
                 return;
             }
             Vector2? off = HitboxOffsetContext.Current;
@@ -6994,6 +7628,301 @@ class HairLayerDef : Def
             float bh = __result.height != 0f ? __result.height : rect.height;
             __result.x += bw * off.Value.x;
             __result.y += bh * off.Value.y;
+        }
+    }
+
+    /* t164：部位微调。值沿用 HairTuning 的存储格式（key|scale|ox|oy），
+       key 为 "p<id>#part:<defName>" 或 "<race>#part:<defName>"，不新建数据结构。 */
+    internal static class PartTuning
+    {
+        internal static FieldInfo PosF, Wf, Hf, TexF;
+        internal static PropertyInfo PosP;
+        private static bool ensured;
+
+        // t183：部位参数的绘制缓存；HairTuning.Version 变了就整表清空重读，
+        // 避免每帧拼 key + Split('|')。ponytail: 全表清空，部位数量很小，够用。
+        private struct Tune { public float s, x, y; public bool ok; }
+        private static readonly Dictionary<int, Dictionary<DollBodyPartDef, Tune>> cache =
+            new Dictionary<int, Dictionary<DollBodyPartDef, Tune>>();
+        private static int cacheVer = -1;
+
+        internal static bool HasPos { get { return PosF != null || PosP != null; } }
+
+        // t169：宿主字段是 internal/nonpublic（IL: ldfld DollBodyPartDef::width），
+        // 而且可能声明在基类；这里沿 BaseType 链枚举字段，按类型/名字挑，找不到就把字段名列进日志
+        internal static void Ensure()
+        {
+            if (ensured) return;
+            ensured = true;
+            PosF = null; PosP = null; Wf = null; Hf = null; TexF = null;
+            List<string> names = new List<string>();
+            for (Type t = typeof(DollBodyPartDef); t != null && t != typeof(object); t = t.BaseType)
+            {
+                FieldInfo[] fs = t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                for (int i = 0; i < fs.Length; i++)
+                {
+                    FieldInfo f = fs[i];
+                    names.Add(t.Name + "." + f.Name + ":" + f.FieldType.Name);
+                    string n = (f.Name ?? "").ToLowerInvariant();
+                    if (PosF == null && f.FieldType == typeof(Vector2) && (n == "position" || n.Contains("pos"))) PosF = f;
+                    else if (Wf == null && f.FieldType == typeof(float) && n == "width") Wf = f;
+                    else if (Hf == null && f.FieldType == typeof(float) && n == "height") Hf = f;
+                    else if (TexF == null && typeof(Texture2D).IsAssignableFrom(f.FieldType) && n.Contains("tex")) TexF = f;
+                }
+            }
+            if (PosF == null)
+                PosP = typeof(DollBodyPartDef).GetProperty("position", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Dolls.LogDebug("part:fields",
+                "[NHTCD part] fields pos=" + (PosF != null ? PosF.Name : (PosP != null ? "prop:" + PosP.Name : "null"))
+                + " w=" + (Wf != null ? Wf.Name : "null") + " h=" + (Hf != null ? Hf.Name : "null")
+                + " tex=" + (TexF != null ? TexF.Name : "null") + " all=" + string.Join(",", names.ToArray()));
+        }
+
+        internal static Vector2 GetPos(DollBodyPartDef d)
+        {
+            return PosF != null ? (Vector2)PosF.GetValue(d) : (Vector2)PosP.GetValue(d, null);
+        }
+
+        internal static void SetPos(DollBodyPartDef d, Vector2 v)
+        {
+            if (PosF != null) PosF.SetValue(d, v);
+            else PosP.SetValue(d, v, null);
+        }
+
+        // t190：部位在补丁里的基准缩放（width）；滑条显示绝对值时用它换算。
+        internal static float BaseWidth(DollBodyPartDef d)
+        {
+            if (d == null) return 1f;
+            Ensure();
+            try
+            {
+                if (Wf != null)
+                {
+                    float w = (float)Wf.GetValue(d);
+                    if (w > 0.001f) return w;
+                }
+            }
+            catch (Exception) { }
+            return 1f;
+        }
+
+        internal static string TexName(DollBodyPartDef d)
+        {
+            if (d == null) return null;
+            Ensure();
+            Texture2D tex = TexF != null ? TexF.GetValue(d) as Texture2D : null;
+            return tex != null ? tex.name : null;
+        }
+
+        // 先查本人 key，再查种族 key；只影响绘制，不改 Def 永久值（Prefix 写入、Postfix 还原）。t171：灰度件是独立的 Def（<基础部位>_NHTCD_Gray），剥掉后缀继承基础部位的参数，
+        // 这样色彩开关无论开没开，彩色件与灰度件都按同一套 scale/ox/oy 移动
+        internal static bool TryGet(Pawn pawn, DollBodyPartDef def, out float scale, out float ox, out float oy)
+        {
+            scale = 1f; ox = 0f; oy = 0f;
+            if (pawn == null || def == null || string.IsNullOrEmpty(def.defName)) return false;
+            if (cacheVer != HairTuning.Version) { cache.Clear(); cacheVer = HairTuning.Version; }
+            int pid = pawn.thingIDNumber;
+            Dictionary<DollBodyPartDef, Tune> map;
+            if (!cache.TryGetValue(pid, out map)) { map = new Dictionary<DollBodyPartDef, Tune>(); cache[pid] = map; }
+            Tune hit;
+            if (map.TryGetValue(def, out hit)) { scale = hit.s; ox = hit.x; oy = hit.y; return hit.ok; }
+            const string graySuffix = "_NHTCD_Gray";
+            string baseName = def.defName;
+            bool gray = baseName.EndsWith(graySuffix, StringComparison.OrdinalIgnoreCase);
+            if (gray) baseName = baseName.Substring(0, baseName.Length - graySuffix.Length);
+            string suffix = "#part:" + baseName;
+            bool ok = false;
+            if (pawn.thingIDNumber >= 0 && HairTuning.TryGet("p" + pawn.thingIDNumber + suffix, out scale, out ox, out oy)) ok = true;
+            else
+            {
+                string race = pawn.def != null ? pawn.def.defName : null;
+                ok = !string.IsNullOrEmpty(race) && HairTuning.TryGet(race + suffix, out scale, out ox, out oy);
+            }
+            if (gray)
+                Dolls.LogDebug("part:gray:" + def.defName,
+                    "[NHTCD part] gray follow " + def.defName + " -> " + baseName + " ok=" + ok);
+            if (!ok) { scale = 1f; ox = 0f; oy = 0f; }
+            map[def] = new Tune { s = scale, x = ox, y = oy, ok = ok };
+            return ok;
+        }
+    }
+
+    // t184：矫正 = 一次性把当前部位的滑条设成「目标位置 − 基准位置」。
+    // 绘制路径不再叠加任何 live 偏移；只有「矫正」按钮会调用 TryTarget。
+    internal static class AutoCorrect
+    {
+        private static readonly Dictionary<string, string> refDollByPart = new Dictionary<string, string>();
+        private static readonly Dictionary<string, Vector2> offsets = new Dictionary<string, Vector2>();
+        private static FieldInfo partsField, imgField, posField, wField;
+        private static bool fieldsReady;
+
+        internal static bool Enabled
+        {
+            get { return CustomDollsMod.Settings != null && CustomDollsMod.Settings.autoCorrectFollowParts; }
+        }
+
+        // t185：该部位是否在 AddonFollowDef 里登记（即开启了「自动变换」）。
+        internal static bool HasFollow(string part)
+        {
+            if (string.IsNullOrEmpty(part)) return false;
+            const string gray = "_NHTCD_Gray";
+            if (part.EndsWith(gray, StringComparison.OrdinalIgnoreCase))
+                part = part.Substring(0, part.Length - gray.Length);
+            try
+            {
+                foreach (AddonFollowDef d in DefDatabase<AddonFollowDef>.AllDefs)
+                {
+                    if (d == null || d.parts == null) continue;
+                    for (int i = 0; i < d.parts.Count; i++)
+                    {
+                        AddonFollowPart fp = d.parts[i];
+                        if (fp != null && string.Equals(fp.part, part, StringComparison.OrdinalIgnoreCase))
+                            return true;
+                    }
+                }
+            }
+            catch (Exception) { }
+            return false;
+        }
+
+        // 返回该部位在当前娃娃上的目标位置（绝对坐标）；没有参考娃娃/不适用时返回 false。
+        internal static bool TryTarget(Pawn pawn, DollBodyPartDef def, HumanlikeDoll cur, out Vector2 target)
+        {
+            target = Vector2.zero;
+            if (pawn == null || def == null || cur == null) return false;
+            EnsureFields();
+            if (posField == null) return false;
+            string part = def.defName ?? "";
+            const string gray = "_NHTCD_Gray";
+            if (part.EndsWith(gray, StringComparison.OrdinalIgnoreCase))
+                part = part.Substring(0, part.Length - gray.Length);
+            Vector2 basePos = (Vector2)posField.GetValue(def);
+            string refName = RefDoll(pawn, cur, part);
+            if (string.IsNullOrEmpty(refName)) return false;
+            // 当前娃娃就是参考娃娃：目标就是基准位置（点一下等于清零滑条）。
+            if (string.Equals(refName, cur.defName, StringComparison.OrdinalIgnoreCase))
+            {
+                target = basePos;
+                return true;
+            }
+            HumanlikeDoll refD;
+            try { refD = DefDatabase<HumanlikeDoll>.GetNamedSilentFail(refName); }
+            catch (Exception) { return false; }
+            if (refD == null) return false;
+            Rect rb, cb;
+            try { rb = refD.BoundingBox; cb = cur.BoundingBox; }
+            catch (Exception) { return false; }
+            if (rb.width <= 0.01f || rb.height <= 0.01f || cb.width <= 0.01f || cb.height <= 0.01f) return false;
+            Vector2 mapped = new Vector2(
+                cb.x + (basePos.x - rb.x) / rb.width * cb.width,
+                cb.y + (basePos.y - rb.y) / rb.height * cb.height);
+            Vector2 off = Offset(cur, refD);
+            target = new Vector2(mapped.x + off.x, mapped.y + off.y);
+            return true;
+        }
+
+        private static string RefDoll(Pawn pawn, HumanlikeDoll cur, string part)
+        {
+            string race = Dolls.AliasRace(pawn.def != null ? pawn.def.defName : null);
+            string doll = cur.defName ?? "";
+            string key = (race ?? "") + "|" + doll + "|" + part;
+            string hit;
+            if (refDollByPart.TryGetValue(key, out hit)) return hit;
+            string found = null;
+            try
+            {
+                foreach (AddonFollowDef d in DefDatabase<AddonFollowDef>.AllDefs)
+                {
+                    if (d == null || d.parts == null) continue;
+                    bool raceOk = string.IsNullOrEmpty(d.race) || d.race == "*" || string.Equals(d.race, race, StringComparison.OrdinalIgnoreCase);
+                    if (!raceOk && !string.IsNullOrEmpty(race) && !string.IsNullOrEmpty(d.race))
+                        raceOk = race.StartsWith(d.race + "_", StringComparison.OrdinalIgnoreCase) || d.race.StartsWith(race + "_", StringComparison.OrdinalIgnoreCase);
+                    if (!raceOk) continue;
+                    // 参考娃娃以 AddonFollowDef.doll 为准；当前娃娃可能来自编辑器档案，
+                    // defName 和参考娃娃不同，所以不能要求两者同名，只优先取同名的那张卡。
+                    string exact = null, any = null;
+                    for (int i = 0; i < d.parts.Count; i++)
+                    {
+                        AddonFollowPart fp = d.parts[i];
+                        if (fp == null || !string.Equals(fp.part, part, StringComparison.OrdinalIgnoreCase)) continue;
+                        string cand = string.IsNullOrEmpty(d.doll) || d.doll == "*" ? null : d.doll;
+                        if (cand == null) continue;
+                        if (string.Equals(cand, doll, StringComparison.OrdinalIgnoreCase)) exact = cand;
+                        else if (any == null) any = cand;
+                    }
+                    if (exact != null) { found = exact; break; }
+                    if (any != null && found == null) found = any;
+                }
+            }
+            catch (Exception) { found = null; }
+            refDollByPart[key] = found;
+            return found;
+        }
+
+        private static Vector2 Offset(HumanlikeDoll cur, HumanlikeDoll refD)
+        {
+            string key = (cur.defName ?? "") + "|" + (refD.defName ?? "");
+            Vector2 hit;
+            if (offsets.TryGetValue(key, out hit)) return hit;
+            Vector2 result = Vector2.zero;
+            try
+            {
+                EnsureFields();
+                System.Collections.IList a = partsField != null ? partsField.GetValue(cur) as System.Collections.IList : null;
+                System.Collections.IList b = partsField != null ? partsField.GetValue(refD) as System.Collections.IList : null;
+                if (a != null && b != null && imgField != null && posField != null && wField != null)
+                {
+                    Dictionary<string, Vector2> map = new Dictionary<string, Vector2>(StringComparer.OrdinalIgnoreCase);
+                    for (int i = 0; i < b.Count; i++)
+                    {
+                        DollBodyPartDef p = b[i] as DollBodyPartDef;
+                        if (p == null) continue;
+                        string k = Key(p);
+                        if (k != null && !map.ContainsKey(k)) map[k] = (Vector2)posField.GetValue(p);
+                    }
+                    List<float> dx = new List<float>(), dy = new List<float>();
+                    for (int i = 0; i < a.Count; i++)
+                    {
+                        DollBodyPartDef p = a[i] as DollBodyPartDef;
+                        if (p == null) continue;
+                        string k = Key(p);
+                        Vector2 q;
+                        if (k != null && map.TryGetValue(k, out q))
+                        {
+                            Vector2 pp = (Vector2)posField.GetValue(p);
+                            dx.Add(pp.x - q.x);
+                            dy.Add(pp.y - q.y);
+                        }
+                    }
+                    if (dx.Count >= 3)
+                    {
+                        dx.Sort(); dy.Sort();
+                        result = new Vector2(dx[dx.Count / 2], dy[dy.Count / 2]);
+                    }
+                }
+            }
+            catch (Exception) { result = Vector2.zero; }
+            offsets[key] = result;
+            return result;
+        }
+
+        private static string Key(DollBodyPartDef p)
+        {
+            if (imgField == null || wField == null) return null;
+            string img = imgField.GetValue(p) as string;
+            if (string.IsNullOrEmpty(img)) return null;
+            float w = (float)wField.GetValue(p);
+            return img + (w < 0f ? "|-" : "|+");
+        }
+
+        private static void EnsureFields()
+        {
+            if (fieldsReady) return;
+            fieldsReady = true;
+            partsField = typeof(HumanlikeDoll).GetField("Parts", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            imgField = typeof(DollBodyPartDef).GetField("imagePath", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            posField = typeof(DollBodyPartDef).GetField("position", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            wField = typeof(DollBodyPartDef).GetField("width", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         }
     }
 
@@ -7046,7 +7975,6 @@ class HairLayerDef : Def
         }
 
         // 两处 DrawPart 都是 static，签名不同 ⇒ 用位置注入（__0/__1/...）而不是形参名。
-        // __state 携带「本次调用进来前的队列长度」，避免嵌套调用时互相覆盖（静态字段做不到）。
         private static void PrefixRenderer(DollRenderContext __0, out int __state)
         {
             __state = (__0 != null && __0.ArmorCoverToDraw != null) ? __0.ArmorCoverToDraw.Count : -1;
@@ -7081,8 +8009,6 @@ class HairLayerDef : Def
                 if (n.x == 0f && n.y == 0f) return;
                 if (IsResolveDefault(part, n)) return;   // R1：PrepareBodyPart 用默认值填过 NaN，不能当作者偏移
                 // t52c：灰色副本（_NHTCD_Gray）与彩件共用同一个 ArmorCover 槽位，宿主对彩件的 Postfix 已经
-                // 写过最终位置；灰件再写一次会把它覆盖成自己的 expect（实测 gray 的 def 快照是 (0,0)）。
-                // 所以「本帧彩件已处理」时直接跳过灰件。
                 string graySuffixName = "_NHTCD_Gray";
                 if (part.defName != null && part.defName.EndsWith(graySuffixName, StringComparison.OrdinalIgnoreCase))
                 {
@@ -7101,7 +8027,6 @@ class HairLayerDef : Def
                 ValueTuple<Vector2, int, float, BodyPartRecord> item = list[i];
                 Vector2 anchor0 = item.Item1;
                 // t51：宿主锚点 = rectDoll.center + (position - BoundingBox.center) * k，与贴图尺寸无关。
-                // 这里直接写绝对位置（而不是累加），天然幂等 —— 同一枚图标即使被重复调用也不会叠加两次。
                 Vector2 expect = new Vector2(
                     rectDoll.center.x + (part.position.x - bb.center.x) * kx,
                     rectDoll.center.y + (part.position.y - bb.center.y) * ky);
@@ -7118,8 +8043,6 @@ class HairLayerDef : Def
                         rectDoll.center.y + (snap.y - bb.center.y) * ky);
                     drawW = snap.z;
                 }
-                // t49：宿主用「负 width/height」表示镜像，DollRenderer.ScaleRect 只把 xMin/xMax 对调、
-                // 矩形中心不变 ⇒ 锚点不跟着翻，作者写的 nx/ny 必须在这里取反，否则镜像后图标留在另一侧。
                 // t52：快照里的 width 符号就是宿主绘制时的符号；仍保留 bodyPartId 记录作兜底。
                 int ownId = PartBodyPartId(part);
                 bool mirrorX = drawW < 0f
@@ -7160,7 +8083,6 @@ class HairLayerDef : Def
             catch (Exception) { return -1; }
         }
 
-        // 判据：notifyPosition 恰好等于 ResolveNotifyPosition 的默认填充值 (±sz.x*0.7*|width|, 0) ⇒ 视为「作者没写」。
         // 不排除的话，所有没写 notifyPosition 的老部位都会整体被推偏（本补丁最大事故点）。
         private static bool IsResolveDefault(DollBodyPartDef p, Vector2 n)
         {
@@ -7175,7 +8097,7 @@ class HairLayerDef : Def
             catch (Exception) { return false; }
         }
 
-        // R6 版本探测：在方法 IL 里找 ldfld/ldflda DollBodyPartDef::notifyPosition。
+        // R6 版本探测：在方法 IL 里找 ldfld/ldflda DollBodyPartDef::notifyPosition
         private static bool HostReadsNotify(MethodInfo m)
         {
             if (m == null) return false;
@@ -7224,15 +8146,14 @@ class HairLayerDef : Def
 
     /// <summary>t70：把某个种族的娃娃映射到另一个种族（同一模组内共享画布/贴图）。</summary>
 
-    /* t127：按「种族 + 娃娃（HandDoll/FeetDoll）+ 部位 defName」覆盖手/脚窗口的部位。
-       手/脚两个娃娃的 Def 是全局共享对象，所以运行时只在绘制当下套用、Postfix 立刻还原。 */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
     public class NhtHandPartOverride : Def
     {
         public string race;
         public string doll;
         public string part;
         public string imagePath;
-        /* 只覆盖导出器写明了的字段：NaN = 保持 Def 原值（t127） */
+        /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
         public float x = float.NaN;
         public float y = float.NaN;
         public float width = float.NaN;
@@ -7247,9 +8168,6 @@ class HairLayerDef : Def
 
     /// <summary>
     /// t95：种族标记。补丁文件里「守卫之外」永远注入的一条小 def，
-    /// 记录本模组为哪些种族准备过补丁 —— 这样即使种族模组没装、守卫把整档跳过，
-    /// 设置页仍然能列出该种族并显示「未激活」。
-    /// </summary>
     public class RaceMarkerDef : Def
     {
         public string race;

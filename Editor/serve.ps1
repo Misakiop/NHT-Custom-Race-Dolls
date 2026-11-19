@@ -1420,6 +1420,43 @@ while ($true) {
                     $msg = 'assets\' + $rel
                 } else { $msg = 'bad key' }
             }
+            elseif ($to -eq 'lang') {
+                $lang = $query['lang']
+                $name = $query['name']
+                if ($lang -match '^[A-Za-z]+$' -and $name -match '^[A-Za-z0-9_.\-]+\.xml$') {
+                    $incoming = [System.Text.Encoding]::UTF8.GetString($req.body)
+                    $map = [ordered]@{}
+                    $dir = Join-Path (Join-Path (Join-Path $ModRoot 'Languages') $lang) 'Keyed'
+                    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+                    $path = Join-Path $dir $name
+                    if (Test-Path -LiteralPath $path) {
+                        try {
+                            [xml]$old = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+                            foreach ($n in $old.DocumentElement.ChildNodes) {
+                                if ($n.NodeType -eq 'Element') { $map[$n.Name] = $n.InnerText }
+                            }
+                        } catch { }
+                    }
+                    try {
+                        [xml]$new = $incoming
+                        foreach ($n in $new.DocumentElement.ChildNodes) {
+                            if ($n.NodeType -eq 'Element') { $map[$n.Name] = $n.InnerText }
+                        }
+                        $sb = New-Object System.Text.StringBuilder
+                        [void]$sb.AppendLine('<?xml version="1.0" encoding="utf-8"?>')
+                        [void]$sb.AppendLine('<LanguageData>')
+                        foreach ($k in $map.Keys) {
+                            $v = [string]$map[$k]
+                            $v = $v.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;')
+                            [void]$sb.AppendLine("  <$k>$v</$k>")
+                        }
+                        [void]$sb.AppendLine('</LanguageData>')
+                        Save-File $path ([System.Text.Encoding]::UTF8.GetBytes($sb.ToString()))
+                        $ok = $true
+                        $msg = 'Languages\' + $lang + '\Keyed\' + $name
+                    } catch { $msg = 'bad xml' }
+                } else { $msg = 'bad lang/name' }
+            }
             else { $msg = 'unknown target' }
 
             if ($ok) { Send-Text $stream '200 OK' ('OK ' + $msg) }

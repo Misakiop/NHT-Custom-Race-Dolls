@@ -1315,14 +1315,52 @@ const PART_I18N = {
   '翅膀': 'Wing', '角': 'Horn', '光环': 'Halo', '耳朵': 'Ear', '触角': 'Antenna', '触须': 'Tentacle',
   '呆毛': 'Ahoge', '刘海': 'Bangs', '头发': 'Hair', '眼睛': 'Eye', '嘴': 'Mouth', '身体': 'Body',
   '胸部': 'Chest', '腰部': 'Waist', '大腿': 'Thigh', '小腿': 'Calf', '上臂': 'Upper arm',
-  '前臂': 'Forearm', '手指': 'Finger', '脚趾': 'Toe', '机械臂': 'Mechanical arm', '机械腿': 'Mechanical leg'
+  '前臂': 'Forearm', '手指': 'Finger', '脚趾': 'Toe', '机械臂': 'Mechanical arm', '机械腿': 'Mechanical leg',
+  // t172：把画布里实际用到的部位名补全，避免导出时回落成 DRFR1 / PT 这类贴图编号
+  '肝脏': 'Liver', '大脑': 'Brain',
+  '左翼': 'Left wing', '右翼': 'Right wing', '左副翼': 'Left sub-wing', '右副翼': 'Right sub-wing',
+  '左翼根': 'Left wing base', '右翼根': 'Right wing base',
+  '左角': 'Left horn', '右角': 'Right horn', '灵角': 'Spirit horn',
+  '左天线': 'Left antenna', '右天线': 'Right antenna',
+  '左触角': 'Left antenna', '右触角': 'Right antenna',
+  '左触角·反光': 'Reflective left antenna', '右触角·反光': 'Reflective right antenna',
+  '左鳞': 'Left scale', '右鳞': 'Right scale',
+  '左腮': 'Left cheek', '右腮': 'Right cheek',
+  '左腿触手': 'Left leg tentacle', '右腿触手': 'Right leg tentacle', '腹部触手': 'Abdomen tentacle',
+  '提灯': 'Lantern', '黑洞': 'Black hole', '新部位': 'New part',
+  '头部·发光': 'Glowing head', 'Left ear·发光': 'Glowing left ear', 'Right ear·发光': 'Glowing right ear',
+  'Ear_east.png 副本': 'Ear copy', 'Ear_east.png 副本（镜像）': 'Ear copy (mirror)',
+  'Milira Halo_east': 'Milira halo'
 };
+
+/* 英文名：词典优先；nameEn 看起来像贴图编号（全大写/下划线/数字）时不用它 */
+function partNameEn(p) {
+  if (!p) return '';
+  const cn = String(p.name || '').trim();
+  const en = String(p.nameEn || '').trim();
+  if (cn && PART_I18N[cn]) return PART_I18N[cn];
+  if (en && !/^[A-Z0-9_]+$/.test(en)) return en;
+  return cn || en;
+}
+
+/* t173：面板下拉按 IsBasePart 过滤；只有被过滤掉的部位才显示「面板可控」开关（B 方案） */
+function panelHiddenPart(p) {
+  if (!p) return false;
+  const n = String(p.img || '').split('/').pop().toLowerCase();
+  if (!n || n.indexOf('_nhtcd_gray') >= 0) return false;
+  if (n.indexOf('ear') >= 0 && n.indexOf('left') < 0 && n.indexOf('right') < 0) return true;
+  const hide = ['head', 'torso', 'body', 'eye', 'nose', 'brain', 'skull', 'jaw', 'organ', 'bone',
+    'arm', 'leg', 'hand', 'foot', 'feet', 'neck', 'pelvis', 'kidney', 'liver', 'lung',
+    'rib', 'shoulder', 'spine', 'stomach', 'heart', 'intestine'];
+  for (let i = 0; i < hide.length; i++) if (n.indexOf(hide[i]) >= 0) return true;
+  return false;
+}
 
 function partDisplayName(p) {
   if (!p) return '';
   if (LANG !== 'en') return p.name || '';
   const en = (p.nameEn && p.nameEn !== p.name) ? p.nameEn : '';
-  return en || PART_I18N[p.name] || p.name || '';
+  return PART_I18N[p.name] || en || p.name || '';
 }
 
 function partSubName(p) {
@@ -6137,6 +6175,7 @@ function partInspector(p) {
   <div class="sec">
     <div class="sec__h"><b>标识 IDENTITY</b></div>
     <div class="field"><label>名称 NAME</label><div class="ctl"><input class="inp inp--txt" data-f="name" value="${esc(p.name)}" spellcheck="false"></div></div>
+    <div class="field"><label>英文名 NAME (EN)</label><div class="ctl"><input class="inp inp--txt" data-f="nameEn" value="${esc(p.nameEn && p.nameEn !== p.name ? p.nameEn : '')}" spellcheck="false" placeholder="可留空，导出时写入英文翻译"></div></div>
     <div class="field"><label>defName ID</label><div class="ctl"><div class="inp inp--ro" id="partDefName" title="自动生成：种族名 + 部位名（只读，改「名称」会跟着变）">${esc(partDefName(c, p))}</div></div></div>
     ${(() => {
       if (p.bid == null || p.bid < 0) return `<p class="mini-note" style="margin:2px 0 0">装饰部位：只画图、不参与受伤。NHT 的部位定义里 bodyPartId 是整数，导出时不写这一项，游戏会按 <b>#0 躯干</b> 处理（不会影响受伤数据）。</p>`;
@@ -6202,6 +6241,7 @@ function partInspector(p) {
         <button class="btn" style="padding:2px 8px;font-size:11px" data-act="part-mask-clear"${p.mask ? '' : ' disabled'} title="清除蒙版">清除</button>
         <span class="pf-lb" style="opacity:.75;max-width:120px;overflow:hidden;text-overflow:ellipsis">${p.mask ? esc(String(p.mask).split('/').pop()) : '无'}</span></span>
       ${p.followDetected ? `<span class="pf"><b>自动变换</b><span class="qmark" title="读取小人身上对应 HAR bodyAddon 的实际贴图 / 颜色 / 旋转，并替换这个部位的贴图；导出 AddonFollowDef。默认关闭。">?</span><button class="switch${p.autoFollow ? ' is-on' : ''}" data-act="part-auto-follow" role="switch" aria-checked="${p.autoFollow ? 'true' : 'false'}" title="开启后按小人实际 bodyAddon 自动变换（级别 / 颜色）"><i></i></button></span>` : ''}
+      ${panelHiddenPart(p) ? `<span class="pf"><b>${LANG === 'en' ? 'Panel' : '面板可控'}</b><span class="qmark" title="这个部位默认不在健康面板的下拉列表里；打开后把它单独加进面板，用同一套滑块调位置/缩放。默认关闭，不影响原本就能调的部位。">?</span><button class="switch${p.panelAdjust ? ' is-on' : ''}" data-act="part-panel-adjust" role="switch" aria-checked="${p.panelAdjust ? 'true' : 'false'}" title="打开后面板下拉会多出这个部位；导出该种族补丁后生效"><i></i></button></span>` : ''}
     </div>
     ${p.followDetected ? `<p class="mini-note" style="margin:-2px 0 6px">HAR bodyAddon：<b>${esc(p.followAddon || p.followPath || '—')}</b> · 自动旋转 ${round(Number(p.followRot) || 0, 1)}°${p.autoFollow ? ' · <b style="color:#86c98a">自动变换已开</b>' : ' · 默认关闭'}</p>` : ''}
   </div>
@@ -9372,7 +9412,7 @@ async function gitPickDir() {
 }
 
 
-const CANVAS_SIG_VER = 6;   // t156：加入发型组合卡，旧指纹需重算
+const CANVAS_SIG_VER = 7;   // t174：加入「面板可控」开关，旧指纹需重算
 function canvasSig(c) {
   if (!c) return '';
   return hashStr(JSON.stringify({
@@ -9389,7 +9429,7 @@ function canvasSig(c) {
       p.hbox ? [Math.round(p.hbox.dx || 0), Math.round(p.hbox.dy || 0), Math.round(p.hbox.w || 0), Math.round(p.hbox.h || 0)] : null,
       p.hbPx ? 1 : 0,
       p.autoFollow ? 1 : 0, p.followAddon || '', p.followPath || '', p.followRot || 0,
-      p.bodyType || '', p.hairTint ? 1 : 0]),
+      p.bodyType || '', p.hairTint ? 1 : 0, p.panelAdjust ? 1 : 0]),
     h: c.hairFit || null, en: !!c.hairFitEnabled, uo: !!c.hairFitUseWhenOff,
     fol: !!c.hairFollowOffset,
     hp: c.hairPreviewImg || '', hs: c.hairPreviewShow !== false ? 1 : 0,
@@ -13335,6 +13375,9 @@ function partXML(p, doll, indent, fit, idOverride) {  const tag = tagOf(p.kind);
   lines.push(`${i2}<!-- ${p.custom ? '自定义部位 · ' : ''}${p.name}${p.state !== 'ok' ? ' · 状态: ' + stateLabel(p.state) : ''} -->`);
   lines.push(`${i2}<${tag}>`);
   lines.push(`${i2}  <defName>${xesc(safeDefName(idOverride || p.id, 'Part'))}</defName>`);
+  // t170：把编辑器里起的部位名写进 Def.label，游戏内健康面板的下拉框直接读它
+  const labelOut = String(p.name || p.nameEn || '').trim();
+  if (labelOut) lines.push(`${i2}  <label>${xesc(labelOut)}</label>`);
   lines.push(`${i2}  <imagePath>${xesc(p.img)}</imagePath>`);
   if (p.kind === 'bone' && p.atlas) {
     lines.push(`${i2}  <atlasPath>${xesc(p.atlas)}</atlasPath>`);
@@ -13368,12 +13411,44 @@ function partXML(p, doll, indent, fit, idOverride) {  const tag = tagOf(p.kind);
   const hbOut = exportHitbox(p);
   lines.push(`${i2}  <hitboxScale><x>${nf(hbOut[0])}</x><y>${nf(hbOut[1])}</y></hitboxScale>`);
   const hbOff = hitboxExportXML(p, i2 + '  ', f);
-  if (hbOff) lines.push(hbOff);
+  // t172：部位中/英文名一起导出；t173：被过滤掉的部位可单独加入面板
+  const nameCn = String(p.name || '').trim();
+  const nameEn = partNameEn(p);
+  const isGrayCopy = /_nhtcd_gray/i.test(String(p.img || '')) || /（灰）/.test(String(p.name || ''));
+  const selectable = !isGrayCopy && !panelHiddenPart(p);
+  const keyName = 'NHTCD_Part_' + String(safeDefName(idOverride || p.id, 'Part')).replace(/[^A-Za-z0-9_]/g, '_');
+  const extLis = [];
+  if (nameCn || nameEn) {
+    const li = [`${i2}    <li Class="NHT_CustomDolls.PartNameExtension">`];
+    if (selectable) li.push(`${i2}      <key>${xesc(keyName)}</key>`);
+    li.push(`${i2}      <labelCn>${xesc(nameCn)}</labelCn>`);
+    li.push(`${i2}      <labelEn>${xesc(nameEn)}</labelEn>`);
+    li.push(`${i2}    </li>`);
+    extLis.push(li.join('\n'));
+  }
+  if (p.panelAdjust === true) {
+    extLis.push([
+      `${i2}    <li Class="NHT_CustomDolls.PanelAdjustExtension">`,
+      `${i2}      <enabled>true</enabled>`,
+      `${i2}    </li>`
+    ].join('\n'));
+  }
+  let nameExt = '';
+  if (extLis.length) {
+    const li = extLis.join('\n');
+    if (hbOff && hbOff.indexOf('</modExtensions>') >= 0) {
+      nameExt = hbOff.replace('</modExtensions>', li + '\n' + i2 + '  </modExtensions>');
+    } else {
+      nameExt = `${i2}  <modExtensions>\n${li}\n${i2}  </modExtensions>`;
+    }
+  }
+  if (nameExt) lines.push(nameExt);
+  else if (hbOff) lines.push(hbOff);
   if (p.kind === 'organ' || p.kind === 'bone') lines.push(`${i2}  <extraLayer>${p.extra || 0}</extraLayer>`);
   lines.push(`${i2}</${tag}>`);
   if (p.desat && p.img) {
     const gkey = grayKeyFor(doll, p);
-    const gc = Object.assign({}, p, { img: gkey, desat: false, grayImg: null, name: String(p.name || '') + '（灰）' });
+    const gc = Object.assign({}, p, { img: gkey, desat: false, grayImg: null, panelAdjust: false, name: String(p.name || '') + '（灰）' });
     const gid = String(idOverride || p.id || 'Part') + '_NHTCD_Gray';
     lines.push('');
     lines.push(partXML(gc, doll, indent, fit, gid));
@@ -16218,6 +16293,36 @@ async function fillMissingTextures(files) {
   renderStage();
 }
 
+/* t175：把补丁里带 <key> 的部位名同步进 Languages/<语言>/Keyed/NHTCD_PartNames.xml。
+   只同步「面板里能选到」的部位（partXML 只给它们写 key），服务端做合并写入。 */
+async function savePartNameLangs(xml) {
+  if (!LOCAL_HTTP) return 0;
+  try {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const lis = doc.getElementsByTagName('li');
+    const zh = [], en = [];
+    for (let i = 0; i < lis.length; i++) {
+      const li = lis[i];
+      if (li.getAttribute('Class') !== 'NHT_CustomDolls.PartNameExtension') continue;
+      const keyEl = li.getElementsByTagName('key')[0];
+      if (!keyEl) continue;
+      const key = String(keyEl.textContent || '').trim();
+      if (!key) continue;
+      const cnEl = li.getElementsByTagName('labelCn')[0];
+      const enEl = li.getElementsByTagName('labelEn')[0];
+      const cn = cnEl ? String(cnEl.textContent || '').trim() : '';
+      const ev = enEl ? String(enEl.textContent || '').trim() : '';
+      if (cn) zh.push([key, cn]);
+      if (ev || cn) en.push([key, ev || cn]);
+    }
+    const pack = (list, note) => '<?xml version="1.0" encoding="utf-8"?>\n<LanguageData>\n  <!-- ' + note + ' -->\n' +
+      list.map(pair => '  <' + pair[0] + '>' + xesc(pair[1]) + '</' + pair[0] + '>').join('\n') + '\n</LanguageData>\n';
+    if (zh.length) await apiSave('to=lang&lang=ChineseSimplified&name=NHTCD_PartNames.xml', pack(zh, 'NHTCD 部位名（中文），可自行修改'));
+    if (en.length) await apiSave('to=lang&lang=English&name=NHTCD_PartNames.xml', pack(en, 'NHTCD part names (English), edit freely'));
+    return zh.length;
+  } catch (e) { return 0; }
+}
+
 async function savePatchToMod() {
   if (!(await ensureSavePath('patch'))) return;
   const cur = activeCanvas();
@@ -16232,6 +16337,7 @@ async function savePatchToMod() {
   if (LOCAL_HTTP) {
     apiSave('to=patch&name=' + encodeURIComponent(name), xml).then(async ok => {
       if (!ok) { toast('本地服务写入 Patches 失败', true); return; }
+      try { await savePartNameLangs(xml); } catch (e) { }
       const tex = await pushCustomTextures(cur);
       try {
         cur.savedSig = canvasSig(cur); cur.sigVer = CANVAS_SIG_VER; cur._patchOn = true;
@@ -17744,6 +17850,14 @@ function canvasHealth(c) {
         const dirty = canvasDirty(c);
         items.push({ key: 'hairsets', name: '发型组合', ok: !dirty, fix: false,
           detail: sets.length + ' 张卡 · ' + layers + ' 层' + (dirty ? ' · 画布有改动未注入' : ' · 已同步') });
+      }
+    }
+    {
+      const adj = (c.parts || []).filter(p => p && p.panelAdjust === true);
+      if (adj.length) {
+        const dirty = canvasDirty(c);
+        items.push({ key: 'paneladjust', name: '面板可控', ok: !dirty, fix: false,
+          detail: adj.length + ' 个部位已加入面板' + (dirty ? ' · 有改动未注入' : ' · 已同步') });
       }
     }
     /* t154：发型识别自检 —— 防止 bodyAddon 头发再次被当成 HAIR，或预览图不在素材库 */
@@ -19554,6 +19668,13 @@ document.addEventListener('click', e => {
       toast(p.autoFollow ? '已开启自动变换（导出 AddonFollowDef）' : '已关闭自动变换');
       break;
     }
+    case 'part-panel-adjust': {
+      const p = selPart(); if (!p) break;
+      p.panelAdjust = !p.panelAdjust;
+      renderInspector(); renderStage(); pushHistory(); persist();
+      toast(p.panelAdjust ? '已加入面板可调列表（重新导出该种族补丁后生效）' : '已从面板可调列表移除');
+      break;
+    }
     case 'over-hair': {
       const p = selPart(); if (!p) break;
       p.overHair = !p.overHair;
@@ -21101,6 +21222,10 @@ document.addEventListener('input', e => {
       const dn = document.getElementById('partDefName');
       if (dn) dn.textContent = partDefName(activeCanvas(), p);
       renderTree();
+      break;
+    }
+    case 'nameEn': {
+      p.nameEn = e.target.value;
       break;
     }
     case 'id': p.id = e.target.value; break;
