@@ -58,11 +58,11 @@
         <race>Milira_Race</race>
         <doll>Milira_Race</doll>
         <parts>
-        <li><part>Milira_Race_Milira_Race_u5de6u7ffc</part><id>56</id><label>左翼</label></li>
-        <li><part>Milira_Race_Milira_Race_u53f3u7ffc</part><id>48</id><label>右翼</label></li>
-        <li><part>Milira_Race_Milira_Race_u5de6u8033</part><id>17</id><label>左耳</label></li>
-        <li><part>Milira_Race_Milira_Race_u53f3u8033</part><id>18</id><label>右耳</label></li>
-        <li><part>Milira_Race_Milira_Race_u5149u73af</part><id>47</id><label>光环</label></li>
+        <li><part>Milira_Race_Milira_Race_u5de6u7ffc</part><id>73</id><label>左翼</label></li>
+        <li><part>Milira_Race_Milira_Race_u53f3u7ffc</part><id>65</id><label>右翼</label></li>
+        <li><part>Milira_Race_Milira_Race_u5de6u8033</part><id>18</id><label>左耳</label></li>
+        <li><part>Milira_Race_Milira_Race_u53f3u8033</part><id>19</id><label>右耳</label></li>
+        <li><part>Milira_Race_Milira_Race_u5149u73af</part><id>64</id><label>光环</label></li>
         </parts>
         </NHT_CustomDolls.DesatPartsDef>
         </value>
@@ -152,7 +152,7 @@
         </position>
         <layer>0</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>56</bodyPartId>
+        <bodyPartId>73</bodyPartId>
         <notifyPosition><x>50</x><y>50</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -183,7 +183,7 @@
         </position>
         <layer>0</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>56</bodyPartId>
+        <bodyPartId>73</bodyPartId>
         <notifyPosition><x>50</x><y>50</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -209,7 +209,7 @@
         </position>
         <layer>0</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>48</bodyPartId>
+        <bodyPartId>65</bodyPartId>
         <notifyPosition><x>-50</x><y>50</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -240,7 +240,7 @@
         </position>
         <layer>0</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>48</bodyPartId>
+        <bodyPartId>65</bodyPartId>
         <notifyPosition><x>-50</x><y>50</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -292,7 +292,7 @@
         </position>
         <layer>2</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>73</bodyPartId>
+        <bodyPartId>55</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -318,7 +318,7 @@
         </position>
         <layer>2</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>45</bodyPartId>
+        <bodyPartId>46</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -370,7 +370,7 @@
         </position>
         <layer>2</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>33</bodyPartId>
+        <bodyPartId>34</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -396,7 +396,7 @@
         </position>
         <layer>2</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>22</bodyPartId>
+        <bodyPartId>23</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -422,7 +422,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>35</bodyPartId>
+        <bodyPartId>36</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -448,7 +448,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>24</bodyPartId>
+        <bodyPartId>25</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -474,7 +474,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>76</bodyPartId>
+        <bodyPartId>58</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -500,7 +500,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>67</bodyPartId>
+        <bodyPartId>49</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -552,7 +552,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>17</bodyPartId>
+        <bodyPartId>18</bodyPartId>
         <notifyPosition><x>0</x><y>3</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -583,7 +583,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>17</bodyPartId>
+        <bodyPartId>18</bodyPartId>
         <notifyPosition><x>0</x><y>3</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -609,7 +609,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>18</bodyPartId>
+        <bodyPartId>19</bodyPartId>
         <notifyPosition><x>0</x><y>3</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -640,7 +640,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>18</bodyPartId>
+        <bodyPartId>19</bodyPartId>
         <notifyPosition><x>0</x><y>3</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -666,7 +666,7 @@
         </position>
         <layer>4</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>38</bodyPartId>
+        <bodyPartId>39</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -692,7 +692,7 @@
         </position>
         <layer>4</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>27</bodyPartId>
+        <bodyPartId>28</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -772,7 +772,7 @@
         </position>
         <layer>14</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>19</bodyPartId>
+        <bodyPartId>20</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>false</visibleByDefault>
@@ -799,7 +799,7 @@
         </position>
         <layer>15</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>64</bodyPartId>
+        <bodyPartId>16</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>false</visibleByDefault>
@@ -825,7 +825,7 @@
         </position>
         <layer>15</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>16</bodyPartId>
+        <bodyPartId>17</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>false</visibleByDefault>
@@ -878,7 +878,7 @@
         </position>
         <layer>20</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>47</bodyPartId>
+        <bodyPartId>64</bodyPartId>
         <notifyPosition><x>60</x><y>-100</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -915,7 +915,7 @@
         </position>
         <layer>20</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>47</bodyPartId>
+        <bodyPartId>64</bodyPartId>
         <notifyPosition><x>60</x><y>-100</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
