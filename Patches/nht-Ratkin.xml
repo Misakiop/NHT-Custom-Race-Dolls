@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：5 段
@@ -20,10 +20,10 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Ratkin']</xpath>
+    <xpath>Defs/ThingDef[defName='Ratkin'] | Defs/AlienRace.ThingDef_AlienRace[defName='Ratkin']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
-        <!-- Ratkin · HAR 头发参数（种族 Ratkin） -->
+        <!-- Ratkin Form · HAR 头发参数（种族 Ratkin） -->
         <li Class="PatchOperationAdd">
         <success>Always</success>
         <xpath>Defs</xpath>
@@ -47,14 +47,14 @@
         </NHT_CustomDolls.HairFitDef>
         </value>
         </li>
-        <!-- Ratkin · 部位颜色开关：关闭后这些部位显示为黑白 -->
+        <!-- Ratkin Form · 部位颜色开关：关闭后这些部位显示为黑白 -->
         <li Class="PatchOperationAdd">
         <success>Always</success>
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.DesatPartsDef>
         <defName>NHTCD_Desat_Ratkin</defName>
-        <label>Ratkin</label>
+        <label>Ratkin Form</label>
         <race>Ratkin</race>
         <doll>Ratkin</doll>
         <parts>
@@ -65,7 +65,7 @@
         </NHT_CustomDolls.DesatPartsDef>
         </value>
         </li>
-        <!-- Ratkin · 画在头发之上的部位（NHTCD_HairFit_Ratkin） -->
+        <!-- Ratkin Form · 画在头发之上的部位（NHTCD_HairFit_Ratkin） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
         <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Ratkin"]/aboveParts</xpath>
@@ -87,7 +87,7 @@
         <success>Always</success>
         <xpath>Defs</xpath>
         <value>
-        <!-- Ratkin · 新建 HumanlikeDoll Ratkin -->
+        <!-- Ratkin Form · 新建 HumanlikeDoll Ratkin -->
         <NiceHealthTab.HumanlikeDoll>
         <defName>Ratkin</defName>
         <gender>Female</gender>
@@ -129,6 +129,9 @@
         <labelCn>尾巴</labelCn>
         <labelEn>Tail</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -136,7 +139,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Ratkin_Ratkin_u5c3eu5df4_NHTCD_Gray</defName>
         <label>尾巴（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Ratkin/Ratkin_Ratkin_u5c3eu5df4</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Ratkin_Form/Ratkin_Ratkin_u5c3eu5df4</imagePath>
         <position>
         <x>-117.1</x>
         <y>7.8</y>
@@ -154,7 +157,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>尾巴（灰）</labelCn>
-        <labelEn>RK_Texture_Tail_east</labelEn>
+        <labelEn>Tail</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -654,6 +657,9 @@
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -661,7 +667,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Ratkin_Ratkin_u5de6u8033_NHTCD_Gray</defName>
         <label>左耳（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Ratkin/Ratkin_Ratkin_u5de6u8033</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Ratkin_Form/Ratkin_Ratkin_u5de6u8033</imagePath>
         <position>
         <x>45</x>
         <y>-420</y>
@@ -679,7 +685,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左耳（灰）</labelCn>
-        <labelEn>RK_Texture_EarLeft_south</labelEn>
+        <labelEn>LEar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -708,6 +714,9 @@
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -715,7 +724,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Ratkin_Ratkin_u53f3u8033_NHTCD_Gray</defName>
         <label>右耳（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Ratkin/Ratkin_Ratkin_u53f3u8033</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Ratkin_Form/Ratkin_Ratkin_u53f3u8033</imagePath>
         <position>
         <x>-45</x>
         <y>-420</y>
@@ -733,7 +742,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右耳（灰）</labelCn>
-        <labelEn>RK_Texture_EarRight_south</labelEn>
+        <labelEn>REar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

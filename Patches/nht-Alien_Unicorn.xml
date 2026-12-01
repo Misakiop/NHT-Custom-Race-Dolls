@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:03
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:51
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：31 个 · 补丁操作：8 段
@@ -20,10 +20,10 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Alien_Unicorn']</xpath>
+    <xpath>Defs/ThingDef[defName='Alien_Unicorn'] | Defs/AlienRace.ThingDef_AlienRace[defName='Alien_Unicorn']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
-        <!-- Epona Form · HAR 头发参数（种族 Alien_Unicorn） -->
+        <!-- Unicorn · HAR 头发参数（种族 Alien_Unicorn） -->
         <li Class="PatchOperationAdd">
         <success>Always</success>
         <xpath>Defs</xpath>
@@ -47,13 +47,13 @@
         </NHT_CustomDolls.HairFitDef>
         </value>
         </li>
-        <!-- Epona Form · HAR 头发参数（种族 Uniponen） -->
+        <!-- Unicorn · HAR 头发参数（种族 Uniponen） -->
         <li Class="PatchOperationAdd">
         <success>Always</success>
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_Uniponen</defName>
+        <defName>NHTCD_HairFit_Alien_Unicorn_Uniponen</defName>
         <race>Uniponen</race>
         <scale>0.340</scale>
         <offsetX>0.000</offsetX>
@@ -71,14 +71,14 @@
         </NHT_CustomDolls.HairFitDef>
         </value>
         </li>
-        <!-- Epona Form · 部位颜色开关：关闭后这些部位显示为黑白 -->
+        <!-- Unicorn · 部位颜色开关：关闭后这些部位显示为黑白 -->
         <li Class="PatchOperationAdd">
         <success>Always</success>
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.DesatPartsDef>
         <defName>NHTCD_Desat_Alien_Unicorn</defName>
-        <label>Epona Form</label>
+        <label>Unicorn</label>
         <race>Alien_Unicorn</race>
         <doll>Alien_Unicorn</doll>
         <parts>
@@ -90,7 +90,7 @@
         </NHT_CustomDolls.DesatPartsDef>
         </value>
         </li>
-        <!-- Epona Form · 画在头发之上的部位（NHTCD_HairFit_Alien_Unicorn） -->
+        <!-- Unicorn · 画在头发之上的部位（NHTCD_HairFit_Alien_Unicorn） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
         <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Unicorn"]/aboveParts</xpath>
@@ -107,10 +107,10 @@
         </topParts>
         </value>
         </li>
-        <!-- Epona Form · 画在头发之上的部位（NHTCD_HairFit_Uniponen） -->
+        <!-- Unicorn · 画在头发之上的部位（NHTCD_HairFit_Alien_Unicorn_Uniponen） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Uniponen"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Unicorn_Uniponen"]/aboveParts</xpath>
         <value>
         <aboveParts>
         </aboveParts>
@@ -118,7 +118,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Uniponen"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Unicorn_Uniponen"]/topParts</xpath>
         <value>
         <topParts>
         </topParts>
@@ -129,21 +129,21 @@
         <success>Always</success>
         <xpath>Defs</xpath>
         <value>
-        <!-- Epona Form · 默认开色彩（发型单独关色）：Alien_Unicorn -->
+        <!-- Unicorn · 默认开色彩（发型单独关色）：Alien_Unicorn -->
         <NHT_CustomDolls.HairColorModeDef>
         <defName>NHTCD_HairColorMode_Alien_Unicorn</defName>
         <race>Alien_Unicorn</race>
         <defaultColorOn>true</defaultColorOn>
         <tintOff>true</tintOff>
         </NHT_CustomDolls.HairColorModeDef>
-        <!-- Epona Form · 默认开色彩（发型单独关色）：Uniponen -->
+        <!-- Unicorn · 默认开色彩（发型单独关色）：Uniponen -->
         <NHT_CustomDolls.HairColorModeDef>
-        <defName>NHTCD_HairColorMode_Uniponen</defName>
+        <defName>NHTCD_HairColorMode_Alien_Unicorn_Uniponen</defName>
         <race>Uniponen</race>
         <defaultColorOn>true</defaultColorOn>
         <tintOff>true</tintOff>
         </NHT_CustomDolls.HairColorModeDef>
-        <!-- Epona Form · 新建 HumanlikeDoll Alien_Unicorn -->
+        <!-- Unicorn · 新建 HumanlikeDoll Alien_Unicorn -->
         <NiceHealthTab.HumanlikeDoll>
         <defName>Alien_Unicorn</defName>
         <gender>Female</gender>
@@ -159,6 +159,25 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>18</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 自定义部位 · 尾巴 -->
         <NiceHealthTab.DollBodyPart>
@@ -185,6 +204,9 @@
         <labelCn>尾巴</labelCn>
         <labelEn>Tail</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -192,7 +214,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Unicorn_Alien_Unicorn_u5c3eu5df4_NHTCD_Gray</defName>
         <label>尾巴（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Epona_Form/Alien_Unicorn_Alien_Unicorn_u5c3eu5df4</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Unicorn/Alien_Unicorn_Alien_Unicorn_u5c3eu5df4</imagePath>
         <position>
         <x>-39.5</x>
         <y>129</y>
@@ -210,7 +232,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>尾巴（灰）</labelCn>
-        <labelEn>Horse Tail_east</labelEn>
+        <labelEn>Tail</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -710,6 +732,9 @@
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -717,7 +742,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Unicorn_Alien_Unicorn_u5de6u8033_NHTCD_Gray</defName>
         <label>左耳（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Epona_Form/Alien_Unicorn_Alien_Unicorn_u5de6u8033</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Unicorn/Alien_Unicorn_Alien_Unicorn_u5de6u8033</imagePath>
         <position>
         <x>35</x>
         <y>-422</y>
@@ -764,6 +789,9 @@
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -771,7 +799,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Unicorn_Alien_Unicorn_u53f3u8033_NHTCD_Gray</defName>
         <label>右耳（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Epona_Form/Alien_Unicorn_Alien_Unicorn_u53f3u8033</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Unicorn/Alien_Unicorn_Alien_Unicorn_u53f3u8033</imagePath>
         <position>
         <x>-35</x>
         <y>-422</y>
@@ -1034,6 +1062,9 @@
         <labelCn>灵角</labelCn>
         <labelEn>Spirit horn</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -1041,7 +1072,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Alien_Unicorn_Alien_Unicorn_u7075u89d2_NHTCD_Gray</defName>
         <label>灵角（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Epona_Form/Alien_Unicorn_Alien_Unicorn_u7075u89d2</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Unicorn/Alien_Unicorn_Alien_Unicorn_u7075u89d2</imagePath>
         <position>
         <x>0</x>
         <y>-407</y>
@@ -1059,7 +1090,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>灵角（灰）</labelCn>
-        <labelEn>HorseHorn_south</labelEn>
+        <labelEn>HorseHorn</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

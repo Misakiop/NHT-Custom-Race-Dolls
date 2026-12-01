@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:03
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:56
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：32 个 · 补丁操作：8 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Dragonian_Race']</xpath>
+    <xpath>Defs/ThingDef[defName='Dragonian_Race'] | Defs/AlienRace.ThingDef_AlienRace[defName='Dragonian_Race']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Dragonian · HAR 头发参数（种族 Dragonian_Race） -->
@@ -31,7 +31,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_Dragonian_Race</defName>
         <race>Dragonian_Race</race>
-        <scale>0.390</scale>
+        <scale>0.410</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.344</offsetY>
         <front>true</front>
@@ -53,9 +53,9 @@
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_Dragonian</defName>
+        <defName>NHTCD_HairFit_Dragonian_Race_Dragonian</defName>
         <race>Dragonian</race>
-        <scale>0.390</scale>
+        <scale>0.410</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.344</offsetY>
         <front>true</front>
@@ -108,10 +108,10 @@
         </topParts>
         </value>
         </li>
-        <!-- Dragonian · 画在头发之上的部位（NHTCD_HairFit_Dragonian） -->
+        <!-- Dragonian · 画在头发之上的部位（NHTCD_HairFit_Dragonian_Race_Dragonian） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Dragonian"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Dragonian_Race_Dragonian"]/aboveParts</xpath>
         <value>
         <aboveParts>
         </aboveParts>
@@ -119,7 +119,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Dragonian"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Dragonian_Race_Dragonian"]/topParts</xpath>
         <value>
         <topParts>
         </topParts>
@@ -158,6 +158,18 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 自定义部位 · 尾巴 -->
         <NiceHealthTab.DollBodyPart>
@@ -187,6 +199,9 @@
         <key>NHTCD_Part_Dragonian_Race_Dragonian_Race_u5c3eu5df4</key>
         <labelCn>尾巴</labelCn>
         <labelEn>Tail</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -638,6 +653,9 @@
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -663,7 +681,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左耳（灰）</labelCn>
-        <labelEn>DRleft</labelEn>
+        <labelEn>LEar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -692,6 +710,9 @@
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -717,7 +738,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右耳（灰）</labelCn>
-        <labelEn>DRright</labelEn>
+        <labelEn>REar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -1041,6 +1062,9 @@
         <labelCn>左鳞</labelCn>
         <labelEn>Left scale</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -1066,7 +1090,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左鳞（灰）</labelCn>
-        <labelEn>左鳞（灰）</labelEn>
+        <labelEn>LScale</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -1095,6 +1119,9 @@
         <labelCn>右鳞</labelCn>
         <labelEn>Right scale</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -1120,7 +1147,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右鳞（灰）</labelCn>
-        <labelEn>右鳞（灰）</labelEn>
+        <labelEn>RScale</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

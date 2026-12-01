@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：32 个 · 补丁操作：6 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Milira_Race']</xpath>
+    <xpath>Defs/ThingDef[defName='Milira_Race'] | Defs/AlienRace.ThingDef_AlienRace[defName='Milira_Race']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Milira · HAR 头发参数（种族 Milira_Race） -->
@@ -58,11 +58,11 @@
         <race>Milira_Race</race>
         <doll>Milira_Race</doll>
         <parts>
-        <li><part>Milira_Race_Milira_Race_u5de6u7ffc</part><id>73</id><label>左翼</label></li>
-        <li><part>Milira_Race_Milira_Race_u53f3u7ffc</part><id>65</id><label>右翼</label></li>
-        <li><part>Milira_Race_Milira_Race_u5de6u8033</part><id>18</id><label>左耳</label></li>
-        <li><part>Milira_Race_Milira_Race_u53f3u8033</part><id>19</id><label>右耳</label></li>
-        <li><part>Milira_Race_Milira_Race_u5149u73af</part><id>64</id><label>光环</label></li>
+        <li><part>Milira_Race_Milira_Race_u5de6u7ffc</part><id>56</id><label>左翼</label></li>
+        <li><part>Milira_Race_Milira_Race_u53f3u7ffc</part><id>48</id><label>右翼</label></li>
+        <li><part>Milira_Race_Milira_Race_u5de6u8033</part><id>17</id><label>左耳</label></li>
+        <li><part>Milira_Race_Milira_Race_u53f3u8033</part><id>18</id><label>右耳</label></li>
+        <li><part>Milira_Race_Milira_Race_u5149u73af</part><id>47</id><label>光环</label></li>
         </parts>
         </NHT_CustomDolls.DesatPartsDef>
         </value>
@@ -121,6 +121,25 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>19.86</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 自定义部位 · 左翼 -->
         <NiceHealthTab.DollBodyPart>
@@ -133,7 +152,7 @@
         </position>
         <layer>0</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>73</bodyPartId>
+        <bodyPartId>56</bodyPartId>
         <notifyPosition><x>50</x><y>50</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -146,6 +165,9 @@
         <key>NHTCD_Part_Milira_Race_Milira_Race_u5de6u7ffc</key>
         <labelCn>左翼</labelCn>
         <labelEn>Left wing</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -161,7 +183,7 @@
         </position>
         <layer>0</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>73</bodyPartId>
+        <bodyPartId>56</bodyPartId>
         <notifyPosition><x>50</x><y>50</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -172,7 +194,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左翼（灰）</labelCn>
-        <labelEn>LeftWingFront2_south</labelEn>
+        <labelEn>LWing</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -187,7 +209,7 @@
         </position>
         <layer>0</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>65</bodyPartId>
+        <bodyPartId>48</bodyPartId>
         <notifyPosition><x>-50</x><y>50</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -200,6 +222,9 @@
         <key>NHTCD_Part_Milira_Race_Milira_Race_u53f3u7ffc</key>
         <labelCn>右翼</labelCn>
         <labelEn>Right wing</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -215,7 +240,7 @@
         </position>
         <layer>0</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>65</bodyPartId>
+        <bodyPartId>48</bodyPartId>
         <notifyPosition><x>-50</x><y>50</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -226,7 +251,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右翼（灰）</labelCn>
-        <labelEn>RightWingFront2_south</labelEn>
+        <labelEn>RWing</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -267,7 +292,7 @@
         </position>
         <layer>2</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>55</bodyPartId>
+        <bodyPartId>73</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -293,7 +318,7 @@
         </position>
         <layer>2</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>46</bodyPartId>
+        <bodyPartId>45</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -345,7 +370,7 @@
         </position>
         <layer>2</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>34</bodyPartId>
+        <bodyPartId>33</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -371,7 +396,7 @@
         </position>
         <layer>2</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>23</bodyPartId>
+        <bodyPartId>22</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -397,7 +422,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>36</bodyPartId>
+        <bodyPartId>35</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -423,7 +448,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>25</bodyPartId>
+        <bodyPartId>24</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -449,7 +474,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>58</bodyPartId>
+        <bodyPartId>76</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -475,7 +500,7 @@
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>49</bodyPartId>
+        <bodyPartId>67</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -494,7 +519,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Milira_Race_FemaleHead</defName>
         <label>头部</label>
-        <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
+        <imagePath>Custom/通用/DRHead</imagePath>
         <position>
         <x>0</x>
         <y>-352.69</y>
@@ -522,24 +547,27 @@
         <label>左耳</label>
         <imagePath>Custom/Milira/elf_ear_left3</imagePath>
         <position>
-        <x>65.1</x>
-        <y>-333.74</y>
+        <x>62</x>
+        <y>-335.14</y>
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>18</bodyPartId>
+        <bodyPartId>17</bodyPartId>
         <notifyPosition><x>0</x><y>3</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1</width>
-        <height>1</height>
-        <hitboxScale><x>0.95</x><y>0.94</y></hitboxScale>
+        <width>0.8</width>
+        <height>0.8</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_Milira_Race_Milira_Race_u5de6u8033</key>
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -550,23 +578,23 @@
         <label>左耳（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Milira/Milira_Race_Milira_Race_u5de6u8033</imagePath>
         <position>
-        <x>65.1</x>
-        <y>-333.74</y>
+        <x>62</x>
+        <y>-335.14</y>
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>18</bodyPartId>
+        <bodyPartId>17</bodyPartId>
         <notifyPosition><x>0</x><y>3</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1</width>
-        <height>1</height>
-        <hitboxScale><x>0.95</x><y>0.94</y></hitboxScale>
+        <width>0.8</width>
+        <height>0.8</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左耳（灰）</labelCn>
-        <labelEn>elf_ear_left2</labelEn>
+        <labelEn>LEar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -576,24 +604,27 @@
         <label>右耳</label>
         <imagePath>Custom/Milira/elf_ear_right2</imagePath>
         <position>
-        <x>-69.08</x>
-        <y>-333.24</y>
+        <x>-64</x>
+        <y>-335.14</y>
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>19</bodyPartId>
+        <bodyPartId>18</bodyPartId>
         <notifyPosition><x>0</x><y>3</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1</width>
-        <height>1</height>
-        <hitboxScale><x>0.94</x><y>0.94</y></hitboxScale>
+        <width>0.8</width>
+        <height>0.8</height>
+        <hitboxScale><x>0.94</x><y>1</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_Milira_Race_Milira_Race_u53f3u8033</key>
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -604,23 +635,23 @@
         <label>右耳（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Milira/Milira_Race_Milira_Race_u53f3u8033</imagePath>
         <position>
-        <x>-69.08</x>
-        <y>-333.24</y>
+        <x>-64</x>
+        <y>-335.14</y>
         </position>
         <layer>3</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>19</bodyPartId>
+        <bodyPartId>18</bodyPartId>
         <notifyPosition><x>0</x><y>3</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1</width>
-        <height>1</height>
-        <hitboxScale><x>0.94</x><y>0.94</y></hitboxScale>
+        <width>0.8</width>
+        <height>0.8</height>
+        <hitboxScale><x>0.94</x><y>1</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右耳（灰）</labelCn>
-        <labelEn>elf_ear_right2</labelEn>
+        <labelEn>REar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -635,7 +666,7 @@
         </position>
         <layer>4</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>39</bodyPartId>
+        <bodyPartId>38</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -661,7 +692,7 @@
         </position>
         <layer>4</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>28</bodyPartId>
+        <bodyPartId>27</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -707,7 +738,7 @@
         <NiceHealthTab.DollBone>
         <defName>Milira_Race_FemaleSpine</defName>
         <label>脊柱</label>
-        <imagePath>HediffTab/Bones/Spine</imagePath>
+        <imagePath>Custom/通用/Spine</imagePath>
         <position>
         <x>0</x>
         <y>-152.9</y>
@@ -741,7 +772,7 @@
         </position>
         <layer>14</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>20</bodyPartId>
+        <bodyPartId>19</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>false</visibleByDefault>
@@ -768,7 +799,7 @@
         </position>
         <layer>15</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>16</bodyPartId>
+        <bodyPartId>64</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>false</visibleByDefault>
@@ -794,7 +825,7 @@
         </position>
         <layer>15</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>17</bodyPartId>
+        <bodyPartId>16</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>false</visibleByDefault>
@@ -847,7 +878,7 @@
         </position>
         <layer>20</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>64</bodyPartId>
+        <bodyPartId>47</bodyPartId>
         <notifyPosition><x>60</x><y>-100</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -867,6 +898,9 @@
         <labelCn>光环</labelCn>
         <labelEn>Halo</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -881,7 +915,7 @@
         </position>
         <layer>20</layer>
         <dollName>Milira_Race</dollName>
-        <bodyPartId>64</bodyPartId>
+        <bodyPartId>47</bodyPartId>
         <notifyPosition><x>60</x><y>-100</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>

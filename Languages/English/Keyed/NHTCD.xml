@@ -15,7 +15,9 @@
   <NHTCD_SecColor>Colors</NHTCD_SecColor>
   <NHTCD_SecColorSub>Parts only: master color toggle, color variants, per-part and per-race grayscale.</NHTCD_SecColorSub>
   <NHTCD_SecAddons>Addons and hitbox</NHTCD_SecAddons>
-  <NHTCD_SecAddonsSub>Follow-through and hit testing for HAR addons (halo, ahoge, tail).</NHTCD_SecAddonsSub>
+  <NHTCD_SecAddonsSub>Follow-through and hitbox adjustments for HAR addons (halo, ahoge, tail).</NHTCD_SecAddonsSub>
+  <NHTCD_SecPartDisplay>Part display &amp; implants</NHTCD_SecPartDisplay>
+  <NHTCD_SecPartDisplaySub>Control white outline silhouettes for missing parts and whether implanted bones or organs float over the body view.</NHTCD_SecPartDisplaySub>
   <NHTCD_SecDebug>Debug</NHTCD_SecDebug>
   <NHTCD_SecDebugSub>For troubleshooting only; adds diagnostic entries to the log.</NHTCD_SecDebugSub>
 
@@ -76,6 +78,16 @@
   <NHTCD_FollowAutoCorrectHint>When enabled, select a follow part (halo/ears/tail) in the health panel and press Re-correct to write the corrected position into its X/Y sliders; no live offset is applied. Off by default.</NHTCD_FollowAutoCorrectHint>
   <NHTCD_AddonFollowHint>When off, HAR addons (halo, ahoge, tail) are drawn as static textures and no longer follow the doll's head/body position.</NHTCD_AddonFollowHint>
   <NHTCD_HitboxOffsetHint>When off, hitbox size/offset authored in the editor is ignored and the vanilla hitbox is used.</NHTCD_HitboxOffsetHint>
+  <NHTCD_ShowMissingOutline>Show white outline silhouette for missing parts</NHTCD_ShowMissingOutline>
+  <NHTCD_ShowMissingOutlineHint>On (default): when the head is missing, hair, beard, and head accessories stay visible as a vanilla-style white outline silhouette. Off: hide them completely without showing a white outline silhouette.</NHTCD_ShowMissingOutlineHint>
+  <NHTCD_ShowVanillaBonesOnBody>Show vanilla implanted bones on body view</NHTCD_ShowVanillaBonesOnBody>
+  <NHTCD_ShowVanillaBonesOnBodyHint>On (default): NHT vanilla bones (spine, ribcage/sternum, pelvis, including editor-adjusted versions) float over the body view when implanted as in vanilla NHT. Off: show them only in Bones view.</NHTCD_ShowVanillaBonesOnBodyHint>
+  <NHTCD_ShowCustomBonesOnBody>Show custom implanted bones on body view</NHTCD_ShowCustomBonesOnBody>
+  <NHTCD_ShowCustomBonesOnBodyHint>Off (default): non-vanilla bones (skull, jaw, clavicle, humerus, radius, hand, femur, tibia, foot, etc.) do not float over the body view when their part or limb is implanted/prosthetic and appear with a purple tint in Bones view only. On: also float them over the body view.</NHTCD_ShowCustomBonesOnBodyHint>
+  <NHTCD_ShowVanillaOrgansOnBody>Show vanilla implanted organs on body view</NHTCD_ShowVanillaOrgansOnBody>
+  <NHTCD_ShowVanillaOrgansOnBodyHint>On (default): NHT vanilla organs (heart/reactor, lungs, kidneys/fluid reprocessors, liver, stomach, brain, nose) float over the body view when implanted as in vanilla NHT. Off: show them only in Organs view.</NHTCD_ShowVanillaOrgansOnBodyHint>
+  <NHTCD_ShowCustomOrgansOnBody>Show custom implanted organs on body view</NHTCD_ShowCustomOrgansOnBody>
+  <NHTCD_ShowCustomOrgansOnBodyHint>Off (default): non-vanilla custom organs (such as tongue or race-specific organs) do not float over the body view when implanted and appear in Organs view only. On: also float them over the body view.</NHTCD_ShowCustomOrgansOnBodyHint>
   <NHTCD_Debug>Debug mode</NHTCD_Debug>
   <NHTCD_ResetHairDiag>Re-print hair diagnostics</NHTCD_ResetHairDiag>
 
@@ -113,4 +125,11 @@
   <NHTCD_WinResetAllConfirm>Confirm reset?</NHTCD_WinResetAllConfirm>
   <NHTCD_WinRecorrect>Re-correct</NHTCD_WinRecorrect>
   <NHTCD_WarnPart>Part and hair adjustments apply immediately. Reset all clears every part and hair setting for this race/pawn.</NHTCD_WarnPart>
+
+  <!-- ===== reset settings ===== -->
+  <NHTCD_SecReset>Reset</NHTCD_SecReset>
+  <NHTCD_SecResetSub>Restore all mod switches to default and clear all race/pawn hair &amp; part adjustments, auto-fix caches, color overrides, and custom doll rules.</NHTCD_SecResetSub>
+  <NHTCD_ResetAllSettings>Reset all</NHTCD_ResetAllSettings>
+  <NHTCD_ResetAllSettingsConfirm>Confirm reset all? (Click again)</NHTCD_ResetAllSettingsConfirm>
+  <NHTCD_ResetAllDone>All settings and adjustment caches have been reset to defaults.</NHTCD_ResetAllDone>
 </LanguageData>

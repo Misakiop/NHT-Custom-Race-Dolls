@@ -133,7 +133,10 @@ namespace NhtEditorHost
             try
             {
                 if (string.IsNullOrEmpty(key) || key.Contains("..") || string.IsNullOrEmpty(base64)) return false;
-                string fp = Path.Combine(modRoot, "Editor", "assets", key.Replace('/', '\\') + ".png");
+                string rel = key.Replace('/', '\\');
+                if (!rel.EndsWith(".js", StringComparison.OrdinalIgnoreCase) && !rel.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                    rel = rel + ".png";
+                string fp = Path.Combine(modRoot, "Editor", "assets", rel);
                 string dir = Path.GetDirectoryName(fp);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllBytes(fp, Convert.FromBase64String(base64));

@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:03
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：32 个 · 补丁操作：9 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Alien_Cinder']</xpath>
+    <xpath>Defs/ThingDef[defName='Alien_Cinder'] | Defs/AlienRace.ThingDef_AlienRace[defName='Alien_Cinder']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Cinder · HAR 头发参数（种族 Alien_Cinder） -->
@@ -53,7 +53,7 @@
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_Cinder</defName>
+        <defName>NHTCD_HairFit_Alien_Cinder_Cinder</defName>
         <race>Cinder</race>
         <scale>0.320</scale>
         <offsetX>0.000</offsetX>
@@ -82,9 +82,6 @@
         <race>Alien_Cinder</race>
         <doll>Alien_Cinder</doll>
         <parts>
-        <li><part>Alien_Cinder_Alien_Cinder_u8179u90e8u89e6u624b</part><id>0</id><label>腹部触手</label></li>
-        <li><part>Alien_Cinder_Alien_Cinder_u5de6u817fu89e6u624b</part><id>46</id><label>左腿触手</label></li>
-        <li><part>Alien_Cinder_Alien_Cinder_u53f3u817fu89e6u624b</part><id>55</id><label>右腿触手</label></li>
         <li><part>Alien_Cinder_Alien_Cinder_u5de6u8033</part><id>18</id><label>左耳</label></li>
         <li><part>Alien_Cinder_Alien_Cinder_u53f3u8033</part><id>19</id><label>右耳</label></li>
         </parts>
@@ -125,10 +122,10 @@
         </topParts>
         </value>
         </li>
-        <!-- Cinder · 画在头发之上的部位（NHTCD_HairFit_Cinder） -->
+        <!-- Cinder · 画在头发之上的部位（NHTCD_HairFit_Alien_Cinder_Cinder） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Cinder"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Cinder_Cinder"]/aboveParts</xpath>
         <value>
         <aboveParts>
         </aboveParts>
@@ -136,7 +133,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Cinder"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Cinder_Cinder"]/topParts</xpath>
         <value>
         <topParts>
         </topParts>
@@ -163,6 +160,18 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 躯干 -->
         <NiceHealthTab.DollBodyPart>
@@ -203,17 +212,31 @@
         <dollName>Alien_Cinder</dollName>
         <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.2</width>
         <height>1.2</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_Alien_Cinder_Alien_Cinder_u8179u90e8u89e6u624b</key>
         <labelCn>腹部触手</labelCn>
         <labelEn>Abdomen tentacle</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <decorLabel>腹部触手</decorLabel>
+        <decorLabelEn>CinderTentacle1</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -231,16 +254,27 @@
         <dollName>Alien_Cinder</dollName>
         <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.2</width>
         <height>1.2</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>腹部触手（灰）</labelCn>
         <labelEn>CinderTentacle1</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <decorLabel>腹部触手（灰）</decorLabel>
+        <decorLabelEn>CinderTentacle1</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -515,19 +549,33 @@
         </position>
         <layer>3</layer>
         <dollName>Alien_Cinder</dollName>
-        <bodyPartId>46</bodyPartId>
+        <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.2</width>
         <height>1.2</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_Alien_Cinder_Alien_Cinder_u5de6u817fu89e6u624b</key>
         <labelCn>左腿触手</labelCn>
         <labelEn>Left leg tentacle</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <decorLabel>左腿触手</decorLabel>
+        <decorLabelEn>CinderTentacle2</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>46</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -543,18 +591,29 @@
         </position>
         <layer>3</layer>
         <dollName>Alien_Cinder</dollName>
-        <bodyPartId>46</bodyPartId>
+        <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.2</width>
         <height>1.2</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左腿触手（灰）</labelCn>
         <labelEn>CinderTentacle2</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <decorLabel>左腿触手（灰）</decorLabel>
+        <decorLabelEn>CinderTentacle2</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>46</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -569,19 +628,33 @@
         </position>
         <layer>3</layer>
         <dollName>Alien_Cinder</dollName>
-        <bodyPartId>55</bodyPartId>
+        <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.2</width>
         <height>1.2</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_Alien_Cinder_Alien_Cinder_u53f3u817fu89e6u624b</key>
         <labelCn>右腿触手</labelCn>
         <labelEn>Right leg tentacle</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <decorLabel>右腿触手</decorLabel>
+        <decorLabelEn>CinderTentacle3</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>55</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -597,18 +670,29 @@
         </position>
         <layer>3</layer>
         <dollName>Alien_Cinder</dollName>
-        <bodyPartId>55</bodyPartId>
+        <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.2</width>
         <height>1.2</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右腿触手（灰）</labelCn>
         <labelEn>CinderTentacle3</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <decorLabel>右腿触手（灰）</decorLabel>
+        <decorLabelEn>CinderTentacle3</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>55</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -1038,6 +1122,9 @@
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -1091,6 +1178,9 @@
         <key>NHTCD_Part_Alien_Cinder_Alien_Cinder_u53f3u8033</key>
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

@@ -1,10 +1,10 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
-  画布：1 个 · 部位：30 个 · 补丁操作：8 段
+  画布：1 个 · 部位：30 个 · 补丁操作：7 段
   贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
   备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
 -->
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='MNRace']</xpath>
+    <xpath>Defs/ThingDef[defName='MNRace'] | Defs/AlienRace.ThingDef_AlienRace[defName='MNRace']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Monolyn · HAR 头发参数（种族 MNRace） -->
@@ -53,7 +53,7 @@
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_Monolyn</defName>
+        <defName>NHTCD_HairFit_MNRace_Monolyn</defName>
         <race>Monolyn</race>
         <scale>0.400</scale>
         <offsetX>0.000</offsetX>
@@ -69,24 +69,6 @@
         <topParts>
         </topParts>
         </NHT_CustomDolls.HairFitDef>
-        </value>
-        </li>
-        <!-- Monolyn · 部位颜色开关：关闭后这些部位显示为黑白 -->
-        <li Class="PatchOperationAdd">
-        <success>Always</success>
-        <xpath>Defs</xpath>
-        <value>
-        <NHT_CustomDolls.DesatPartsDef>
-        <defName>NHTCD_Desat_MNRace</defName>
-        <label>Monolyn</label>
-        <race>MNRace</race>
-        <doll>MNRace</doll>
-        <parts>
-        <li><part>MNRace_MNRace_u63d0u706f</part><id>0</id><label>提灯</label></li>
-        <li><part>MNRace_MNRace_u5de6u5929u7ebf</part><id>13</id><label>左天线</label></li>
-        <li><part>MNRace_MNRace_u53f3u5929u7ebf</part><id>13</id><label>右天线</label></li>
-        </parts>
-        </NHT_CustomDolls.DesatPartsDef>
         </value>
         </li>
         <!-- Monolyn · 画在头发之上的部位（NHTCD_HairFit_MNRace） -->
@@ -108,10 +90,10 @@
         </topParts>
         </value>
         </li>
-        <!-- Monolyn · 画在头发之上的部位（NHTCD_HairFit_Monolyn） -->
+        <!-- Monolyn · 画在头发之上的部位（NHTCD_HairFit_MNRace_Monolyn） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Monolyn"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_MNRace_Monolyn"]/aboveParts</xpath>
         <value>
         <aboveParts>
         <li>MNRace_MNRace_u63d0u706f</li>
@@ -120,7 +102,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Monolyn"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_MNRace_Monolyn"]/topParts</xpath>
         <value>
         <topParts>
         <li><part>MNRace_MNRace_u63d0u706f</part><level>2</level><vanilla>false</vanilla></li>
@@ -141,7 +123,7 @@
         </NHT_CustomDolls.HairColorModeDef>
         <!-- Monolyn · 默认开色彩（发型单独关色）：Monolyn -->
         <NHT_CustomDolls.HairColorModeDef>
-        <defName>NHTCD_HairColorMode_Monolyn</defName>
+        <defName>NHTCD_HairColorMode_MNRace_Monolyn</defName>
         <race>Monolyn</race>
         <defaultColorOn>true</defaultColorOn>
         <tintOff>true</tintOff>
@@ -162,6 +144,25 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>20</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 自定义部位 · 提灯 -->
         <NiceHealthTab.DollBodyPart>
@@ -176,7 +177,7 @@
         <dollName>MNRace</dollName>
         <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.47</width>
@@ -187,6 +188,20 @@
         <key>NHTCD_Part_MNRace_MNRace_u63d0u706f</key>
         <labelCn>提灯</labelCn>
         <labelEn>Lantern</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>提灯</decorLabel>
+        <decorLabelEn>MNLantern</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -204,7 +219,7 @@
         <dollName>MNRace</dollName>
         <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.47</width>
@@ -214,6 +229,17 @@
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>提灯（灰）</labelCn>
         <labelEn>MNLantern</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>提灯（灰）</decorLabel>
+        <decorLabelEn>MNLantern</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -915,9 +941,9 @@
         </position>
         <layer>25</layer>
         <dollName>MNRace</dollName>
-        <bodyPartId>13</bodyPartId>
+        <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.38</width>
@@ -927,6 +953,13 @@
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左天线</labelCn>
         <labelEn>Left antenna</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>左天线</decorLabel>
+        <decorLabelEn>LHeadAddo</decorLabelEn>
+        <followDamage>false</followDamage>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -942,9 +975,9 @@
         </position>
         <layer>25</layer>
         <dollName>MNRace</dollName>
-        <bodyPartId>13</bodyPartId>
+        <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.38</width>
@@ -953,7 +986,14 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左天线（灰）</labelCn>
-        <labelEn>HeadAddo</labelEn>
+        <labelEn>LHeadAddo</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>左天线（灰）</decorLabel>
+        <decorLabelEn>LHeadAddo</decorLabelEn>
+        <followDamage>false</followDamage>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -968,9 +1008,9 @@
         </position>
         <layer>25</layer>
         <dollName>MNRace</dollName>
-        <bodyPartId>13</bodyPartId>
+        <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.38</width>
@@ -980,6 +1020,13 @@
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右天线</labelCn>
         <labelEn>Right antenna</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>右天线</decorLabel>
+        <decorLabelEn>RHeadAddo</decorLabelEn>
+        <followDamage>false</followDamage>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -995,9 +1042,9 @@
         </position>
         <layer>25</layer>
         <dollName>MNRace</dollName>
-        <bodyPartId>13</bodyPartId>
+        <bodyPartId>0</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.38</width>
@@ -1006,7 +1053,14 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右天线（灰）</labelCn>
-        <labelEn>HeadAddo</labelEn>
+        <labelEn>RHeadAddo</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>右天线（灰）</decorLabel>
+        <decorLabelEn>RHeadAddo</decorLabelEn>
+        <followDamage>false</followDamage>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

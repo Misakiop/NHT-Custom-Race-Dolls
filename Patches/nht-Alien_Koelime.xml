@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:09
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：34 个 · 补丁操作：8 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Alien_Koelime']</xpath>
+    <xpath>Defs/ThingDef[defName='Alien_Koelime'] | Defs/AlienRace.ThingDef_AlienRace[defName='Alien_Koelime']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Koelime · HAR 头发参数（种族 Alien_Koelime） -->
@@ -53,7 +53,7 @@
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_Koelime</defName>
+        <defName>NHTCD_HairFit_Alien_Koelime_Koelime</defName>
         <race>Koelime</race>
         <scale>0.360</scale>
         <offsetX>0.000</offsetX>
@@ -110,10 +110,10 @@
         </topParts>
         </value>
         </li>
-        <!-- Koelime · 画在头发之上的部位（NHTCD_HairFit_Koelime） -->
+        <!-- Koelime · 画在头发之上的部位（NHTCD_HairFit_Alien_Koelime_Koelime） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Koelime"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Koelime_Koelime"]/aboveParts</xpath>
         <value>
         <aboveParts>
         </aboveParts>
@@ -121,7 +121,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Koelime"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Koelime_Koelime"]/topParts</xpath>
         <value>
         <topParts>
         </topParts>
@@ -141,7 +141,7 @@
         </NHT_CustomDolls.HairColorModeDef>
         <!-- Koelime · 默认开色彩（发型单独关色）：Koelime -->
         <NHT_CustomDolls.HairColorModeDef>
-        <defName>NHTCD_HairColorMode_Koelime</defName>
+        <defName>NHTCD_HairColorMode_Alien_Koelime_Koelime</defName>
         <race>Koelime</race>
         <defaultColorOn>true</defaultColorOn>
         <tintOff>true</tintOff>
@@ -168,6 +168,25 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>22</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 自定义部位 · 尾巴 -->
         <NiceHealthTab.DollBodyPart>
@@ -198,6 +217,9 @@
         <labelCn>尾巴</labelCn>
         <labelEn>Tail</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -227,7 +249,7 @@
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>尾巴（灰）</labelCn>
-        <labelEn>尾巴（灰）</labelEn>
+        <labelEn>Tail</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -256,6 +278,9 @@
         <labelCn>左翼</labelCn>
         <labelEn>Left wing</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -281,7 +306,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左翼（灰）</labelCn>
-        <labelEn>Koelime_Wings_east</labelEn>
+        <labelEn>LWings</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -310,6 +335,9 @@
         <labelCn>右翼</labelCn>
         <labelEn>Right wing</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -335,7 +363,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右翼（灰）</labelCn>
-        <labelEn>Koelime_Wings_east</labelEn>
+        <labelEn>RWings</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -752,6 +780,7 @@
         <hitboxScale><x>0.97</x><y>0.99</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Alien_Koelime_AlienKoelimeLeftEarEar</key>
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
@@ -808,6 +837,7 @@
         <hitboxScale><x>0.97</x><y>0.99</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Alien_Koelime_AlienKoelimeRightEarEar</key>
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
         </li>
@@ -947,6 +977,9 @@
         <labelCn>左角</labelCn>
         <labelEn>Left horn</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -972,7 +1005,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左角（灰）</labelCn>
-        <labelEn>Koelime_Horns_east</labelEn>
+        <labelEn>LHorns</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -1001,6 +1034,9 @@
         <labelCn>右角</labelCn>
         <labelEn>Right horn</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -1026,7 +1062,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右角（灰）</labelCn>
-        <labelEn>Koelime_Horns_east</labelEn>
+        <labelEn>RHorns</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

@@ -1,0 +1,1576 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
+  基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
+  RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
+  画布：1 个 · 部位：47 个 · 补丁操作：8 段
+  贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
+  备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
+-->
+<Patch>
+  <!-- race marker: Ratkin -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs</xpath>
+    <value>
+      <NHT_CustomDolls.RaceMarkerDef>
+        <defName>NHTCD_RaceMarker_Ratkin_Ratkin_New</defName>
+        <race>Ratkin</race>
+      </NHT_CustomDolls.RaceMarkerDef>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName='Ratkin'] | Defs/AlienRace.ThingDef_AlienRace[defName='Ratkin']</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <!-- NewRatkin · HAR 头发参数（种族 Ratkin） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_Ratkin_New_Ratkin</defName>
+        <race>Ratkin</race>
+        <scale>0.350</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.354</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- NewRatkin · HAR 头发参数（种族 Ratkin_New） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_Ratkin_New</defName>
+        <race>Ratkin_New</race>
+        <scale>0.350</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.354</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- NewRatkin · 部位颜色开关：关闭后这些部位显示为黑白 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.DesatPartsDef>
+        <defName>NHTCD_Desat_Ratkin_New</defName>
+        <label>NewRatkin</label>
+        <race>Ratkin</race>
+        <doll>Ratkin_New</doll>
+        <parts>
+        <li><part>Ratkin_New_Ratkin_u5c3eu5df4</part><id>64</id><label>尾巴</label></li>
+        <li><part>Ratkin_New_Ratkin_u5de6u8033</part><id>18</id><label>左耳</label></li>
+        <li><part>Ratkin_New_Ratkin_u53f3u8033</part><id>19</id><label>右耳</label></li>
+        </parts>
+        </NHT_CustomDolls.DesatPartsDef>
+        </value>
+        </li>
+        <!-- NewRatkin · 画在头发之上的部位（NHTCD_HairFit_Ratkin_New_Ratkin） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Ratkin_New_Ratkin"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Ratkin_New_Ratkin"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- NewRatkin · 画在头发之上的部位（NHTCD_HairFit_Ratkin_New） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Ratkin_New"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Ratkin_New"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- 新增定义 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <!-- NewRatkin · 新建 HumanlikeDoll Ratkin_New -->
+        <NiceHealthTab.HumanlikeDoll>
+        <defName>Ratkin_New</defName>
+        <gender>Female</gender>
+        <xenotype>Ratkin</xenotype>
+        <bodytype>*</bodytype>
+        <outlinePath>Custom/少女体型/SGirlOutline</outlinePath>
+        <headPart>Ratkin_New_FemaleHead</headPart>
+        <BoundingBox>
+        <m_XMin>-160</m_XMin>
+        <m_YMin>-455</m_YMin>
+        <m_Width>320</m_Width>
+        <m_Height>890</m_Height>
+        </BoundingBox>
+        <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
+        <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>0</offsetY>
+        <scale>0.95</scale>
+        <scaleX>0.95</scaleX>
+        <scaleY>0.95</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.HumanlikeDoll>
+        <!-- 自定义部位 · 尾巴 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_Ratkin_u5c3eu5df4</defName>
+        <label>尾巴</label>
+        <imagePath>Custom/NewRatkin/MouTail</imagePath>
+        <position>
+        <x>-95</x>
+        <y>35</y>
+        </position>
+        <layer>0</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>64</bodyPartId>
+        <notifyPosition><x>-38</x><y>38</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.95</width>
+        <height>0.95</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Ratkin_New_Ratkin_u5c3eu5df4</key>
+        <labelCn>尾巴</labelCn>
+        <labelEn>Tail</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 尾巴（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_Ratkin_u5c3eu5df4_NHTCD_Gray</defName>
+        <label>尾巴（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/NewRatkin/Ratkin_New_Ratkin_u5c3eu5df4</imagePath>
+        <position>
+        <x>-95</x>
+        <y>35</y>
+        </position>
+        <layer>0</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>64</bodyPartId>
+        <notifyPosition><x>-38</x><y>38</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.95</width>
+        <height>0.95</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>尾巴（灰）</labelCn>
+        <labelEn>Tail</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 躯干 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleTorso</defName>
+        <label>躯干</label>
+        <imagePath>Custom/少女体型/躯干</imagePath>
+        <position>
+        <x>0</x>
+        <y>-160</y>
+        </position>
+        <layer>1</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.87</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>躯干</labelCn>
+        <labelEn>Torso</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleLegLeft</defName>
+        <label>右腿</label>
+        <imagePath>Custom/少女体型/整腿</imagePath>
+        <position>
+        <x>-41.5</x>
+        <y>149</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>55</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右腿</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleLegRight</defName>
+        <label>左腿</label>
+        <imagePath>Custom/少女体型/整腿</imagePath>
+        <position>
+        <x>41.5</x>
+        <y>149</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>46</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左腿</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 颈部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleNeck</defName>
+        <label>颈部</label>
+        <imagePath>Custom/少女体型/颈</imagePath>
+        <position>
+        <x>0</x>
+        <y>-295</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>12</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.4</width>
+        <height>1.5</height>
+        <hitboxScale><x>0.95</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>颈部</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleShoulderLeft</defName>
+        <label>右肩</label>
+        <imagePath>Custom/少女体型/上臂</imagePath>
+        <position>
+        <x>-68</x>
+        <y>-220</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>34</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肩</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleShoulderRight</defName>
+        <label>左肩</label>
+        <imagePath>Custom/少女体型/上臂</imagePath>
+        <position>
+        <x>68</x>
+        <y>-220</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>23</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肩</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleArmLeft</defName>
+        <label>右臂</label>
+        <imagePath>Custom/少女体型/前臂</imagePath>
+        <position>
+        <x>-90</x>
+        <y>-116</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>36</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>1</x><y>0.99</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右臂</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleArmRight</defName>
+        <label>左臂</label>
+        <imagePath>Custom/少女体型/前臂</imagePath>
+        <position>
+        <x>90</x>
+        <y>-116</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>25</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>1</x><y>0.99</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左臂</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleFeetLeft</defName>
+        <label>右脚</label>
+        <imagePath>Custom/少女体型/脚</imagePath>
+        <position>
+        <x>-24</x>
+        <y>393</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>58</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右脚</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleFeetRight</defName>
+        <label>左脚</label>
+        <imagePath>Custom/少女体型/脚</imagePath>
+        <position>
+        <x>24</x>
+        <y>393</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>49</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左脚</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 头部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleHead</defName>
+        <label>头部</label>
+        <imagePath>Custom/少女体型/头无耳短</imagePath>
+        <position>
+        <x>0</x>
+        <y>-360</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>13</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头部</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleHandLeft</defName>
+        <label>右手</label>
+        <imagePath>Custom/少女体型/手</imagePath>
+        <position>
+        <x>-114</x>
+        <y>-35</y>
+        </position>
+        <layer>4</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>39</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_FemaleHandRight</defName>
+        <label>左手</label>
+        <imagePath>Custom/少女体型/手</imagePath>
+        <position>
+        <x>114</x>
+        <y>-35</y>
+        </position>
+        <layer>4</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>28</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左脚骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_foot_L</defName>
+        <label>左脚骨</label>
+        <imagePath>Custom/骨骼源头/原版脚骨</imagePath>
+        <position>
+        <x>45</x>
+        <y>380</y>
+        </position>
+        <layer>6</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>50</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.4</width>
+        <height>0.4</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左脚骨</labelCn>
+        <labelEn>左脚骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右脚骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_foot_R</defName>
+        <label>右脚骨</label>
+        <imagePath>Custom/骨骼源头/原版脚骨</imagePath>
+        <position>
+        <x>-45</x>
+        <y>380</y>
+        </position>
+        <layer>6</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>59</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.4</width>
+        <height>0.4</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右脚骨</labelCn>
+        <labelEn>右脚骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左胫骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_tibia_L</defName>
+        <label>左胫骨</label>
+        <imagePath>Custom/骨骼源头/02-长骨</imagePath>
+        <position>
+        <x>30.5</x>
+        <y>245.5</y>
+        </position>
+        <layer>7</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>49</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.25</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.98</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左胫骨</labelCn>
+        <labelEn>LTibia</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右胫骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_tibia_R</defName>
+        <label>右胫骨</label>
+        <imagePath>Custom/骨骼源头/02-长骨</imagePath>
+        <position>
+        <x>-30.5</x>
+        <y>245.5</y>
+        </position>
+        <layer>7</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>58</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.25</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.98</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右胫骨</labelCn>
+        <labelEn>RTibia</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左股骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_femur_L</defName>
+        <label>左股骨</label>
+        <imagePath>Custom/骨骼源头/01-长骨</imagePath>
+        <position>
+        <x>38.5</x>
+        <y>41.5</y>
+        </position>
+        <layer>8</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>48</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.29</width>
+        <height>0.52</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左股骨</labelCn>
+        <labelEn>LFemur</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右股骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_femur_R</defName>
+        <label>右股骨</label>
+        <imagePath>Custom/骨骼源头/01-长骨</imagePath>
+        <position>
+        <x>-38.5</x>
+        <y>41.5</y>
+        </position>
+        <layer>8</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>57</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.29</width>
+        <height>0.52</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右股骨</labelCn>
+        <labelEn>RFemur</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 下额脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_jaw</defName>
+        <label>下额脊柱</label>
+        <imagePath>Custom/骨骼源头/05-脊柱小结</imagePath>
+        <position>
+        <x>-1</x>
+        <y>-295</y>
+        </position>
+        <layer>8</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>21</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.45</width>
+        <height>0.52</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>下额脊柱</labelCn>
+        <labelEn>JawSpine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 骨盆 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_FemalePelvis</defName>
+        <label>骨盆</label>
+        <imagePath>Custom/骨骼源头/08-骨盆</imagePath>
+        <position>
+        <x>0</x>
+        <y>-80</y>
+        </position>
+        <layer>9</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>3</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.36</width>
+        <height>0.36</height>
+        <hitboxScale><x>0.88</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>骨盆</labelCn>
+        <labelEn>Pelvis</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左手骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_hand_L</defName>
+        <label>左手骨</label>
+        <imagePath>Custom/骨骼源头/原版手骨</imagePath>
+        <position>
+        <x>95</x>
+        <y>-45</y>
+        </position>
+        <layer>9</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>28</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手骨</labelCn>
+        <labelEn>左手骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右手骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_hand_R</defName>
+        <label>右手骨</label>
+        <imagePath>Custom/骨骼源头/原版手骨</imagePath>
+        <position>
+        <x>-95</x>
+        <y>-45</y>
+        </position>
+        <layer>9</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>39</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手骨</labelCn>
+        <labelEn>右手骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 下颚 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_jaw_2</defName>
+        <label>下颚</label>
+        <imagePath>Custom/骨骼源头/06-颅骨下颚</imagePath>
+        <position>
+        <x>0</x>
+        <y>-319.8</y>
+        </position>
+        <layer>9</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>21</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.33</width>
+        <height>0.33</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>下颚</labelCn>
+        <labelEn>Jaw</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_FemaleSpine</defName>
+        <label>脊柱</label>
+        <imagePath>Custom/骨骼源头/Spine</imagePath>
+        <position>
+        <x>0</x>
+        <y>-180</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>4</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.55</width>
+        <height>0.65</height>
+        <hitboxScale><x>0.96</x><y>0.82</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.02</x>
+        <y>-0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>脊柱</labelCn>
+        <labelEn>Spine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 头骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_skull</defName>
+        <label>头骨</label>
+        <imagePath>Custom/骨骼源头/06-颅骨带牙</imagePath>
+        <position>
+        <x>0</x>
+        <y>-365.8</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>14</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.4</width>
+        <height>0.4</height>
+        <hitboxScale><x>0.95</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头骨</labelCn>
+        <labelEn>Skull</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左桡骨尺骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_radius_L</defName>
+        <label>左桡骨尺骨</label>
+        <imagePath>Custom/骨骼源头/03-双骨</imagePath>
+        <position>
+        <x>85</x>
+        <y>-125</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>27</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.16</width>
+        <height>0.23</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左桡骨尺骨</labelCn>
+        <labelEn>LRadius</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右桡骨尺骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_radius_R</defName>
+        <label>右桡骨尺骨</label>
+        <imagePath>Custom/骨骼源头/03-双骨</imagePath>
+        <position>
+        <x>-85</x>
+        <y>-125</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>38</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.16</width>
+        <height>0.23</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右桡骨尺骨</labelCn>
+        <labelEn>RRadius</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左肱骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_humerus_L</defName>
+        <label>左肱骨</label>
+        <imagePath>Custom/骨骼源头/04-长骨</imagePath>
+        <position>
+        <x>65</x>
+        <y>-215</y>
+        </position>
+        <layer>11</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>26</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.2</width>
+        <height>0.25</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肱骨</labelCn>
+        <labelEn>LHumerus</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右肱骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_humerus_R</defName>
+        <label>右肱骨</label>
+        <imagePath>Custom/骨骼源头/04-长骨</imagePath>
+        <position>
+        <x>-65</x>
+        <y>-215</y>
+        </position>
+        <layer>11</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>37</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.2</width>
+        <height>0.25</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肱骨</labelCn>
+        <labelEn>RHumerus</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左锁骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_clavicle_L</defName>
+        <label>左锁骨</label>
+        <imagePath>Custom/骨骼源头/09-锁骨</imagePath>
+        <position>
+        <x>25</x>
+        <y>-270</y>
+        </position>
+        <layer>12</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>24</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.12</width>
+        <height>0.18</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左锁骨</labelCn>
+        <labelEn>Left clavicle</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右锁骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_Ratkin_Bone_clavicle_R</defName>
+        <label>右锁骨</label>
+        <imagePath>Custom/骨骼源头/09-锁骨</imagePath>
+        <position>
+        <x>-25</x>
+        <y>-270</y>
+        </position>
+        <layer>12</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>35</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.12</width>
+        <height>0.18</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右锁骨</labelCn>
+        <labelEn>Right clavicle</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 鼻子 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleNose</defName>
+        <label>鼻子</label>
+        <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
+        <position>
+        <x>0</x>
+        <y>-334.5</y>
+        </position>
+        <layer>14</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>20</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>-0.02</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>鼻子</labelCn>
+        <labelEn>Nose</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>Ratkin_New_FemaleEyeLeft</defName>
+        <label>左眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <position>
+        <x>18</x>
+        <y>-361.5</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>16</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.86</x><y>0.86</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼</labelCn>
+        <labelEn>Left eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 右眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>Ratkin_New_FemaleEyeRight</defName>
+        <label>右眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <position>
+        <x>-18</x>
+        <y>-361.5</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>17</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.86</x><y>0.86</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼</labelCn>
+        <labelEn>Right eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 自定义部位 · 左耳 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_Ratkin_u5de6u8033</defName>
+        <label>左耳</label>
+        <imagePath>Custom/Ratkin/RK_Texture_EarLeft_south</imagePath>
+        <position>
+        <x>50</x>
+        <y>-415</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>18</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.2</width>
+        <height>1.2</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Ratkin_New_Ratkin_u5de6u8033</key>
+        <labelCn>左耳</labelCn>
+        <labelEn>Left ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 左耳（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_Ratkin_u5de6u8033_NHTCD_Gray</defName>
+        <label>左耳（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/NewRatkin/Ratkin_New_Ratkin_u5de6u8033</imagePath>
+        <position>
+        <x>50</x>
+        <y>-415</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>18</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.2</width>
+        <height>1.2</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左耳（灰）</labelCn>
+        <labelEn>LEar</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右耳 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_Ratkin_u53f3u8033</defName>
+        <label>右耳</label>
+        <imagePath>Custom/Ratkin/RK_Texture_EarRight_south</imagePath>
+        <position>
+        <x>-50</x>
+        <y>-415</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>19</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.2</width>
+        <height>1.2</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Ratkin_New_Ratkin_u53f3u8033</key>
+        <labelCn>右耳</labelCn>
+        <labelEn>Right ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 右耳（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Ratkin_New_Ratkin_u53f3u8033_NHTCD_Gray</defName>
+        <label>右耳（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/NewRatkin/Ratkin_New_Ratkin_u53f3u8033</imagePath>
+        <position>
+        <x>-50</x>
+        <y>-415</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>19</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.2</width>
+        <height>1.2</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右耳（灰）</labelCn>
+        <labelEn>REar</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 大脑 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleBrain</defName>
+        <label>大脑</label>
+        <imagePath>HediffTab/Organs/Brain</imagePath>
+        <position>
+        <x>0</x>
+        <y>-385</y>
+        </position>
+        <layer>20</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>15</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>0.9</height>
+        <hitboxScale><x>0.88</x><y>0.98</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>-0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>大脑</labelCn>
+        <labelEn>Brain</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 心脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleHeart</defName>
+        <label>心脏</label>
+        <imagePath>HediffTab/Organs/Heart</imagePath>
+        <position>
+        <x>4.5</x>
+        <y>-195</y>
+        </position>
+        <layer>21</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>6</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.7</width>
+        <height>0.7</height>
+        <hitboxScale><x>0.75</x><y>0.8</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.02</x>
+        <y>-0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>心脏</labelCn>
+        <labelEn>Heart</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleKidneyLeft</defName>
+        <label>右肾</label>
+        <imagePath>HediffTab/Organs/Kidney</imagePath>
+        <position>
+        <x>-30</x>
+        <y>-115</y>
+        </position>
+        <layer>22</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>10</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.65</width>
+        <height>0.65</height>
+        <hitboxScale><x>0.91</x><y>0.75</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.01</x>
+        <y>-0.02</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肾</labelCn>
+        <labelEn>Right kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleKidneyRight</defName>
+        <label>左肾</label>
+        <imagePath>HediffTab/Organs/Kidney</imagePath>
+        <position>
+        <x>30</x>
+        <y>-115</y>
+        </position>
+        <layer>22</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>9</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.65</width>
+        <height>0.65</height>
+        <hitboxScale><x>0.91</x><y>0.75</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>-0.02</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肾</labelCn>
+        <labelEn>Left kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 肝脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleLiver</defName>
+        <label>肝脏</label>
+        <imagePath>HediffTab/Organs/Liver</imagePath>
+        <position>
+        <x>-20</x>
+        <y>-154</y>
+        </position>
+        <layer>23</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>11</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.65</width>
+        <height>0.65</height>
+        <hitboxScale><x>0.76</x><y>0.98</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.02</x>
+        <y>-0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>肝脏</labelCn>
+        <labelEn>Liver</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleLungLeft</defName>
+        <label>右肺</label>
+        <imagePath>HediffTab/Organs/Lung</imagePath>
+        <position>
+        <x>-20</x>
+        <y>-245</y>
+        </position>
+        <layer>24</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>8</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.65</width>
+        <height>0.65</height>
+        <hitboxScale><x>0.79</x><y>0.73</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.09</x>
+        <y>0.04</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肺</labelCn>
+        <labelEn>Right lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleLungRight</defName>
+        <label>左肺</label>
+        <imagePath>HediffTab/Organs/Lung</imagePath>
+        <position>
+        <x>20</x>
+        <y>-245</y>
+        </position>
+        <layer>24</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>7</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.65</width>
+        <height>0.65</height>
+        <hitboxScale><x>0.79</x><y>0.73</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.09</x>
+        <y>0.04</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肺</labelCn>
+        <labelEn>Left lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胃 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Ratkin_New_FemaleStomach</defName>
+        <label>胃</label>
+        <imagePath>HediffTab/Organs/Stomach</imagePath>
+        <position>
+        <x>21</x>
+        <y>-150</y>
+        </position>
+        <layer>25</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>5</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.65</width>
+        <height>0.65</height>
+        <hitboxScale><x>0.79</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.02</x>
+        <y>-0.02</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胃</labelCn>
+        <labelEn>Stomach</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胸腔 -->
+        <NiceHealthTab.DollBone>
+        <defName>Ratkin_New_FemaleRibcage</defName>
+        <label>胸腔</label>
+        <imagePath>Custom/骨骼源头/07-肋骨</imagePath>
+        <position>
+        <x>0</x>
+        <y>-228</y>
+        </position>
+        <layer>11</layer>
+        <dollName>Ratkin_New</dollName>
+        <bodyPartId>1</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.36</width>
+        <height>0.36</height>
+        <hitboxScale><x>0.64</x><y>0.69</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>-0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胸腔</labelCn>
+        <labelEn>Ribcage</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>30</extraLayer>
+        </NiceHealthTab.DollBone>
+        </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>

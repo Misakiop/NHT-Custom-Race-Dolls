@@ -1,0 +1,1826 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-11-30 21:30
+  基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
+  RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
+  画布：1 个 · 部位：44 个 · 补丁操作：28 段
+  贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
+  备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
+-->
+<Patch>
+  <!-- race marker: DMS_Mech_Skylark -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs</xpath>
+    <value>
+      <NHT_CustomDolls.RaceMarkerDef>
+        <defName>NHTCD_RaceMarker_DMS_Mech_Skylark</defName>
+        <race>DMS_Mech_Skylark</race>
+      </NHT_CustomDolls.RaceMarkerDef>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName='DMS_Mech_Skylark'] | Defs/AlienRace.ThingDef_AlienRace[defName='DMS_Mech_Skylark']</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <!-- Skylark · HAR 头发参数（种族 DMS_Mech_Skylark） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_DMS_Mech_Skylark</defName>
+        <race>DMS_Mech_Skylark</race>
+        <scale>0.280</scale>
+        <offsetX>0.001</offsetX>
+        <offsetY>-0.362</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Skylark · 画在头发之上的部位（NHTCD_HairFit_DMS_Mech_Skylark） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_DMS_Mech_Skylark"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_DMS_Mech_Skylark"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · HandBaseRight -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_HandBaseRight</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>HandBaseRight</part>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkHand/HandR</imagePath>
+        <x>113</x>
+        <y>40.5</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · MiddleRight -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_MiddleRight</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>MiddleRight</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Middle</imagePath>
+        <x>97</x>
+        <y>-56.2</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · ThumbRight -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_ThumbRight</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>ThumbRight</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Thumb</imagePath>
+        <x>44.7</x>
+        <y>39.7</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · IndexRight -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_IndexRight</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>IndexRight</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Index</imagePath>
+        <x>66.2</x>
+        <y>-39.5</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · RingRight -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_RingRight</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>RingRight</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Ring</imagePath>
+        <x>127.5</x>
+        <y>-49.9</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · LittleRight -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_LittleRight</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>LittleRight</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Little</imagePath>
+        <x>156</x>
+        <y>-32</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · HandBaseLeft -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_HandBaseLeft</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>HandBaseLeft</part>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkHand/HandL</imagePath>
+        <x>-113</x>
+        <y>40.5</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · ThumbLeft -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_ThumbLeft</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>ThumbLeft</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Thumb</imagePath>
+        <x>-44.7</x>
+        <y>39.7</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · IndexLeft -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_IndexLeft</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>IndexLeft</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Index</imagePath>
+        <x>-66.2</x>
+        <y>-39.5</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · MiddleLeft -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_MiddleLeft</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>MiddleLeft</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Middle</imagePath>
+        <x>-97</x>
+        <y>-55</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · RingLeft -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_RingLeft</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>RingLeft</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Ring</imagePath>
+        <x>-127.5</x>
+        <y>-49.9</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · DMS_Mech_Skylark · LittleLeft -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_HandDoll_LittleLeft</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>HandDoll</doll>
+        <part>LittleLeft</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyhand/Little</imagePath>
+        <x>-156</x>
+        <y>-32</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · FeetBaseRight -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_FeetBaseRight</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>FeetBaseRight</part>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkFeet/Feet2</imagePath>
+        <x>93</x>
+        <y>18.5</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · FeetBaseLeft -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_FeetBaseLeft</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>FeetBaseLeft</part>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkFeet/Feet2</imagePath>
+        <x>-93</x>
+        <y>19.5</y>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · ThumbRightToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_ThumbRightToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>ThumbRightToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Thumb</imagePath>
+        <x>65</x>
+        <y>-78</y>
+        <width>0.9</width>
+        <height>0.9</height>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>80</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>80</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · LittleRightToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_LittleRightToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>LittleRightToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Little</imagePath>
+        <x>137</x>
+        <y>-47</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>80</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>80</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · IndexRightToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_IndexRightToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>IndexRightToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Index</imagePath>
+        <x>90.5</x>
+        <y>-77</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>80</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>80</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · MiddleRightToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_MiddleRightToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>MiddleRightToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Middle</imagePath>
+        <x>106</x>
+        <y>-70</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>80</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>80</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · RingRightToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_RingRightToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>RingRightToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Ring</imagePath>
+        <x>123</x>
+        <y>-60</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>80</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>80</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · ThumbLeftToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_ThumbLeftToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>ThumbLeftToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Thumb</imagePath>
+        <x>-65</x>
+        <y>-78</y>
+        <width>-0.9</width>
+        <height>0.9</height>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>78</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>78</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · LittleLeftToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_LittleLeftToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>LittleLeftToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Little</imagePath>
+        <x>-137</x>
+        <y>-47</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>78</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>78</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · IndexLeftToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_IndexLeftToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>IndexLeftToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Index</imagePath>
+        <x>-90.5</x>
+        <y>-77</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>78</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>78</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · MiddleLeftToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_MiddleLeftToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>MiddleLeftToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Middle</imagePath>
+        <x>-106</x>
+        <y>-70</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>78</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>78</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · DMS_Mech_Skylark · RingLeftToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_DMS_Mech_Skylark_FeetDoll_RingLeftToe</defName>
+        <race>DMS_Mech_Skylark</race>
+        <doll>FeetDoll</doll>
+        <part>RingLeftToe</part>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyFeet/Ring</imagePath>
+        <x>-123</x>
+        <y>-60</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>78</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>78</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- 新增定义 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <!-- Skylark · 默认开色彩（发型单独关色）：DMS_Mech_Skylark -->
+        <NHT_CustomDolls.HairColorModeDef>
+        <defName>NHTCD_HairColorMode_DMS_Mech_Skylark</defName>
+        <race>DMS_Mech_Skylark</race>
+        <defaultColorOn>true</defaultColorOn>
+        <tintOff>true</tintOff>
+        </NHT_CustomDolls.HairColorModeDef>
+        <!-- Skylark · 固定发型（跟随画布）：DMS_Mech_Skylark · 固定发型 1 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_DMS_Mech_Skylark_Fixed</defName>
+        <race>*</race>
+        <doll>DMS_Mech_Skylark</doll>
+        <fixedForDoll>true</fixedForDoll>
+        <nativeFront>false</nativeFront>
+        <scale>1.000</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>0.000</offsetY>
+        <front>
+        <li>Custom/The Dead Man's Switch/Skylark/SkylarkHair/Default_south</li>
+        </front>
+        <back>
+
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Skylark · 新建 HumanlikeDoll DMS_Mech_Skylark -->
+        <NiceHealthTab.HumanlikeDoll>
+        <defName>DMS_Mech_Skylark</defName>
+        <gender>Female</gender>
+        <xenotype>DMS_Mech_Skylark</xenotype>
+        <bodytype>*</bodytype>
+        <outlinePath>HediffTab/Baseliner/Female/Outline</outlinePath>
+        <headPart>DMS_Mech_Skylark_FemaleHead</headPart>
+        <BoundingBox>
+        <m_XMin>-160</m_XMin>
+        <m_YMin>-455</m_YMin>
+        <m_Width>320</m_Width>
+        <m_Height>890</m_Height>
+        </BoundingBox>
+        <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
+        <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0.8</offsetX>
+        <offsetY>-10.22</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.HumanlikeDoll>
+        <!-- 颈部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleNeck</defName>
+        <label>颈部</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/颈</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-306.22</y>
+        </position>
+        <layer>1</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>12</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.95</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleNeck</key>
+        <labelCn>颈部</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleShoulderLeft</defName>
+        <label>右肩</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/上臂_画面左</imagePath>
+        <position>
+        <x>-71.2</x>
+        <y>-223.22</y>
+        </position>
+        <layer>1</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>74</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleShoulderLeft</key>
+        <labelCn>右肩</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleShoulderRight</defName>
+        <label>左肩</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/上臂_画面右</imagePath>
+        <position>
+        <x>71.8</x>
+        <y>-224.22</y>
+        </position>
+        <layer>1</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>71</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleShoulderRight</key>
+        <labelCn>左肩</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 躯干 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleTorso</defName>
+        <label>躯干</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/躯干</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-161.22</y>
+        </position>
+        <layer>2</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.87</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleTorso</key>
+        <labelCn>躯干</labelCn>
+        <labelEn>Torso</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 生物合成臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleArmLeft</defName>
+        <label>生物合成臂</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/前臂_画面左</imagePath>
+        <position>
+        <x>-96.2</x>
+        <y>-110.22</y>
+        </position>
+        <layer>2</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>75</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleArmLeft</key>
+        <labelCn>生物合成臂</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 生物合成臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleArmRight</defName>
+        <label>生物合成臂</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/前臂_画面右</imagePath>
+        <position>
+        <x>96.8</x>
+        <y>-113.22</y>
+        </position>
+        <layer>2</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>72</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleArmRight</key>
+        <labelCn>生物合成臂</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 生物合成腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleLegLeft</defName>
+        <label>生物合成腿</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/整腿_画面左</imagePath>
+        <position>
+        <x>-45.6</x>
+        <y>140.78</y>
+        </position>
+        <layer>3</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>79</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleLegLeft</key>
+        <labelCn>生物合成腿</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 生物合成腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleLegRight</defName>
+        <label>生物合成腿</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/整腿_画面右</imagePath>
+        <position>
+        <x>48.5</x>
+        <y>140.78</y>
+        </position>
+        <layer>3</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>77</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleLegRight</key>
+        <labelCn>生物合成腿</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 头部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleHead</defName>
+        <label>头部</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/头</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-366.72</y>
+        </position>
+        <layer>3</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>13</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.58</height>
+        <hitboxScale><x>0.96</x><y>0.96</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleHead</key>
+        <labelCn>头部</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 生物合成手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleHandLeft</defName>
+        <label>生物合成手</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/手_画面左</imagePath>
+        <position>
+        <x>-111.7</x>
+        <y>-31.22</y>
+        </position>
+        <layer>3</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>76</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleHandLeft</key>
+        <labelCn>生物合成手</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 生物合成手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleHandRight</defName>
+        <label>生物合成手</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/手_画面右</imagePath>
+        <position>
+        <x>112.3</x>
+        <y>-32.82</y>
+        </position>
+        <layer>3</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>73</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.96</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleHandRight</key>
+        <labelCn>生物合成手</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 生物合成足 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleFeetLeft</defName>
+        <label>生物合成足</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/脚_画面左</imagePath>
+        <position>
+        <x>-51.2</x>
+        <y>384.78</y>
+        </position>
+        <layer>4</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>80</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.99</x><y>0.99</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleFeetLeft</key>
+        <labelCn>生物合成足</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 生物合成足 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>DMS_Mech_Skylark_FemaleFeetRight</defName>
+        <label>生物合成足</label>
+        <imagePath>Custom/The Dead Man's Switch/Skylark/SkylarkBody/脚_画面右</imagePath>
+        <position>
+        <x>58.8</x>
+        <y>384.78</y>
+        </position>
+        <layer>4</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>78</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.99</x><y>0.99</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleFeetRight</key>
+        <labelCn>生物合成足</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左脚骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_foot_L</defName>
+        <label>左脚骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/11-脚骨</imagePath>
+        <position>
+        <x>52.8</x>
+        <y>384.78</y>
+        </position>
+        <layer>6</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>78</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_foot_L</key>
+        <labelCn>左脚骨</labelCn>
+        <labelEn>左脚骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右脚骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_foot_R</defName>
+        <label>右脚骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/11-脚骨</imagePath>
+        <position>
+        <x>-51.2</x>
+        <y>384.78</y>
+        </position>
+        <layer>6</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>80</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_foot_R</key>
+        <labelCn>右脚骨</labelCn>
+        <labelEn>右脚骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左胫骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_tibia_L</defName>
+        <label>左胫骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/02-长骨</imagePath>
+        <position>
+        <x>38.8</x>
+        <y>254.78</y>
+        </position>
+        <layer>7</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>48</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.32</width>
+        <height>0.74</height>
+        <hitboxScale><x>0.99</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_tibia_L</key>
+        <labelCn>左胫骨</labelCn>
+        <labelEn>LTibia</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右胫骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_tibia_R</defName>
+        <label>右胫骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/02-长骨</imagePath>
+        <position>
+        <x>-37.2</x>
+        <y>254.78</y>
+        </position>
+        <layer>7</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>57</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.32</width>
+        <height>0.74</height>
+        <hitboxScale><x>0.99</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_tibia_R</key>
+        <labelCn>右胫骨</labelCn>
+        <labelEn>RTibia</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左股骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_femur_L</defName>
+        <label>左股骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/01-长骨</imagePath>
+        <position>
+        <x>44.8</x>
+        <y>50.28</y>
+        </position>
+        <layer>8</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>47</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.35</width>
+        <height>0.77</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_femur_L</key>
+        <labelCn>左股骨</labelCn>
+        <labelEn>LFemur</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右股骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_femur_R</defName>
+        <label>右股骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/01-长骨</imagePath>
+        <position>
+        <x>-43.2</x>
+        <y>50.28</y>
+        </position>
+        <layer>8</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>56</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.35</width>
+        <height>0.77</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_femur_R</key>
+        <labelCn>右股骨</labelCn>
+        <labelEn>RFemur</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 下额脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_jaw</defName>
+        <label>下额脊柱</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/05b脊柱</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-306.22</y>
+        </position>
+        <layer>8</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>21</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.56</width>
+        <height>0.69</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_jaw</key>
+        <labelCn>下额脊柱</labelCn>
+        <labelEn>JawSpine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 骨盆 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_FemalePelvis</defName>
+        <label>骨盆</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/08-骨盆</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-67.22</y>
+        </position>
+        <layer>9</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.88</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemalePelvis</key>
+        <labelCn>骨盆</labelCn>
+        <labelEn>Pelvis</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>骨盆</decorLabel>
+        <decorLabelEn>Pelvis</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左手骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_hand_L</defName>
+        <label>左手骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/10-手骨</imagePath>
+        <position>
+        <x>98.8</x>
+        <y>-43.22</y>
+        </position>
+        <layer>9</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>73</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.37</width>
+        <height>0.37</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_hand_L</key>
+        <labelCn>左手骨</labelCn>
+        <labelEn>左手骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右手骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_hand_R</defName>
+        <label>右手骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/10-手骨</imagePath>
+        <position>
+        <x>-97.2</x>
+        <y>-43.22</y>
+        </position>
+        <layer>9</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>76</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.37</width>
+        <height>0.37</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_hand_R</key>
+        <labelCn>右手骨</labelCn>
+        <labelEn>右手骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 下颚 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_jaw_2</defName>
+        <label>下颚</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/06b3-下颌骨</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-335.22</y>
+        </position>
+        <layer>9</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>21</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.32</width>
+        <height>0.32</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_jaw_2</key>
+        <labelCn>下颚</labelCn>
+        <labelEn>Jaw</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_FemaleSpine</defName>
+        <label>脊柱</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/05c脊柱</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-177.52</y>
+        </position>
+        <layer>10</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>4</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.55</width>
+        <height>0.7</height>
+        <hitboxScale><x>0.96</x><y>0.99</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>0</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleSpine</key>
+        <labelCn>脊柱</labelCn>
+        <labelEn>Spine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 头骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_skull</defName>
+        <label>头骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/06b3-颅骨</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-375.22</y>
+        </position>
+        <layer>10</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>14</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.38</width>
+        <height>0.38</height>
+        <hitboxScale><x>0.92</x><y>0.92</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_skull</key>
+        <labelCn>头骨</labelCn>
+        <labelEn>Skull</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左桡骨尺骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_radius_L</defName>
+        <label>左桡骨尺骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/03-双骨</imagePath>
+        <position>
+        <x>92.8</x>
+        <y>-127.22</y>
+        </position>
+        <layer>10</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>27</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.21</width>
+        <height>0.36</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_radius_L</key>
+        <labelCn>左桡骨尺骨</labelCn>
+        <labelEn>LRadius</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右桡骨尺骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_radius_R</defName>
+        <label>右桡骨尺骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/03-双骨</imagePath>
+        <position>
+        <x>-91.2</x>
+        <y>-127.22</y>
+        </position>
+        <layer>10</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>38</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.21</width>
+        <height>0.36</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_radius_R</key>
+        <labelCn>右桡骨尺骨</labelCn>
+        <labelEn>RRadius</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左肱骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_humerus_L</defName>
+        <label>左肱骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/04-长骨</imagePath>
+        <position>
+        <x>75.8</x>
+        <y>-230.22</y>
+        </position>
+        <layer>11</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>26</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.28</width>
+        <height>0.44</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_humerus_L</key>
+        <labelCn>左肱骨</labelCn>
+        <labelEn>LHumerus</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右肱骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_humerus_R</defName>
+        <label>右肱骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/04-长骨</imagePath>
+        <position>
+        <x>-74.2</x>
+        <y>-230.22</y>
+        </position>
+        <layer>11</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>37</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.28</width>
+        <height>0.44</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_humerus_R</key>
+        <labelCn>右肱骨</labelCn>
+        <labelEn>RHumerus</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左锁骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_clavicle_L</defName>
+        <label>左锁骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/09-锁骨</imagePath>
+        <position>
+        <x>30.8</x>
+        <y>-290.22</y>
+        </position>
+        <layer>12</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>24</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.22</width>
+        <height>0.28</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_clavicle_L</key>
+        <labelCn>左锁骨</labelCn>
+        <labelEn>Left clavicle</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右锁骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_Bone_clavicle_R</defName>
+        <label>右锁骨</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/09-锁骨</imagePath>
+        <position>
+        <x>-29.2</x>
+        <y>-290.22</y>
+        </position>
+        <layer>12</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>35</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.22</width>
+        <height>0.28</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_Bone_clavicle_R</key>
+        <labelCn>右锁骨</labelCn>
+        <labelEn>Right clavicle</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 鼻子 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_FemaleNose</defName>
+        <label>鼻子</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/鼻</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-345.22</y>
+        </position>
+        <layer>14</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>20</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.5</width>
+        <height>0.5</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleNose</key>
+        <labelCn>鼻子</labelCn>
+        <labelEn>Nose</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>DMS_Mech_Skylark_FemaleEyeLeft</defName>
+        <label>左眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <position>
+        <x>18.8</x>
+        <y>-360.22</y>
+        </position>
+        <layer>15</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>67</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼</labelCn>
+        <labelEn>Left eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 右眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>DMS_Mech_Skylark_FemaleEyeRight</defName>
+        <label>右眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <position>
+        <x>-17.2</x>
+        <y>-360.22</y>
+        </position>
+        <layer>15</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>68</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼</labelCn>
+        <labelEn>Right eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 大脑 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_FemaleBrain</defName>
+        <label>大脑</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/脑_中央处理器_</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-390.22</y>
+        </position>
+        <layer>20</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>15</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.5</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleBrain</key>
+        <labelCn>大脑</labelCn>
+        <labelEn>Brain</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 反应堆 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_DMS_Mech_Lady_u53cdu5e94u5806</defName>
+        <label>反应堆</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/心_动力炉_</imagePath>
+        <position>
+        <x>3.3</x>
+        <y>-190.22</y>
+        </position>
+        <layer>21</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>64</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.5</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_DMS_Mech_Lady_u53cdu5e94u5806</key>
+        <labelCn>反应堆</labelCn>
+        <labelEn>Reactor</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_FemaleKidneyLeft</defName>
+        <label>右肾</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/肾_液体过滤器_</imagePath>
+        <position>
+        <x>-36.7</x>
+        <y>-70.22</y>
+        </position>
+        <layer>22</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>66</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.45</width>
+        <height>0.45</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleKidneyLeft</key>
+        <labelCn>右肾</labelCn>
+        <labelEn>Right kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_FemaleKidneyRight</defName>
+        <label>左肾</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/肾_液体过滤器_</imagePath>
+        <position>
+        <x>38.3</x>
+        <y>-70.22</y>
+        </position>
+        <layer>22</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>65</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.45</width>
+        <height>0.45</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleKidneyRight</key>
+        <labelCn>左肾</labelCn>
+        <labelEn>Left kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 肝脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_FemaleLiver</defName>
+        <label>肝脏</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/肝</imagePath>
+        <position>
+        <x>-17.2</x>
+        <y>-135.22</y>
+        </position>
+        <layer>23</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>11</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.45</width>
+        <height>0.45</height>
+        <hitboxScale><x>0.88</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleLiver</key>
+        <labelCn>肝脏</labelCn>
+        <labelEn>Liver</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_FemaleLungLeft</defName>
+        <label>右肺</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/肺_气体过滤器_</imagePath>
+        <position>
+        <x>-27.7</x>
+        <y>-245.22</y>
+        </position>
+        <layer>24</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>8</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.55</width>
+        <height>0.55</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleLungLeft</key>
+        <labelCn>右肺</labelCn>
+        <labelEn>Right lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_FemaleLungRight</defName>
+        <label>左肺</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/肺_气体过滤器_</imagePath>
+        <position>
+        <x>29.3</x>
+        <y>-245.22</y>
+        </position>
+        <layer>24</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>7</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.55</width>
+        <height>0.55</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleLungRight</key>
+        <labelCn>左肺</labelCn>
+        <labelEn>Left lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胃 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>DMS_Mech_Skylark_FemaleStomach</defName>
+        <label>胃</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/Ladyorgans/胃_机械胃_</imagePath>
+        <position>
+        <x>15.8</x>
+        <y>-115.22</y>
+        </position>
+        <layer>25</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>5</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.5</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleStomach</key>
+        <labelCn>胃</labelCn>
+        <labelEn>Stomach</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胸腔 -->
+        <NiceHealthTab.DollBone>
+        <defName>DMS_Mech_Skylark_FemaleRibcage</defName>
+        <label>胸腔</label>
+        <imagePath>Custom/The Dead Man's Switch/Lady/LadyBone/07-肋骨</imagePath>
+        <position>
+        <x>0.8</x>
+        <y>-240.22</y>
+        </position>
+        <layer>11</layer>
+        <dollName>DMS_Mech_Skylark</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.74</x><y>0.76</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>-0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_DMS_Mech_Skylark_FemaleRibcage</key>
+        <labelCn>胸腔</labelCn>
+        <labelEn>Ribcage</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>胸腔</decorLabel>
+        <decorLabelEn>Ribcage</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        </modExtensions>
+        <extraLayer>30</extraLayer>
+        </NiceHealthTab.DollBone>
+        </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>

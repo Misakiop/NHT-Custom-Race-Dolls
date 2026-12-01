@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-20 03:20
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:55
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
-  画布：1 个 · 部位：30 个 · 补丁操作：13 段
+  画布：1 个 · 部位：30 个 · 补丁操作：18 段
   贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
   备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
 -->
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Yuran_Race']</xpath>
+    <xpath>Defs/ThingDef[defName='Yuran_Race'] | Defs/AlienRace.ThingDef_AlienRace[defName='Yuran_Race']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Yuran · HAR 头发参数（种族 Yuran_Race） -->
@@ -53,7 +53,7 @@
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_Yuran</defName>
+        <defName>NHTCD_HairFit_Yuran_Race_Yuran</defName>
         <race>Yuran</race>
         <scale>0.400</scale>
         <offsetX>0.000</offsetX>
@@ -123,10 +123,10 @@
         </topParts>
         </value>
         </li>
-        <!-- Yuran · 画在头发之上的部位（NHTCD_HairFit_Yuran） -->
+        <!-- Yuran · 画在头发之上的部位（NHTCD_HairFit_Yuran_Race_Yuran） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Yuran"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Yuran_Race_Yuran"]/aboveParts</xpath>
         <value>
         <aboveParts>
         </aboveParts>
@@ -134,7 +134,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Yuran"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Yuran_Race_Yuran"]/topParts</xpath>
         <value>
         <topParts>
         </topParts>
@@ -170,6 +170,46 @@
         </NHT_CustomDolls.NhtHandPartOverride>
         </value>
         </li>
+        <!-- HandDoll · Yuran_Race · LittleLeft -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_Yuran_Race_HandDoll_LittleLeft</defName>
+        <race>Yuran_Race</race>
+        <doll>HandDoll</doll>
+        <part>LittleLeft</part>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>28</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>28</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- HandDoll · Yuran_Race · LittleRight -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_Yuran_Race_HandDoll_LittleRight</defName>
+        <race>Yuran_Race</race>
+        <doll>HandDoll</doll>
+        <part>LittleRight</part>
+        <x>156</x>
+        <y>-33</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>39</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>39</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
         <!-- FeetDoll · Yuran_Race · FeetBaseRight -->
         <li Class="PatchOperationAdd">
         <success>Always</success>
@@ -185,6 +225,44 @@
         </NHT_CustomDolls.NhtHandPartOverride>
         </value>
         </li>
+        <!-- FeetDoll · Yuran_Race · RingLeftToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_Yuran_Race_FeetDoll_RingLeftToe</defName>
+        <race>Yuran_Race</race>
+        <doll>FeetDoll</doll>
+        <part>RingLeftToe</part>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>49</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>49</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · Yuran_Race · LittleLeftToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_Yuran_Race_FeetDoll_LittleLeftToe</defName>
+        <race>Yuran_Race</race>
+        <doll>FeetDoll</doll>
+        <part>LittleLeftToe</part>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>49</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>49</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
         <!-- FeetDoll · Yuran_Race · RingRightToe -->
         <li Class="PatchOperationAdd">
         <success>Always</success>
@@ -197,6 +275,31 @@
         <part>RingRightToe</part>
         <x>122</x>
         <y>-60</y>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>58</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>58</hideTargetPartId>
+        </NHT_CustomDolls.NhtHandPartOverride>
+        </value>
+        </li>
+        <!-- FeetDoll · Yuran_Race · LittleRightToe -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.NhtHandPartOverride>
+        <defName>NHTCD_HandOv_Yuran_Race_FeetDoll_LittleRightToe</defName>
+        <race>Yuran_Race</race>
+        <doll>FeetDoll</doll>
+        <part>LittleRightToe</part>
+        <isDecor>true</isDecor>
+        <showTooltip>false</showTooltip>
+        <followDamage>true</followDamage>
+        <followPartId>58</followPartId>
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>58</hideTargetPartId>
         </NHT_CustomDolls.NhtHandPartOverride>
         </value>
         </li>
@@ -227,6 +330,25 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>33</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 自定义部位 · 尾巴 -->
         <NiceHealthTab.DollBodyPart>
@@ -258,6 +380,9 @@
         <key>NHTCD_Part_Yuran_Race_Yuran_Race_u5c3eu5df4</key>
         <labelCn>尾巴</labelCn>
         <labelEn>Tail</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -759,6 +884,7 @@
         <dy>-57.7</dy>
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Yuran_Race_Yuran_Race_u5de6u8033</key>
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
@@ -827,6 +953,7 @@
         <dy>-59.2</dy>
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Yuran_Race_Yuran_Race_u53f3u8033</key>
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
         </li>

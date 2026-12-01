@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:48
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：5 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Maru']</xpath>
+    <xpath>Defs/ThingDef[defName='Maru'] | Defs/AlienRace.ThingDef_AlienRace[defName='Maru']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Maru · HAR 头发参数（种族 Maru） -->
@@ -31,7 +31,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_Maru</defName>
         <race>Maru</race>
-        <scale>0.380</scale>
+        <scale>0.400</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.350</offsetY>
         <front>true</front>
@@ -110,6 +110,18 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 自定义部位 · 尾巴 -->
         <NiceHealthTab.DollBodyPart>
@@ -136,6 +148,9 @@
         <labelCn>尾巴</labelCn>
         <labelEn>Tail</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -161,7 +176,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>尾巴（灰）</labelCn>
-        <labelEn>MRTail1_north</labelEn>
+        <labelEn>MRTail</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -661,6 +676,9 @@
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -714,6 +732,9 @@
         <key>NHTCD_Part_Maru_MaruRightEarEar</key>
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：6 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Alien_Miho']</xpath>
+    <xpath>Defs/ThingDef[defName='Alien_Miho'] | Defs/AlienRace.ThingDef_AlienRace[defName='Alien_Miho']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Miho · HAR 头发参数（种族 Alien_Miho） -->
@@ -58,7 +58,6 @@
         <race>Alien_Miho</race>
         <doll>Alien_Miho</doll>
         <parts>
-        <li><part>Alien_Miho_Alien_Miho_u5c3eu5df4</part><id>0</id><label>尾巴</label></li>
         <li><part>Alien_Miho_Alien_Miho_u5de6u8033_2</part><id>18</id><label>左耳</label></li>
         <li><part>Alien_Miho_Alien_Miho_u53f3u8033_2</part><id>19</id><label>右耳</label></li>
         </parts>
@@ -76,7 +75,7 @@
         <race>Alien_Miho</race>
         <doll>Alien_Miho</doll>
         <parts>
-        <li>Alien_Miho_Alien_Miho_u5c3eu5df4</li>
+        <li>Alien_Miho_Alien_Miho_u72d0u5c3e</li>
         <li>Alien_Miho_Alien_Miho_u5de6u8033_2</li>
         <li>Alien_Miho_Alien_Miho_u53f3u8033_2</li>
         </parts>
@@ -121,21 +120,40 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>10</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
-        <!-- 自定义部位 · 尾巴 -->
+        <!-- 自定义部位 · 狐尾 -->
         <NiceHealthTab.DollBodyPart>
-        <defName>Alien_Miho_Alien_Miho_u5c3eu5df4</defName>
-        <label>尾巴</label>
+        <defName>Alien_Miho_Alien_Miho_u72d0u5c3e</defName>
+        <label>狐尾</label>
         <imagePath>Custom/Miho/Crop_NMihoTail_44dcbdcf</imagePath>
         <position>
-        <x>-125.1</x>
+        <x>-125</x>
         <y>198.5</y>
         </position>
         <layer>0</layer>
         <dollName>Alien_Miho</dollName>
         <bodyPartId>0</bodyPartId>
         <notifyPosition><x>-8</x><y>-25</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.35</width>
@@ -143,27 +161,37 @@
         <hitboxScale><x>0.86</x><y>0.97</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_Alien_Miho_Alien_Miho_u5c3eu5df4</key>
-        <labelCn>尾巴</labelCn>
-        <labelEn>Tail</labelEn>
+        <key>NHTCD_Part_Alien_Miho_Alien_Miho_u72d0u5c3e</key>
+        <labelCn>狐尾</labelCn>
+        <labelEn>MihoTail</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>狐尾</decorLabel>
+        <decorLabelEn>MihoTail</decorLabelEn>
+        <followDamage>false</followDamage>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
-        <!-- 自定义部位 · 尾巴（灰） -->
+        <!-- 自定义部位 · 狐尾（灰） -->
         <NiceHealthTab.DollBodyPart>
-        <defName>Alien_Miho_Alien_Miho_u5c3eu5df4_NHTCD_Gray</defName>
-        <label>尾巴（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Miho/Alien_Miho_Alien_Miho_u5c3eu5df4</imagePath>
+        <defName>Alien_Miho_Alien_Miho_u72d0u5c3e_NHTCD_Gray</defName>
+        <label>狐尾（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Miho/Alien_Miho_Alien_Miho_u72d0u5c3e</imagePath>
         <position>
-        <x>-125.1</x>
+        <x>-125</x>
         <y>198.5</y>
         </position>
         <layer>0</layer>
         <dollName>Alien_Miho</dollName>
         <bodyPartId>0</bodyPartId>
         <notifyPosition><x>-8</x><y>-25</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.35</width>
@@ -171,8 +199,15 @@
         <hitboxScale><x>0.86</x><y>0.97</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <labelCn>尾巴（灰）</labelCn>
+        <labelCn>狐尾（灰）</labelCn>
         <labelEn>MihoTail</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>狐尾（灰）</decorLabel>
+        <decorLabelEn>MihoTail</decorLabelEn>
+        <followDamage>false</followDamage>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -668,6 +703,7 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Alien_Miho_Alien_Miho_u5de6u8033_2</key>
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
@@ -699,7 +735,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左耳（灰）</labelCn>
-        <labelEn>Ear_south2</labelEn>
+        <labelEn>LEar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -724,6 +760,7 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Alien_Miho_Alien_Miho_u53f3u8033_2</key>
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
         </li>
@@ -755,7 +792,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右耳（灰）</labelCn>
-        <labelEn>Ear_south</labelEn>
+        <labelEn>REar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

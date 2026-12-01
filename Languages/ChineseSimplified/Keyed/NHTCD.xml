@@ -15,7 +15,9 @@
   <NHTCD_SecColor>颜色</NHTCD_SecColor>
   <NHTCD_SecColorSub>只放部位配色：整体色彩显示、色彩变体、逐部位与逐种族的灰度开关。</NHTCD_SecColorSub>
   <NHTCD_SecAddons>附加层与命中框</NHTCD_SecAddons>
-  <NHTCD_SecAddonsSub>HAR 附加层（光环、呆毛、尾巴）的跟随与命中判定。</NHTCD_SecAddonsSub>
+  <NHTCD_SecAddonsSub>HAR 附加层（光环、呆毛、尾巴）的跟随与命中框调整。</NHTCD_SecAddonsSub>
+  <NHTCD_SecPartDisplay>部位显示与植入物</NHTCD_SecPartDisplay>
+  <NHTCD_SecPartDisplaySub>控制部位缺失时的白色轮廓剪影，以及骨骼与器官安装植入物/义肢后是否在身体视图上浮现。</NHTCD_SecPartDisplaySub>
   <NHTCD_SecDebug>调试</NHTCD_SecDebug>
   <NHTCD_SecDebugSub>仅在排查问题时开启，会额外写入诊断日志。</NHTCD_SecDebugSub>
 
@@ -76,6 +78,16 @@
   <NHTCD_FollowAutoCorrectHint>开启后，在健康面板选中自动变换部位（光环/耳朵/尾巴等）可点「矫正」，把该部位的 X/Y 滑条直接设为矫正后的位置；不会实时叠加。默认关闭。</NHTCD_FollowAutoCorrectHint>
   <NHTCD_AddonFollowHint>关闭后，光环、呆毛、尾巴等 HAR 附加层按静态贴图绘制，不再跟随娃娃的头部/身体位置。</NHTCD_AddonFollowHint>
   <NHTCD_HitboxOffsetHint>关闭后，编辑器里设置的命中框大小与偏移不生效，恢复原版命中框。</NHTCD_HitboxOffsetHint>
+  <NHTCD_ShowMissingOutline>缺失部位显示白色轮廓剪影</NHTCD_ShowMissingOutline>
+  <NHTCD_ShowMissingOutlineHint>开启（默认）：头部等部位缺失时，头发、胡须与头部附属件按原版风格保留白色轮廓剪影；关闭后，部位缺失时不显示白色轮廓剪影并直接隐藏。</NHTCD_ShowMissingOutlineHint>
+  <NHTCD_ShowVanillaBonesOnBody>原版骨骼植入物在身体视图浮现</NHTCD_ShowVanillaBonesOnBody>
+  <NHTCD_ShowVanillaBonesOnBodyHint>开启（默认）：NHT 原版骨骼（脊柱、肋骨/胸骨、骨盆，含编辑器调整后的对应部位）在安装植入物后按原版方案在身体视图浮现显示；关闭后仅在骨骼视图显示。</NHTCD_ShowVanillaBonesOnBodyHint>
+  <NHTCD_ShowCustomBonesOnBody>新增骨骼植入物在身体视图浮现</NHTCD_ShowCustomBonesOnBody>
+  <NHTCD_ShowCustomBonesOnBodyHint>关闭（默认）：非 NHT 原版骨骼（颅骨、下颌、锁骨、肱骨、桡骨、手骨、股骨、胫骨、脚骨等）在对应部位或整条肢体安装植入物/义肢后不在身体视图浮现，仅在骨骼视图以紫色滤镜显示；开启后也会在身体视图浮现。</NHTCD_ShowCustomBonesOnBodyHint>
+  <NHTCD_ShowVanillaOrgansOnBody>原版器官植入物在身体视图浮现</NHTCD_ShowVanillaOrgansOnBody>
+  <NHTCD_ShowVanillaOrgansOnBodyHint>开启（默认）：NHT 原版器官（心脏/反应堆、肺、肾/液体过滤器、肝、胃、大脑、鼻子）在安装植入物后按原版方案在身体视图浮现显示；关闭后仅在器官视图显示。</NHTCD_ShowVanillaOrgansOnBodyHint>
+  <NHTCD_ShowCustomOrgansOnBody>新增器官植入物在身体视图浮现</NHTCD_ShowCustomOrgansOnBody>
+  <NHTCD_ShowCustomOrgansOnBodyHint>关闭（默认）：非 NHT 原版的自定义器官（如舌头或种族特有器官）在安装植入物后不在身体视图浮现，仅在器官视图显示；开启后也会在身体视图浮现。</NHTCD_ShowCustomOrgansOnBodyHint>
   <NHTCD_Debug>调试模式</NHTCD_Debug>
   <NHTCD_ResetHairDiag>重新输出头发诊断</NHTCD_ResetHairDiag>
 
@@ -113,4 +125,11 @@
   <NHTCD_WinResetAllConfirm>确认重置？</NHTCD_WinResetAllConfirm>
   <NHTCD_WinRecorrect>重新矫正</NHTCD_WinRecorrect>
   <NHTCD_WarnPart>部位与发型的调整都会立即生效；「全部重置」会清除当前种族/小人下的全部部位参数与发型参数。</NHTCD_WarnPart>
+
+  <!-- ===== reset settings ===== -->
+  <NHTCD_SecReset>重置</NHTCD_SecReset>
+  <NHTCD_SecResetSub>将全部模组开关恢复为默认，并清空所有种族与小人的发型/部位微调、自动校正缓存、颜色覆盖与自定义娃娃规则。</NHTCD_SecResetSub>
+  <NHTCD_ResetAllSettings>全部重置</NHTCD_ResetAllSettings>
+  <NHTCD_ResetAllSettingsConfirm>确认全部重置？（再次点击执行）</NHTCD_ResetAllSettingsConfirm>
+  <NHTCD_ResetAllDone>已全部重置为默认设置并清空微调缓存。</NHTCD_ResetAllDone>
 </LanguageData>

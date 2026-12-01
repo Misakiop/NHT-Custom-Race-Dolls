@@ -26,9 +26,13 @@ namespace NHT_CustomDolls
         private static bool desatOpen;
         private static bool colorOffOpen;
 
-        // 种族与娃娃：默认折叠；搜索词与展开状态只保留在本次游戏会话内。
+        // 种族与娃娃 / 调试：默认折叠；搜索词与展开状态只保留在本次游戏会话内。
         private static bool racesOpen;
+        private static bool debugOpen;
         private static string raceSearch = "";
+        private static bool resetAllArmed;
+        private static float resetAllArmedAt;
+        private static float resetAllDoneAt = -10f;
 
         /* ---------------- palette ---------------- */
 
@@ -128,6 +132,28 @@ namespace NHT_CustomDolls
             bool v = value;
             Widgets.Checkbox(new Vector2(r.x + Pad, r.y + (h - 24f) * 0.5f), ref v);
             Widgets.Label(new Rect(r.x + Pad + 26f, r.y + 4f, textW, h - 8f), label);
+            if (v != value && setter != null) setter(v);
+            y += h + Gap;
+            return v;
+        }
+
+        private static bool ToggleCard(Rect view, ref float y, string key, string hintKey, bool value, Action<bool> setter)
+        {
+            if (string.IsNullOrEmpty(hintKey))
+                return ToggleRow(view, ref y, key, value, setter);
+            string label = T(key);
+            string hint = T(hintKey);
+            float w = W(view);
+            float textW = w - 2f * Pad - 26f;
+            float lh = Mathf.Max(22f, Text.CalcHeight(label, textW));
+            float hh = Text.CalcHeight(hint, textW);
+            float h = Pad * 2f + lh + 4f + hh;
+            Rect r = new Rect(X, y, w, h);
+            Card(r);
+            bool v = value;
+            Widgets.Checkbox(new Vector2(r.x + Pad, r.y + Pad - 1f), ref v);
+            Widgets.Label(new Rect(r.x + Pad + 26f, r.y + Pad, textW, lh), label);
+            Muted(new Rect(r.x + Pad + 26f, r.y + Pad + lh + 4f, textW, hh), hint);
             if (v != value && setter != null) setter(v);
             y += h + Gap;
             return v;
@@ -285,18 +311,30 @@ namespace NHT_CustomDolls
             GUI.color = old;
         }
 
-        private static string PickLabel(string race, string gender, string body, string label)
+        private static string AutoResolvedName(List<HumanlikeDoll> dolls, string gender, string body)
         {
-            string cur = Dolls.GetRule(race, gender, body);
-            string val = string.IsNullOrEmpty(cur) ? T("NHTCD_Auto") : Short(cur);
-            string s = label + " \u00b7 " + val;
-            return s.Length <= 16 ? s : s.Substring(0, 15) + "\u2026";
+            if (dolls == null || dolls.Count == 0) return "";
+            string g = (string.IsNullOrEmpty(gender) || gender == "*") ? "Female" : gender;
+            string bucket = Dolls.BucketFor(body, g);
+            HumanlikeDoll d = Dolls.AutoPickFor(dolls, g, body, bucket);
+            return d != null ? d.defName : "";
         }
 
-        private static string FullPick(string race, string gender, string body, string label)
+        private static string PickLabel(string race, string gender, string body, string label, List<HumanlikeDoll> dolls)
         {
-            string cur = Dolls.GetRule(race, gender, body);
-            return label + ": " + (string.IsNullOrEmpty(cur) ? T("NHTCD_Auto") : cur);
+            string cur = Dolls.GetExactRule(race, gender, body);
+            string auto = string.IsNullOrEmpty(cur) ? AutoResolvedName(dolls, gender, body) : "";
+            string val = !string.IsNullOrEmpty(cur) ? Short(cur) : (!string.IsNullOrEmpty(auto) ? Short(auto) : T("NHTCD_Auto"));
+            string s = label + " \u00b7 " + val;
+            return s.Length <= 18 ? s : s.Substring(0, 17) + "\u2026";
+        }
+
+        private static string FullPick(string race, string gender, string body, string label, List<HumanlikeDoll> dolls)
+        {
+            string cur = Dolls.GetExactRule(race, gender, body);
+            if (!string.IsNullOrEmpty(cur)) return label + ": " + cur;
+            string auto = AutoResolvedName(dolls, gender, body);
+            return label + ": " + T("NHTCD_Auto") + (string.IsNullOrEmpty(auto) ? "" : (" -> " + auto));
         }
 
         private static void RaceRow(Rect view, ref float y, string race, List<HumanlikeDoll> dolls)
@@ -324,13 +362,13 @@ namespace NHT_CustomDolls
                 return;
             }
 
-            if (SmallButton(new Rect(bx, by, bw, RowH - 2f), PickLabel(race, "*", "*", T("NHTCD_Default")), FullPick(race, "*", "*", T("NHTCD_Default"))))
+            if (SmallButton(new Rect(bx, by, bw, RowH - 2f), PickLabel(race, "*", "*", T("NHTCD_Default"), dolls), FullPick(race, "*", "*", T("NHTCD_Default"), dolls)))
                 OpenPick(race, "*", "*", T("NHTCD_Default"), dolls);
             bx += bw + Gap;
-            if (SmallButton(new Rect(bx, by, bw, RowH - 2f), PickLabel(race, "Male", "*", T("NHTCD_Male")), FullPick(race, "Male", "*", T("NHTCD_Male"))))
+            if (SmallButton(new Rect(bx, by, bw, RowH - 2f), PickLabel(race, "Male", "*", T("NHTCD_Male"), dolls), FullPick(race, "Male", "*", T("NHTCD_Male"), dolls)))
                 OpenPick(race, "Male", "*", T("NHTCD_Male"), dolls);
             bx += bw + Gap;
-            if (SmallButton(new Rect(bx, by, bw, RowH - 2f), PickLabel(race, "Female", "*", T("NHTCD_Female")), FullPick(race, "Female", "*", T("NHTCD_Female"))))
+            if (SmallButton(new Rect(bx, by, bw, RowH - 2f), PickLabel(race, "Female", "*", T("NHTCD_Female"), dolls), FullPick(race, "Female", "*", T("NHTCD_Female"), dolls)))
                 OpenPick(race, "Female", "*", T("NHTCD_Female"), dolls);
             bx += bw + Gap;
             if (SmallButton(new Rect(bx, by, bw, RowH - 2f), T("NHTCD_Body"), T("NHTCD_BodyHint")))
@@ -382,6 +420,39 @@ namespace NHT_CustomDolls
                 float sh = Text.CalcHeight(sub, w - 12f);
                 Muted(new Rect(X + 12f, y, w - 12f, sh), sub);
                 y += sh + 2f;
+            }
+            return open;
+        }
+
+        private static bool FoldSection(Rect view, ref float y, string titleKey, string subKey, bool open)
+        {
+            float w = W(view);
+            string title = T(titleKey);
+            Text.Font = GameFont.Medium;
+            float th = Text.CalcHeight(title, w - 24f);
+            Text.Font = GameFont.Small;
+            float h = Mathf.Max(24f, th) + 6f;
+            Rect r = new Rect(X, y, w, h);
+            Card(r);
+            Fill(new Rect(r.x + 4f, r.y + 3f, 3f, h - 6f), Accent);
+
+            if (Widgets.ButtonInvisible(r))
+                open = !open;
+
+            Text.Font = GameFont.Medium;
+            Color old = GUI.color;
+            GUI.color = TitleCol;
+            Widgets.Label(new Rect(r.x + 12f, r.y + 3f, w - 20f, th), (open ? "\u25be  " : "\u25b8  ") + title);
+            GUI.color = old;
+            Text.Font = GameFont.Small;
+
+            y += h + Gap;
+            if (open && !string.IsNullOrEmpty(subKey))
+            {
+                string sub = T(subKey);
+                float sh = Text.CalcHeight(sub, w - 12f);
+                Muted(new Rect(X + 12f, y, w - 12f, sh), sub);
+                y += sh + 4f;
             }
             return open;
         }
@@ -483,7 +554,10 @@ namespace NHT_CustomDolls
                     + (racesOpen ? RowH + Gap + 44f : 0f) // search row + fold subtitle
                     + (hairCoordOpen ? 210f : 0f) + (vcoordOpen ? 200f : 0f)
                     + (desatOpen ? 250f : 0f) + (colorOffOpen ? 240f : 0f)
-                    + 350f; // built-in patches: title + sub + 2 toggles + 2 wrapped hints, plus slack
+                    + 360f // part display & implants section
+                    + (debugOpen ? 110f : 36f)
+                    + 350f // built-in patches: title + sub + 2 toggles + 2 wrapped hints, plus slack
+                    + 140f; // reset section
                 // 用上一帧实际画到的底部兜底：分区展开/新增开关后，手算 est 容易偏小，
                 // 导致滚动条到底了但下面还有内容（内容被裁剪）。
                 est = Mathf.Max(est, lastContentBottom + 40f);
@@ -540,11 +614,10 @@ namespace NHT_CustomDolls
                 {
                     if (st != null) { st.showHairInXray = v; st.Write(); }
                 });
-                ToggleRow(view, ref y, "NHTCD_DrawAllHairLayers", st != null && st.drawAllHairLayers, delegate (bool v)
+                ToggleCard(view, ref y, "NHTCD_DrawAllHairLayers", "NHTCD_DrawAllHairLayersHint", st != null && st.drawAllHairLayers, delegate (bool v)
                 {
                     if (st != null) { st.drawAllHairLayers = v; st.Write(); Bootstrap.ResetHairState(); Dolls.Invalidate(); }
                 });
-                Note(view, ref y, "NHTCD_DrawAllHairLayersHint");
                 ToggleRow(view, ref y, "NHTCD_NonHarHairShadow", st == null || st.nonHarHairShadow, delegate (bool v)
                 {
                     if (st != null) { st.nonHarHairShadow = v; st.Write(); Dolls.Invalidate(); }
@@ -554,8 +627,7 @@ namespace NHT_CustomDolls
                 hairCoordOpen = ExpandRow(view, ref y, "NHTCD_HairCoords", hairCoordOpen);
                 if (hairCoordOpen)
                 {
-                    Note(view, ref y, "NHTCD_HarHairCoordsHint");
-                    bool nc = ToggleRow(view, ref y, "NHTCD_HarHairCoords", hcoords, delegate (bool v)
+                    bool nc = ToggleCard(view, ref y, "NHTCD_HarHairCoords", "NHTCD_HarHairCoordsHint", hcoords, delegate (bool v)
                     {
                         if (st != null) { st.harHairUseEditor = v; st.Write(); Dolls.Invalidate(); }
                     });
@@ -666,30 +738,54 @@ namespace NHT_CustomDolls
 
                 // ---- addons ----
                 Section(view, ref y, "NHTCD_SecAddons", "NHTCD_SecAddonsSub");
-                ToggleRow(view, ref y, "NHTCD_EnableAddonFollow", st == null || st.enableAddonFollow, delegate (bool v)
+                ToggleCard(view, ref y, "NHTCD_EnableAddonFollow", "NHTCD_AddonFollowHint", st == null || st.enableAddonFollow, delegate (bool v)
                 {
                     if (st != null) { st.enableAddonFollow = v; st.Write(); Dolls.Invalidate(); }
                 });
-                Note(view, ref y, "NHTCD_AddonFollowHint");
-                ToggleRow(view, ref y, "NHTCD_EnableHitboxOffset", st == null || st.enableHitboxOffset, delegate (bool v)
+                ToggleCard(view, ref y, "NHTCD_EnableHitboxOffset", "NHTCD_HitboxOffsetHint", st == null || st.enableHitboxOffset, delegate (bool v)
                 {
                     if (st != null) { st.enableHitboxOffset = v; st.Write(); Dolls.Invalidate(); }
                 });
-                Note(view, ref y, "NHTCD_HitboxOffsetHint");
-                ToggleRow(view, ref y, "NHTCD_EnableFollowAutoCorrect", st != null && st.autoCorrectFollowParts, delegate (bool v)
+                ToggleCard(view, ref y, "NHTCD_EnableFollowAutoCorrect", "NHTCD_FollowAutoCorrectHint", st != null && st.autoCorrectFollowParts, delegate (bool v)
                 {
                     if (st != null) { st.autoCorrectFollowParts = v; st.Write(); }
                 });
-                Note(view, ref y, "NHTCD_FollowAutoCorrectHint");
                 y += 6f;
 
-                // ---- debug ----
-                Section(view, ref y, "NHTCD_SecDebug", "NHTCD_SecDebugSub");
-                ToggleRow(view, ref y, "NHTCD_Debug", st != null && st.debug, delegate (bool v)
+                // ---- part display & implants ----
+                Section(view, ref y, "NHTCD_SecPartDisplay", "NHTCD_SecPartDisplaySub");
+                ToggleCard(view, ref y, "NHTCD_ShowMissingOutline", "NHTCD_ShowMissingOutlineHint", st == null || st.showMissingOutline, delegate (bool v)
                 {
-                    if (st != null) { st.debug = v; st.Write(); }
+                    if (st != null) { st.showMissingOutline = v; st.Write(); Dolls.Invalidate(); }
                 });
-                if (ActionRow(view, ref y, "NHTCD_ResetHairDiag")) Bootstrap.ResetHairDiag();
+                ToggleCard(view, ref y, "NHTCD_ShowVanillaBonesOnBody", "NHTCD_ShowVanillaBonesOnBodyHint", st == null || st.showVanillaImplantedBonesOnBody, delegate (bool v)
+                {
+                    if (st != null) { st.showVanillaImplantedBonesOnBody = v; st.Write(); Dolls.Invalidate(); }
+                });
+                ToggleCard(view, ref y, "NHTCD_ShowCustomBonesOnBody", "NHTCD_ShowCustomBonesOnBodyHint", st != null && st.showCustomImplantedBonesOnBody, delegate (bool v)
+                {
+                    if (st != null) { st.showCustomImplantedBonesOnBody = v; st.Write(); Dolls.Invalidate(); }
+                });
+                ToggleCard(view, ref y, "NHTCD_ShowVanillaOrgansOnBody", "NHTCD_ShowVanillaOrgansOnBodyHint", st == null || st.showVanillaImplantedOrgansOnBody, delegate (bool v)
+                {
+                    if (st != null) { st.showVanillaImplantedOrgansOnBody = v; st.Write(); Dolls.Invalidate(); }
+                });
+                ToggleCard(view, ref y, "NHTCD_ShowCustomOrgansOnBody", "NHTCD_ShowCustomOrgansOnBodyHint", st != null && st.showCustomImplantedOrgansOnBody, delegate (bool v)
+                {
+                    if (st != null) { st.showCustomImplantedOrgansOnBody = v; st.Write(); Dolls.Invalidate(); }
+                });
+                y += 6f;
+
+                // ---- debug (collapsible) ----
+                debugOpen = FoldSection(view, ref y, "NHTCD_SecDebug", "NHTCD_SecDebugSub", debugOpen);
+                if (debugOpen)
+                {
+                    ToggleRow(view, ref y, "NHTCD_Debug", st != null && st.debug, delegate (bool v)
+                    {
+                        if (st != null) { st.debug = v; st.Write(); }
+                    });
+                    if (ActionRow(view, ref y, "NHTCD_ResetHairDiag")) Bootstrap.ResetHairDiag();
+                }
                 y += 6f;
 
                 // ---- built-in patches ----
@@ -705,6 +801,44 @@ namespace NHT_CustomDolls
                     if (st != null) { st.rjwHairOverChest = v; st.Write(); }
                 }, rjwAddon, "NHTCD_RjwAddonPresent", "NHTCD_RjwAddonAbsent");
                 Note(view, ref y, "NHTCD_RjwHairOverChestHint");
+                y += 6f;
+
+                // ---- reset ----
+                Section(view, ref y, "NHTCD_SecReset", "NHTCD_SecResetSub");
+                if (resetAllArmed && Time.realtimeSinceStartup - resetAllArmedAt > 4f)
+                    resetAllArmed = false;
+                float rw = W(view);
+                Rect rr = new Rect(X, y, rw, RowH);
+                Card(rr);
+                Rect rbtn = new Rect(rr.x + 2f, rr.y + 1f, rr.width - 4f, RowH - 2f);
+                if (resetAllArmed) Fill(rbtn, new Color(0.55f, 0.08f, 0.08f, 0.95f));
+                string rLabel = T(resetAllArmed ? "NHTCD_ResetAllSettingsConfirm" : "NHTCD_ResetAllSettings");
+                if (Widgets.ButtonText(rbtn, rLabel, !resetAllArmed))
+                {
+                    if (!resetAllArmed)
+                    {
+                        resetAllArmed = true;
+                        resetAllArmedAt = Time.realtimeSinceStartup;
+                    }
+                    else
+                    {
+                        resetAllArmed = false;
+                        Bootstrap.ResetAllSettings();
+                        raceSearch = "";
+                        resetAllDoneAt = Time.realtimeSinceStartup;
+                    }
+                }
+                y += RowH + Gap;
+                if (Time.realtimeSinceStartup - resetAllDoneAt >= 0f && Time.realtimeSinceStartup - resetAllDoneAt < 4f)
+                {
+                    string doneTxt = T("NHTCD_ResetAllDone");
+                    float sh = Text.CalcHeight(doneTxt, rw - 2f * Pad);
+                    Color oldC = GUI.color;
+                    GUI.color = OkCol;
+                    Widgets.Label(new Rect(X + Pad, y, rw - 2f * Pad, sh), doneTxt);
+                    GUI.color = oldC;
+                    y += sh + Gap;
+                }
 
                 lastContentBottom = y + 8f;
                 Widgets.EndScrollView();
@@ -866,13 +1000,47 @@ namespace NHT_CustomDolls
         private static void OpenBodyMenu(string race, List<HumanlikeDoll> dolls)
         {
             List<FloatMenuOption> opts = new List<FloatMenuOption>();
+            List<string> seen = new List<string>();
+            // 先列出 NHT 的 5 个标准体型（Male / Female / Fat / Hulk / Kid），并实时显示编辑器同步过来的默认画布
+            for (int i = 0; i < Dolls.NhtBodyScopes.Length; i++)
+            {
+                string body = Dolls.NhtBodyScopes[i];
+                seen.Add(body);
+                string cur = Dolls.GetExactRule(race, "*", body);
+                string auto = string.IsNullOrEmpty(cur) ? AutoResolvedName(dolls, body == "Male" ? "Male" : "Female", body) : "";
+                string val = !string.IsNullOrEmpty(cur)
+                    ? Short(cur)
+                    : (Translator.Translate("NHTCD_Auto").ToString() + (string.IsNullOrEmpty(auto) ? "" : (" -> " + Short(auto))));
+                string label = "[NHT] " + body + " = " + val;
+                string bodyCap = body;
+                opts.Add(new FloatMenuOption(label, delegate
+                {
+                    List<FloatMenuOption> inner = new List<FloatMenuOption>();
+                    string autoTip = AutoResolvedName(dolls, bodyCap == "Male" ? "Male" : "Female", bodyCap);
+                    inner.Add(new FloatMenuOption(Translator.Translate("NHTCD_Auto").ToString()
+                        + (string.IsNullOrEmpty(autoTip) ? (" (" + Translator.Translate("NHTCD_UseRacePatch").ToString() + ")") : (" -> " + autoTip)),
+                        delegate { Dolls.SetRule(race, "*", bodyCap, null); }));
+                    AddDollOptions(inner, dolls, delegate (string defName) { Dolls.SetRule(race, "*", bodyCap, defName); });
+                    Find.WindowStack.Add(new FloatMenu(inner));
+                }));
+            }
             List<BodyTypeDef> bodies = DefDatabase<BodyTypeDef>.AllDefsListForReading;
             for (int i = 0; i < bodies.Count; i++)
             {
                 BodyTypeDef b = bodies[i];
+                if (b == null || string.IsNullOrEmpty(b.defName)) continue;
+                bool dup = false;
+                for (int s = 0; s < seen.Count; s++)
+                {
+                    if (string.Equals(seen[s], b.defName, StringComparison.OrdinalIgnoreCase)) { dup = true; break; }
+                }
+                if (dup) continue;
                 string body = b.defName;
-                string cur = Dolls.GetRule(race, "*", body);
-                string label = b.defName + " = " + (string.IsNullOrEmpty(cur) ? Translator.Translate("NHTCD_Auto").ToString() : Short(cur));
+                string cur = Dolls.GetExactRule(race, "*", body);
+                string auto = string.IsNullOrEmpty(cur) ? AutoResolvedName(dolls, "Female", body) : "";
+                string label = b.defName + " = " + (!string.IsNullOrEmpty(cur)
+                    ? Short(cur)
+                    : (Translator.Translate("NHTCD_Auto").ToString() + (string.IsNullOrEmpty(auto) ? "" : (" -> " + Short(auto)))));
                 opts.Add(new FloatMenuOption(label, delegate
                 {
                     List<FloatMenuOption> inner = new List<FloatMenuOption>();
@@ -894,10 +1062,18 @@ namespace NHT_CustomDolls
 
         private static string Suffix(HumanlikeDoll d)
         {
+            List<string> tags = new List<string>();
+            DollScopeExtension ext = d != null ? d.GetModExtension<DollScopeExtension>() : null;
+            if (ext != null && ext.isDefault) tags.Add("\u9ed8\u8ba4");
+            if (ext != null && ext.bodyScopes != null && ext.bodyScopes.Count > 0 && ext.bodyScopes.Count < 5)
+            {
+                tags.Add(string.Join("/", ext.bodyScopes.ToArray()));
+            }
             string g = string.IsNullOrEmpty(d.gender) ? "*" : d.gender;
             string b = string.IsNullOrEmpty(d.bodytype) ? "*" : d.bodytype;
-            if (g == "*" && b == "*") return "";
-            return " (" + g + "/" + b + ")";
+            if (g != "*" || b != "*") tags.Add(g + "/" + b);
+            if (tags.Count == 0) return "";
+            return " (" + string.Join(" \u00b7 ", tags.ToArray()) + ")";
         }
     }
 }

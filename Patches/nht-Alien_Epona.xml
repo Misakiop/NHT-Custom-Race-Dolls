@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：9 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Alien_Epona']</xpath>
+    <xpath>Defs/ThingDef[defName='Alien_Epona'] | Defs/AlienRace.ThingDef_AlienRace[defName='Alien_Epona']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Epona · HAR 头发参数（种族 Alien_Epona） -->
@@ -53,7 +53,7 @@
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_Epona</defName>
+        <defName>NHTCD_HairFit_Alien_Epona_Epona</defName>
         <race>Epona</race>
         <scale>0.340</scale>
         <offsetX>0.000</offsetX>
@@ -124,10 +124,10 @@
         </topParts>
         </value>
         </li>
-        <!-- Epona · 画在头发之上的部位（NHTCD_HairFit_Epona） -->
+        <!-- Epona · 画在头发之上的部位（NHTCD_HairFit_Alien_Epona_Epona） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Epona"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Epona_Epona"]/aboveParts</xpath>
         <value>
         <aboveParts>
         </aboveParts>
@@ -135,7 +135,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Epona"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Alien_Epona_Epona"]/topParts</xpath>
         <value>
         <topParts>
         </topParts>
@@ -168,6 +168,25 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>18</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 尾巴 -->
         <NiceHealthTab.DollBodyPart>
@@ -194,6 +213,9 @@
         <labelCn>尾巴</labelCn>
         <labelEn>Tail</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -219,7 +241,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>尾巴（灰）</labelCn>
-        <labelEn>Torso</labelEn>
+        <labelEn>Tail</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -719,6 +741,9 @@
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -772,6 +797,9 @@
         <key>NHTCD_Part_Alien_Epona_Alien_Epona_u53f3u8033</key>
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

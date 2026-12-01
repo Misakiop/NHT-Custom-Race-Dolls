@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
+  由 NHT Anatomy Editor 生成 · 2026-12-01 06:53
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：29 个 · 补丁操作：8 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Mincho_ThingDef']</xpath>
+    <xpath>Defs/ThingDef[defName='Mincho_ThingDef'] | Defs/AlienRace.ThingDef_AlienRace[defName='Mincho_ThingDef']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Mincho · HAR 头发参数（种族 Mincho_ThingDef） -->
@@ -32,7 +32,7 @@
         <defName>NHTCD_HairFit_Mincho_ThingDef</defName>
         <race>Mincho_ThingDef</race>
         <scale>0.320</scale>
-        <offsetX>0.001</offsetX>
+        <offsetX>0.000</offsetX>
         <offsetY>-0.344</offsetY>
         <front>true</front>
         <layer>14</layer>
@@ -53,10 +53,10 @@
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_mincho</defName>
+        <defName>NHTCD_HairFit_Mincho_ThingDef_mincho</defName>
         <race>mincho</race>
         <scale>0.320</scale>
-        <offsetX>0.001</offsetX>
+        <offsetX>0.000</offsetX>
         <offsetY>-0.344</offsetY>
         <front>true</front>
         <layer>14</layer>
@@ -105,10 +105,10 @@
         </topParts>
         </value>
         </li>
-        <!-- Mincho · 画在头发之上的部位（NHTCD_HairFit_mincho） -->
+        <!-- Mincho · 画在头发之上的部位（NHTCD_HairFit_Mincho_ThingDef_mincho） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_mincho"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Mincho_ThingDef_mincho"]/aboveParts</xpath>
         <value>
         <aboveParts>
         </aboveParts>
@@ -116,7 +116,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_mincho"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Mincho_ThingDef_mincho"]/topParts</xpath>
         <value>
         <topParts>
         </topParts>
@@ -136,7 +136,7 @@
         </NHT_CustomDolls.HairColorModeDef>
         <!-- Mincho · 默认开色彩（发型单独关色）：mincho -->
         <NHT_CustomDolls.HairColorModeDef>
-        <defName>NHTCD_HairColorMode_mincho</defName>
+        <defName>NHTCD_HairColorMode_Mincho_ThingDef_mincho</defName>
         <race>mincho</race>
         <defaultColorOn>true</defaultColorOn>
         <tintOff>true</tintOff>
@@ -178,6 +178,25 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>20</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 躯干 -->
         <NiceHealthTab.DollBodyPart>
@@ -514,7 +533,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右耳（灰）</labelCn>
-        <labelEn>Ear_east.png</labelEn>
+        <labelEn>REar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -567,7 +586,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左耳（灰）</labelCn>
-        <labelEn>Ear_east.png</labelEn>
+        <labelEn>LEar</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -637,7 +656,7 @@
         <bodyPartId>66</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
-        <visibleByDefault>true</visibleByDefault>
+        <visibleByDefault>false</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>0.6</width>
         <height>0.6</height>
@@ -663,7 +682,7 @@
         <bodyPartId>66</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
-        <visibleByDefault>true</visibleByDefault>
+        <visibleByDefault>false</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>-0.6</width>
         <height>0.6</height>

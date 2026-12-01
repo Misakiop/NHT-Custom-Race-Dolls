@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-19 23:02
+  由 NHT Anatomy Editor 生成 · 2026-12-01 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：8 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/*[defName='Axolotl']</xpath>
+    <xpath>Defs/ThingDef[defName='Axolotl'] | Defs/AlienRace.ThingDef_AlienRace[defName='Axolotl']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- MoeLotl · HAR 头发参数（种族 Axolotl） -->
@@ -53,7 +53,7 @@
         <xpath>Defs</xpath>
         <value>
         <NHT_CustomDolls.HairFitDef>
-        <defName>NHTCD_HairFit_MoeLotl</defName>
+        <defName>NHTCD_HairFit_Axolotl_MoeLotl</defName>
         <race>MoeLotl</race>
         <scale>0.350</scale>
         <offsetX>0.000</offsetX>
@@ -106,10 +106,10 @@
         </topParts>
         </value>
         </li>
-        <!-- MoeLotl · 画在头发之上的部位（NHTCD_HairFit_MoeLotl） -->
+        <!-- MoeLotl · 画在头发之上的部位（NHTCD_HairFit_Axolotl_MoeLotl） -->
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_MoeLotl"]/aboveParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Axolotl_MoeLotl"]/aboveParts</xpath>
         <value>
         <aboveParts>
         </aboveParts>
@@ -117,7 +117,7 @@
         </li>
         <li Class="PatchOperationReplace">
         <success>Always</success>
-        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_MoeLotl"]/topParts</xpath>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Axolotl_MoeLotl"]/topParts</xpath>
         <value>
         <topParts>
         </topParts>
@@ -209,6 +209,18 @@
         </BoundingBox>
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
         </NiceHealthTab.HumanlikeDoll>
         <!-- 自定义部位 · 尾巴 -->
         <NiceHealthTab.DollBodyPart>
@@ -239,6 +251,9 @@
         <labelCn>尾巴</labelCn>
         <labelEn>Tail</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -268,7 +283,7 @@
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>尾巴（灰）</labelCn>
-        <labelEn>Axolotl_Tail</labelEn>
+        <labelEn>Tail</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -768,6 +783,9 @@
         <labelCn>左腮</labelCn>
         <labelEn>Left cheek</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -793,7 +811,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左腮（灰）</labelCn>
-        <labelEn>Axolotl_GillRight2</labelEn>
+        <labelEn>GillLeft</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -822,6 +840,9 @@
         <labelCn>右腮</labelCn>
         <labelEn>Right cheek</labelEn>
         </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
 
@@ -847,7 +868,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右腮（灰）</labelCn>
-        <labelEn>Axolotl_GillRight2</labelEn>
+        <labelEn>GillRight</labelEn>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

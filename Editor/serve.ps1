@@ -1414,7 +1414,8 @@ while ($true) {
                     $ci = $txt.IndexOf('base64,')
                     if ($ci -ge 0) { $b64 = $txt.Substring($ci + 7) }
                     $bytes = [Convert]::FromBase64String($b64)
-                    $rel = ($key -replace '/', '\') + '.png'
+                    $rel = ($key -replace '/', '\')
+                    if ($rel -notmatch '\.(js|png)$') { $rel = $rel + '.png' }
                     Save-File (Join-Path (Join-Path $Root 'assets') $rel) $bytes
                     $ok = $true
                     $msg = 'assets\' + $rel

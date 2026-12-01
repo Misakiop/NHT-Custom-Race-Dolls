@@ -1,0 +1,2336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-11-30 21:30
+  基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
+  RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
+  画布：1 个 · 部位：46 个 · 补丁操作：8 段
+  贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
+  备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
+-->
+<Patch>
+  <!-- race marker: Milian_Race -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs</xpath>
+    <value>
+      <NHT_CustomDolls.RaceMarkerDef>
+        <defName>NHTCD_RaceMarker_Milian_Race</defName>
+        <race>Milian_Race</race>
+      </NHT_CustomDolls.RaceMarkerDef>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName='Milian_Race'] | Defs/AlienRace.ThingDef_AlienRace[defName='Milian_Race']</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <!-- Milian · HAR 头发参数（种族 Milian_Race） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_Milian_Race</defName>
+        <race>Milian_Race</race>
+        <scale>0.360</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.363</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Milian · HAR 头发参数（种族 Milian） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_Milian_Race_Milian</defName>
+        <race>Milian</race>
+        <scale>0.360</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.363</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Milian · 部位颜色开关：关闭后这些部位显示为黑白 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.DesatPartsDef>
+        <defName>NHTCD_Desat_Milian_Race</defName>
+        <label>Milian</label>
+        <race>Milian_Race</race>
+        <doll>Milian_Race</doll>
+        <parts>
+        <li><part>Milian_Race_MilianRaceMilianShoulder_2</part><id>96</id><label>右肩</label></li>
+        <li><part>Milian_Race_MilianRaceMilianShoulder</part><id>85</id><label>左肩</label></li>
+        <li><part>Milian_Race_MilianRaceMilianTorso</part><id>64</id><label>躯干</label></li>
+        <li><part>Milian_Race_MilianRaceMilianNeck</part><id>74</id><label>颈部</label></li>
+        <li><part>Milian_Race_MilianRaceMilianLeg_2</part><id>116</id><label>右腿</label></li>
+        <li><part>Milian_Race_MilianRaceMilianLeg</part><id>107</id><label>左腿</label></li>
+        <li><part>Milian_Race_MilianRaceMilianArm_2</part><id>98</id><label>右臂</label></li>
+        <li><part>Milian_Race_MilianRaceMilianArm</part><id>87</id><label>左臂</label></li>
+        <li><part>Milian_Race_MilianRaceMilianFoot_2</part><id>119</id><label>右脚</label></li>
+        <li><part>Milian_Race_MilianRaceMilianFoot</part><id>110</id><label>左脚</label></li>
+        <li><part>Milian_Race_MilianRaceMilianHead</part><id>75</id><label>头部</label></li>
+        <li><part>Milian_Race_MilianRaceMilianHand_2</part><id>101</id><label>右手</label></li>
+        <li><part>Milian_Race_MilianRaceMilianHand</part><id>90</id><label>左手</label></li>
+        <li><part>Milian_Race_Milian_Race_u4e0bu989du810au67f1</part><id>83</id><label>下额脊柱</label></li>
+        <li><part>Milian_Race_MilianRaceMilianSpine</part><id>68</id><label>脊柱</label></li>
+        <li><part>Milian_Race_MilianRaceMilianEar_2</part><id>80</id><label>左耳</label></li>
+        <li><part>Milian_Race_MilianRaceMilianEar</part><id>81</id><label>右耳</label></li>
+        <li><part>Milian_Race_Milian_Race_u4e2du592eu5904u7406u5668</part><id>77</id><label>中央处理器</label></li>
+        <li><part>Milian_Race_Milian_Race_u52a8u529bu7089</part><id>70</id><label>动力炉</label></li>
+        <li><part>Milian_Race_Milian_Race_u53f3u6db2u4f53u8fc7u6ee4u5668</part><id>73</id><label>右液体过滤器</label></li>
+        <li><part>Milian_Race_Milian_Race_u5de6u6db2u4f53u8fc7u6ee4u5668</part><id>73</id><label>左液体过滤器</label></li>
+        <li><part>Milian_Race_Milian_Race_u6db2u4f53u8fc7u6ee4u5668</part><id>73</id><label>液体过滤器</label></li>
+        <li><part>Milian_Race_Milian_Race_u53f3u6c14u4f53u8fc7u6ee4u5668</part><id>72</id><label>右气体过滤器</label></li>
+        <li><part>Milian_Race_Milian_Race_u5de6u6c14u4f53u8fc7u6ee4u5668</part><id>71</id><label>左气体过滤器</label></li>
+        <li><part>Milian_Race_Milian_Race_u673au68b0u80c3</part><id>69</id><label>机械胃</label></li>
+        </parts>
+        </NHT_CustomDolls.DesatPartsDef>
+        </value>
+        </li>
+        <!-- Milian · 画在头发之上的部位（NHTCD_HairFit_Milian_Race） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Milian_Race"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Milian_Race"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- Milian · 画在头发之上的部位（NHTCD_HairFit_Milian_Race_Milian） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Milian_Race_Milian"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Milian_Race_Milian"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- 新增定义 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <!-- Milian · 种族映射 Milian_Mechanoid_PawnI → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_PawnI_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_PawnI</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_PawnII → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_PawnII_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_PawnII</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_PawnIII → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_PawnIII_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_PawnIII</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_PawnIV → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_PawnIV_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_PawnIV</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_KnightI → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_KnightI_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_KnightI</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_KnightII → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_KnightII_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_KnightII</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_KnightIII → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_KnightIII_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_KnightIII</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_KnightIV → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_KnightIV_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_KnightIV</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_BishopI → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_BishopI_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_BishopI</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_BishopII → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_BishopII_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_BishopII</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_BishopIII → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_BishopIII_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_BishopIII</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_BishopIV → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_BishopIV_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_BishopIV</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_RookI → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_RookI_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_RookI</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_RookII → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_RookII_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_RookII</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_RookIII → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_RookIII_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_RookIII</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 种族映射 Milian_Mechanoid_RookIV → Milian_Race -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_Milian_Mechanoid_RookIV_to_Milian_Race</defName>
+        <from>Milian_Mechanoid_RookIV</from>
+        <to>Milian_Race</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- Milian · 异种 MilianHeadN1 -->
+        <NHT_CustomDolls.ColorVariantDef>
+        <defName>NHTCD_Color_Milian_Race_MilianHeadN1</defName>
+        <race>Milian_Race</race>
+        <bodyType>*</bodyType>
+        <headType>MilianHeadN1</headType>
+        <races>
+        <li>Milian_Mechanoid_BishopI</li>
+        <li>Milian_Mechanoid_BishopII</li>
+        <li>Milian_Mechanoid_BishopIII</li>
+        <li>Milian_Mechanoid_BishopIV</li>
+        <li>Milian_Mechanoid_KnightI</li>
+        <li>Milian_Mechanoid_KnightII</li>
+        <li>Milian_Mechanoid_KnightIII</li>
+        <li>Milian_Mechanoid_KnightIV</li>
+        <li>Milian_Mechanoid_PawnI</li>
+        <li>Milian_Mechanoid_PawnII</li>
+        <li>Milian_Mechanoid_PawnIII</li>
+        <li>Milian_Mechanoid_PawnIV</li>
+        </races>
+        <priority>10</priority>
+        <parts>
+        <li><part>Milian_Race_MilianRaceMilianEar_2</part><imagePath>Custom/Milian/MilianHeadN1/MilianRaceMilianEar_2_MEar</imagePath><grayPath>Custom/NHTCD_Gray/Milian/MilianHeadN1/MilianRaceMilianEar_2_MEar_Gray</grayPath><x>58</x><y>-360</y><width>0.8</width><height>0.8</height></li>
+        <li><part>Milian_Race_MilianRaceMilianEar</part><imagePath>Custom/Milian/MilianHeadN1/MilianRaceMilianEar_RMEar</imagePath><grayPath>Custom/NHTCD_Gray/Milian/MilianHeadN1/MilianRaceMilianEar_RMEar_Gray</grayPath><x>-50</x><y>-360</y><width>0.35</width><height>0.35</height></li>
+        </parts>
+        </NHT_CustomDolls.ColorVariantDef>
+        <!-- Milian · 新建 HumanlikeDoll Milian_Race -->
+        <NiceHealthTab.HumanlikeDoll>
+        <defName>Milian_Race</defName>
+        <gender>Female</gender>
+        <xenotype>Milian_Race</xenotype>
+        <bodytype>*</bodytype>
+        <outlinePath>HediffTab/Baseliner/Female/Outline</outlinePath>
+        <headPart>Milian_Race_MilianRaceMilianHead</headPart>
+        <BoundingBox>
+        <m_XMin>-160</m_XMin>
+        <m_YMin>-455</m_YMin>
+        <m_Width>320</m_Width>
+        <m_Height>890</m_Height>
+        </BoundingBox>
+        <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
+        <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.HumanlikeDoll>
+        <!-- 右肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianShoulder_2</defName>
+        <label>右肩</label>
+        <imagePath>Custom/Milian/MilianShoulder</imagePath>
+        <position>
+        <x>-88</x>
+        <y>-215</y>
+        </position>
+        <layer>1</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>96</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.77</x><y>0.8</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.01</x>
+        <y>-0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肩</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 右肩（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianShoulder_2_NHTCD_Gray</defName>
+        <label>右肩（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianShoulder_2</imagePath>
+        <position>
+        <x>-88</x>
+        <y>-215</y>
+        </position>
+        <layer>1</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>96</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.77</x><y>0.8</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.01</x>
+        <y>-0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肩（灰）</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianShoulder</defName>
+        <label>左肩</label>
+        <imagePath>Custom/Milian/MilianShoulder</imagePath>
+        <position>
+        <x>88</x>
+        <y>-215</y>
+        </position>
+        <layer>1</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>85</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.77</x><y>0.84</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>-0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肩</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 左肩（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianShoulder_NHTCD_Gray</defName>
+        <label>左肩（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianShoulder</imagePath>
+        <position>
+        <x>88</x>
+        <y>-215</y>
+        </position>
+        <layer>1</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>85</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.77</x><y>0.84</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>-0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肩（灰）</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 躯干 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianTorso</defName>
+        <label>躯干</label>
+        <imagePath>Custom/Milian/MilianTorso</imagePath>
+        <position>
+        <x>2</x>
+        <y>-160.5</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>64</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.72</x><y>0.81</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>躯干</labelCn>
+        <labelEn>Torso</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 躯干（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianTorso_NHTCD_Gray</defName>
+        <label>躯干（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianTorso</imagePath>
+        <position>
+        <x>2</x>
+        <y>-160.5</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>64</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.72</x><y>0.81</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>躯干（灰）</labelCn>
+        <labelEn>Torso</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 颈部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianNeck</defName>
+        <label>颈部</label>
+        <imagePath>Custom/Milian/MilianNeck</imagePath>
+        <position>
+        <x>0</x>
+        <y>-317</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>74</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.96</x><y>0.69</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.02</x>
+        <y>0</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>颈部</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 颈部（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianNeck_NHTCD_Gray</defName>
+        <label>颈部（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianNeck</imagePath>
+        <position>
+        <x>0</x>
+        <y>-317</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>74</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.96</x><y>0.69</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.02</x>
+        <y>0</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>颈部（灰）</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianLeg_2</defName>
+        <label>右腿</label>
+        <imagePath>Custom/Milian/MilianLeg</imagePath>
+        <position>
+        <x>-40</x>
+        <y>165</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>116</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.91</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>-0.04</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右腿</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 右腿（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianLeg_2_NHTCD_Gray</defName>
+        <label>右腿（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianLeg_2</imagePath>
+        <position>
+        <x>-40</x>
+        <y>165</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>116</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.91</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>-0.04</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右腿（灰）</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianLeg</defName>
+        <label>左腿</label>
+        <imagePath>Custom/Milian/MilianLeg</imagePath>
+        <position>
+        <x>45</x>
+        <y>165</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>107</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.91</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.01</x>
+        <y>-0.04</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左腿</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 左腿（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianLeg_NHTCD_Gray</defName>
+        <label>左腿（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianLeg</imagePath>
+        <position>
+        <x>45</x>
+        <y>165</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>107</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.91</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.01</x>
+        <y>-0.04</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左腿（灰）</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianArm_2</defName>
+        <label>右臂</label>
+        <imagePath>Custom/Milian/MilianArm</imagePath>
+        <position>
+        <x>-111</x>
+        <y>-103</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>98</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.78</x><y>0.76</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.01</x>
+        <y>0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右臂</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 右臂（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianArm_2_NHTCD_Gray</defName>
+        <label>右臂（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianArm_2</imagePath>
+        <position>
+        <x>-111</x>
+        <y>-103</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>98</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.78</x><y>0.76</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.01</x>
+        <y>0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右臂（灰）</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianArm</defName>
+        <label>左臂</label>
+        <imagePath>Custom/Milian/MilianArm</imagePath>
+        <position>
+        <x>111</x>
+        <y>-103</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>87</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.78</x><y>0.76</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左臂</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 左臂（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianArm_NHTCD_Gray</defName>
+        <label>左臂（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianArm</imagePath>
+        <position>
+        <x>111</x>
+        <y>-103</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>87</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>1</height>
+        <hitboxScale><x>0.78</x><y>0.76</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>0.01</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左臂（灰）</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianFoot_2</defName>
+        <label>右脚</label>
+        <imagePath>Custom/Milian/MilianFeet</imagePath>
+        <position>
+        <x>-44</x>
+        <y>385</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>119</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.83</x><y>0.83</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.06</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右脚</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 右脚（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianFoot_2_NHTCD_Gray</defName>
+        <label>右脚（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianFoot_2</imagePath>
+        <position>
+        <x>-44</x>
+        <y>385</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>119</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.83</x><y>0.83</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.06</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右脚（灰）</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianFoot</defName>
+        <label>左脚</label>
+        <imagePath>Custom/Milian/MilianFeet</imagePath>
+        <position>
+        <x>50</x>
+        <y>385</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>110</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.83</x><y>0.83</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.06</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左脚</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 左脚（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianFoot_NHTCD_Gray</defName>
+        <label>左脚（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianFoot</imagePath>
+        <position>
+        <x>50</x>
+        <y>385</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>110</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.83</x><y>0.83</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.06</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左脚（灰）</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 头部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianHead</defName>
+        <label>头部</label>
+        <imagePath>Custom/Milian/MilianHead</imagePath>
+        <position>
+        <x>0</x>
+        <y>-374</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>75</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头部</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 头部（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianHead_NHTCD_Gray</defName>
+        <label>头部（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianHead</imagePath>
+        <position>
+        <x>0</x>
+        <y>-374</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>75</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头部（灰）</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianHand_2</defName>
+        <label>右手</label>
+        <imagePath>Custom/Milian/MilianHand</imagePath>
+        <position>
+        <x>-125</x>
+        <y>-13</y>
+        </position>
+        <layer>4</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>101</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.92</x><y>0.8</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.07</x>
+        <y>0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 右手（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianHand_2_NHTCD_Gray</defName>
+        <label>右手（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianHand_2</imagePath>
+        <position>
+        <x>-125</x>
+        <y>-13</y>
+        </position>
+        <layer>4</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>101</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.92</x><y>0.8</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0.07</x>
+        <y>0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手（灰）</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianHand</defName>
+        <label>左手</label>
+        <imagePath>Custom/Milian/MilianHand</imagePath>
+        <position>
+        <x>124</x>
+        <y>-13</y>
+        </position>
+        <layer>4</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>90</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.88</x><y>0.77</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.07</x>
+        <y>0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 左手（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianHand_NHTCD_Gray</defName>
+        <label>左手（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianHand</imagePath>
+        <position>
+        <x>124</x>
+        <y>-13</y>
+        </position>
+        <layer>4</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>90</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1.1</height>
+        <hitboxScale><x>0.88</x><y>0.77</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.07</x>
+        <y>0.03</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手（灰）</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左脚骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianFoot_3</defName>
+        <label>左脚骨</label>
+        <imagePath>Custom/Milian/Bones/机械脚骨</imagePath>
+        <position>
+        <x>48</x>
+        <y>395</y>
+        </position>
+        <layer>6</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>110</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.4</width>
+        <height>0.4</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_MilianRaceMilianFoot_3</key>
+        <labelCn>左脚骨</labelCn>
+        <labelEn>左脚骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右胫骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u53f3u80ebu9aa8</defName>
+        <label>右胫骨</label>
+        <imagePath>Custom/Milian/Bones/LongBone02</imagePath>
+        <position>
+        <x>-34</x>
+        <y>255</y>
+        </position>
+        <layer>7</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>118</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.33</width>
+        <height>0.53</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右胫骨</labelCn>
+        <labelEn>RTibia</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左胫骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u5de6u80ebu9aa8</defName>
+        <label>左胫骨</label>
+        <imagePath>Custom/Milian/Bones/LongBone02</imagePath>
+        <position>
+        <x>36</x>
+        <y>255</y>
+        </position>
+        <layer>7</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>109</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.34</width>
+        <height>0.53</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左胫骨</labelCn>
+        <labelEn>LTibia</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右股骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianFemur</defName>
+        <label>右股骨</label>
+        <imagePath>Custom/Milian/Bones/LongBone01</imagePath>
+        <position>
+        <x>-43</x>
+        <y>49</y>
+        </position>
+        <layer>8</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>117</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.35</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右股骨</labelCn>
+        <labelEn>RFemur</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左股骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianFemur_2</defName>
+        <label>左股骨</label>
+        <imagePath>Custom/Milian/Bones/LongBone01</imagePath>
+        <position>
+        <x>45</x>
+        <y>49</y>
+        </position>
+        <layer>8</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>108</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.35</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左股骨</labelCn>
+        <labelEn>LFemur</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 下额脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u4e0bu989du810au67f1</defName>
+        <label>下额脊柱</label>
+        <imagePath>Custom/Milian/Bones/脊柱小结</imagePath>
+        <position>
+        <x>0</x>
+        <y>-299</y>
+        </position>
+        <layer>8</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>83</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.58</width>
+        <height>0.75</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u4e0bu989du810au67f1</key>
+        <labelCn>下额脊柱</labelCn>
+        <labelEn>JawSpine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+
+        <!-- 自定义部位 · 下额脊柱（灰） -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u4e0bu989du810au67f1_NHTCD_Gray</defName>
+        <label>下额脊柱（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Bones/Milian_Race_Milian_Race_u4e0bu989du810au67f1</imagePath>
+        <position>
+        <x>0</x>
+        <y>-299</y>
+        </position>
+        <layer>8</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>83</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.58</width>
+        <height>0.75</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>下额脊柱（灰）</labelCn>
+        <labelEn>JawSpine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 骨盆 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianPelvis</defName>
+        <label>骨盆</label>
+        <imagePath>Custom/Milian/Bones/Pelvis</imagePath>
+        <position>
+        <x>0</x>
+        <y>-77</y>
+        </position>
+        <layer>9</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>67</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.42</width>
+        <height>0.42</height>
+        <hitboxScale><x>0.88</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>骨盆</labelCn>
+        <labelEn>Pelvis</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左手骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianHand_3</defName>
+        <label>左手骨</label>
+        <imagePath>Custom/Milian/Bones/机械手骨</imagePath>
+        <position>
+        <x>122</x>
+        <y>-12</y>
+        </position>
+        <layer>9</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>90</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.34</width>
+        <height>0.34</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_MilianRaceMilianHand_3</key>
+        <labelCn>左手骨</labelCn>
+        <labelEn>左手骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 下额 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u4e0bu989d</defName>
+        <label>下额</label>
+        <imagePath>Custom/Milian/Bones/颅骨下颚</imagePath>
+        <position>
+        <x>0</x>
+        <y>-332</y>
+        </position>
+        <layer>9</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>83</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.38</width>
+        <height>0.38</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u4e0bu989d</key>
+        <labelCn>下额</labelCn>
+        <labelEn>Jaw</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianSpine</defName>
+        <label>脊柱</label>
+        <imagePath>Custom/Milian/Bones/DragonKeel</imagePath>
+        <position>
+        <x>0</x>
+        <y>-180</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>68</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.75</height>
+        <hitboxScale><x>1</x><y>0.91</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_MilianRaceMilianSpine</key>
+        <labelCn>脊柱</labelCn>
+        <labelEn>Spine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+
+        <!-- 自定义部位 · 脊柱（灰） -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianSpine_NHTCD_Gray</defName>
+        <label>脊柱（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Bones/Milian_Race_MilianRaceMilianSpine</imagePath>
+        <position>
+        <x>0</x>
+        <y>-180</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>68</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.75</height>
+        <hitboxScale><x>1</x><y>0.91</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>脊柱（灰）</labelCn>
+        <labelEn>Spine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 头骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u5934u9aa8</defName>
+        <label>头骨</label>
+        <imagePath>Custom/Milian/Bones/SkullJaw</imagePath>
+        <position>
+        <x>0</x>
+        <y>-382</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>76</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.45</width>
+        <height>0.45</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头骨</labelCn>
+        <labelEn>Skull</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右桡骨尺骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianRadius</defName>
+        <label>右桡骨尺骨</label>
+        <imagePath>Custom/Milian/Bones/PairedLongBones</imagePath>
+        <position>
+        <x>-110</x>
+        <y>-105.5</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>100</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.21</width>
+        <height>0.29</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右桡骨尺骨</labelCn>
+        <labelEn>RRadius</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左桡骨尺骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianRadius_2</defName>
+        <label>左桡骨尺骨</label>
+        <imagePath>Custom/Milian/Bones/PairedLongBones</imagePath>
+        <position>
+        <x>110</x>
+        <y>-105.5</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>89</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.21</width>
+        <height>0.29</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左桡骨尺骨</labelCn>
+        <labelEn>LRadius</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左肱骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u5de6u80b1u9aa8</defName>
+        <label>左肱骨</label>
+        <imagePath>Custom/Milian/Bones/LongBone04</imagePath>
+        <position>
+        <x>85</x>
+        <y>-221</y>
+        </position>
+        <layer>11</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>88</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.26</width>
+        <height>0.32</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肱骨</labelCn>
+        <labelEn>LHumerus</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右肱骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u53f3u80b1u9aa8</defName>
+        <label>右肱骨</label>
+        <imagePath>Custom/Milian/Bones/LongBone04</imagePath>
+        <position>
+        <x>-85</x>
+        <y>-221</y>
+        </position>
+        <layer>11</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>99</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.26</width>
+        <height>0.32</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肱骨</labelCn>
+        <labelEn>RHumerus</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左锁骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianClavicle</defName>
+        <label>左锁骨</label>
+        <imagePath>Custom/Milian/Bones/Clavicle</imagePath>
+        <position>
+        <x>35</x>
+        <y>-285</y>
+        </position>
+        <layer>12</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>86</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.15</width>
+        <height>0.22</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_MilianRaceMilianClavicle</key>
+        <labelCn>左锁骨</labelCn>
+        <labelEn>Left clavicle</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 右锁骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_Milian_Race_u53f3u9501u9aa8</defName>
+        <label>右锁骨</label>
+        <imagePath>Custom/Milian/Bones/Clavicle</imagePath>
+        <position>
+        <x>-35</x>
+        <y>-285</y>
+        </position>
+        <layer>12</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>97</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.15</width>
+        <height>0.22</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u53f3u9501u9aa8</key>
+        <labelCn>右锁骨</labelCn>
+        <labelEn>Right clavicle</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 左耳 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianEar_2</defName>
+        <label>左耳</label>
+        <imagePath>Custom/Milian/Crop_MilianHeadN2L_2dd4fa12</imagePath>
+        <position>
+        <x>57</x>
+        <y>-350</y>
+        </position>
+        <layer>13</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>80</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.8</width>
+        <height>0.8</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左耳</labelCn>
+        <labelEn>Left ear</labelEn>
+        </li>
+          <li Class="NHT_CustomDolls.PanelAdjustExtension">
+            <enabled>true</enabled>
+          </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 左耳（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianEar_2_NHTCD_Gray</defName>
+        <label>左耳（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianEar_2</imagePath>
+        <position>
+        <x>57</x>
+        <y>-350</y>
+        </position>
+        <layer>13</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>80</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.8</width>
+        <height>0.8</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左耳（灰）</labelCn>
+        <labelEn>Left Ear</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右耳 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianEar</defName>
+        <label>右耳</label>
+        <imagePath>Custom/Milian/Crop_MilianHeadN2R_8cf95fd9</imagePath>
+        <position>
+        <x>-58</x>
+        <y>-350</y>
+        </position>
+        <layer>13</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>81</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.8</width>
+        <height>0.8</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右耳</labelCn>
+        <labelEn>Right ear</labelEn>
+        </li>
+          <li Class="NHT_CustomDolls.PanelAdjustExtension">
+            <enabled>true</enabled>
+          </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 右耳（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Milian_Race_MilianRaceMilianEar_NHTCD_Gray</defName>
+        <label>右耳（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Milian_Race_MilianRaceMilianEar</imagePath>
+        <position>
+        <x>-58</x>
+        <y>-350</y>
+        </position>
+        <layer>13</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>81</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.8</width>
+        <height>0.8</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右耳（灰）</labelCn>
+        <labelEn>Right Ear</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 鼻子 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_MilianRaceMilianNose</defName>
+        <label>鼻子</label>
+        <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
+        <position>
+        <x>0</x>
+        <y>-345</y>
+        </position>
+        <layer>14</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>82</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.55</width>
+        <height>0.55</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>鼻子</labelCn>
+        <labelEn>Nose</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>Milian_Race_MilianRaceMilianEye</defName>
+        <label>左眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <position>
+        <x>18</x>
+        <y>-361.5</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>78</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼</labelCn>
+        <labelEn>Left eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 右眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>Milian_Race_MilianRaceMilianEye_2</defName>
+        <label>右眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <position>
+        <x>-18</x>
+        <y>-361.5</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>79</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼</labelCn>
+        <labelEn>Right eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 中央处理器 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u4e2du592eu5904u7406u5668</defName>
+        <label>中央处理器</label>
+        <imagePath>Custom/Milian/Organs/CentralProcessor</imagePath>
+        <position>
+        <x>0</x>
+        <y>-399</y>
+        </position>
+        <layer>20</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>77</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.5</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u4e2du592eu5904u7406u5668</key>
+        <labelCn>中央处理器</labelCn>
+        <labelEn>Central processing unit</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+
+        <!-- 中央处理器（灰） -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u4e2du592eu5904u7406u5668_NHTCD_Gray</defName>
+        <label>中央处理器（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Organs/Milian_Race_Milian_Race_u4e2du592eu5904u7406u5668</imagePath>
+        <position>
+        <x>0</x>
+        <y>-399</y>
+        </position>
+        <layer>20</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>77</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.5</width>
+        <height>0.5</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>中央处理器（灰）</labelCn>
+        <labelEn>Central processing unit</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 动力炉 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u52a8u529bu7089</defName>
+        <label>动力炉</label>
+        <imagePath>Custom/Milian/Organs/PowerReactor</imagePath>
+        <position>
+        <x>3.5</x>
+        <y>-190</y>
+        </position>
+        <layer>21</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>70</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.45</width>
+        <height>0.45</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u52a8u529bu7089</key>
+        <labelCn>动力炉</labelCn>
+        <labelEn>Powerfurnace</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+
+        <!-- 动力炉（灰） -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u52a8u529bu7089_NHTCD_Gray</defName>
+        <label>动力炉（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Organs/Milian_Race_Milian_Race_u52a8u529bu7089</imagePath>
+        <position>
+        <x>3.5</x>
+        <y>-190</y>
+        </position>
+        <layer>21</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>70</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.45</width>
+        <height>0.45</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>动力炉（灰）</labelCn>
+        <labelEn>Powerfurnace</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右液体过滤器 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u53f3u6db2u4f53u8fc7u6ee4u5668</defName>
+        <label>右液体过滤器</label>
+        <imagePath>Custom/Milian/Organs/LiquidFilter</imagePath>
+        <position>
+        <x>-37.5</x>
+        <y>-90</y>
+        </position>
+        <layer>22</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>73</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u53f3u6db2u4f53u8fc7u6ee4u5668</key>
+        <labelCn>右液体过滤器</labelCn>
+        <labelEn>RightLiquid filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+
+        <!-- 右液体过滤器（灰） -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u53f3u6db2u4f53u8fc7u6ee4u5668_NHTCD_Gray</defName>
+        <label>右液体过滤器（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Organs/Milian_Race_Milian_Race_u53f3u6db2u4f53u8fc7u6ee4u5668</imagePath>
+        <position>
+        <x>-37.5</x>
+        <y>-90</y>
+        </position>
+        <layer>22</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>73</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右液体过滤器（灰）</labelCn>
+        <labelEn>RightLiquid filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左液体过滤器 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u5de6u6db2u4f53u8fc7u6ee4u5668</defName>
+        <label>左液体过滤器</label>
+        <imagePath>Custom/Milian/Organs/LiquidFilter</imagePath>
+        <position>
+        <x>37.5</x>
+        <y>-90</y>
+        </position>
+        <layer>22</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>73</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u5de6u6db2u4f53u8fc7u6ee4u5668</key>
+        <labelCn>左液体过滤器</labelCn>
+        <labelEn>LeftLiquid filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+
+        <!-- 左液体过滤器（灰） -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u5de6u6db2u4f53u8fc7u6ee4u5668_NHTCD_Gray</defName>
+        <label>左液体过滤器（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Organs/Milian_Race_Milian_Race_u5de6u6db2u4f53u8fc7u6ee4u5668</imagePath>
+        <position>
+        <x>37.5</x>
+        <y>-90</y>
+        </position>
+        <layer>22</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>73</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左液体过滤器（灰）</labelCn>
+        <labelEn>LeftLiquid filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 液体过滤器 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u6db2u4f53u8fc7u6ee4u5668</defName>
+        <label>液体过滤器</label>
+        <imagePath>Custom/Milian/Organs/MechanicalLiver</imagePath>
+        <position>
+        <x>-30.5</x>
+        <y>-145</y>
+        </position>
+        <layer>23</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>73</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.88</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>液体过滤器</labelCn>
+        <labelEn>TopLiquid filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+
+        <!-- 液体过滤器（灰） -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u6db2u4f53u8fc7u6ee4u5668_NHTCD_Gray</defName>
+        <label>液体过滤器（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Organs/Milian_Race_Milian_Race_u6db2u4f53u8fc7u6ee4u5668</imagePath>
+        <position>
+        <x>-30.5</x>
+        <y>-145</y>
+        </position>
+        <layer>23</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>73</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.35</width>
+        <height>0.35</height>
+        <hitboxScale><x>0.88</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>液体过滤器（灰）</labelCn>
+        <labelEn>TopLiquid filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右气体过滤器 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u53f3u6c14u4f53u8fc7u6ee4u5668</defName>
+        <label>右气体过滤器</label>
+        <imagePath>Custom/Milian/Organs/GasFilter</imagePath>
+        <position>
+        <x>-35</x>
+        <y>-245</y>
+        </position>
+        <layer>24</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>72</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.58</width>
+        <height>0.58</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u53f3u6c14u4f53u8fc7u6ee4u5668</key>
+        <labelCn>右气体过滤器</labelCn>
+        <labelEn>RGas filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+
+        <!-- 右气体过滤器（灰） -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u53f3u6c14u4f53u8fc7u6ee4u5668_NHTCD_Gray</defName>
+        <label>右气体过滤器（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Organs/Milian_Race_Milian_Race_u53f3u6c14u4f53u8fc7u6ee4u5668</imagePath>
+        <position>
+        <x>-35</x>
+        <y>-245</y>
+        </position>
+        <layer>24</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>72</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.58</width>
+        <height>0.58</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右气体过滤器（灰）</labelCn>
+        <labelEn>RGas filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左气体过滤器 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u5de6u6c14u4f53u8fc7u6ee4u5668</defName>
+        <label>左气体过滤器</label>
+        <imagePath>Custom/Milian/Organs/GasFilter</imagePath>
+        <position>
+        <x>35</x>
+        <y>-245</y>
+        </position>
+        <layer>24</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>71</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.55</width>
+        <height>0.55</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_Milian_Race_u5de6u6c14u4f53u8fc7u6ee4u5668</key>
+        <labelCn>左气体过滤器</labelCn>
+        <labelEn>LGas filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+
+        <!-- 左气体过滤器（灰） -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u5de6u6c14u4f53u8fc7u6ee4u5668_NHTCD_Gray</defName>
+        <label>左气体过滤器（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Organs/Milian_Race_Milian_Race_u5de6u6c14u4f53u8fc7u6ee4u5668</imagePath>
+        <position>
+        <x>35</x>
+        <y>-245</y>
+        </position>
+        <layer>24</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>71</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.55</width>
+        <height>0.55</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左气体过滤器（灰）</labelCn>
+        <labelEn>LGas filter</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 机械胃 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u673au68b0u80c3</defName>
+        <label>机械胃</label>
+        <imagePath>Custom/Milian/Organs/MechanicalStomach</imagePath>
+        <position>
+        <x>20</x>
+        <y>-140</y>
+        </position>
+        <layer>25</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>69</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.45</width>
+        <height>0.45</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>机械胃</labelCn>
+        <labelEn>MechStomach</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+
+        <!-- 机械胃（灰） -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Milian_Race_Milian_Race_u673au68b0u80c3_NHTCD_Gray</defName>
+        <label>机械胃（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Milian/Organs/Milian_Race_Milian_Race_u673au68b0u80c3</imagePath>
+        <position>
+        <x>20</x>
+        <y>-140</y>
+        </position>
+        <layer>25</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>69</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.45</width>
+        <height>0.45</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>机械胃（灰）</labelCn>
+        <labelEn>MechStomach</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 自定义部位 · 右手骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianHand_4</defName>
+        <label>右手骨</label>
+        <imagePath>Custom/Milian/Bones/机械手骨</imagePath>
+        <position>
+        <x>-122</x>
+        <y>-12</y>
+        </position>
+        <layer>29</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>101</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.34</width>
+        <height>0.34</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_MilianRaceMilianHand_4</key>
+        <labelCn>右手骨</labelCn>
+        <labelEn>右手骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 自定义部位 · 机械脚骨 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianFoot_4</defName>
+        <label>机械脚骨</label>
+        <imagePath>Custom/Milian/Bones/机械脚骨</imagePath>
+        <position>
+        <x>-48</x>
+        <y>395</y>
+        </position>
+        <layer>29</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>119</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.4</width>
+        <height>0.4</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Milian_Race_MilianRaceMilianFoot_4</key>
+        <labelCn>机械脚骨</labelCn>
+        <labelEn>机械脚骨</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 胸腔 -->
+        <NiceHealthTab.DollBone>
+        <defName>Milian_Race_MilianRaceMilianRibcage</defName>
+        <label>胸腔</label>
+        <imagePath>Custom/Milian/Bones/RibCage</imagePath>
+        <position>
+        <x>0</x>
+        <y>-234.5</y>
+        </position>
+        <layer>11</layer>
+        <dollName>Milian_Race</dollName>
+        <bodyPartId>65</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.47</width>
+        <height>0.47</height>
+        <hitboxScale><x>0.89</x><y>0.98</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胸腔</labelCn>
+        <labelEn>Ribcage</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>30</extraLayer>
+        </NiceHealthTab.DollBone>
+        </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>
