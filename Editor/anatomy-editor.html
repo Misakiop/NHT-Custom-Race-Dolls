@@ -4587,6 +4587,10 @@ function normalizeCanvas(c) {
     h.scale = Number.isFinite(+h.scale) ? +h.scale : 1;
     h.offsetX = Number.isFinite(+h.offsetX) ? +h.offsetX : 0;
     h.offsetY = Number.isFinite(+h.offsetY) ? +h.offsetY : 0;
+    h.customFit = !!h.customFit
+      || Math.abs(h.scale - 1) > 0.0005
+      || Math.abs(h.offsetX) > 0.0005
+      || Math.abs(h.offsetY) > 0.0005;
     h.layers = (Array.isArray(h.layers) ? h.layers : []).filter(l => l && l.p)
       .map(l => ({ p: l.p, role: l.role === 'back' ? 'back' : 'front' }));
   });
@@ -8371,8 +8375,7 @@ function paintHairPreview(c) {
     syncHairPreviewScale(el, c, hf, cx, cy);
   };
   const hImg = c.hairPreviewImg || null;
-  const setHide = c.hairSetPreview === false && hairSetsOf(c).length > 0;
-  if (hImg && c.hairPreviewShow !== false && !setHide) {
+  if (hImg && c.hairPreviewShow !== false) {
     updateEl($('#hairPreview'), hImg);
     updateEl($('#hairBackPreview'), backHairOf(c));
     updateEl($('#hairSidePreview'), sideHairOf(c));
@@ -8380,8 +8383,18 @@ function paintHairPreview(c) {
   }
   const layBox = $('#hairLayers');
   if (layBox && layBox.children.length) {
+    const lset = activeHairSet(c);
+    const lhf = hairSetEffFit(c, lset);
+    const lsize = 1024 * lhf.scale;
+    const lcx = lhf.offsetX * 1024;
+    const lcy = lhf.offsetY * 1024;
     for (const d of layBox.children) {
-      updateEl(d, (d.dataset && (d.dataset.hpath || d.dataset.hairPath)) || '');
+      const path = (d.dataset && (d.dataset.hpath || d.dataset.hairPath)) || '';
+      if (!path || d.style.display === 'none') continue;
+      applyHairBox(d, path, lsize, lcx, lcy, 0);
+      d.style.setProperty('--maskSize', d.style.backgroundSize || '100% 100%');
+      d.style.setProperty('--maskPos', d.style.backgroundPosition || '0 0');
+      syncHairPreviewScale(d, c, lhf, lcx, lcy);
     }
   }
 }
@@ -8473,9 +8486,17 @@ function renderStage() {
   const onHairWheel = e => {
     if (c.hairLocked) return;
     e.preventDefault(); e.stopPropagation();
+    const lsetW = activeHairSet(c);
+    const useSetW = !!(lsetW && (lsetW.layers || []).some(l => l && l.p) && lsetW.customFit);
+    if (useSetW) {
+      const cur = Number.isFinite(+lsetW.scale) && +lsetW.scale > 0 ? +lsetW.scale : 1;
+      lsetW.scale = clamp(round(cur + (e.deltaY > 0 ? 0.02 : -0.02), 3), 0.05, 5);
+      paintHairPreview(c); syncHairSetFitLive(c, lsetW); persist();
+      return;
+    }
     const hf2 = c.hairFit || (c.hairFit = { scale: 0.78, offsetX: 0, offsetY: -0.21 });
     hf2.scale = clamp(round((hf2.scale || 0.78) + (e.deltaY > 0 ? 0.02 : -0.02), 3), 0.1, 3);
-    paintHairPreview(c); syncHairFitLive(c); persist();
+    paintHairPreview(c); syncHairFitLive(c); syncHairSetFitLive(c); persist();
   };
   if (hImg && c.hairPreviewShow !== false) {
     hp.onwheel = onHairWheel;
@@ -8569,13 +8590,6 @@ function renderStage() {
     ha.style.display = 'none';
   }
 
-  // t162：这张画布取消了预览且确实存在组合卡片 → 卡片层和单张头发全都不画；若没有组合卡片则正常显示单张预览。
-  if (c.hairSetPreview === false && hairSetsOf(c).length > 0) {
-    hp.style.display = 'none';
-    if (hb2) hb2.style.display = 'none';
-    if (hs2) hs2.style.display = 'none';
-    if (ha) ha.style.display = 'none';
-  }
   // t148：自由组合层（前/后、可多层）。有组合层时隐藏单张预览，避免重复。
   const lset = activeHairSet(c);
   const layerArr = lset ? (lset.layers || []).filter(l => l && l.p) : [];
@@ -8589,9 +8603,10 @@ function renderStage() {
   layBox.innerHTML = '';
   if (layerArr.length) {
     hp.style.display = 'none'; hb2.style.display = 'none'; hs2.style.display = 'none'; ha.style.display = 'none';
-    const lsize = 1024 * (hf.scale || 0.78);
-    const lcx = (hf.offsetX || 0) * 1024;
-    const lcy = (hf.offsetY || 0) * 1024;
+    const lhf = hairSetEffFit(c, lset);
+    const lsize = 1024 * lhf.scale;
+    const lcx = lhf.offsetX * 1024;
+    const lcy = lhf.offsetY * 1024;
     const hl0 = Number.isFinite(c.hairPreviewLayer) ? c.hairPreviewLayer
       : (Number.isFinite(c.hairLayer) ? c.hairLayer : 29);
     layerArr.forEach((l, i) => {
@@ -8606,7 +8621,7 @@ function renderStage() {
       d.style.backgroundImage = `url("${imgURL(l.p)}")`;
       applyHairBox(d, l.p, lsize, lcx, lcy, 0);
       syncHairTintMask(d, c.hairTint, c.hairTintShow !== false, l.p, hairMaskOf(l.p));
-      syncHairPreviewScale(d, c, hf, lcx, lcy);
+      syncHairPreviewScale(d, c, lhf, lcx, lcy);
       layBox.appendChild(d);
     });
   }
@@ -14418,7 +14433,7 @@ function canvasSig(c) {
     gs: [+(c.globalScale == null ? 1 : c.globalScale).toFixed(3), c.scaleHair === false ? 0 : 1],
     hcm: c.hairColorMode === undefined ? null : (c.hairColorMode === hairColorModeDefaultOn(c) ? null : (c.hairColorMode ? 1 : 0)),
     hsa: c.hairSetActive || '',
-    hsl: (c.hairSets || []).map(s => [s.id, s.name, s.of, s.key, s.nativeFront ? 1 : 0,
+    hsl: (c.hairSets || []).map(s => [s.id, s.name, s.of, s.key, s.nativeFront ? 1 : 0, s.customFit ? 1 : 0,
       +(+s.scale || 1).toFixed(3), +(+s.offsetX || 0).toFixed(3), +(+s.offsetY || 0).toFixed(3),
       (s.layers || []).map(l => [l && l.p, l && l.role])]),
     d: c.displayBox ? [Math.round(c.displayBox.w), Math.round(c.displayBox.h), c.displayBox.pos] : null,
@@ -14723,6 +14738,49 @@ function activeHairSet(c) {
   if (!s && sets.length) { s = sets[0]; c.hairSetActive = s.id; }
   return s || null;
 }
+function hairSetEffFit(c, s) {
+  const hf = (c && c.hairFit) || { scale: 0.78, offsetX: 0, offsetY: -0.21 };
+  const baseScale = Number.isFinite(+hf.scale) && +hf.scale > 0 ? +hf.scale : 0.78;
+  const baseX = Number.isFinite(+hf.offsetX) ? +hf.offsetX : 0;
+  const baseY = Number.isFinite(+hf.offsetY) ? +hf.offsetY : -0.21;
+  if (!s || !s.customFit) return { scale: baseScale, offsetX: baseX, offsetY: baseY };
+  const sc = Number.isFinite(+s.scale) && +s.scale > 0 ? +s.scale : 1;
+  const ox = Number.isFinite(+s.offsetX) ? +s.offsetX : 0;
+  const oy = Number.isFinite(+s.offsetY) ? +s.offsetY : 0;
+  return { scale: baseScale * sc, offsetX: baseX + ox, offsetY: baseY + oy };
+}
+function syncHairSetFitLive(c, s) {
+  if (!c) return;
+  const list = s ? [s] : hairSetsOf(c).filter(x => x && x.customFit);
+  if (!list.length) return;
+  const panes = [document.getElementById('paneHair'), document.getElementById('paneInspect')].filter(Boolean);
+  if (!panes.length) return;
+  list.forEach(item => {
+    if (!item || !item.id) return;
+    const sc = Number.isFinite(+item.scale) && +item.scale > 0 ? +item.scale : 1;
+    const ox = Number.isFinite(+item.offsetX) ? +item.offsetX : 0;
+    const oy = Number.isFinite(+item.offsetY) ? +item.offsetY : 0;
+    const eff = hairSetEffFit(c, item);
+    const sid = String(item.id);
+    const setVal = (f, v) => {
+      panes.forEach(pane => {
+        pane.querySelectorAll(`[data-f="${f}"]`).forEach(inp => {
+          if (inp && inp.dataset.s === sid && document.activeElement !== inp) inp.value = v;
+        });
+      });
+    };
+    setVal('hs.s', sc.toFixed(3));
+    setVal('hs.x', ox.toFixed(3));
+    setVal('hs.y', oy.toFixed(3));
+    panes.forEach(pane => {
+      pane.querySelectorAll('[data-role="hs-eff"]').forEach(el => {
+        if (el && el.dataset.s === sid) {
+          el.textContent = `生效 ${eff.scale.toFixed(3)} / ${eff.offsetX.toFixed(3)} / ${eff.offsetY.toFixed(3)}`;
+        }
+      });
+    });
+  });
+}
 function hairSetRowsHTML(c, s) {
   const a = (s.layers || []).filter(l => l && l.p);
   if (!a.length) return '<p class="mini-note" style="margin:2px 0">这张卡还没有层。</p>';
@@ -14764,7 +14822,26 @@ function hairLayersHTML(c) {
         <button class="btn btn--sm" data-act="hair-set-key" data-s="${esc(s.id)}">设置</button>`}
         <button class="btn btn--sm" data-act="hair-set-of" data-s="${esc(s.id)}" title="切换适用模式：HairDef / Addon / 固定(画布)">切类型</button>
         <button class="btn btn--sm${s.nativeFront ? ' btn--on' : ''}" data-act="hair-set-native" data-s="${esc(s.id)}" title="开启后保留游戏原生正面头发，只画后层；关闭则屏蔽游戏原生头发，由本卡前层接管">原生${s.nativeFront ? '保留' : '已屏蔽'}</button>
+        <button class="btn btn--sm${s.customFit ? ' btn--on' : ''}" data-act="hair-set-customfit" data-s="${esc(s.id)}" title="开启后本卡独立调整缩放与偏移（拖动/滚轮仅改本卡）；关闭则跟随全局发型参数">${s.customFit ? '单独参数' : '跟随全局'}</button>
       </div>
+      ${s.customFit ? (() => {
+        const sc = Number.isFinite(+s.scale) && +s.scale > 0 ? +s.scale : 1;
+        const ox = Number.isFinite(+s.offsetX) ? +s.offsetX : 0;
+        const oy = Number.isFinite(+s.offsetY) ? +s.offsetY : 0;
+        const eff = hairSetEffFit(c, s);
+        return `<div style="margin:5px 0 3px;padding:5px 6px;border-radius:6px;background:#ffffff09;border:1px solid #ffffff16">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+            <span class="mini-note" style="margin:0;color:#e3b558">本卡参数（相对全局）</span>
+            <span class="mini-note" data-role="hs-eff" data-s="${esc(s.id)}" style="margin:0 0 0 auto;opacity:.85">生效 ${eff.scale.toFixed(3)} / ${eff.offsetX.toFixed(3)} / ${eff.offsetY.toFixed(3)}</span>
+            <button class="btn btn--sm" data-act="hair-set-fit-reset" data-s="${esc(s.id)}" title="恢复为 1.000 / 0.000 / 0.000（回到全局基准）">重置</button>
+          </div>
+          <div class="ctl num3">
+            <input class="inp" type="number" data-f="hs.s" data-s="${esc(s.id)}" value="${sc.toFixed(3)}" step="0.001" min="0.05" max="5" title="本卡缩放倍率（1.000 = 跟随全局，拖动/滚轮仅改本卡）">
+            <input class="inp" type="number" data-f="hs.x" data-s="${esc(s.id)}" value="${ox.toFixed(3)}" step="0.001" min="-2" max="2" title="本卡左右偏移增量（0.000 = 跟随全局）">
+            <input class="inp" type="number" data-f="hs.y" data-s="${esc(s.id)}" value="${oy.toFixed(3)}" step="0.001" min="-2" max="2" title="本卡上下偏移增量（0.000 = 跟随全局）">
+          </div>
+        </div>`;
+      })() : ''}
       ${hairSetRowsHTML(c, s)}
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">
         <button class="btn btn--sm" data-act="hair-layer-add" data-s="${esc(s.id)}" title="从发型库选择贴图加入本卡">＋ 添加层</button>
@@ -20453,6 +20530,14 @@ function buildPatchXML(scope) {
         const sets = setsRaw.slice().sort((a, b) => (b.id === c.hairSetActive ? 1 : 0) - (a.id === c.hairSetActive ? 1 : 0));
         const rowsOf = (h, role) => (h.layers || []).filter(l => l && l.p && (l.role || 'front') === role)
           .map(l => `          <li>${xesc(String(l.p || '').replace(/^assets\/[^/]+\//i, '').replace(/^Textures\//i, '').replace(/\.png$/i, ''))}</li>`).join('\n');
+        const hsLayer = c.scaleHair === false ? 1 : stageScaleOf(c);
+        const layerFitXml = h => {
+          const useCF = !!h.customFit;
+          const sc = (useCF && Number.isFinite(+h.scale) && +h.scale > 0 ? +h.scale : 1).toFixed(3);
+          const ox = (useCF && Number.isFinite(+h.offsetX) ? (+h.offsetX * hsLayer) : 0).toFixed(3);
+          const oy = (useCF && Number.isFinite(+h.offsetY) ? (+h.offsetY * hsLayer) : 0).toFixed(3);
+          return `<scale>${sc}</scale>\n        <offsetX>${ox}</offsetX>\n        <offsetY>${oy}</offsetY>`;
+        };
         const fixedSets = sets.filter(h => h.of === 'fixed');
         fixedSets.forEach((h, fi) => {
           const dn = 'NHTCD_HairLayers_' + safeDefName(c.doll, 'Doll') + '_Fixed'
@@ -20464,9 +20549,7 @@ function buildPatchXML(scope) {
         <doll>${xesc(c.doll)}</doll>
         <fixedForDoll>true</fixedForDoll>
         <nativeFront>${h.nativeFront ? 'true' : 'false'}</nativeFront>
-        <scale>${(Number.isFinite(+h.scale) ? +h.scale : 1).toFixed(3)}</scale>
-        <offsetX>${(Number.isFinite(+h.offsetX) ? +h.offsetX : 0).toFixed(3)}</offsetX>
-        <offsetY>${(Number.isFinite(+h.offsetY) ? +h.offsetY : 0).toFixed(3)}</offsetY>
+        ${layerFitXml(h)}
         <front>
 ${rowsOf(h, 'front')}
         </front>
@@ -20491,9 +20574,7 @@ ${rowsOf(h, 'back')}
         <race>${xesc(rk)}</race>
         ${key ? `<${tag}>${xesc(key)}</${tag}>` : ''}
         <nativeFront>${h.nativeFront ? 'true' : 'false'}</nativeFront>
-        <scale>${(Number.isFinite(+h.scale) ? +h.scale : 1).toFixed(3)}</scale>
-        <offsetX>${(Number.isFinite(+h.offsetX) ? +h.offsetX : 0).toFixed(3)}</offsetX>
-        <offsetY>${(Number.isFinite(+h.offsetY) ? +h.offsetY : 0).toFixed(3)}</offsetY>
+        ${layerFitXml(h)}
         <front>
 ${rowsOf(h, 'front')}
         </front>
@@ -21458,7 +21539,11 @@ function onPointerDown(e) {
     if (HAIR_MODE_TARGET === 'preview' && hasHairPrev && !c.hairLocked) {
       const hf = c.hairFit || { scale: 0.78, offsetX: 0, offsetY: -0.21 };
       if (!c.hairFit) c.hairFit = hf;
-      drag = { mode: 'hairmove', start: dollPoint(e.clientX, e.clientY), x0: hf.offsetX || 0, y0: hf.offsetY || 0, c };
+      const lset = activeHairSet(c);
+      const useSet = !!(lset && (lset.layers || []).some(l => l && l.p) && lset.customFit);
+      drag = useSet
+        ? { mode: 'hairmove', start: dollPoint(e.clientX, e.clientY), setId: lset.id, x0: Number(lset.offsetX) || 0, y0: Number(lset.offsetY) || 0, c }
+        : { mode: 'hairmove', start: dollPoint(e.clientX, e.clientY), x0: hf.offsetX || 0, y0: hf.offsetY || 0, c };
       try { stage.setPointerCapture(e.pointerId); } catch (err) { }
       e.preventDefault(); return;
     }
@@ -21468,9 +21553,15 @@ function onPointerDown(e) {
     if (c && c.hairLocked) return;                 // 锁定后不再拖得动
     const hf = (c && c.hairFit) || { scale: 0.78, offsetX: 0, offsetY: -0.21 };
     if (c && !c.hairFit) c.hairFit = hf;          // 老画布没有参数时补一份默认值
+    const lset = c ? activeHairSet(c) : null;
+    const useSet = !!(lset && (lset.layers || []).some(l => l && l.p) && lset.customFit);
     drag = hairGrip
-      ? { mode: 'hairscale', start: dollPoint(e.clientX, e.clientY), s0: hf.scale || 0.78, c }
-      : { mode: 'hairmove', start: dollPoint(e.clientX, e.clientY), x0: hf.offsetX || 0, y0: hf.offsetY || 0, c };
+      ? (useSet
+        ? { mode: 'hairscale', start: dollPoint(e.clientX, e.clientY), setId: lset.id, s0: Number.isFinite(+lset.scale) && +lset.scale > 0 ? +lset.scale : 1, c }
+        : { mode: 'hairscale', start: dollPoint(e.clientX, e.clientY), s0: hf.scale || 0.78, c })
+      : (useSet
+        ? { mode: 'hairmove', start: dollPoint(e.clientX, e.clientY), setId: lset.id, x0: Number(lset.offsetX) || 0, y0: Number(lset.offsetY) || 0, c }
+        : { mode: 'hairmove', start: dollPoint(e.clientX, e.clientY), x0: hf.offsetX || 0, y0: hf.offsetY || 0, c });
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic */ }
     e.preventDefault(); return;
   }
@@ -21584,14 +21675,18 @@ function onPointerMove(e) {
   if (d.mode === 'hairmove') {
     if (d.c.hairLocked) return;          // 锁定后即使指针事件漏进来也不移动
     d.c.hairFitEnabled = true;
-    const hf = d.c.hairFit;
+    const hf = d.c.hairFit || (d.c.hairFit = { scale: 0.78, offsetX: 0, offsetY: -0.21 });
     let nx = d.x0 + (pt.x - d.start.x) / 1024;
     let ny = d.y0 + (pt.y - d.start.y) / 1024;
+    const hset = d.setId ? hairSetBy(d.c, d.setId) : null;
     if (e.shiftKey) {
       // 按住 Shift：把头发中心吸到头部中心 / 头顶，和素材里的参考发型一样
       const head = (d.c.parts || []).find(p => Number(p.bid) === 13)
         || (d.c.parts || []).find(p => /head|头/i.test((p.id || '') + (p.name || '')));
       if (head) {
+        const baseX = hset ? (Number(hf.offsetX) || 0) : 0;
+        const baseY = hset ? (Number(hf.offsetY) || 0) : 0;
+        const effX = nx + baseX, effY = ny + baseY;
         const tol = 14 / 1024;
         const cands = [
           [head.x / 1024, head.y / 1024],
@@ -21599,23 +21694,35 @@ function onPointerMove(e) {
         ];
         let best = null, bestD = tol;
         cands.forEach(([tx, ty]) => {
-          const dxy = Math.hypot(nx - tx, ny - ty);
+          const dxy = Math.hypot(effX - tx, effY - ty);
           if (dxy < bestD) { bestD = dxy; best = [tx, ty]; }
         });
-        if (best) { nx = best[0]; ny = best[1]; }
+        if (best) { nx = best[0] - baseX; ny = best[1] - baseY; }
       }
     }
-    hf.offsetX = round(nx, 4);
-    hf.offsetY = round(ny, 4);
-    paintHairPreview(d.c); syncHairFitLive(d.c);
+    if (hset) {
+      hset.offsetX = clamp(round(nx, 4), -2, 2);
+      hset.offsetY = clamp(round(ny, 4), -2, 2);
+      paintHairPreview(d.c); syncHairSetFitLive(d.c, hset);
+    } else {
+      hf.offsetX = round(nx, 4);
+      hf.offsetY = round(ny, 4);
+      paintHairPreview(d.c); syncHairFitLive(d.c); syncHairSetFitLive(d.c);
+    }
     return;
   }
   if (d.mode === 'hairscale') {
     d.c.hairFitEnabled = true;
-    const hf = d.c.hairFit;
     const dx = pt.x - d.start.x, dy = pt.y - d.start.y;
-    hf.scale = clamp(round(d.s0 + (dx + dy) / 2048, 4), 0.1, 3);
-    paintHairPreview(d.c); syncHairFitLive(d.c);
+    const hset = d.setId ? hairSetBy(d.c, d.setId) : null;
+    if (hset) {
+      hset.scale = clamp(round(d.s0 + (dx + dy) / 2048, 4), 0.05, 5);
+      paintHairPreview(d.c); syncHairSetFitLive(d.c, hset);
+    } else {
+      const hf = d.c.hairFit;
+      hf.scale = clamp(round(d.s0 + (dx + dy) / 2048, 4), 0.1, 3);
+      paintHairPreview(d.c); syncHairFitLive(d.c); syncHairSetFitLive(d.c);
+    }
     return;
   }
   if (d.mode === 'dispmove' || d.mode === 'dispsize') {
@@ -21724,7 +21831,8 @@ function onPointerUp(e) {
   }
   if (d.mode === 'hairmove' || d.mode === 'hairscale') {
     paintHairPreview(d.c);
-    syncHairFitLive(d.c);
+    if (d.setId) syncHairSetFitLive(d.c, hairSetBy(d.c, d.setId));
+    else { syncHairFitLive(d.c); syncHairSetFitLive(d.c); }
     persist();
   }
   renderOverlay();
@@ -27150,7 +27258,7 @@ document.addEventListener('click', e => {
       const c = activeCanvas(); if (!c) break;
       const sets = hairSetsOf(c);
       const h = { id: hairSetId(), name: '组合 ' + (sets.length + 1), of: 'hairDef', key: '',
-        nativeFront: false, scale: 1, offsetX: 0, offsetY: 0, layers: [] };
+        nativeFront: false, customFit: false, scale: 1, offsetX: 0, offsetY: 0, layers: [] };
       sets.push(h); c.hairSetActive = h.id; c.hairSetPreview = true;
       renderStage(); renderHairPane(); persist(); pushHistory();
       toast('已新建匹配卡片');
@@ -27160,7 +27268,7 @@ document.addEventListener('click', e => {
       const c = activeCanvas(); if (!c) break;
       const sets = hairSetsOf(c);
       const h = { id: hairSetId(), name: '固定发型 ' + (sets.length + 1), of: 'fixed', key: '',
-        nativeFront: false, scale: 1, offsetX: 0, offsetY: 0, layers: [] };
+        nativeFront: false, customFit: false, scale: 1, offsetX: 0, offsetY: 0, layers: [] };
       sets.push(h); c.hairSetActive = h.id; c.hairSetPreview = true;
       c.hairPreviewShow = true; c.hairFitEnabled = true;
       renderStage(); renderHairPane(); renderInspector(); persist(); pushHistory();
@@ -27172,12 +27280,13 @@ document.addEventListener('click', e => {
       const id = el.dataset.s || '';
       if (c.hairSetActive === id && c.hairSetPreview !== false) {
         c.hairSetPreview = false;              // t162：再点「预览中」→ 取消预览，画布不显示头发
-      } else if (c.hairSetActive === id) {
-        c.hairSetPreview = true;               // 再点「预览」→ 恢复这张卡的预览
+        c.hairPreviewShow = false;
       } else {
-        c.hairSetActive = id; c.hairSetPreview = true;
+        c.hairSetActive = id;
+        c.hairSetPreview = true;
+        c.hairPreviewShow = true;
+        c.hairFitEnabled = true;
       }
-      c.hairPreviewShow = true; c.hairFitEnabled = true;
       renderStage(); renderHairPane(); renderInspector(); persist(); pushHistory();
       break;
     }
@@ -27219,6 +27328,33 @@ document.addEventListener('click', e => {
       const h = hairSetBy(c, el.dataset.s); if (!h) break;
       h.nativeFront = !h.nativeFront;
       renderStage(); renderHairPane(); persist(); pushHistory();
+      break;
+    }
+    case 'hair-set-customfit': {
+      const c = activeCanvas(); if (!c) break;
+      const h = hairSetBy(c, el.dataset.s); if (!h) break;
+      h.customFit = !h.customFit;
+      if (h.customFit) {
+        h.scale = Number.isFinite(+h.scale) && +h.scale > 0 ? +h.scale : 1;
+        h.offsetX = Number.isFinite(+h.offsetX) ? +h.offsetX : 0;
+        h.offsetY = Number.isFinite(+h.offsetY) ? +h.offsetY : 0;
+        c.hairSetActive = h.id; c.hairSetPreview = true;
+        c.hairPreviewShow = true; c.hairFitEnabled = true;
+      } else {
+        h.scale = 1; h.offsetX = 0; h.offsetY = 0;
+      }
+      renderStage(); renderHairPane(); renderInspector(); persist(); pushHistory();
+      toast(h.customFit
+        ? '已开启本卡单独参数（拖动/滚轮仅调整本卡，不影响全局）'
+        : '已切回跟随全局参数（本卡偏移与倍率已归零）');
+      break;
+    }
+    case 'hair-set-fit-reset': {
+      const c = activeCanvas(); if (!c) break;
+      const h = hairSetBy(c, el.dataset.s); if (!h) break;
+      h.scale = 1; h.offsetX = 0; h.offsetY = 0;
+      paintHairPreview(c); syncHairSetFitLive(c, h); persist(); pushHistory();
+      toast('已重置本卡参数（回到全局基准）');
       break;
     }
     case 'hair-set-dup': {
@@ -27320,6 +27456,7 @@ document.addEventListener('click', e => {
         break;
       }
       c.hairPreviewImg = el.dataset.p;
+      c.hairSetPreview = false;
       c.hairPreviewShow = true;          // 选了预览就一定要看得见
       c.hairFitEnabled = true;           // 允许在画布里点选/拖动
       if (!el.closest('#hairPickFloat')) closeModal();
@@ -27374,8 +27511,15 @@ document.addEventListener('click', e => {
     case 'hair-import': { const hi = $('#hairInput'); if (hi) hi.click(); break; }
     case 'hair-prev-toggle': {
       const c = activeCanvas(); if (!c) break;
-      c.hairPreviewShow = c.hairPreviewShow === false;
-      renderStage(); renderKindChips(); refreshHairPaneIfActive(); persist();
+      const curSet = activeHairSet(c);
+      const cardShowing = !!(curSet && (curSet.layers || []).some(l => l && l.p));
+      if (cardShowing) {
+        c.hairSetPreview = false;
+        c.hairPreviewShow = false;
+      } else {
+        c.hairPreviewShow = c.hairPreviewShow === false;
+      }
+      renderStage(); renderKindChips(); renderHairPane(); renderInspector(); persist();
       toast(c.hairPreviewShow === false ? '头发预览已隐藏（仅这张画布）' : '头发预览已显示');
       break;
     }
@@ -27965,6 +28109,23 @@ document.addEventListener('input', e => {
     persist();
     return;
   }
+  if (f && f.startsWith('hs.')) {
+    if (!c) return;
+    const h = hairSetBy(c, e.target.dataset.s); if (!h) return;
+    const key = f.slice(3);
+    const raw = String(e.target.value == null ? '' : e.target.value).trim();
+    if (raw === '' || !Number.isFinite(Number(raw))) {
+      syncHairSetFitLive(c, h);
+      return;
+    }
+    h.customFit = true;
+    const v = Number(raw);
+    if (key === 's') h.scale = clamp(v, 0.05, 5);
+    else if (key === 'x') h.offsetX = clamp(v, -2, 2);
+    else if (key === 'y') h.offsetY = clamp(v, -2, 2);
+    paintHairPreview(c); syncHairSetFitLive(c, h); persist();
+    return;
+  }
   if (f.startsWith('c.')) {
     if (!c) return;
     const key = f.slice(2);
@@ -28012,6 +28173,7 @@ document.addEventListener('input', e => {
       else if (key === 'hfx') c.hairFit.offsetX = clamp(v, -2, 2);
       else c.hairFit.offsetY = clamp(v, -2, 2);
       renderStage();                      // 输入框一改，画布上的头发立刻动
+      syncHairSetFitLive(c);
       persist();
     }
     else if (key === 'hlayer') {
