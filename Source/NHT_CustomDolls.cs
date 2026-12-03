@@ -43,6 +43,20 @@ namespace NHT_CustomDolls
         public float y = float.NaN;
         public float width = float.NaN;
         public float height = float.NaN;
+        public bool hide = false;
+    }
+
+    // 异种/条件专属部位扩展：贴在 DollBodyPart / DollOrgan / DollBone 上，仅当小人满足指定条件时才绘制与悬停
+    public class VariantOnlyExtension : DefModExtension
+    {
+        public string race = "*";
+        public string bodyType = "*";
+        public string hediff = "";
+        public string xenotype = "";
+        public string headType = "";
+        public List<string> races = new List<string>();
+        public List<string> genes = new List<string>();
+        public List<string> notGenes = new List<string>();
     }
 
     // 编辑器自动识别：这些部位跟随小人当前发色（HAR bodyAddon colorChannel=hair
@@ -4553,6 +4567,8 @@ namespace NHT_CustomDolls
                     {
                         object pt = item.Value;
                         DollBodyPartDef ptDp = pt as DollBodyPartDef;
+                        if (ptDp != null && (!VariantOnlyMatches(ptDp, pawn) || IsColorVariantHidden(ptDp, pawn)))
+                            continue;
                         if (ptDp != null && MissingPartRuntime.ShouldHidePartForMissing(pawn, MissingPartRuntime.CurCtx, MissingPartRuntime.CurMainDoll, ptDp))
                             continue;
                         bool ownParentMiss = false;
@@ -6152,17 +6168,19 @@ namespace NHT_CustomDolls
             }
 
             /* 通用条件：race（兼容 RaceAliasDef）/ races（子型号列表）/ headType（头型）/ bodyType / hediff / 异种 / 基因（全部满足）/ 排除基因 */
-            private static bool ColorVariantMatches(ColorVariantDef v, Pawn pawn, string race, string body)
+            private static bool VariantConditionMatches(string condRace, string condBodyType, string condHediff,
+                string condXenotype, string condHeadType, List<string> condRaces, List<string> condGenes,
+                List<string> condNotGenes, Pawn pawn, string race, string body)
             {
-                if (v == null || pawn == null) return false;
-                if (!string.IsNullOrEmpty(v.race) && v.race != "*")
+                if (pawn == null) return false;
+                if (!string.IsNullOrEmpty(condRace) && condRace != "*")
                 {
                     string ar = Dolls.AliasRace(race);
-                    if (!string.Equals(v.race, race, StringComparison.OrdinalIgnoreCase)
-                        && !string.Equals(v.race, ar, StringComparison.OrdinalIgnoreCase)) return false;
+                    if (!string.Equals(condRace, race, StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(condRace, ar, StringComparison.OrdinalIgnoreCase)) return false;
                 }
-                bool hasRaces = v.races != null && v.races.Count > 0;
-                bool hasHead = !string.IsNullOrEmpty(v.headType);
+                bool hasRaces = condRaces != null && condRaces.Count > 0;
+                bool hasHead = !string.IsNullOrEmpty(condHeadType);
                 if (hasRaces || hasHead)
                 {
                     string curHead = (pawn.story != null && pawn.story.headType != null) ? pawn.story.headType.defName : null;
@@ -6173,43 +6191,87 @@ namespace NHT_CustomDolls
                         // 有头型的类人按 headType 匹配，无头型的机械体按 races 列表匹配，一条规则可同时覆盖两端
                         if (headPresent)
                         {
-                            if (!string.Equals(curHead, v.headType, StringComparison.OrdinalIgnoreCase)) return false;
+                            if (!string.Equals(curHead, condHeadType, StringComparison.OrdinalIgnoreCase)) return false;
                         }
                         else
                         {
-                            if (!ListContainsIgnoreCase(v.races, race)) return false;
+                            if (!ListContainsIgnoreCase(condRaces, race)) return false;
                         }
                     }
                     else if (hasRaces)
                     {
-                        if (!ListContainsIgnoreCase(v.races, race)) return false;
+                        if (!ListContainsIgnoreCase(condRaces, race)) return false;
                     }
                     else
                     {
-                        if (!headPresent || !string.Equals(curHead, v.headType, StringComparison.OrdinalIgnoreCase)) return false;
+                        if (!headPresent || !string.Equals(curHead, condHeadType, StringComparison.OrdinalIgnoreCase)) return false;
                     }
                 }
-                if (!string.IsNullOrEmpty(v.bodyType) && v.bodyType != "*" && v.bodyType != body) return false;
-                if (!string.IsNullOrEmpty(v.hediff))
+                if (!string.IsNullOrEmpty(condBodyType) && condBodyType != "*" && condBodyType != body) return false;
+                if (!string.IsNullOrEmpty(condHediff))
                 {
-                    HediffDef hd = ResolveHediffCached(v.hediff);
+                    HediffDef hd = ResolveHediffCached(condHediff);
                     if (hd == null || pawn.health == null || !pawn.health.hediffSet.HasHediff(hd)) return false;
                 }
-                if (!string.IsNullOrEmpty(v.xenotype))
+                if (!string.IsNullOrEmpty(condXenotype))
                 {
-                    if (pawn.genes == null || pawn.genes.Xenotype == null || pawn.genes.Xenotype.defName != v.xenotype) return false;
+                    if (pawn.genes == null || pawn.genes.Xenotype == null || pawn.genes.Xenotype.defName != condXenotype) return false;
                 }
-                if (v.genes != null && v.genes.Count > 0)
+                if (condGenes != null && condGenes.Count > 0)
                 {
-                    for (int i = 0; i < v.genes.Count; i++)
-                        if (!HasGene(pawn, v.genes[i])) return false;
+                    for (int i = 0; i < condGenes.Count; i++)
+                        if (!HasGene(pawn, condGenes[i])) return false;
                 }
-                if (v.notGenes != null && v.notGenes.Count > 0)
+                if (condNotGenes != null && condNotGenes.Count > 0)
                 {
-                    for (int i = 0; i < v.notGenes.Count; i++)
-                        if (HasGene(pawn, v.notGenes[i])) return false;
+                    for (int i = 0; i < condNotGenes.Count; i++)
+                        if (HasGene(pawn, condNotGenes[i])) return false;
                 }
                 return true;
+            }
+
+            private static bool ColorVariantMatches(ColorVariantDef v, Pawn pawn, string race, string body)
+            {
+                if (v == null) return false;
+                return VariantConditionMatches(v.race, v.bodyType, v.hediff, v.xenotype, v.headType,
+                    v.races, v.genes, v.notGenes, pawn, race, body);
+            }
+
+            internal static bool VariantOnlyMatches(DollBodyPartDef dp, Pawn pawn)
+            {
+                if (dp == null) return true;
+                VariantOnlyExtension ext = dp.GetModExtension<VariantOnlyExtension>();
+                if (ext == null) return true;
+                if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableColorVariants) return false;
+                if (pawn == null) return false;
+                string race = pawn.def != null ? pawn.def.defName : "";
+                string body = (pawn.story != null && pawn.story.bodyType != null) ? pawn.story.bodyType.defName : "";
+                return VariantConditionMatches(ext.race, ext.bodyType, ext.hediff, ext.xenotype, ext.headType,
+                    ext.races, ext.genes, ext.notGenes, pawn, race, body);
+            }
+
+            internal static bool IsColorVariantHidden(object partObj, Pawn pawn)
+            {
+                if (partObj == null || pawn == null) return false;
+                if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableColorVariants) return false;
+                string name = DefNameOf(partObj);
+                if (string.IsNullOrEmpty(name)) return false;
+                bool isGray = name.EndsWith(GraySuffix, StringComparison.OrdinalIgnoreCase);
+                string baseName = isGray ? name.Substring(0, name.Length - GraySuffix.Length) : name;
+                string race = pawn.def != null ? pawn.def.defName : "";
+                string body = (pawn.story != null && pawn.story.bodyType != null) ? pawn.story.bodyType.defName : "";
+                string usePath, hitDef;
+                Pawn prevPawn = curPawn;
+                curPawn = pawn;
+                try
+                {
+                    ColorVariantPart hit = FindColorVariant(baseName, race, body, false, out usePath, out hitDef);
+                    return hit != null && hit.hide;
+                }
+                finally
+                {
+                    curPawn = prevPawn;
+                }
             }
 
         /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
@@ -6365,7 +6427,7 @@ namespace NHT_CustomDolls
                         ColorVariantPart cp = v.parts[i];
                         if (cp == null || cp.part != baseName) continue;
                         string pth = wantGray ? cp.grayPath : cp.imagePath;
-                        if (string.IsNullOrEmpty(pth)) continue;
+                        if (!cp.hide && string.IsNullOrEmpty(pth)) continue;
                         hit = cp;
                         usePath = pth;
                         hitDef = v.defName;
@@ -6433,6 +6495,7 @@ namespace NHT_CustomDolls
                     }
 
                     Texture2D tex = null;
+                    if (hit != null && hit.hide) return;
                     if (hit != null)
                     {
                         tex = CachedTex(usePath);
@@ -7795,6 +7858,8 @@ namespace NHT_CustomDolls
                         if (DecorPartRuntime.ExtractArgs(__args, out hctx, out hdp, out hdoll, out hr, out hs, out hsi, out ho))
                         {
                             Pawn hpawn = hctx != null ? hctx.Pawn : null;
+                            if (hpawn != null && hdp != null && (!VariantOnlyMatches(hdp, hpawn) || IsColorVariantHidden(hdp, hpawn)))
+                                return false;
                             if (hpawn != null && MissingPartRuntime.ShouldHidePartForMissing(hpawn, hctx, hdoll, hdp))
                                 return false;
                         }
@@ -7808,6 +7873,8 @@ namespace NHT_CustomDolls
                 {
                     if (SkipPart(__args)) return false;
                     DollBodyPartDef dpCheck = PartDefOfArgs(__args) as DollBodyPartDef;
+                    if (dpCheck != null && (!VariantOnlyMatches(dpCheck, curPawn) || IsColorVariantHidden(dpCheck, curPawn)))
+                        return false;
                     if (dpCheck != null && MissingPartRuntime.ShouldHidePartForMissing(curPawn, MissingPartRuntime.CurCtx, DollOfArgs(__args), dpCheck))
                         return false;
                     // t65：置顶部位（topParts/aboveParts）只保留「头发之后」那一次绘制，

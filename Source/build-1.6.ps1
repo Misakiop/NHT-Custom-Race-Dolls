@@ -6,7 +6,11 @@ $mod = Split-Path -Parent $PSScriptRoot
 $rw  = "C:\Misaki\Game\RimWorld\RimWorld1.6"
 $mg  = Join-Path $rw "RimWorldWin64_Data\Managed"
 $nht = Join-Path $rw "Mods\_Link_3328729902\1.6\Assemblies"
-$harmony = Join-Path $rw "Mods\2009463077\Current\Assemblies\0Harmony.dll"
+$harmony = @(
+  (Join-Path $rw "Mods\2009463077\Current\Assemblies\0Harmony.dll"),
+  (Join-Path $rw "Mods\_Link_2009463077\1.6\Assemblies\0Harmony.dll"),
+  (Join-Path $rw "Mods\_Link_1127530465\1.6\Assemblies\0Harmony.dll")
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
 # 1.6 build -> mod\1.6\Assemblies (LoadFolders.xml picks this folder on 1.6; the 1.7

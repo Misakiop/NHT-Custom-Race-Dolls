@@ -4410,6 +4410,7 @@ const S = {
   ui: { q: '', cat: 'all', scope: 'all', pick: null, closed: {}, allClosed: false },
   wins: {},
   winSel: null,
+  varSel: null,
   customAssets: [],
   history: [], hi: -1,
   dirty: false,
@@ -4888,13 +4889,20 @@ function seedProject() {
 const activeCanvas = () => (S.preview && S.preview.canvas) ? S.preview.canvas : (S.canvases.find(c => c.id === (S.viewOnly || S.active)) || S.canvases.find(c => c.id === S.active) || S.canvases[0] || null);
 const byUid = u => {
   const c = activeCanvas(); if (!c) return null;
+  if (S.varSel && S.varSel.cid === c.id && S.varSel.uid === u) {
+    const vp = selVarPart();
+    if (vp) return vp;
+  }
   const hit = c.parts.find(p => p.uid === u) || c.detached.find(p => p.uid === u) || null;
   if (hit) return hit;
   // t58：异种专属部位 —— 仅当当前选中的异种就是它所属的异种时才解析，
   // 否则切到别的异种/基础态后 S.sel 会指向一个不属于当前上下文的记录。
   try {
     const v = c && variantState(c);
-    if (v && v.extraParts && v.extraParts[u]) return variantExtraPart(v, u);
+    if (v && v.extraParts && v.extraParts[u]) {
+      const ep = variantExtraPart(v, u);
+      if (ep) return ep;
+    }
   } catch (e) { }
   return null;
 };
@@ -7627,10 +7635,11 @@ function filterBidList(q) {
   const box = $('#bidList');
   const c = activeCanvas();
   if (!box || !c) return;
+  const pCur = activeInspectorPart();
   const cur = bidPickFor === 'window'
     ? (winParts(S.winSel.win, c).find(x => x.key === S.winSel.key) || {}).bid
-    : (bidPickFor === 'missingHide' ? missingHideBidOf(selPart())
-      : (bidPickFor === 'decorDmg' ? decorFollowBidOf(selPart()) : (selPart() ? selPart().bid : -2)));
+    : (bidPickFor === 'missingHide' ? missingHideBidOf(pCur)
+      : (bidPickFor === 'decorDmg' ? decorFollowBidOf(pCur) : (pCur ? pCur.bid : -2)));
   const orig = (bidPickFor === 'decorDmg' || bidPickFor === 'missingHide') ? new Map() : origDefsByBid(c);
   box.innerHTML = bidRows(bodyPartList(c), cur, q, orig, c, bidPickFor);
 }
@@ -8671,16 +8680,24 @@ function renderStage() {
 
 
   const rjwOff = c.rjw !== true;
+  const varOn = variantPreviewOn(c);
+  const curVar = varOn ? variantState(c) : null;
   const list = sortParts(c.parts.filter(p => !p.raceOff && p.vis !== false && !isWindowOnly(p)
     && !(rjwOff && p.source === 'rjw')
-    && (p.kind === 'body' || p.kind === 'eye' || p.kind === 'custom' || S.kinds[p.kind] !== false)));
-  list.forEach((p, i) => pl.appendChild(partEl(p, i)));
+    && (p.kind === 'body' || p.kind === 'eye' || p.kind === 'custom' || S.kinds[p.kind] !== false)
+    && !(curVar && (variantPartRec(curVar, p.uid) || {}).hide && !(S.varSel && S.varSel.uid === p.uid))));
+  list.forEach((p, i) => {
+    const el = partEl(p, i);
+    if (curVar && (variantPartRec(curVar, p.uid) || {}).hide) el.style.opacity = '0.3';
+    pl.appendChild(el);
+  });
 
   // t52：异种专属部位（只存在于当前异种）也要画在预览里；它们不在 c.parts，单独追加
   try {
-    if (S.tab === 'variant') {
-      const vv = variantState(c);
-      if (vv) variantExtraParts(vv).forEach((p, i) => pl.appendChild(partEl(p, list.length + i)));
+    if (varOn && curVar) {
+      variantExtraParts(curVar)
+        .filter(p => p.vis !== false && (p.kind === 'body' || p.kind === 'eye' || p.kind === 'custom' || S.kinds[p.kind] !== false))
+        .forEach((p, i) => pl.appendChild(partEl(p, list.length + i)));
     }
   } catch (e) { }
   // 预热 alpha（命中测试/红框要用）；限制总量，避免一次吃太多内存
@@ -9295,8 +9312,129 @@ function selWinPart() {
   return winParts(S.winSel.win, c).find(x => x.key === S.winSel.key) || null;
 }
 
+function variantPreviewOn(c) {
+  return !!(c && (S.tab === 'variant' || (S.varSel && S.varSel.cid === c.id)));
+}
+
+function selVarPart() {
+  if (!S.varSel) return null;
+  const c = activeCanvas();
+  if (!c || c.id !== S.varSel.cid) return null;
+  const v = (c.colorVariants || []).find(x => x && x.id === S.varSel.vid);
+  if (!v) return null;
+  if (S.varSel.isExtra) {
+    const live = variantExtraPart(v, S.varSel.uid);
+    if (!live) return null;
+    try {
+      Object.defineProperty(live, '_varEdit', {
+        value: { cid: c.id, vid: v.id, uid: S.varSel.uid, isExtra: true, isNewDecor: !!live.isNewDecor, label: v.label || v.id },
+        configurable: true, enumerable: false, writable: true,
+      });
+    } catch (e) { }
+    return live;
+  }
+  const baseP = (c.parts || []).find(x => x && x.uid === S.varSel.uid);
+  const rec = variantPartRec(v, S.varSel.uid);
+  if (!baseP || !rec) return null;
+  const view = {
+    uid: baseP.uid,
+    id: baseP.id,
+    name: baseP.name,
+    nameEn: baseP.nameEn,
+    kind: baseP.kind,
+    group: baseP.group,
+    bid: baseP.bid,
+    layer: baseP.layer,
+    custom: !!baseP.custom,
+    img: rec.img || baseP.img,
+    grayImg: rec.gray || baseP.grayImg,
+    x: Number.isFinite(rec.x) ? rec.x : baseP.x,
+    y: Number.isFinite(rec.y) ? rec.y : baseP.y,
+    sx: Number.isFinite(rec.sx) ? rec.sx : baseP.sx,
+    sy: Number.isFinite(rec.sy) ? rec.sy : baseP.sy,
+    rot: Number.isFinite(rec.rot) ? rec.rot : (baseP.rot || 0),
+    flip: rec.flip != null ? !!rec.flip : !!baseP.flip,
+    hide: !!rec.hide,
+    hb: Array.isArray(rec.hb) ? rec.hb.slice() : (Array.isArray(baseP.hb) ? baseP.hb.slice() : [0.9, 0.9]),
+    hbox: rec.hbox ? Object.assign({}, rec.hbox) : (baseP.hbox ? Object.assign({}, baseP.hbox) : undefined),
+    hbPx: !!baseP.hbPx,
+    hbBig: !!baseP.hbBig,
+    armor: baseP.armor,
+    nx: baseP.nx || 0,
+    ny: baseP.ny || 0,
+    vis: baseP.vis !== false,
+    locked: !!baseP.locked,
+    state: 'ok',
+  };
+  try {
+    Object.defineProperty(view, '_varEdit', {
+      value: { cid: c.id, vid: v.id, uid: S.varSel.uid, isExtra: false, isNewDecor: false, customImg: !!rec.img, label: v.label || v.id },
+      configurable: true, enumerable: false, writable: true,
+    });
+  } catch (e) { }
+  return view;
+}
+
+function saveVarPartObj(p, liveOnly) {
+  if (!p || !p._varEdit) return false;
+  const ve = p._varEdit;
+  const c = activeCanvas();
+  if (!c || c.id !== ve.cid) return false;
+  const v = (c.colorVariants || []).find(x => x && x.id === ve.vid);
+  if (!v) return false;
+  if (ve.isExtra) {
+    variantSetRec(v, ve.uid, p, true);
+  } else {
+    const baseP = (c.parts || []).find(x => x && x.uid === ve.uid);
+    const prev = variantPartRec(v, ve.uid) || {};
+    const next = Object.assign({}, prev);
+    ['x', 'y', 'sx', 'sy', 'rot'].forEach(k => {
+      const nv = Number(p[k]);
+      if (!Number.isFinite(nv)) return;
+      const bv = baseP && Number.isFinite(Number(baseP[k])) ? Number(baseP[k]) : (k === 'rot' ? 0 : (k === 'sx' || k === 'sy' ? 1 : 0));
+      if (Number.isFinite(prev[k]) || !baseP || Math.abs(nv - bv) > 0.0005) next[k] = nv;
+      else delete next[k];
+    });
+    if (prev.flip != null || !baseP || !!p.flip !== !!baseP.flip) next.flip = !!p.flip;
+    else delete next.flip;
+    if (p.hide) next.hide = true;
+    else delete next.hide;
+    if (p.hbox) next.hbox = Object.assign({}, p.hbox);
+    else delete next.hbox;
+    if (Array.isArray(p.hb)) next.hb = p.hb.slice();
+    if (!next.img) next.inheritImg = true;
+    variantSetRec(v, ve.uid, next, false);
+  }
+  if (!liveOnly) {
+    try { renderStage(); renderOverlay(); } catch (e) { }
+  }
+  try { persist(); scheduleVariantCanvasSave(); } catch (e) { }
+  return true;
+}
+
+function commitEditedPart(p, syncFromScale) {
+  if (!p) return;
+  if (p._varEdit) { saveVarPartObj(p); return; }
+  if (p._winId) { saveWinPartObj(p, syncFromScale); return; }
+  persist();
+}
+
+function openVariantPartEdit(uid, isExtra) {
+  const c = activeCanvas(); if (!c) return;
+  const v = variantState(c); if (!v) { toast('先选一个异种', true); return; }
+  const isEx = isExtra != null ? !!isExtra : variantIsExtraUid(v, uid);
+  if (!S.ui.variantSel) S.ui.variantSel = {};
+  S.ui.variantSel[c.id] = v.id;
+  try { closeVariantGeomFloat(false); } catch (e) { }
+  S.winSel = null;
+  S.varSel = { cid: c.id, vid: v.id, uid, isExtra: isEx };
+  S.sel = uid;
+  S.tab = 'inspect';
+  try { renderTabs(); renderStage(); renderOverlay(); renderInspector(); renderSelInfo(); renderTree(); } catch (e) { }
+}
+
 function activeInspectorPart() {
-  return selWinPart() || selPart();
+  return selVarPart() || selWinPart() || selPart();
 }
 
 function saveWinPartObj(p, syncFromScale) {
@@ -9959,7 +10097,7 @@ function variantRecHasGeom(r) {
 }
 
 function variantRecActive(r) {
-  return !!(r && (r.img || r.inheritImg || variantRecHasGeom(r)));
+  return !!(r && (r.img || r.inheritImg || r.hide || variantRecHasGeom(r)));
 }
 
 function variantEffImg(p, r) {
@@ -10003,6 +10141,7 @@ function variantExtraPart(v, uid) {
   // t55 及更早：选中的游戏部位 defName 存在 name 里；升级时拆成 defName + 显示名
   if (r.defName == null) r.defName = String(r.name || '').trim();
   if (r.name == null || r.name === '') r.name = '';
+  if (r.nameEn == null) r.nameEn = '';
   if (r.id == null) r.id = '';
   if (!Number.isFinite(r.layer)) r.layer = 15;
   if (!Number.isFinite(r.x)) r.x = 0;
@@ -10013,8 +10152,18 @@ function variantExtraPart(v, uid) {
   if (r.flip == null) r.flip = false;
   if (!Array.isArray(r.hb)) r.hb = Array.isArray(r.hbScale) ? r.hbScale : [0.9, 0.9];
   if (r.vis == null) r.vis = true;
+  if (r.state == null) r.state = 'ok';
+  if (r.armor == null) r.armor = !r.isNewDecor;
+  if (r.isNewDecor) {
+    r.decor = true;
+    if (!r.decorMode) r.decorMode = 'sticker';
+    if (r.bid == null) r.bid = -1;
+    r.kind = (r.kind === 'organ' || r.kind === 'bone') ? r.kind : 'body';
+    if (!r.group) r.group = r.kind;
+  } else {
+    r.kind = r.kind || 'custom';
+  }
   r.source = 'variant-extra';
-  r.kind = r.kind || 'custom';
   return r;
 }
 
@@ -10031,7 +10180,7 @@ function variantExtraAsPart(v, uid) {
     name: r.name || r.label || uid,
     nameEn: r.nameEn || r.name || '',
     id: r.name || uid,
-    kind: 'custom',
+    kind: r.isNewDecor ? ((r.kind === 'organ' || r.kind === 'bone') ? r.kind : 'body') : 'custom',
     source: 'variant-extra',
     layer: Number.isFinite(r.layer) ? r.layer : 20,
     x: Number.isFinite(r.x) ? r.x : 0,
@@ -10048,7 +10197,7 @@ function variantExtraAsPart(v, uid) {
 
 function variantExtraParts(v) {
   if (!v) return [];
-  return Object.keys(variantExtraMap(v)).map(uid => variantExtraAsPart(v, uid)).filter(p => p.img);
+  return Object.keys(variantExtraMap(v)).map(uid => variantExtraAsPart(v, uid)).filter(p => p.img || p.isNewDecor);
 }
 
 /* 覆盖计数：基础部位覆盖 + 异种专属部位（后者也属于「覆盖」，只是没有基础部位） */
@@ -10059,9 +10208,8 @@ function variantOverCount(v) {
 /* 从「异种」页的调整点进「部位」页时：把当前异种的 rec 当成可编辑几何 */
 function variantPreviewImage(p) {
   try {
-    if (!p || S.tab !== 'variant') return '';
     const c = activeCanvas();
-    if (!c) return '';
+    if (!p || !c || !variantPreviewOn(c)) return '';
     const r = variantPartRec(variantState(c), p.uid);
     return (r && r.img) ? r.img : '';
   } catch (e) { return ''; }
@@ -10070,9 +10218,8 @@ function variantPreviewImage(p) {
 function stagePartGeom(p) {
   const base = { x: p.x, y: p.y, sx: p.sx, sy: p.sy };
   try {
-    if (S.tab !== 'variant') return base;
     const c = activeCanvas();
-    if (!c) return base;
+    if (!c || !variantPreviewOn(c)) return base;
     const r = variantRecAny(variantState(c), p.uid);
     if (!r) return base;
     return {
@@ -10093,9 +10240,9 @@ function stagePartImage(p) {
 
 function stagePartRec(p) {
   try {
-    if (S.tab !== 'variant') return null;
     const c = activeCanvas();
-    return c ? variantRecAny(variantState(c), p.uid) : null;
+    if (!c || !variantPreviewOn(c)) return null;
+    return variantRecAny(variantState(c), p.uid);
   } catch (e) { return null; }
 }
 function stagePartRot(p) {
@@ -10297,12 +10444,16 @@ function pickMaskForPart(p) {
     p.mask = key;
     try { if (DISK_TEX_KEYS) DISK_TEX_KEYS.add(key); } catch (e) { }
     try { loadTextureEl(key); } catch (e) { }
-    renderInspector(); renderStage(); pushHistory(); persist();
+    commitEditedPart(p);
+    renderInspector(); renderStage(); pushHistory();
     toast('蒙版已导入：' + key.split('/').pop());
   };
   inp.click();
 }
 function paintPart(p) {
+  if (p && p._varEdit) {
+    saveVarPartObj(p, true);
+  }
   if (p && p._winId) {
     saveWinPartObj(p);
     return;
@@ -10572,6 +10723,17 @@ function restoreFolds(pane) {
 function renderInspector() {
   const pane = $('#paneInspect');
   snapshotFolds(pane);                    // 记住当前展开的折叠
+  if (S.varSel && S.tab !== 'global') {
+    const vp = selVarPart();
+    if (vp) {
+      pane.innerHTML = partInspector(vp);
+      pane.classList.add('is-part');
+      restoreFolds(pane);
+      renderKindChips();
+      return;
+    }
+    S.varSel = null;
+  }
   if (S.winSel && S.tab !== 'global') {
     const wp = selWinPart();
     pane.innerHTML = wp ? partInspector(wp) : winPartInspector();
@@ -10716,26 +10878,46 @@ function rjwPartSection(p) {
 function partInspector(p) {
   const c = activeCanvas();
   const isWin = !!(p && p._winId);
+  const ve = (p && p._varEdit) || null;
+  const isVar = !!ve;
+  const isVarBase = !!(ve && !ve.isExtra);
+  const isVarExtra = !!(ve && ve.isExtra);
+  const imgStr = String((p && p.img) || '');
   const hb = hitBox(p);
   const hbVis = visBox(p);   // t30：命中框异常提示要显示「可见区多大」
   const kindName = isWin
     ? (`窗内部件 · ${(p._winDef && p._winDef.title) || p._winId}`)
-    : ({ body: '外形部位', organ: '器官', bone: '骨骼', eye: '眼睛', custom: '自定义部位' }[p.kind] || p.kind);
+    : (isVarBase ? '基础部位覆盖' : (isVarExtra ? (ve.isNewDecor ? '异种专属装饰' : '异种专属部位')
+      : ({ body: '外形部位', organ: '器官', bone: '骨骼', eye: '眼睛', custom: '自定义部位' }[p.kind] || p.kind)));
   const prosthOpts = prosthOptions();
-  const decorOn = isDecorPart(p);
+  const decorOn = isVarBase ? false : isDecorPart(p);
   const dMode = decorOn ? decorModeOf(p) : 'sticker';
   const decorViewLabel = isWin
     ? `${(p._winDef && p._winDef.title) || '手/脚窗口'}（按种族覆写）`
     : (p.kind === 'organ' ? '器官视图（DollOrgan）' : (p.kind === 'bone' ? '骨骼视图（DollBone）' : '外形视图（DollBodyPart）'));
+  const varBanner = isVar ? `<div style="margin:0 0 8px;padding:7px 8px;border:1px solid rgba(255,149,65,.45);border-radius:6px;background:rgba(255,149,65,.09);display:flex;flex-direction:column;gap:5px">
+    <div style="font-size:11px;color:#ffb454"><b>正在编辑异种「${esc(ve.label)}」</b> · ${isVarExtra ? (ve.isNewDecor ? '异种专属装饰' : '异种专属部位') : '基础部位覆盖'}</div>
+    <div class="rowline" style="gap:4px">
+      <button class="btn btn--xs btn--primary" data-act="variant-edit-back">← 返回异种页</button>
+      <button class="btn btn--xs" data-act="variant-geom-reset" data-uid="${esc(p.uid)}" title="仅复位位置/缩放/旋转/隐藏">${icon('rot')}恢复默认</button>
+      <button class="btn btn--xs btn--danger" data-act="${isVarExtra ? 'variant-extra-del' : 'variant-clear'}" data-uid="${esc(p.uid)}">${isVarExtra ? '删除专属部位' : '移除覆盖'}</button>
+    </div>
+  </div>` : '';
+  const varBindDef = isVarExtra && !ve.isNewDecor ? String(p.defName || p.name || '').trim() : '';
+  const varDecorDef = isVarExtra && ve.isNewDecor
+    ? safeDefName((c ? (c.doll || c.title || 'Doll') : 'Doll') + '_' + (ve.label || 'Var') + '_' + defNameSlug(p.name || 'Decor'), 'Part')
+    : '';
   return `
+  ${varBanner}
   <div class="selhead">
     <div class="selhead__badge">${esc(decorOn ? (dMode === 'named' ? '虚' : '贴') : String(p.bid >= 0 ? p.bid : '＋'))}</div>
-    <div class="selhead__t"><b>${esc(isWin ? (p.name || p.label || p._winKey) : partDisplayName(p))}</b><span>${esc(isWin ? (p.def || p._winKey) : p.id)}</span></div>
-    <span class="pill ${isWin || p.custom || decorOn ? 'pill--a' : ''}">${esc(decorOn ? (dMode === 'named' ? '虚拟部位' : '装饰贴纸') : kindName)}</span>
+    <div class="selhead__t"><b>${esc(isWin ? (p.name || p.label || p._winKey) : partDisplayName(p))}</b><span>${esc(isWin ? (p.def || p._winKey) : (varBindDef || varDecorDef || p.id || p.uid))}</span></div>
+    <span class="pill ${isWin || isVar || p.custom || decorOn ? 'pill--a' : ''}">${esc(decorOn ? (dMode === 'named' ? '虚拟部位' : '装饰贴纸') : kindName)}</span>
   </div>
 
   <div class="part-actions">
     <button class="btn btn--sm" data-act="global-props" title="不取消选中，直接查看/编辑画布与项目（全局）属性">${icon('layers')}全局属性</button>
+    ${isVar ? `<button class="btn btn--sm" data-act="variant-edit-back" title="返回异种覆盖列表">${icon('layers')}返回异种</button>` : ''}
     ${isWin
       ? `<button class="btn btn--sm" data-act="win-part-reset" title="将该手掌/脚掌部件恢复为默认坐标与贴图">${icon('rot')}恢复默认</button>
     <button class="btn btn--sm" data-act="win-sel-clear" title="取消选择当前小窗部件">${icon('x')}取消选择</button>`
@@ -10745,9 +10927,33 @@ function partInspector(p) {
 
   <div class="sec">
     <div class="sec__h"><b>标识 IDENTITY</b></div>
+    ${isVarBase ? `
+    <div class="field"><label>部位名称</label><div class="ctl"><div class="inp inp--ro">${esc(partDisplayName(p))}</div></div></div>
+    <div class="field"><label>defName ID</label><div class="ctl"><div class="inp inp--ro">${esc(partDefName(c, p))}</div></div></div>
+    <div class="field"><label>在此异种中隐藏</label><div class="ctl">
+      <button class="switch${p.hide ? ' is-on' : ''}" data-act="variant-part-hide" role="switch"
+        aria-checked="${p.hide ? 'true' : 'false'}"
+        title="开启后：当前异种下该部位将直接隐藏（不绘制，也不响应悬停/护甲）"><i></i></button>
+      <span class="pf-lb" style="color:${p.hide ? '#ff8b7d' : '#8d9499'}">${p.hide ? '已隐藏（此异种不显示该部位）' : '正常显示（按覆盖坐标与贴图绘制）'}</span>
+    </div></div>
+    <div class="field"><label>贴图 TEXTURE</label><div class="ctl">
+      <div class="inp" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;color:${ve.customImg ? '#e8d4bf' : '#8fd9b6'}">${esc(ve.customImg ? (imgStr.split('/').pop() || '无') : ('继承原贴图 · ' + (imgStr.split('/').pop() || '无')))}</div>
+      <button class="btn btn--xs" data-act="variant-pick" data-uid="${esc(p.uid)}" title="选择异种覆盖贴图">${ve.customImg ? '换图' : '选图'}</button>
+      ${ve.customImg ? `<button class="btn btn--xs" data-act="variant-inherit-inline" data-uid="${esc(p.uid)}" title="切回继承基础部位贴图（保留已调坐标）">切回继承</button>` : ''}
+      <button class="iconbtn iconbtn--xs" data-act="part-crop" title="自动裁剪异种贴图透明边，保存到对应异种目录">✂</button>
+    </div></div>
+    ` : `
     <div class="field"><label>名称 NAME</label><div class="ctl"><input class="inp inp--txt" data-f="name" value="${esc(p.name)}" spellcheck="false"></div></div>
     <div class="field"><label>英文名 NAME (EN)</label><div class="ctl"><input class="inp inp--txt" data-f="nameEn" value="${esc(p.nameEn && p.nameEn !== p.name ? p.nameEn : '')}" spellcheck="false" placeholder="可留空，导出时写入英文翻译"></div></div>
-    <div class="field"><label>defName ID</label><div class="ctl"><div class="inp inp--ro" id="partDefName" title="${isWin ? '手掌/脚掌窗口部件的原始 defName' : '自动生成：种族名 + 部位名（只读，改「名称」会跟着变）'}">${esc(isWin ? (p.def || p._winKey) : partDefName(c, p))}</div></div></div>
+    <div class="field"><label>${varBindDef ? '所属部位 DEF' : 'defName ID'}</label><div class="ctl"><div class="inp inp--ro" id="partDefName" title="${isWin ? '手掌/脚掌窗口部件的原始 defName' : (varBindDef ? '游戏里实际绘制的模组部位 defName（要换请删除后重新绑定）' : '自动生成：种族名 + 部位名（只读，改「名称」会跟着变）')}">${esc(isWin ? (p.def || p._winKey) : (varBindDef || varDecorDef || partDefName(c, p)))}</div></div></div>
+    ${isVarExtra && ve.isNewDecor ? `
+    <div class="field"><label>归属视图 VIEW</label><div class="ctl">
+      <div class="seg" style="width:100%">
+        <button data-act="var-extra-kind" data-v="body" class="${p.kind !== 'organ' && p.kind !== 'bone' ? 'on' : ''}">外形</button>
+        <button data-act="var-extra-kind" data-v="organ" class="${p.kind === 'organ' ? 'on' : ''}">器官</button>
+        <button data-act="var-extra-kind" data-v="bone" class="${p.kind === 'bone' ? 'on' : ''}">骨骼</button>
+      </div>
+    </div></div>` : ''}
     ${(() => {
       if (isWin && !decorOn && (p.bid == null || p.bid < 0)) return `<p class="mini-note" style="margin:2px 0 0">没有绑定身体部位：只在这个小窗里显示。</p>`;
       if (decorOn) {
@@ -10755,22 +10961,25 @@ function partInspector(p) {
           ? '虚拟部位：不依赖种族 BodyDef，游戏里悬停判定框时显示自定义名称，不会误报「躯干」。'
           : '纯装饰贴纸：仅作视觉绘制、点击自动穿透到下方真实部位，不依赖种族 BodyDef。'}（归属：<b>${esc(decorViewLabel)}</b>）</p>`;
       }
-      const orig = origDefsByBid(c).get(p.bid);
-      if (orig) return `<p class="mini-note" style="margin:2px 0 0">导出为 <b style="color:#ff9541">替换</b>：模组里那张 <code>${esc(orig)}</code> 会被覆盖。</p>`;
+      if (!isVarExtra) {
+        const orig = origDefsByBid(c).get(p.bid);
+        if (orig) return `<p class="mini-note" style="margin:2px 0 0">导出为 <b style="color:#ff9541">替换</b>：模组里那张 <code>${esc(orig)}</code> 会被覆盖。</p>`;
+      }
       return '';
     })()}
-    <div class="field"><label>部位 PART</label><div class="ctl">
+    ${!isVarExtra ? `<div class="field"><label>部位 PART</label><div class="ctl">
       <button class="inp inp--pick" data-act="${isWin ? 'pick-win-bid' : 'pick-bid'}" title="对应 BodyDef 里的部位序号；点开可以搜索或切换为装饰贴纸">
         <span>${bidLabel(c, decorOn ? -1 : p.bid)}</span>${icon('search')}
       </button>
-    </div></div>
+    </div></div>` : ''}
     ${(p.source !== 'rjw') ? `
-    <div class="field"><label>装饰贴纸 DECOR</label><div class="ctl">
+    ${!(isVarExtra && !ve.isNewDecor) ? `
+    ${!(isVarExtra && ve.isNewDecor) ? `<div class="field"><label>装饰贴纸 DECOR</label><div class="ctl">
       <button class="switch${decorOn ? ' is-on' : ''}" data-act="part-decor-toggle" role="switch"
         aria-checked="${decorOn ? 'true' : 'false'}"
         title="开启后将此部位作为独立装饰贴纸 / 虚拟部位，不依赖种族 BodyDef（缺失部位也可直接启用）"><i></i></button>
       <span class="pf-lb" style="color:${decorOn ? '#e3b558' : '#8d9499'}">${decorOn ? '已启用（不依赖 BodyDef）' : '未启用（按 BodyDef 部位绑定）'}</span>
-    </div></div>
+    </div></div>` : ''}
     ${decorOn ? `
     <div class="field"><label>贴纸模式 MODE</label><div class="ctl">
       <div class="seg" style="width:100%">
@@ -10793,8 +11002,9 @@ function partInspector(p) {
     </div></div>` : ''}
     <p class="mini-note" style="margin:0 0 6px">${isWin
       ? '手/脚窗口装饰：导出为 <code>NhtHandPartOverride</code>，仅对当前种族生效，不影响其他种族共享的手/脚小窗。'
-      : `视图隔离：当前归属 <b>${esc(decorViewLabel)}</b>，在左侧拖动到「外形 / 器官 / 骨骼」分组即可切换所属视图。`}</p>` : ''}
-    ${(!isWin && p.kind !== 'organ' && p.kind !== 'bone') ? `
+      : (isVarExtra ? '异种专属装饰：导出为带 <code>VariantOnlyExtension</code> 的独立部件，仅在该异种生效，可在上方「归属视图」切换外形/器官/骨骼。'
+        : `视图隔离：当前归属 <b>${esc(decorViewLabel)}</b>，在左侧拖动到「外形 / 器官 / 骨骼」分组即可切换所属视图。`)}</p>` : ''}` : ''}
+    ${(!isWin && p.kind !== 'organ' && p.kind !== 'bone' && (!isVarExtra || ve.isNewDecor)) ? `
     <div class="field"><label>头部缺失联动</label><div class="ctl">
       <div class="seg" style="width:100%">
         <button data-act="part-head-missing" data-v="auto" class="${(!p.followHeadMissing || p.followHeadMissing === 'auto') ? 'on' : ''}" title="半自动（默认）：位于头部区域/头饰/光环/角/耳等部位，在断头时（含脖子缺失）自动随头部保留白色轮廓剪影">自动</button>
@@ -10802,6 +11012,7 @@ function partInspector(p) {
         <button data-act="part-head-missing" data-v="off" class="${p.followHeadMissing === 'off' ? 'on' : ''}" title="关闭头部缺失联动：即使断头也保持原样显示">关闭</button>
       </div>
     </div></div>` : ''}
+    ${(!isVarExtra || ve.isNewDecor) ? `
     <div class="field"><label>目标缺失时隐藏</label><div class="ctl">
       <button class="switch${p.hideOnMissing ? ' is-on' : ''}" data-act="part-hide-missing" role="switch"
         aria-checked="${p.hideOnMissing ? 'true' : 'false'}"
@@ -10813,7 +11024,8 @@ function partInspector(p) {
       <button class="inp inp--pick" data-act="pick-missing-hide-bid" title="选择哪个身体部位缺失时直接隐藏本部位（默认 #13 头部，支持搜索任意部位）">
         <span>${bidLabel(c, missingHideBidOf(p))}</span>${icon('search')}
       </button>
-    </div></div>` : ''}` : ''}
+    </div></div>` : ''}` : ''}` : ''}
+    ${(!isVarExtra || ve.isNewDecor) ? `
     <div class="field"><label>图层 LAYER</label><div class="ctl">
       <input class="inp" type="number" data-f="layer" value="${p.layer}" step="1" min="0" max="29" title="原版图层 0–29">
       <button class="iconbtn iconbtn--xs" data-act="layer-down" title="下移一层">${icon('arrdn')}</button>
@@ -10835,12 +11047,13 @@ function partInspector(p) {
       return `<p class="mini-note" style="color:#e3b558;margin:2px 0 0">${LANG === 'en'
         ? `Current hair layer = <b>${hl}</b>: hair is drawn before the first part with layer ≥ ${hl}, so <b>parts with layer > ${hl} cover the hair</b>; lower ones are covered by the hair.`
         : `当前头发层级 = <b>${hl}</b>：头发会在第一个「图层 ≥ ${hl}」的部位之前绘制，所以<b>图层大于 ${hl} 的部位会盖在头发之上</b>，小于它的会被头发盖住。`}</p>`;
-    })()}
+    })()}` : ''}
     <div class="field"><label>贴图 TEXTURE</label><div class="ctl">
-      <div class="inp" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;color:#8d9499">${esc(p.img.split('/').pop())}</div>
-      <button class="iconbtn iconbtn--xs" data-act="pick-img" title="从模组素材替换">${icon('img')}</button>
-      <button class="iconbtn iconbtn--xs" data-act="part-crop" title="裁剪：去掉透明边缘，保存到「我的素材 - ${esc(customCat())}」并换用裁剪后的贴图">✂</button>
+      <div class="inp" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;color:#8d9499">${esc(imgStr ? imgStr.split('/').pop() : '未选贴图')}</div>
+      <button class="iconbtn iconbtn--xs" data-act="${isVarExtra ? 'variant-pick' : 'pick-img'}" data-uid="${esc(p.uid)}" title="从模组素材选择/替换">${icon('img')}</button>
+      <button class="iconbtn iconbtn--xs" data-act="part-crop" title="裁剪：去掉透明边缘，保存到对应目录并换用裁剪后的贴图">✂</button>
     </div></div>
+    ${(!isVarExtra || ve.isNewDecor) ? `
     <div class="part-flags">
       <span class="pf">
         <b>置顶</b><span class="qmark" title="置顶重画：所有部位（以及头发）画完之后再补画一遍，永远在最上面，用「置顶层级」排序；会盖掉该部位的疤痕/伤口，建议只给装饰件用。联动置顶：只在模组设置打开「非 HAR 发型按发色重绘」时生效，在补画的发型之后重画，避免被头发盖住；与置顶重画互斥。">?</span>
@@ -10868,8 +11081,9 @@ function partInspector(p) {
         <span class="pf-lb" style="opacity:.75;max-width:120px;overflow:hidden;text-overflow:ellipsis">${p.mask ? esc(String(p.mask).split('/').pop()) : '无'}</span></span>
       ${p.followDetected ? `<span class="pf"><b>自动变换</b><span class="qmark" title="读取小人身上对应 HAR bodyAddon 的实际贴图 / 颜色 / 旋转，并替换这个部位的贴图；导出 AddonFollowDef。默认关闭。">?</span><button class="switch${p.autoFollow ? ' is-on' : ''}" data-act="part-auto-follow" role="switch" aria-checked="${p.autoFollow ? 'true' : 'false'}" title="开启后按小人实际 bodyAddon 自动变换（级别 / 颜色）"><i></i></button></span>` : ''}
       ${!isWin ? `<span class="pf"><b>${LANG === 'en' ? 'Panel' : '面板可控'}</b><span class="qmark" title="控制该部位是否出现在游戏内健康面板的微调下拉列表里（非基础外形/装饰部位默认开启，基础身体、骨骼、内脏默认关闭；均可手动开关）">?</span><button class="switch${isPartPanelAdjustable(p) ? ' is-on' : ''}" data-act="part-panel-adjust" role="switch" aria-checked="${isPartPanelAdjustable(p) ? 'true' : 'false'}" title="开启后该部位会出现在游戏内小面板微调下拉中；关闭则隐藏（重新导出该种族补丁后生效）"><i></i></button></span>` : ''}
-    </div>
+    </div>` : ''}
     ${p.followDetected ? `<p class="mini-note" style="margin:-2px 0 6px">HAR bodyAddon：<b>${esc(p.followAddon || p.followPath || '—')}</b> · 自动旋转 ${round(Number(p.followRot) || 0, 1)}°${p.autoFollow ? ' · <b style="color:#86c98a">自动变换已开</b>' : ' · 默认关闭'}</p>` : ''}
+    `}
   </div>
 
   <div class="sec">
@@ -10907,6 +11121,7 @@ function partInspector(p) {
       </div></div>
       ${p.hbBad ? `<p class="mini-note" style="margin:0 0 6px;color:var(--warn)">命中框异常：${esc(String(p.hbBad))}（现在 ${round(hb.w, 1)}×${round(hb.h, 1)}，可见区 ${Math.round(hbVis.w)}×${Math.round(hbVis.h)}）。
         <button class="linkbtn" data-act="visbox-to-hit">设为可见框</button></p>` : ''}
+      ${!isVarBase ? `
       <div class="field"><label>允许判定框大于贴图</label><div class="ctl">
         <button class="switch${p.hbBig ? ' is-on' : ''}" data-act="part-hbbig" role="switch"
           aria-checked="${p.hbBig ? 'true' : 'false'}" title="勾上后不夹紧、不告警，用于故意做大的点击区"><i></i></button>
@@ -10920,7 +11135,9 @@ function partInspector(p) {
           aria-checked="${p.hbPx ? 'true' : 'false'}" title="开启后 hitboxScale = 画布 hbox / 512，画布拖多大游戏里就多大"><i></i></button>
       </div></div>
       <p class="mini-note" style="margin:2px 0 0">打开工具栏的「命中框」后可拖角改大小、拖中间圆点改偏移；偏移会按可见宽高比例导出成 <code>HitboxOffsetExtension</code>，由测试模组的 Harmony 补丁生效。</p>
+      ` : '<p class="mini-note" style="margin:2px 0 0">基础部位覆盖：可直接修改位置、缩放、旋转/翻转，并在需要时设置命中框尺寸。</p>'}
     </div>
+    ${!isVarBase ? `
     <div class="sec">
       <div class="sec__h"><b>护甲图标 ARMOR ICON</b><span class="tagx">护甲 / 提示图标</span></div>
       <div class="field"><label>护甲图标</label><div class="ctl">
@@ -10933,10 +11150,11 @@ function partInspector(p) {
         <button class="iconbtn iconbtn--xs" data-act="icon-reset" title="图标回到部位中心">${icon('rot')}</button>
       </div></div>
       <p class="mini-note" style="margin:2px 0 0">图标位置相对于部位中心，用于护甲 / 提示图标。</p>
-  </div>
+  </div>` : ''}
 
   ${p.source === 'rjw' ? rjwPartSection(p) : ''}
 
+  ${!isVar ? `
   <div class="sec">
     <div class="sec__h"><b>状态 CONDITION</b><span class="tagx">受伤 / 缺失 / 假体</span></div>
     <div class="seg" data-act="state">
@@ -10964,11 +11182,22 @@ function partInspector(p) {
         </select>
       </div></div>
       <p class="mini-note">缺失状态保留原件轮廓；假体状态用模组 Prosthesis 贴图替换本体。</p>` : ''}
-  </div>
+  </div>` : ''}
 
   <div class="sec">
     <div class="sec__h"><b>操作 ACTIONS</b></div>
-    ${isWin ? `
+    ${isVar ? `
+    <div class="rowline" style="margin-bottom:5px">
+      <button class="btn btn--sm btn--primary" data-act="variant-edit-back">${icon('layers')}返回异种页</button>
+      <button class="btn btn--sm" data-act="variant-geom-reset" data-uid="${esc(p.uid)}">${icon('rot')}恢复默认</button>
+    </div>
+    <div class="rowline">
+      <button class="btn btn--sm btn--danger" data-act="${isVarExtra ? 'variant-extra-del' : 'variant-clear'}" data-uid="${esc(p.uid)}">${icon('trash')}${isVarExtra ? '删除专属部位' : '移除覆盖'}</button>
+    </div>
+    <p class="mini-note">${isVarExtra
+      ? '在画布内可直接拖动、拉角缩放、旋转；所有改动实时写入当前异种专属部位，不影响基础画布与其它异种。'
+      : '在画布内可直接拖动、拉角缩放、旋转；未修改的维度继续继承基础部位。'}</p>`
+    : (isWin ? `
     <div class="rowline" style="margin-bottom:5px">
       <button class="btn btn--sm" data-act="win-part-flip">${icon('flip')}翻转</button>
       <button class="btn btn--sm" data-act="win-part-reset">${icon('rot')}恢复默认</button>
@@ -10985,7 +11214,7 @@ function partInspector(p) {
       <button class="btn btn--sm" data-act="detach">${icon('scissors')}拆卸</button>
       <button class="btn btn--sm btn--danger" data-act="delete-part" data-uid="${p.uid}">${icon('trash')}删除</button>
     </div>
-    <p class="mini-note">镜像会生成左右对称的另一半，适合翅膀、尾巴、附肢成对使用。</p>`}
+    <p class="mini-note">镜像会生成左右对称的另一半，适合翅膀、尾巴、附肢成对使用。</p>`)}
   </div>`;
 }
 
@@ -12134,18 +12363,21 @@ function renderLibrary() {
           </div>`;
         let inner = '';
         if (so) {
-          const prefix = 'Custom/' + cat.name + '/';
+          const prefixLo = ('Custom/' + cat.name + '/').toLowerCase();
           const renderMineGrid = arr => `<div class="grid">${arr.map(a => `<span class="tile__wrap" draggable="true" data-p="${esc(a.p)}">${tile(a)}</span>`).join('')}</div>`;
-          const mkNode = () => ({ files: [], children: new Map() });
+          const mkNode = () => ({ files: [], children: new Map(), childKey: new Map() });
           const rootNode = mkNode();
           list.forEach(a => {
-            const p0 = String(a && a.p || '');
-            const rel = p0.indexOf(prefix) === 0 ? p0.slice(prefix.length) : '';
+            const p0 = String(a && a.p || '').replace(/\\/g, '/');
+            const rel = p0.toLowerCase().indexOf(prefixLo) === 0 ? p0.slice(prefixLo.length) : '';
             const segs = rel ? rel.split('/').slice(0, -1).filter(Boolean) : [];
             let cur = rootNode;
             segs.forEach(seg => {
-              if (!cur.children.has(seg)) cur.children.set(seg, mkNode());
-              cur = cur.children.get(seg);
+              const lo = seg.toLowerCase();
+              let cname = cur.childKey.get(lo);
+              if (!cname) { cname = seg; cur.childKey.set(lo, cname); }
+              if (!cur.children.has(cname)) cur.children.set(cname, mkNode());
+              cur = cur.children.get(cname);
             });
             cur.files.push(a);
           });
@@ -14455,9 +14687,10 @@ function canvasSig(c) {
     meta: [c.doll || '', c.xenotype || '', c.bodytype || '', c.base || '', c.kind || '', c.rjw ? 1 : 0],
     cv: (c.colorVariants || []).map(v => [v.id, v.label, v.hediff, v.xenotype, v.headType || '', v.races || null, v.genes || null,
       Object.entries(Object.assign({}, v.parts || {}, v.extraParts || {})).map(([uid, r]) => [
-        uid, r && r.img, r && r.gray, r && r.inheritImg ? 1 : 0,
+        uid, r && r.img, r && r.gray, r && r.inheritImg ? 1 : 0, r && r.hide ? 1 : 0,
         r && Number.isFinite(r.x) ? r.x : null, r && Number.isFinite(r.y) ? r.y : null,
         r && Number.isFinite(r.sx) ? r.sx : null, r && Number.isFinite(r.sy) ? r.sy : null,
+        r && Number.isFinite(r.rot) ? r.rot : null, r && r.flip != null ? (r.flip ? 1 : 0) : null,
       ])]),
     ba: c.bodyAliases || [],
     ts: (c.tplSrc && (c.tplSrc.body?.on || c.tplSrc.organ?.on || c.tplSrc.bone?.on || c.tplSrc.body?.name || c.tplSrc.organ?.name || c.tplSrc.bone?.name))
@@ -15035,6 +15268,10 @@ function refreshHairPaneIfActive() {
 function variantState(c) {
   if (!Array.isArray(c.colorVariants)) c.colorVariants = [];
   if (!S.ui.variantSel) S.ui.variantSel = {};
+  if (S.varSel && S.varSel.cid === c.id && c.colorVariants.some(v => v && v.id === S.varSel.vid)) {
+    S.ui.variantSel[c.id] = S.varSel.vid;
+    return c.colorVariants.find(v => v.id === S.varSel.vid) || null;
+  }
   const has = Object.prototype.hasOwnProperty.call(S.ui.variantSel, c.id);
   let id = has ? S.ui.variantSel[c.id]
     : (Array.isArray(c.geneGroups) && c.geneGroups.length
@@ -15188,19 +15425,22 @@ function renderVariantPane() {
     const isExtra = p.source === 'variant-extra' || variantIsExtraUid(cur, p.uid);
     const rec = isExtra ? variantExtraRec(cur, p.uid) : variantPartRec(cur, p.uid);
     const customImg = !!(rec && rec.img);
-    const hasOver = isExtra ? customImg : variantRecActive(rec);
-    const src = (rec && rec.img) || p.img;
+    const isHidden = !!(!isExtra && rec && rec.hide);
+    const hasOver = isExtra ? !!(rec && (rec.img || rec.isNewDecor)) : variantRecActive(rec);
+    const src = (rec && rec.img) || p.img || '';
     const tuned = !(rec && rec.auto) && variantRecHasGeom(rec);
     const isTail = /tail|尾/i.test(String(p.nameEn || '') + ' ' + String(p.name || '') + ' ' + String(p.id || ''));
     const tag = isExtra
-      ? '异种专属'
-      : (customImg
-        ? ('覆盖' + (tuned ? ' · 已调坐标' : ''))
-        : (hasOver ? ('继承原贴图' + (tuned ? ' · 已调坐标' : ' · 待调坐标')) : '继承基础贴图'));
+      ? (rec && rec.isNewDecor ? ('异种专属装饰' + (rec.img ? '' : ' · 待选图')) : '异种专属')
+      : (isHidden
+        ? '此异种中已隐藏'
+        : (customImg
+          ? ('覆盖' + (tuned ? ' · 已调坐标' : ''))
+          : (hasOver ? ('继承原贴图' + (tuned ? ' · 已调坐标' : ' · 待调坐标')) : '继承基础贴图')));
     const acts = hasOver
       ? `<span class="varrow__acts">
-          <button class="btn btn--xs" data-act="variant-geom" data-uid="${esc(p.uid)}">调整</button>
-          <button class="btn btn--xs" data-act="variant-pick" data-uid="${esc(p.uid)}">${customImg ? '更换' : '换图'}</button>
+          <button class="btn btn--xs" data-act="variant-geom" data-uid="${esc(p.uid)}" data-extra="${isExtra ? '1' : '0'}">调整</button>
+          <button class="btn btn--xs" data-act="variant-pick" data-uid="${esc(p.uid)}">${customImg ? '更换' : (isExtra ? '选图' : '换图')}</button>
           ${isExtra
             ? `<button class="iconbtn" data-act="variant-extra-del" data-uid="${esc(p.uid)}" title="删除这个异种专属部位（不影响基础画布）">${icon('x')}</button>`
             : `<button class="iconbtn" data-act="variant-clear" data-uid="${esc(p.uid)}" title="移除覆盖（恢复基础）">${icon('x')}</button>`}
@@ -15210,8 +15450,8 @@ function renderVariantPane() {
           <button class="btn btn--xs" data-act="variant-pick" data-uid="${esc(p.uid)}" title="选择一张新贴图替换该部位">选图</button>
         </span>`;
     return `<div class="varrow${p.raceOff ? ' is-raceoff' : ''}">
-      <span class="varrow__img" style="background-image:url('${imgURL(src)}')"></span>
-      <span class="varrow__t"><b>${esc(partDisplayName(p) || p.name || p.id)}</b><i>${p.raceOff ? '<span class="race-off-pill">种族无此部位</span>' : tag}${isTail && hasOver ? ' · 左右自动' : ''}</i></span>
+      <span class="varrow__img" style="${src ? `background-image:url('${imgURL(src)}')` : 'opacity:.45'}"></span>
+      <span class="varrow__t"><b>${esc(partDisplayName(p) || p.name || p.id || '新装饰')}</b><i>${p.raceOff ? '<span class="race-off-pill">种族无此部位</span>' : (isHidden ? '<span style="color:#ff8b7d">此异种中已隐藏</span>' : tag)}${isTail && hasOver && !isHidden ? ' · 左右自动' : ''}</i></span>
       ${acts}
     </div>`;
   };
@@ -17511,30 +17751,60 @@ async function saveVariantTexture(c, v, uid, src, autoCrop) {
   }
 }
 
-/* t58：异种「+ 添加部位」——不是新建 BodyPartDef，而是从模组自带的部位里挑一个
-   （决定游戏里画在哪个部位），再给这张画布起个显示名。显示名可重复，只用于编辑器里辨认。 */
+/* 异种「+ 添加部位」：支持「新增异种专属装饰部位」与「绑定已有部位（含基础装饰）」两种模式 */
 function modalAddVariantPart() {
   const c = activeCanvas();
   const v = c && variantState(c);
   if (!v) { toast('先选一个异种', true); return; }
   if (!S.ui) S.ui = {};
+  S.ui.addVpMode = S.ui.addVpMode === 'bind' ? 'bind' : 'decor';
+  S.ui.addVpKind = 'body';
+  S.ui.addVpDecorMode = 'sticker';
   S.ui.addVpQ = '';
   S.ui.addVpSel = '';
   S.ui.addVpName = '';
   openModal(`<div style="width:min(620px,94vw)">
-    <div class="modal__head"><span class="idx">ADD PART</span><h3>添加异种专属部位</h3>
+    <div class="modal__head"><span class="idx">ADD PART</span><h3>添加异种专属部位 · ${esc(v.label || v.id)}</h3>
       <button class="iconbtn x" data-act="close-modal">${icon('x')}</button></div>
-    <div class="modal__body">
-      <p class="mini-note" style="margin:0 0 8px">从模组自带的部位里选一个（决定游戏里画在哪个部位），再给这张画布起个显示名。显示名可以重复；同一个部位可以加多次。</p>
-      <div class="libsearch" style="margin-bottom:8px">${icon('search')}<input class="inp inp--txt" id="vpPartQ" placeholder="搜索部位：耳朵 / tail / 尾巴 …" spellcheck="false"></div>
-      <div id="vpPartList" style="max-height:min(46vh,380px);overflow:auto"></div>
-      <div class="field" style="margin-top:10px"><label>显示名称</label>
-        <div class="ctl"><input class="inp inp--txt" id="vpPartName" placeholder="留空则用部位 defName" spellcheck="false"></div></div>
-      <p class="mini-note" id="vpPartErr" style="color:#e2483c;margin:6px 0 0"></p>
-    </div>
+    <div class="modal__body" id="vpAddModalBody">${addVariantPartModalBodyHTML(c)}</div>
     <div class="modal__foot"><button class="btn" data-act="close-modal">取消</button>
-      <button class="btn btn--primary" data-act="variant-add-part-do">添加</button></div></div>`);
-  renderAddVariantPartList();
+      <button class="btn btn--primary" data-act="variant-add-part-do">创建并进入调整页</button></div></div>`);
+  if (S.ui.addVpMode === 'bind') renderAddVariantPartList();
+}
+
+function addVariantPartModalBodyHTML(c) {
+  const mode = (S.ui && S.ui.addVpMode) === 'bind' ? 'bind' : 'decor';
+  const vk = (S.ui && S.ui.addVpKind) || 'body';
+  const dm = (S.ui && S.ui.addVpDecorMode) === 'named' ? 'named' : 'sticker';
+  const seg = `<div class="seg" style="margin-bottom:10px;width:100%">
+    <button data-act="variant-add-mode" data-v="decor" class="${mode === 'decor' ? 'on' : ''}">✨ 新增异种专属装饰（推荐）</button>
+    <button data-act="variant-add-mode" data-v="bind" class="${mode === 'bind' ? 'on' : ''}">绑定已有部位（覆盖/分叉）</button>
+  </div>`;
+  if (mode === 'decor') {
+    return seg + `
+      <p class="mini-note" style="margin:0 0 8px">新建一个<b>只在该异种生效</b>的独立装饰部位（皇冠、翅膀、尾巴、纹身等），不依赖种族 BodyDef，也不会出现在基础种族或其它异种身上；创建后直接进入完整部位调整页。</p>
+      <div class="field"><label>显示名称</label>
+        <div class="ctl"><input class="inp inp--txt" id="vpDecorName" value="${esc((S.ui && S.ui.addVpName) || '')}" placeholder="如：皇家光环 / 异种角 / 专属翅膀" spellcheck="false"></div></div>
+      <div class="field"><label>归属视图</label>
+        <div class="ctl"><div class="seg" style="width:100%">
+          <button data-act="variant-add-kind" data-v="body" class="${vk === 'body' ? 'on' : ''}">外形视图</button>
+          <button data-act="variant-add-kind" data-v="organ" class="${vk === 'organ' ? 'on' : ''}">器官视图</button>
+          <button data-act="variant-add-kind" data-v="bone" class="${vk === 'bone' ? 'on' : ''}">骨骼视图</button>
+        </div></div></div>
+      <div class="field"><label>贴纸模式</label>
+        <div class="ctl"><div class="seg" style="width:100%">
+          <button data-act="variant-add-decormode" data-v="sticker" class="${dm === 'sticker' ? 'on' : ''}">纯贴纸（点击穿透）</button>
+          <button data-act="variant-add-decormode" data-v="named" class="${dm === 'named' ? 'on' : ''}">虚拟部位（悬停显名）</button>
+        </div></div></div>
+      <p class="mini-note" id="vpPartErr" style="color:#e2483c;margin:6px 0 0"></p>`;
+  }
+  return seg + `
+    <p class="mini-note" style="margin:0 0 8px">从模组自带部位或基础装饰部位里挑一个（决定游戏里画在哪个部位槽位），再给它起个显示名。同一个部位可添加多条。</p>
+    <div class="libsearch" style="margin-bottom:8px">${icon('search')}<input class="inp inp--txt" id="vpPartQ" placeholder="搜索部位：耳朵 / tail / 装饰 …" spellcheck="false" value="${esc((S.ui && S.ui.addVpQ) || '')}"></div>
+    <div id="vpPartList" style="max-height:min(44vh,340px);overflow:auto"></div>
+    <div class="field" style="margin-top:10px"><label>显示名称</label>
+      <div class="ctl"><input class="inp inp--txt" id="vpPartName" placeholder="留空则用部位 defName" spellcheck="false"></div></div>
+    <p class="mini-note" id="vpPartErr" style="color:#e2483c;margin:6px 0 0"></p>`;
 }
 
 function renderAddVariantPartList() {
@@ -17561,6 +17831,35 @@ function variantAddPartCreate() {
   const v = c && variantState(c);
   if (!c || !v) { toast('先选一个异种', true); return; }
   const errEl = document.getElementById('vpPartErr');
+  const mode = (S.ui && S.ui.addVpMode) === 'bind' ? 'bind' : 'decor';
+  if (mode === 'decor') {
+    const nameEl = document.getElementById('vpDecorName');
+    const nm = String((nameEl && nameEl.value) || '').trim() || '异种装饰';
+    const vk = (S.ui && (S.ui.addVpKind === 'organ' || S.ui.addVpKind === 'bone')) ? S.ui.addVpKind : 'body';
+    const dm = (S.ui && S.ui.addVpDecorMode) === 'named' ? 'named' : 'sticker';
+    const b = canvasBounds(c);
+    const uid = 'vd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const rec = {
+      uid, id: '', name: nm, nameEn: '',
+      img: '', gray: '',
+      x: round(b.x + b.w / 2, 1),
+      y: round(b.y + b.h / 2, 1),
+      sx: 1, sy: 1, rot: 0, flip: false,
+      layer: 20, bid: -1, group: vk, kind: vk,
+      hb: [0.9, 0.9], armor: false, vis: true, state: 'ok',
+      isNewDecor: true, decor: true, decorMode: dm, decorFollowDmg: false,
+      source: 'variant-extra',
+    };
+    if (vk === 'organ' || vk === 'bone') S.kinds[vk] = true;
+    pushHistory();
+    variantExtraMap(v)[uid] = rec;
+    closeModal();
+    persist();
+    try { saveAllCanvasFiles(true); } catch (e) { }
+    openVariantPartEdit(uid, true);
+    toast('已创建异种专属装饰「' + nm + '」，请在右侧选贴图并调整参数');
+    return;
+  }
   const dn = String((S.ui && S.ui.addVpSel) || '').trim();
   const pool = partDefNamePool(c);
   if (!dn) { if (errEl) errEl.textContent = '先在列表里选一个部位'; return; }
@@ -17572,7 +17871,7 @@ function variantAddPartCreate() {
   const base = ((c.parts || []).concat(c.detached || [])).find(p => p && p.uid === baseUid) || null;
   const uid = 've' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const rec = {
-    uid, id: '', name: nm, defName: dn,
+    uid, id: '', name: nm, nameEn: '', defName: dn,
     img: (base && base.img) || '',
     gray: '',
     x: base && Number.isFinite(base.x) ? base.x : 0,
@@ -17585,19 +17884,18 @@ function variantAddPartCreate() {
     hb: base && Array.isArray(base.hb) ? base.hb.slice() : [0.9, 0.9],
     armor: !!(base && base.armor),
     group: (base && base.group) || '',
-    bid: (base && base.bid) || 0,
-    vis: base && base.vis ? Object.assign({}, base.vis) : undefined,
+    bid: (base && base.bid) != null ? base.bid : 0,
+    vis: base && base.vis != null ? base.vis : true,
     source: 'variant-extra',
     kind: 'custom',
   };
   pushHistory();
   variantExtraMap(v)[uid] = rec;
   closeModal();
-  try { renderVariantPane(); renderAll(); } catch (e) { }
   persist();
   try { saveAllCanvasFiles(true); } catch (e) { }
-  try { select(uid); } catch (e) { }
-  toast('已添加「' + nm + '」→ ' + dn + '，可在右侧替换贴图 / 调坐标');
+  openVariantPartEdit(uid, true);
+  toast('已添加「' + nm + '」→ ' + dn + '，可在右侧完整部位页替换贴图与调坐标');
 }
 
 function variantPickModal(uid, isNew) {
@@ -17905,14 +18203,29 @@ async function bakeRotation(p) {
   p.img = key;
   p.sx = sx; p.sy = sy;
   p.rot = 0;
-  p.custom = true;
-  delete p.grayImg;
-  select(p.uid);
-  persist();
-  try { saveAllCanvasFiles(true); } catch (e) { }
-  renderStage(); renderInspector(); renderLibrary(); pushHistory();
-  toast('已烘焙：新贴图 ' + nw + '×' + nh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
-}
+    if (p && p._varEdit) {
+      const ve = p._varEdit;
+      const cv = activeCanvas();
+      const vv = cv && (cv.colorVariants || []).find(x => x && x.id === ve.vid);
+      if (vv) {
+        const prevR = (ve.isExtra ? variantExtraRec(vv, ve.uid) : variantPartRec(vv, ve.uid)) || {};
+        const nextR = Object.assign({}, prevR, { img: key });
+        delete nextR.inheritImg; delete nextR.gray; delete nextR.auto;
+        variantSetRec(vv, ve.uid, nextR, ve.isExtra);
+      }
+      saveVarPartObj(p);
+      renderInspector(); renderLibrary(); pushHistory();
+      toast('已烘焙：新贴图 ' + nw + '×' + nh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+      return;
+    }
+    p.custom = true;
+    delete p.grayImg;
+    select(p.uid);
+    persist();
+    try { saveAllCanvasFiles(true); } catch (e) { }
+    renderStage(); renderInspector(); renderLibrary(); pushHistory();
+    toast('已烘焙：新贴图 ' + nw + '×' + nh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+  }
 /* every doll uses the same in-game canvas as the stock bodies (512×1024, the outline artwork
    the mod stretches into each doll). No special case for race canvases: a race part that
    lands outside this box would be clipped in game exactly like a stock one. */
@@ -18868,7 +19181,13 @@ async function flushAllGrayArt() {
 async function flushGrayForCanvas(c) {
   if (!c || (!LOCAL_HTTP && !HOST)) return 0;
   let n = 0;
-  for (const p of (c.parts || [])) {
+  const targets = (c.parts || []).slice();
+  try {
+    variantExtraDecorExports(c).forEach(item => {
+      if (item && item.part && item.part.desat && item.part.img) targets.push(item.part);
+    });
+  } catch (e) { }
+  for (const p of targets) {
     if (!p || !p.desat || !p.img || p.raceOff) continue;
     const key = grayArtKey(c, p);
     if (DISK_TEX_KEYS && DISK_TEX_KEYS.has(key) && await textureLooksValid(key)) { p.grayImg = key; continue; }
@@ -18892,7 +19211,7 @@ async function flushGrayForCanvas(c) {
   return n;
 }
 
-function partXML(p, doll, indent, fit, idOverride) {  const tag = tagOf(p.kind);
+function partXML(p, doll, indent, fit, idOverride, extraExtXml) {  const tag = tagOf(p.kind);
   const f = fit || { k: 1, cx: 0, cy: 0 };
   const i2 = indent || '';
   const lines = [];
@@ -18992,6 +19311,9 @@ function partXML(p, doll, indent, fit, idOverride) {  const tag = tagOf(p.kind);
     mLi.push(`${i2}    </li>`);
     extLis.push(mLi.join('\n'));
   }
+  if (extraExtXml) {
+    extLis.push(String(extraExtXml).split('\n').map(line => line ? (i2 + '    ' + line.trim()) : '').filter(Boolean).join('\n'));
+  }
   let nameExt = '';
   if (extLis.length) {
     const li = extLis.join('\n');
@@ -19010,7 +19332,7 @@ function partXML(p, doll, indent, fit, idOverride) {  const tag = tagOf(p.kind);
     const gc = Object.assign({}, p, { img: gkey, desat: false, grayImg: null, panelAdjust: false, name: String(p.name || '') + '（灰）' });
     const gid = String(idOverride || p.id || 'Part') + '_NHTCD_Gray';
     lines.push('');
-    lines.push(partXML(gc, doll, indent, fit, gid));
+    lines.push(partXML(gc, doll, indent, fit, gid, extraExtXml));
   }
   return lines.join('\n');
 }
@@ -19355,17 +19677,72 @@ function cropBaseName(key) {
   return String(key || '').split('/').pop().replace(/\.[^.]+$/, '');
 }
 
-async function findExistingCrop(base, hash) {
+function cropCatForSource(c, sourceKey, part) {
+  const s = String(sourceKey || '').replace(/\\/g, '/').trim();
+  const skipTop = /^(NHTCD_Gray|Icons|Rot|NHTCD)$/i;
+  if (/^Custom\//i.test(s)) {
+    const segs = s.split('/').filter(Boolean);
+    if (segs.length >= 3 && !skipTop.test(segs[1])) {
+      const dirSegs = segs.slice(1, -1);
+      const res = resolveMineCanonicalPath(dirSegs[0], dirSegs[1] || '', dirSegs[2] || '');
+      const out = [res.cat || dirSegs[0]];
+      if (dirSegs.length >= 2) out.push(res.sub || dirSegs[1]);
+      if (dirSegs.length >= 3) out.push(res.sub2 || dirSegs[2]);
+      if (dirSegs.length > 3) out.push(...dirSegs.slice(3));
+      return out.filter(Boolean).join('/');
+    }
+  }
+  const raw = customPartCatFor(c, part);
+  const parts = String(raw || '').split('/').filter(Boolean);
+  if (!parts.length) return '未分类';
+  const res = resolveMineCanonicalPath(parts[0], parts[1] || '', parts[2] || '');
+  const out = [res.cat || parts[0]];
+  if (parts.length >= 2) out.push(res.sub || parts[1]);
+  if (parts.length >= 3) out.push(res.sub2 || parts[2]);
+  if (parts.length > 3) out.push(...parts.slice(3));
+  return out.filter(Boolean).join('/');
+}
+
+function cropCustomAssetRec(key, rec, cat, extra) {
+  const segs = String(cat || '').split('/').filter(Boolean);
+  const caRec = Object.assign({
+    p: key,
+    n: String(key || '').split('/').pop(),
+    w: (rec && rec.w | 0) || 64,
+    h: (rec && rec.h | 0) || 64,
+    cat,
+    catName: segs[0] || '',
+    sub: segs[1] || '',
+    sub2: segs[2] || '',
+  }, extra || {});
+  if (!S.customAssets) S.customAssets = [];
+  if (!S.customAssets.some(a => a && a.p === key)) {
+    S.customAssets.push(caRec);
+  }
+  try { registerCustomAsset(caRec); } catch (e) { }
+  return caRec;
+}
+
+async function findExistingCrop(base, hash, targetCat) {
   const names = new Set();
   if (DISK_TEX_KEYS) DISK_TEX_KEYS.forEach(k => names.add(k));
   (S.customAssets || []).forEach(a => { if (a && a.p) names.add(a.p); });
   EXT.forEach((v, k) => names.add(k));
   CUSTOM.forEach((v, k) => names.add(k));
   try { const idx = artLoadIndex(); Object.keys(idx).forEach(k => names.add(k)); } catch (e) { }
+  const wantDir = targetCat
+    ? ('Custom/' + String(targetCat).replace(/^\/+|\/+$/g, '')).toLowerCase()
+    : '';
   const safe = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const re = new RegExp('^Crop_' + safe + '(?:\\.[^.]+)?_', 'i');
   for (const key of names) {
-    const fn = String(key).split('/').pop();
+    const kNorm = String(key || '').replace(/\\/g, '/');
+    if (wantDir) {
+      const slash = kNorm.lastIndexOf('/');
+      const kDir = slash > 0 ? kNorm.slice(0, slash).toLowerCase() : '';
+      if (kDir !== wantDir) continue;
+    }
+    const fn = kNorm.split('/').pop();
     if (!re.test(fn)) continue;
     const data = await cropDataOfKey(key);
     if (!data) continue;
@@ -19376,12 +19753,12 @@ async function findExistingCrop(base, hash) {
 
 async function chooseCropKey(c, sourceKey, rec, part) {
   const base = cropBaseName(sourceKey);
-  const cat = customPartCatFor(c, part);
+  const cat = cropCatForSource(c, sourceKey, part);
   const hash = await dataHash8(rec.data);
   const canonical = 'Custom/' + cat + '/Crop_' + base + '_' + hash;
-  const existing = await findExistingCrop(base, hash);
-  if (existing) return { key: existing, hash, reuse: true };
-  return { key: canonical, hash, reuse: false };
+  const existing = await findExistingCrop(base, hash, cat);
+  if (existing) return { key: existing, hash, reuse: true, cat };
+  return { key: canonical, hash, reuse: false, cat };
 }
 
 async function ensureCropEntry(key, rec, cat, data) {
@@ -19394,10 +19771,8 @@ async function ensureCropEntry(key, rec, cat, data) {
     const idx = artLoadIndex();
     if (!idx[key] && d) { idx[key] = { d, w: rec.w | 0, h: rec.h | 0 }; artSaveIndex(); }
   } catch (e) { }
-  if (!S.customAssets) S.customAssets = [];
-  if (!S.customAssets.some(a => a && a.p === key)) {
-    S.customAssets.push({ p: key, n: key.split('/').pop(), w: rec.w | 0, h: rec.h | 0, cat, srcKey: '', cropHash: '' });
-  }
+  const onDisk = !!(DISK_TEX_KEYS && DISK_TEX_KEYS.has(key));
+  cropCustomAssetRec(key, rec, cat, { srcKey: '', cropHash: '', disk: onDisk });
 }
 
 async function autoCropApplied(part, key) {
@@ -19406,8 +19781,8 @@ async function autoCropApplied(part, key) {
     if (!c || !part) return;
     const rec = await cropAssetKey(key);
     if (!rec) { toast('自动裁剪失败：读不到这张图', true); return; }
-    const cat = customPartCatFor(c, part);
     const picked = await chooseCropKey(c, key, rec, part);
+    const cat = picked.cat;
     const newKey = picked.key;
     if (picked.reuse) {
       const data = await cropDataOfKey(newKey);
@@ -19431,10 +19806,7 @@ async function autoCropApplied(part, key) {
           artSaveIndex();
         } catch (e) { }
       }
-      if (!S.customAssets) S.customAssets = [];
-      if (!S.customAssets.some(a => a.p === newKey)) {
-        S.customAssets.push({ p: newKey, n: newKey.split('/').pop(), w: rec.w, h: rec.h, cat, data });
-      }
+      cropCustomAssetRec(newKey, rec, cat, { data });
       // 缓存到待写入列表：本地保存时才落盘
       if (!CROP_CACHE.has(newKey)) CROP_CACHE.set(newKey, Object.assign({}, rec, { data, pending: true }));
     }
@@ -19451,12 +19823,23 @@ async function cropSelectedPart() {
     const c = activeCanvas();
     const p = activeInspectorPart();
     if (!p || !p.img) { toast('先选中一个有贴图的部位', true); return; }
+    if (p._varEdit) {
+      const ve = p._varEdit;
+      const v = c && (c.colorVariants || []).find(x => x && x.id === ve.vid);
+      const r = v && (ve.isExtra ? variantExtraRec(v, p.uid) : variantPartRec(v, p.uid));
+      if (v && r) {
+        await variantCropPart({ c, v, p, r, isExtra: ve.isExtra });
+        renderInspector();
+        renderLibrary();
+        return;
+      }
+    }
     const key = p.img;
     const rec = await cropAssetKey(key);
     if (!rec) { toast('裁剪失败：读不到这张图', true); return; }
-    // 分类 = 当前画布名（骨骼/内脏自动进 Bones / Organs 子目录）
-    const cat = customPartCatFor(c, p);
+    // 保留原图在 Custom/ 下的子目录；非 Custom/ 贴图按画布名（骨骼/内脏入 Bones/Organs）归类
     const picked = await chooseCropKey(c, key, rec, p);
+    const cat = picked.cat;
     if (picked.reuse) {
       const data = await cropDataOfKey(picked.key);
       await ensureCropEntry(picked.key, rec, cat, data);
@@ -19476,10 +19859,7 @@ async function cropSelectedPart() {
       artSaveIndex();
       EXT.set(newKey, { url: data, w: rec.w, h: rec.h });
     } catch (e) { }
-    if (!S.customAssets) S.customAssets = [];
-    if (!S.customAssets.some(a => a.p === newKey)) {
-      S.customAssets.push({ p: newKey, n: newKey.split('/').pop(), w: rec.w, h: rec.h, cat, data });
-    }
+    cropCustomAssetRec(newKey, rec, cat, { data });
     if (!CROP_CACHE.has(newKey)) CROP_CACHE.set(newKey, Object.assign({}, rec, { data, pending: true }));
     // 用回未裁剪的旧图时，别让缓存把新图当成“已裁剪”
     CROP_CACHE.delete(key);
@@ -19584,28 +19964,43 @@ function mineReorder(src, target, after) {
 }
 
 function mineCats(items) {
-  const custom = (items || []).filter(a => /^Custom\//.test(String(a.p || '')) && !/^Custom\/(NHTCD_Gray|Icons|Rot)\//.test(String(a.p || '')));
-  // 分类 = 磁盘上已有的文件夹 + 当前素材里出现的分类（刚导入、还没落盘的也要显示）
-  const nameSet = new Set(MINE_DIRS && MINE_DIRS.length ? MINE_DIRS : []);
+  const norm = s => String(s || '').replace(/\\/g, '/');
+  const custom = (items || []).filter(a => /^Custom\//i.test(norm(a && a.p)) && !/^Custom\/(NHTCD_Gray|Icons|Rot)\//i.test(norm(a && a.p)));
+  // 分类 = 磁盘上已有的文件夹 + 当前素材里出现的分类（大小写不敏感合并，磁盘命名优先）
+  const canonMap = new Map();
+  const addName = raw => {
+    const v = String(raw || '').trim();
+    if (!v) return;
+    const lo = v.toLowerCase();
+    if (!canonMap.has(lo)) canonMap.set(lo, v);
+  };
+  (MINE_DIRS && MINE_DIRS.length ? MINE_DIRS : []).forEach(addName);
   custom.forEach(a => {
-    const parts = String(a.p).split('/');
-    if (parts.length > 2) nameSet.add(parts[1]);
+    const parts = norm(a.p).split('/');
+    if (parts.length > 2) addName(parts[1]);
   });
-  const names = [...nameSet];
+  const names = [...canonMap.values()];
   const order = mineCatOrder();
+  const orderIndexCI = n => {
+    const lo = String(n || '').toLowerCase();
+    return order.findIndex(x => String(x || '').toLowerCase() === lo);
+  };
   names.sort((a, b) => {
-    const ia = order.indexOf(a), ib = order.indexOf(b);
+    const ia = orderIndexCI(a), ib = orderIndexCI(b);
     if (a === '未分类') return 1;
     if (b === '未分类') return -1;
     if (ia >= 0 || ib >= 0) return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
     return a.localeCompare(b, 'zh');
   });
-  const out = names.map(name => ({
-    name,
-    list: custom.filter(a => String(a.p).startsWith('Custom/' + name + '/'))
-  }));
+  const out = names.map(name => {
+    const wantPrefix = ('Custom/' + name + '/').toLowerCase();
+    return {
+      name,
+      list: custom.filter(a => norm(a.p).toLowerCase().startsWith(wantPrefix))
+    };
+  });
   const loose = custom.filter(a => {
-    const parts = String(a.p).split('/');
+    const parts = norm(a.p).split('/');
     if (parts.length !== 2) return false;   // Custom/xxx.png → 未分类
     // 磁盘上已不存在、浏览器里也没有数据的旧引用，不再显示成“未分类素材”
     if (!DISK_TEX_KEYS) return true;
@@ -19615,7 +20010,7 @@ function mineCats(items) {
   const un = out.find(x => x.name === '未分类');
   if (un) un.list = un.list.concat(loose);
   else if (loose.length) out.push({ name: '未分类', list: loose });
-  return out.filter(x => x.list.length || x.name === '未分类' || (MINE_DIRS && MINE_DIRS.includes(x.name)));
+  return out.filter(x => x.list.length || x.name === '未分类' || (MINE_DIRS && MINE_DIRS.some(d => String(d || '').toLowerCase() === x.name.toLowerCase())));
 }
 
 /* 从种族 XML 自动学到的“后层目录”（layerOffset < 0） */
@@ -20443,12 +20838,57 @@ function partDefNamePool(c) {
   // bid<0 且没有真正 defName，放进池子会让导出写出游戏匹配不到的 <part>。
   (c.parts || []).forEach(p => {
     if (!p || !p.uid) return;
-    if (Number(p.bid) < 0) return;
+    if (Number(p.bid) < 0 && !isDecorPart(p)) return;
     const dn = map.nameMap.get(p.uid) || String(p.defName || p.id || '').trim();
     if (!dn || /^Empty_/i.test(dn) || pool.has(dn)) return;
-    pool.set(dn, partDisplayName(p) || p.nameEn || p.name || p.id || '');
+    pool.set(dn, (isDecorPart(p) ? '[装饰] ' : '') + (partDisplayName(p) || p.nameEn || p.name || p.id || ''));
   });
   return pool;
+}
+
+/* 收集画布中「新增异种专属装饰部位」导出项：带唯一 defName 与 VariantOnlyExtension 条件 XML */
+function variantExtraDecorExports(c) {
+  const out = [];
+  if (!c || !c.doll) return out;
+  const variants = Array.isArray(c.colorVariants) ? c.colorVariants : [];
+  const used = new Set();
+  try {
+    const { nameOf } = exportPartNameMap(c);
+    (c.parts || []).forEach(p => { const dn = p && nameOf(p); if (dn) used.add(dn); });
+  } catch (e) { }
+  const raceCond = (c.race && c.race.defName) || '*';
+  variants.forEach((v, vi) => {
+    if (!v || !v.extraParts) return;
+    const genes = (v.genes || []).map(String).filter(Boolean);
+    const notGenes = (v.notGenes || []).map(String).filter(Boolean);
+    const vRaces = (v.races || []).map(String).filter(Boolean);
+    const headType = String(v.headType || '').trim();
+    if (!v.hediff && !v.xenotype && !genes.length && !notGenes.length && !vRaces.length && !headType) return;
+    const extLines = [
+      `<li Class="NHT_CustomDolls.VariantOnlyExtension">`,
+      `  <race>${xesc(raceCond)}</race>`,
+      `  <bodyType>*</bodyType>`,
+    ];
+    if (headType) extLines.push(`  <headType>${xesc(headType)}</headType>`);
+    if (vRaces.length) extLines.push(`  <races>\n${vRaces.map(x => `    <li>${xesc(x)}</li>`).join('\n')}\n  </races>`);
+    if (v.hediff) extLines.push(`  <hediff>${xesc(v.hediff)}</hediff>`);
+    if (v.xenotype) extLines.push(`  <xenotype>${xesc(v.xenotype)}</xenotype>`);
+    if (genes.length) extLines.push(`  <genes>\n${genes.map(g => `    <li>${xesc(g)}</li>`).join('\n')}\n  </genes>`);
+    if (notGenes.length) extLines.push(`  <notGenes>\n${notGenes.map(g => `    <li>${xesc(g)}</li>`).join('\n')}\n  </notGenes>`);
+    extLines.push(`</li>`);
+    const varExtXml = extLines.join('\n');
+    Object.keys(v.extraParts).forEach(euid => {
+      const r = variantExtraPart(v, euid);
+      if (!r || !r.isNewDecor || !r.img) return;
+      const baseDn = safeDefName((c.doll || 'Doll') + '_' + (v.label || ('V' + vi)) + '_' + (r.name || 'Decor'), 'Decor');
+      let dn = baseDn;
+      for (let k = 2; used.has(dn); k++) dn = baseDn + '_' + k;
+      used.add(dn);
+      const part = Object.assign({}, r, { id: dn });
+      out.push({ v, uid: euid, r, dn, part, varExtXml });
+    });
+  });
+  return out;
 }
 
 function buildPatchXML(scope) {
@@ -20477,8 +20917,9 @@ function buildPatchXML(scope) {
   // t58-E：BAD_VARIANT_NAMES 的清空移到调用方（导出入口统一 beginExportBadScan → report），
   // 这里不再清空，否则 renderPatch / 批量导出中途会互相抹掉对方的扫描结果。
   list.forEach(c => {
+    const varDecors = variantExtraDecorExports(c);
     // 只要有人开了「置顶重画」，就必须导出 HairFitDef（aboveParts 存在里面），否则补丁里会出现悬空的 xpath
-    const anyAbove = (c.parts || []).some(p => p.overHair && p.img);
+    const anyAbove = (c.parts || []).some(p => p.overHair && p.img) || varDecors.some(x => x.r.overHair);
     const hasFixedHair = hairSetsOf(c).some(h => h && h.of === 'fixed' && (h.layers || []).some(l => l && l.p));
     const vanillaHairRace = c.kind === 'race' && !!c.race && !harHairOf(c);
     const safeHairRaceKeys = (cv) => {
@@ -20686,17 +21127,22 @@ ${rowsOf(h, 'back')}
     // 部位颜色：编辑器里标记过的部位（关闭模组设置的总开关后变黑白）
     // 这里必须写导出后的 defName（nameOf），不能写画布 id，否则 Desat.Controlled 匹配不到部位。
     {
-      const desatParts = sortParts(c.parts || []).map(p => ({ p, dn: nameOf(p) })).filter(x =>
+      const desatParts = sortParts(c.parts || []).map(p => ({ p, dn: nameOf(p), bid: p.bid })).filter(x =>
         x.dn && !x.p.raceOff && x.p.desat && x.p.img &&
-        Number.isFinite(Number(x.p.bid)) && Number(x.p.bid) >= 0);
+        Number.isFinite(Number(x.bid)) && Number(x.bid) >= 0);
+      varDecors.forEach(x => {
+        if (!x.r.desat) return;
+        const b = (isDecorPart(x.r) && x.r.decorFollowDmg) ? decorFollowBidOf(x.r) : 0;
+        desatParts.push({ p: x.r, dn: x.dn, bid: b });
+      });
       const raceKey = (c.race && c.race.defName) ? String(c.race.defName) : '';
       const dollKey = String(c.doll || '');
       const key = dollKey || raceKey;
       if (desatParts.length && key && !DESAT_DEFS.has(key)) {
         DESAT_DEFS.add(key);
         const defName = 'NHTCD_Desat_' + safeDefName(key, 'Parts');
-        const rows = desatParts.map(({ p, dn }) =>
-          `          <li><part>${xesc(dn)}</part><id>${Math.trunc(Number(p.bid))}</id><label>${xesc(p.name || ('#' + p.bid))}</label></li>`).join('\n');
+        const rows = desatParts.map(({ p, dn, bid }) =>
+          `          <li><part>${xesc(dn)}</part><id>${Math.trunc(Number(bid))}</id><label>${xesc(p.name || ('#' + bid))}</label></li>`).join('\n');
         ops.push(`  <!-- ${c.title} · 部位颜色开关：关闭后这些部位显示为黑白 -->`);
         ops.push(`  <Operation Class="PatchOperationAdd">
     <xpath>Defs</xpath>
@@ -20716,15 +21162,18 @@ ${rows}
     }
 
     {
-      // 跟随发色：编辑器自动标记的 bodyAddon colorChannel=hair 部位
-      const hairParts = (c.parts || []).filter(p => p && p.hairTint && !p.raceOff && (p.id || p.name));
+      // 跟随发色：编辑器自动标记的 bodyAddon colorChannel=hair 部位（含异种专属装饰）
+      const hairPartNames = (c.parts || [])
+        .filter(p => p && p.hairTint && !p.raceOff && (p.id || p.name))
+        .map(p => nameOf(p));
+      varDecors.forEach(x => { if (x.r.hairTint) hairPartNames.push(x.dn); });
       const raceKey = (c.race && c.race.defName) ? String(c.race.defName) : '';
       const dollKey = String(c.doll || '');
       const key = dollKey || raceKey;
-      if (hairParts.length && key && !HAIR_TINT_DEFS.has(key)) {
+      if (hairPartNames.length && key && !HAIR_TINT_DEFS.has(key)) {
         HAIR_TINT_DEFS.add(key);
         const defName = 'NHTCD_HairTint_' + safeDefName(key, 'Parts');
-        const rows = hairParts.map(p => `          <li>${xesc(nameOf(p))}</li>`).join('\n');
+        const rows = hairPartNames.map(nm => `          <li>${xesc(nm)}</li>`).join('\n');
         ops.push(`  <!-- ${c.title} · 跟随发色部位（耳朵/尾巴等） -->`);
         ops.push(`  <Operation Class="PatchOperationAdd">
     <xpath>Defs</xpath>
@@ -20789,7 +21238,8 @@ ${rows}
         if (!dn) return '';
         const r = variantPartRec(v, uid);
         if (!r) return '';
-        const hasGeom = Number.isFinite(r.x) || Number.isFinite(r.y) || Number.isFinite(r.sx) || Number.isFinite(r.sy);
+        if (r.hide) return `        <li><part>${xesc(dn)}</part><hide>true</hide></li>`;
+        const hasGeom = Number.isFinite(r.x) || Number.isFinite(r.y) || Number.isFinite(r.sx) || Number.isFinite(r.sy) || r.flip != null;
         if (!r.img && !hasGeom) return '';
         const outImg = r.img || p.img;
         if (!outImg) return '';
@@ -20804,7 +21254,11 @@ ${rows}
         if (gray && grayKeyUsable(gray)) out += `<grayPath>${xesc(gray)}</grayPath>`;
         if (Number.isFinite(r.x)) out += `<x>${nf((r.x - vfit.cx) * vfit.k + (vfit.ox || 0) + (vfit.ax || 0))}</x>`;
         if (Number.isFinite(r.y)) out += `<y>${nf((r.y - vfit.cy) * vfit.k + (vfit.oy || 0) + (vfit.ay || 0))}</y>`;
-        if (Number.isFinite(r.sx)) out += `<width>${nf(r.sx * vfit.k)}</width>`;
+        if (Number.isFinite(r.sx) || r.flip != null) {
+          const effSx = Number.isFinite(r.sx) ? r.sx : p.sx;
+          const effFlip = r.flip != null ? !!r.flip : !!p.flip;
+          out += `<width>${nf((effFlip ? -Math.abs(effSx) : Math.abs(effSx)) * vfit.k)}</width>`;
+        }
         if (Number.isFinite(r.sy)) out += `<height>${nf(r.sy * vfit.k)}</height>`;
         return out + '</li>';
       }).filter(Boolean);
@@ -20812,7 +21266,7 @@ ${rows}
       // 且必须真的在模组自带的部位列表里，否则游戏侧匹配不到、这条永远不会画出来。
       Object.keys(v.extraParts || {}).forEach(euid => {
         const r = variantExtraPart(v, euid);
-        if (!r || !r.img) return;
+        if (!r || !r.img || r.isNewDecor) return;
         const dnX = String(r.defName || '').trim();
         if (!dnX || (pool && !pool.has(dnX))) {
           if (!BAD_VARIANT_NAMES.some(x => x.race === ((c.race && c.race.defName) || '') && x.uid === euid)) {
@@ -20854,12 +21308,20 @@ ${rows.join('\n')}
       </NHT_CustomDolls.ColorVariantDef>`);
     });
 
+    varDecors.forEach(x => {
+      adds.push(partXML(x.part, c.doll, '      ', vfit, x.dn, x.varExtXml));
+    });
+
     {
       // 手动指定：哪些部位画在头发之上（列表为空 = 不重画任何部位）
-      const above = sortParts(c.parts).filter(p => p.overHair && p.img).map(p => nameOf(p));
+      const above = sortParts(c.parts).filter(p => p.overHair && p.img).map(p => nameOf(p))
+        .concat(varDecors.filter(x => x.r.overHair).map(x => x.dn));
       const topParts = sortParts(c.parts)
         .filter(p => !p.raceOff && p.img && (p.overHair || p.linkTop))
-        .map(p => ({ id: nameOf(p), lv: Math.round(overLevelOf(p)), vanilla: !!p.linkTop && !p.overHair }));
+        .map(p => ({ id: nameOf(p), lv: Math.round(overLevelOf(p)), vanilla: !!p.linkTop && !p.overHair }))
+        .concat(varDecors.filter(x => x.r.overHair || x.r.linkTop).map(x => ({
+          id: x.dn, lv: Math.round(overLevelOf(x.r)), vanilla: !!x.r.linkTop && !x.r.overHair,
+        })));
       const topXml = topParts.map(t => `\n        <li><part>${t.id}</part><level>${t.lv}</level><vanilla>${t.vanilla ? 'true' : 'false'}</vanilla></li>`).join('');
       // 只有本次真的写了 HairFitDef 才去改它的 aboveParts；
       // 没写的话 xpath 会指向不存在的 Def，游戏加载时会报 Patch operation failed
@@ -21090,6 +21552,21 @@ function stateLabel(s) {
    ========================================================================== */
 function select(uidVal) {
   S.winSel = null;
+  if (S.varSel) {
+    const cv = activeCanvas();
+    const vv = cv && S.varSel.cid === cv.id ? (cv.colorVariants || []).find(x => x && x.id === S.varSel.vid) : null;
+    if (!uidVal || !vv) {
+      S.varSel = null;
+    } else if (uidVal !== S.varSel.uid) {
+      if (vv.extraParts && vv.extraParts[uidVal]) {
+        S.varSel = { cid: cv.id, vid: vv.id, uid: uidVal, isExtra: true };
+      } else if (variantRecActive(variantPartRec(vv, uidVal))) {
+        S.varSel = { cid: cv.id, vid: vv.id, uid: uidVal, isExtra: false };
+      } else {
+        S.varSel = null;
+      }
+    }
+  }
   S.sel = uidVal;
   if (uidVal) { S.lastSel = uidVal; if (S.tab !== 'assets') S.tab = 'inspect'; }
   else if (S.tab === 'inspect') { S.tab = 'global'; }
@@ -21107,6 +21584,7 @@ function switchCanvas(id) {
   if (S.preview) { S.preview = null; document.body.classList.remove('is-preview'); }
   if (S.active === id) return;
   closeVariantGeomFloat(false);
+  S.varSel = null;
   S.active = id; S.sel = null;
   // the organ / bone chips are global: keep their promise on the canvas we just opened
   revealKindLayers(activeCanvas());
@@ -21244,53 +21722,78 @@ function ensureMineImportDirs() {
 
 function recordMineImportTarget(catName, subName, sub2Name) {
   const dirs = ensureMineImportDirs();
-  const c = safeSeg(catName || '未分类');
-  if (c && !dirs.cats.includes(c)) dirs.cats.push(c);
-  if (c && Array.isArray(MINE_DIRS) && !MINE_DIRS.includes(c)) MINE_DIRS.push(c);
-  const s = subName ? safeSeg(subName) : '';
-  const s2 = (s && sub2Name) ? safeSeg(sub2Name) : '';
+  const rawC = safeSeg(catName || '未分类');
+  const rawS = subName ? safeSeg(subName) : '';
+  const rawS2 = (rawS && sub2Name) ? safeSeg(sub2Name) : '';
+  const resolved = resolveMineCanonicalPath(rawC, rawS, rawS2);
+  const c = resolved.cat || rawC;
+  const s = resolved.sub || rawS;
+  const s2 = s ? (resolved.sub2 || rawS2) : '';
+  const pushUniqueCI = (arr, val) => {
+    const lo = String(val || '').toLowerCase();
+    if (!val || arr.some(x => String(x || '').toLowerCase() === lo)) return;
+    arr.push(val);
+  };
+  if (c) pushUniqueCI(dirs.cats, c);
+  if (c && Array.isArray(MINE_DIRS)) pushUniqueCI(MINE_DIRS, c);
   if (c && s) {
     if (!Array.isArray(dirs.subs[c])) dirs.subs[c] = [];
-    if (!dirs.subs[c].includes(s)) dirs.subs[c].push(s);
+    pushUniqueCI(dirs.subs[c], s);
     if (s2) {
       const k2 = c + '/' + s;
       if (!Array.isArray(dirs.subs2[k2])) dirs.subs2[k2] = [];
-      if (!dirs.subs2[k2].includes(s2)) dirs.subs2[k2].push(s2);
+      pushUniqueCI(dirs.subs2[k2], s2);
     }
   }
-  S.ui.mineImportLast = { cat: c, sub: s, sub2: s2 };
+  const rec = { canvasId: S.active || '', cat: c, sub: s, sub2: s2 };
+  S.ui.mineImportLast = rec;
+  if (!S.ui.mineImportLastByCanvas || typeof S.ui.mineImportLastByCanvas !== 'object') {
+    S.ui.mineImportLastByCanvas = {};
+  }
+  if (S.active) S.ui.mineImportLastByCanvas[S.active] = { cat: c, sub: s, sub2: s2 };
   persist();
 }
 
 function collectMineImportFolders() {
-  const catSet = new Set();
-  const subMap = new Map();
-  const sub2Map = new Map();
+  const catCanon = new Map();
+  const subCanon = new Map();
+  const sub2Canon = new Map();
   const skipTop = /^(NHTCD_Gray|Icons|Rot|NHTCD)$/i;
   const addCat = c => {
     const v = String(c || '').trim();
-    if (v && !skipTop.test(v)) catSet.add(v);
+    if (!v || skipTop.test(v)) return '';
+    const lo = v.toLowerCase();
+    if (catCanon.has(lo)) return catCanon.get(lo);
+    catCanon.set(lo, v);
+    return v;
   };
   const addSub = (c, s) => {
-    const cv = String(c || '').trim(), sv = String(s || '').trim();
-    if (!cv || skipTop.test(cv)) return;
-    addCat(cv);
-    if (!sv) return;
-    if (!subMap.has(cv)) subMap.set(cv, new Set());
-    subMap.get(cv).add(sv);
+    const cv = addCat(c);
+    const sv = String(s || '').trim();
+    if (!cv || !sv) return '';
+    let sm = subCanon.get(cv);
+    if (!sm) { sm = new Map(); subCanon.set(cv, sm); }
+    const lo = sv.toLowerCase();
+    if (sm.has(lo)) return sm.get(lo);
+    sm.set(lo, sv);
+    return sv;
   };
   const addSub2 = (c, s, s2) => {
-    const cv = String(c || '').trim(), sv = String(s || '').trim(), sv2 = String(s2 || '').trim();
-    if (!cv || !sv || skipTop.test(cv)) return;
-    addSub(cv, sv);
-    if (!sv2) return;
+    const cv = addCat(c);
+    const sv = cv ? addSub(cv, s) : '';
+    const sv2 = String(s2 || '').trim();
+    if (!cv || !sv || !sv2) return '';
     const k2 = cv + '/' + sv;
-    if (!sub2Map.has(k2)) sub2Map.set(k2, new Set());
-    sub2Map.get(k2).add(sv2);
+    let s2m = sub2Canon.get(k2);
+    if (!s2m) { s2m = new Map(); sub2Canon.set(k2, s2m); }
+    const lo = sv2.toLowerCase();
+    if (s2m.has(lo)) return s2m.get(lo);
+    s2m.set(lo, sv2);
+    return sv2;
   };
   const scanKey = k => {
-    const raw = String(k || '');
-    if (raw.indexOf('Custom/') !== 0) return;
+    const raw = String(k || '').replace(/\\/g, '/');
+    if (!/^Custom\//i.test(raw)) return;
     const parts = raw.split('/');
     if (parts.length < 3) return;
     const top = parts[1];
@@ -21299,13 +21802,7 @@ function collectMineImportFolders() {
     if (parts.length >= 4) addSub(top, parts[2]);
     if (parts.length >= 5) addSub2(top, parts[2], parts[3]);
   };
-  const saved = ensureMineImportDirs();
-  (saved.cats || []).forEach(addCat);
-  Object.entries(saved.subs || {}).forEach(([c, list]) => (list || []).forEach(s => addSub(c, s)));
-  Object.entries(saved.subs2 || {}).forEach(([k2, list]) => {
-    const idx = k2.indexOf('/');
-    if (idx > 0) (list || []).forEach(s2 => addSub2(k2.slice(0, idx), k2.slice(idx + 1), s2));
-  });
+  // 磁盘实际目录与已有贴图命名优先作为规范大小写（如 Custom/vivi/BodyPart 优先于画布名 Vivi）
   (Array.isArray(MINE_DIRS) ? MINE_DIRS : []).forEach(addCat);
   Object.entries(MINE_DISK_SUBS || {}).forEach(([c, list]) => (list || []).forEach(s => addSub(c, s)));
   Object.entries(MINE_DISK_SUBS2 || {}).forEach(([k2, list]) => {
@@ -21317,18 +21814,54 @@ function collectMineImportFolders() {
   }
   (S.customAssets || []).forEach(a => a && scanKey(a.p));
   (ASSETS || []).forEach(a => a && scanKey(a.p));
+  const saved = ensureMineImportDirs();
+  (saved.cats || []).forEach(addCat);
+  Object.entries(saved.subs || {}).forEach(([c, list]) => (list || []).forEach(s => addSub(c, s)));
+  Object.entries(saved.subs2 || {}).forEach(([k2, list]) => {
+    const idx = k2.indexOf('/');
+    if (idx > 0) (list || []).forEach(s2 => addSub2(k2.slice(0, idx), k2.slice(idx + 1), s2));
+  });
   const curC = customCat();
   if (curC) addCat(curC);
-  const cats = [...catSet].sort((a, b) => (a === '未分类' ? 1 : b === '未分类' ? -1 : a.localeCompare(b, 'zh')));
+  const cats = [...catCanon.values()].sort((a, b) => (a === '未分类' ? 1 : b === '未分类' ? -1 : a.localeCompare(b, 'zh')));
   const subs = {};
   cats.forEach(c => {
-    subs[c] = subMap.has(c) ? [...subMap.get(c)].sort((a, b) => a.localeCompare(b, 'zh')) : [];
+    const sm = subCanon.get(c);
+    subs[c] = sm ? [...sm.values()].sort((a, b) => a.localeCompare(b, 'zh')) : [];
   });
   const subs2 = {};
-  sub2Map.forEach((set, k2) => {
-    subs2[k2] = [...set].sort((a, b) => a.localeCompare(b, 'zh'));
+  sub2Canon.forEach((s2m, k2) => {
+    subs2[k2] = [...s2m.values()].sort((a, b) => a.localeCompare(b, 'zh'));
   });
   return { cats, subs, subs2 };
+}
+
+function resolveMineCanonicalPath(cat, sub, sub2, folders) {
+  const f = folders || collectMineImportFolders();
+  const trimCat = String(cat || '').trim();
+  const trimSub = String(sub || '').trim();
+  const trimSub2 = String(sub2 || '').trim();
+  const findCI = (list, target) => {
+    if (!target || !Array.isArray(list)) return '';
+    const lo = target.toLowerCase();
+    return list.find(x => String(x || '').toLowerCase() === lo) || '';
+  };
+  const matchedCat = findCI(f.cats, trimCat);
+  const effCat = matchedCat || trimCat;
+  const subList = matchedCat ? (f.subs && f.subs[matchedCat]) : null;
+  const matchedSub = findCI(subList, trimSub);
+  const effSub = matchedSub || trimSub;
+  const sub2List = (matchedCat && matchedSub && f.subs2) ? f.subs2[matchedCat + '/' + matchedSub] : null;
+  const matchedSub2 = findCI(sub2List, trimSub2);
+  const effSub2 = matchedSub2 || trimSub2;
+  return {
+    cat: effCat,
+    sub: effSub,
+    sub2: effSub2,
+    matchedCat,
+    matchedSub,
+    matchedSub2,
+  };
 }
 
 async function refreshMineDiskFolders() {
@@ -21372,12 +21905,16 @@ async function addAssetFiles(files, target) {
   if (!list.length) { toast('请选择 PNG / WebP / JPG 图片', true); return; }
   const pSel = activeInspectorPart();
   const fallbackCat = customCat() || '未分类';
-  const catName = safeSeg((target && target.cat) || fallbackCat);
-  const subName = (target && target.sub && String(target.sub).trim())
+  const rawCat = safeSeg((target && target.cat) || fallbackCat);
+  const rawSub = (target && target.sub && String(target.sub).trim())
     ? safeSeg(String(target.sub).trim())
     : (!target && pSel ? customPartSubDir(pSel) : '');
-  const sub2Name = (subName && target && target.sub2 && String(target.sub2).trim())
+  const rawSub2 = (rawSub && target && target.sub2 && String(target.sub2).trim())
     ? safeSeg(String(target.sub2).trim()) : '';
+  const resolved = resolveMineCanonicalPath(rawCat, rawSub, rawSub2);
+  const catName = resolved.cat || rawCat;
+  const subName = resolved.sub || rawSub;
+  const sub2Name = subName ? (resolved.sub2 || rawSub2) : '';
   const catPath = catName + (subName ? '/' + subName : '') + (sub2Name ? '/' + sub2Name : '');
   recordMineImportTarget(catName, subName, sub2Name);
 
@@ -21888,6 +22425,9 @@ function onPointerUp(e) {
     if (d.setId) syncHairSetFitLive(d.c, hairSetBy(d.c, d.setId));
     else { syncHairFitLive(d.c); syncHairSetFitLive(d.c); }
     persist();
+  }
+  if (d.p && d.p._varEdit) {
+    saveVarPartObj(d.p, true);
   }
   renderOverlay();
   renderInspector();
@@ -23966,7 +24506,7 @@ function canvasHealth(c) {
         if (!v) return;
         Object.keys(v.extraParts || {}).forEach(uid => {
           const r = variantExtraPart(v, uid);
-          if (!r || !r.img) return;
+          if (!r || !r.img || r.isNewDecor) return;
           // t58：<part> 必须是模组自带部位的 defName；显示名不参与校验
           const nm = variantExtraDefName(r);
           if (!nm || !poolOk.has(nm)) badNames.push(String(v.label || v.id || '异种') + ' · ' + (nm || '(空)'));
@@ -25288,6 +25828,7 @@ document.addEventListener('click', e => {
         syncHbFromBox(p);
       }
       p.sx = 1; p.sy = 1;
+      if (p._varEdit) { saveVarPartObj(p); renderInspector(); syncNums(p); pushHistory(); toast(`缩放已重置为 100%（原 ${round(sx0, 2)} × ${round(sy0, 2)}）`); break; }
       paintPart(p); renderOverlay(); renderInspector(); syncNums(p);
       persist(); pushHistory();
       toast(`缩放已重置为 100%（原 ${round(sx0, 2)} × ${round(sy0, 2)}）`);
@@ -25632,25 +26173,25 @@ document.addEventListener('click', e => {
     case 'history': openHistory(); break;
     case 'history-load': loadHistoryVersion(el.dataset.name); break;
     case 'visbox-to-hit': {
-      const p = selPart();
+      const p = activeInspectorPart();
       if (!p) { toast('先选中一个部位', true); break; }
       const vb = visBox(p);
       if (!vb || !(vb.w > 1) || !(vb.h > 1)) { toast('算不出可见框，先点「贴合可见像素」', true); break; }
       p.hbox = { dx: round(vb.dx, 1), dy: round(vb.dy, 1), w: round(vb.w, 1), h: round(vb.h, 1) };
       delete p.hbBad;   // t30：修好后清掉异常标记
       syncHbFromBox(p);
-      renderStage(); renderOverlay(); renderInspector(); persist(); pushHistory();
+      commitEditedPart(p); renderStage(); renderOverlay(); renderInspector(); pushHistory();
       toast(`命中框已设为可见区 ${Math.round(vb.w)}×${Math.round(vb.h)}（导出判定框同步更新）`);
       break;
     }
     case 'visbox-recalc': {
-      const p = selPart();
+      const p = activeInspectorPart();
       if (!p) { toast('先选中一个部位', true); break; }
       recalcVisBox(p);
       break;
     }
     case 'global-props': {
-      S.sel = null; S.winSel = null;
+      S.sel = null; S.winSel = null; S.varSel = null;
       renderStage(); renderInspector(); renderTree();
       toast('已切到全局属性（画布 / 项目）');
       break;
@@ -25892,7 +26433,7 @@ document.addEventListener('click', e => {
           toast('已设置缺失隐藏目标：' + bidLabel(c, want));
         }
         closeModal();
-        if (p._winId) saveWinPartObj(p); else persist();
+        commitEditedPart(p);
         renderInspector();
         pushHistory();
         break;
@@ -25910,7 +26451,7 @@ document.addEventListener('click', e => {
           toast('已设置伤情跟随：' + bidLabel(c, want));
         }
         closeModal();
-        if (p._winId) saveWinPartObj(p); else persist();
+        commitEditedPart(p);
         renderInspector();
         pushHistory();
         break;
@@ -26072,10 +26613,10 @@ document.addEventListener('click', e => {
     }
     case 'layer-up': {
       const p = activeInspectorPart();
-      if (p) { p.layer = Math.min(29, (p.layer || 0) + 1); if (p._winId) saveWinPartObj(p); else renderStage(); renderInspector(); renderTree(); pushHistory(); } break; }
+      if (p) { p.layer = Math.min(29, (p.layer || 0) + 1); if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderStage(); } renderInspector(); renderTree(); pushHistory(); } break; }
     case 'layer-down': {
       const p = activeInspectorPart();
-      if (p) { p.layer = Math.max(0, (p.layer || 0) - 1); if (p._winId) saveWinPartObj(p); else renderStage(); renderInspector(); renderTree(); pushHistory(); } break; }
+      if (p) { p.layer = Math.max(0, (p.layer || 0) - 1); if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderStage(); } renderInspector(); renderTree(); pushHistory(); } break; }
     case 'over-level-up':
     case 'over-level-down': {
       const p = activeInspectorPart(); if (!p) break;
@@ -26084,7 +26625,7 @@ document.addEventListener('click', e => {
       const next = clamp(before + dir, 0, 99);
       if (next === before) { toast(dir > 0 ? '已经是最高置顶层级' : '已经是最低置顶层级', true); break; }
       p.overLevel = next;
-      if (p._winId) saveWinPartObj(p); else { renderStage(); renderOverlay(); }
+      if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderStage(); renderOverlay(); }
       renderInspector(); renderTree(); pushHistory();
       toast('置顶层级 ' + (dir > 0 ? '+1' : '-1') + '：' + next);
       break;
@@ -26095,7 +26636,7 @@ document.addEventListener('click', e => {
       let cleared = false;
       if (p.linkTop && p.overHair) { p.overHair = false; cleared = true; delete p.layerBefore; }
       if (p.linkTop && !Number.isFinite(p.overLevel)) p.overLevel = 1;
-      if (p._winId) saveWinPartObj(p); else renderStage();
+      if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderStage(); }
       renderInspector(); renderTree(); pushHistory();
       toast((p.linkTop ? '已开启联动置顶（模组开关打开时在发型之后重画）' : '已关闭联动置顶')
         + (cleared ? '；置顶重画已关闭（两者互斥）' : ''));
@@ -26110,21 +26651,33 @@ document.addEventListener('click', e => {
       if (p) {
         p.flip = !p.flip;
         if (p.hbox && p.hbox.w > 0) { p.hbox.dx = -p.hbox.dx; syncHbFromBox(p); }
-        paintPart(p); if (!p._winId) renderOverlay(); renderInspector(); pushHistory();
+        paintPart(p);
+        if (p._varEdit) saveVarPartObj(p);
+        else if (!p._winId) renderOverlay();
+        renderInspector(); pushHistory();
       }
       break;
     }
-    case 'rot-reset': { const p = activeInspectorPart(); if (p) { p.rot = 0; paintPart(p); if (!p._winId) renderOverlay(); renderInspector(); pushHistory(); } break; }
+    case 'rot-reset': {
+      const p = activeInspectorPart();
+      if (p) {
+        p.rot = 0; paintPart(p);
+        if (p._varEdit) saveVarPartObj(p);
+        else if (!p._winId) renderOverlay();
+        renderInspector(); pushHistory();
+      }
+      break;
+    }
     case 'bake-rot': { bakeRotation(activeInspectorPart()); break; }
-    case 'icon-reset': { const p = activeInspectorPart(); if (p) { p.nx = 0; p.ny = 0; if (p._winId) saveWinPartObj(p); else renderOverlay(); renderInspector(); pushHistory(); } break; }
+    case 'icon-reset': { const p = activeInspectorPart(); if (p) { p.nx = 0; p.ny = 0; if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderOverlay(); } renderInspector(); pushHistory(); } break; }
     case 'hit-reset': {
       const p = activeInspectorPart();
-      if (p) { delete p.hbox; if (p._winId) saveWinPartObj(p); else renderOverlay(); renderInspector(); pushHistory(); toast('命中框已复位'); }
+      if (p) { delete p.hbox; if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderOverlay(); } renderInspector(); pushHistory(); toast('命中框已复位'); }
       break;
     }
     case 'part-hbpx': {
       const p = activeInspectorPart();
-      if (p) { p.hbPx = !p.hbPx; if (p._winId) saveWinPartObj(p); else renderOverlay(); renderInspector(); pushHistory(); }
+      if (p) { p.hbPx = !p.hbPx; if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderOverlay(); } renderInspector(); pushHistory(); }
       break;
     }
     case 'part-hbbig': {
@@ -26134,7 +26687,7 @@ document.addEventListener('click', e => {
         p.hbBig = !p.hbBig;
         if (p.hbBig) delete p.hbBad;
         else if (p.hbox) syncHbFromBox(p);
-        if (p._winId) saveWinPartObj(p); else { renderOverlay(); renderTree(); }
+        if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderOverlay(); renderTree(); }
         renderInspector(); pushHistory();
         toast(p.hbBig ? '已允许该部位使用大判定框：导出时不再夹紧' : '已恢复判定框上限（超过可见区 1.5 倍会被夹紧）');
       }
@@ -26180,16 +26733,16 @@ document.addEventListener('click', e => {
       const cc = activeCanvas();
       if (!cc || !cc.race || !cc.race.defName) { toast('只有种族画布的部位可以设置颜色开关', true); break; }
       p.desat = !p.desat;
-      if (p._winId) saveWinPartObj(p);
-      renderInspector(); syncHairSwitches(); pushHistory(); persist();
+      commitEditedPart(p);
+      renderInspector(); syncHairSwitches(); pushHistory();
       toast(p.desat ? '已设为受「部位颜色」开关控制（关闭后会变黑白）' : '已取消颜色开关控制');
       break;
     }
     case 'part-hair-tint': {
       const p = activeInspectorPart(); if (!p) break;
       p.hairTint = !p.hairTint;
-      if (p._winId) saveWinPartObj(p); else renderStage();
-      renderInspector(); pushHistory(); persist();
+      commitEditedPart(p); if (!p._winId) renderStage();
+      renderInspector(); pushHistory();
       toast(p.hairTint ? '已设为跟随小人当前发色（导出 HairTintDef）' : '已取消跟随发色');
       break;
     }
@@ -26201,24 +26754,24 @@ document.addEventListener('click', e => {
     case 'part-mask-clear': {
       const p = activeInspectorPart(); if (!p) break;
       delete p.mask;
-      if (p._winId) saveWinPartObj(p); else renderStage();
-      renderInspector(); pushHistory(); persist();
+      commitEditedPart(p); if (!p._winId) renderStage();
+      renderInspector(); pushHistory();
       toast('已清除蒙版');
       break;
     }
     case 'part-auto-follow': {
       const p = activeInspectorPart(); if (!p) break;
       p.autoFollow = !p.autoFollow;
-      if (p._winId) saveWinPartObj(p); else renderTree();
-      renderInspector(); pushHistory(); persist();
+      commitEditedPart(p); if (!p._winId) renderTree();
+      renderInspector(); pushHistory();
       toast(p.autoFollow ? '已开启自动变换（导出 AddonFollowDef）' : '已关闭自动变换');
       break;
     }
     case 'part-panel-adjust': {
       const p = activeInspectorPart(); if (!p) break;
       p.panelAdjust = !isPartPanelAdjustable(p);
-      if (p._winId) saveWinPartObj(p); else renderStage();
-      renderInspector(); pushHistory(); persist();
+      commitEditedPart(p); if (!p._winId) renderStage();
+      renderInspector(); pushHistory();
       toast(p.panelAdjust ? '已开启面板可控（重新导出该种族补丁后生效）' : '已关闭面板可控（重新导出该种族补丁后生效）');
       break;
     }
@@ -26230,7 +26783,7 @@ document.addEventListener('click', e => {
         p.bid = -1;
         p.decorMode = p.decorMode || 'sticker';
         p.decorFollowDmg = !!p.decorFollowDmg;
-        if (!p._winId) {
+        if (!p._winId && !p._varEdit) {
           p.armor = false;
           p.raceOff = false;
           p.raceOffAuto = false;
@@ -26248,10 +26801,10 @@ document.addEventListener('click', e => {
           const origBid = officialBidFor(p.id);
           p.bid = origBid != null ? origBid : 0;
         }
-        if (!p._winId) applyRaceBodyPartValidity(c);
+        if (!p._winId && !p._varEdit) applyRaceBodyPartValidity(c);
         toast(`「${p.name}」已恢复为真实身体部位绑定（#${p.bid}）`);
       }
-      if (p._winId) saveWinPartObj(p); else { renderTree(); renderStage(); persist(); }
+      if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderTree(); renderStage(); }
       renderInspector(); pushHistory();
       break;
     }
@@ -26260,8 +26813,8 @@ document.addEventListener('click', e => {
       p.decor = true;
       p.bid = -1;
       p.decorMode = el.dataset.v === 'named' ? 'named' : 'sticker';
-      if (!p._winId) { p.raceOff = false; p.raceOffAuto = false; p.raceMissing = false; }
-      if (p._winId) saveWinPartObj(p); else { renderTree(); renderStage(); persist(); }
+      if (!p._winId && !p._varEdit) { p.raceOff = false; p.raceOffAuto = false; p.raceMissing = false; }
+      if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderTree(); renderStage(); }
       renderInspector(); pushHistory();
       toast(p.decorMode === 'named' ? '已切为「虚拟部位（悬停显名）」模式' : '已切为「纯贴纸（穿透点击）」模式');
       break;
@@ -26272,7 +26825,7 @@ document.addEventListener('click', e => {
       if (p.decorFollowDmg && (p.decorFollowBid == null || p.decorFollowBid < 0)) {
         p.decorFollowBid = (p.bidBeforeDecor != null && p.bidBeforeDecor >= 0) ? p.bidBeforeDecor : 0;
       }
-      if (p._winId) saveWinPartObj(p); else persist();
+      commitEditedPart(p);
       renderInspector(); pushHistory();
       toast(p.decorFollowDmg
         ? ('已开启伤情跟随：' + bidLabel(activeCanvas(), decorFollowBidOf(p)))
@@ -26280,10 +26833,11 @@ document.addEventListener('click', e => {
       break;
     }
     case 'part-head-missing': {
-      const p = selPart(); if (!p || p.source === 'rjw') break;
+      const p = activeInspectorPart(); if (!p || p.source === 'rjw') break;
       const v = el.dataset.v === 'on' ? 'on' : (el.dataset.v === 'off' ? 'off' : 'auto');
       p.followHeadMissing = v;
-      renderInspector(); pushHistory(); persist();
+      commitEditedPart(p);
+      renderInspector(); pushHistory();
       toast(v === 'on'
         ? '已设为「强制跟随头部缺失」（断头/脖子缺失时保留白色轮廓剪影）'
         : (v === 'off' ? '已关闭头部缺失联动：断头时仍保持原样' : '已切回「自动识别头部区域联动」'));
@@ -26297,7 +26851,7 @@ document.addEventListener('click', e => {
           ? decorFollowBidOf(p)
           : (p.bid != null && p.bid >= 0 ? p.bid : (p.bidBeforeDecor != null && p.bidBeforeDecor >= 0 ? p.bidBeforeDecor : 13));
       }
-      if (p._winId) saveWinPartObj(p); else persist();
+      commitEditedPart(p);
       renderInspector(); pushHistory();
       toast(p.hideOnMissing
         ? ('已开启目标缺失隐藏：' + bidLabel(activeCanvas(), missingHideBidOf(p)))
@@ -26315,7 +26869,7 @@ document.addEventListener('click', e => {
         if (p.flip) { p.flip = false; fixed.push('水平翻转'); }
         if (Number(p.rot || 0) !== 0) { p.rot = 0; fixed.push('旋转'); }
       }
-      if (p._winId) saveWinPartObj(p); else renderStage();
+      commitEditedPart(p); if (!p._winId) renderStage();
       renderInspector(); pushHistory();
       toast(p.overHair
         ? `已启用置顶重画：用「置顶层级」排序，补画只支持平移/缩放${fixed.length ? '，已自动关闭 ' + fixed.join('、') : ''}`
@@ -26342,7 +26896,9 @@ document.addEventListener('click', e => {
       if (activeCanvas() && activeCanvas().locked) { toast('画布已锁定，先解锁再删除部位', true); break; } const p = byUid(el.dataset.uid); if (p) deletePart(p); break; }
     case 'reattach': { const p = byUid(el.dataset.uid); if (p) reattachPart(p); break; }
     case 'pick-img': {
-      S.ui.pick = S.winSel ? ('win:' + S.winSel.win + ':' + S.winSel.key) : S.sel;
+      S.ui.pick = S.varSel
+        ? ('var:' + S.varSel.vid + ':' + S.varSel.uid)
+        : (S.winSel ? ('win:' + S.winSel.win + ':' + S.winSel.key) : S.sel);
       S.tab = 'assets';
       renderTabs(); renderLibrary();
       toast('请在素材页点选要替换的贴图');
@@ -26589,6 +27145,7 @@ document.addEventListener('click', e => {
         });
       }
       const prevSel = S.sel;
+      if (S.varSel && S.varSel.vid !== id) S.varSel = null;
       S.ui.variantSel[c.id] = id;
       closeVariantGeomFloat(false);
       // t58/t59-A5：切异种后，原来选中的专属部位在新异种里已解析不到 —— 清掉选择，避免右侧设置页写错记录
@@ -26651,8 +27208,9 @@ document.addEventListener('click', e => {
     case 'variant-base': {
       const c = activeCanvas(); if (!c) break;
       closeVariantGeomFloat(false);
+      if (S.varSel && S.varSel.cid === c.id) { S.varSel = null; S.sel = null; }
       S.ui.variantSel[c.id] = null;
-      renderVariantPane(); renderStage(); break;
+      renderVariantPane(); renderStage(); renderInspector(); break;
     }
     case 'variant-del': {
       const c = activeCanvas(); if (!c) break;
@@ -26669,6 +27227,7 @@ document.addEventListener('click', e => {
     case 'variant-del-do': {
       const c = activeCanvas(); if (!c) break;
       closeVariantGeomFloat(false);
+      if (S.varSel && S.varSel.vid === el.dataset.id) { S.varSel = null; S.sel = null; }
       c.colorVariants = (c.colorVariants || []).filter(v => v.id !== el.dataset.id);
       S.ui.variantSel[c.id] = null;
       closeModal(); renderAll(); persist(); saveAllCanvasFiles(true); break;
@@ -26684,8 +27243,8 @@ document.addEventListener('click', e => {
         const next = Object.assign({}, curRec, { inheritImg: true });
         variantSetRec(v, uid, next, false);
       }
-      renderVariantPane(); renderStage(); persist(); saveAllCanvasFiles(true);
-      variantGeomFloat(uid);
+      renderVariantPane(); persist(); saveAllCanvasFiles(true);
+      openVariantPartEdit(uid, false);
       break;
     }
     case 'variant-inherit-pick': {
@@ -26698,12 +27257,58 @@ document.addEventListener('click', e => {
       delete next.img; delete next.gray; delete next.auto;
       variantSetRec(v, uid, next, false);
       closeModal();
-      renderVariantPane(); renderAll(); persist(); saveAllCanvasFiles(true);
-      try { variantGeomFloat(uid); } catch (e) { }
+      renderVariantPane(); persist(); saveAllCanvasFiles(true);
+      openVariantPartEdit(uid, false);
       toast('已切回继承原部位贴图（保留已调坐标）');
       break;
     }
-    case 'variant-geom': { variantGeomFloat(el.dataset.uid); break; }
+    case 'variant-inherit-inline': {
+      const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
+      const uid = el.dataset.uid || (S.varSel && S.varSel.uid);
+      if (!uid) break;
+      const baseP = (c.parts || []).find(x => x.uid === uid);
+      if (!baseP || !baseP.img) { toast('找不到可继承的基础部位贴图', true); break; }
+      const prev = variantPartRec(v, uid) || {};
+      const next = Object.assign({}, prev, { inheritImg: true });
+      delete next.img; delete next.gray; delete next.auto;
+      variantSetRec(v, uid, next, false);
+      renderStage(); renderInspector(); renderVariantPane(); persist(); saveAllCanvasFiles(true);
+      toast('已切回继承原部位贴图（保留已调坐标）');
+      break;
+    }
+    case 'variant-edit-back': {
+      S.varSel = null; S.sel = null;
+      S.tab = 'variant';
+      renderTabs(); renderStage(); renderOverlay(); renderVariantPane(); renderSelInfo(); renderTree();
+      break;
+    }
+    case 'variant-part-hide': {
+      const p = activeInspectorPart();
+      if (!p || !p._varEdit || p._varEdit.isExtra) break;
+      p.hide = !p.hide;
+      saveVarPartObj(p);
+      renderInspector(); renderVariantPane(); pushHistory();
+      toast(p.hide ? '已设为在此异种中隐藏该部位' : '已恢复显示该部位');
+      break;
+    }
+    case 'var-extra-kind': {
+      const p = activeInspectorPart();
+      if (!p || !p._varEdit || !p._varEdit.isExtra) break;
+      const nk = (el.dataset.v === 'organ' || el.dataset.v === 'bone') ? el.dataset.v : 'body';
+      p.kind = nk;
+      p.group = nk;
+      if (nk === 'organ' || nk === 'bone') S.kinds[nk] = true;
+      saveVarPartObj(p);
+      renderInspector(); renderVariantPane(); renderKindChips(); pushHistory();
+      toast('归属视图已切到：' + (nk === 'organ' ? '器官视图' : (nk === 'bone' ? '骨骼视图' : '外形视图')));
+      break;
+    }
+    case 'variant-geom': {
+      const uid = el.dataset.uid;
+      if (!uid) break;
+      openVariantPartEdit(uid, el.dataset.extra === '1');
+      break;
+    }
     case 'variant-geom-close': { closeVariantGeomFloat(true); renderVariantPane(); break; }
     case 'variant-geom-do': {
       const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
@@ -26768,25 +27373,39 @@ document.addEventListener('click', e => {
     }
     case 'variant-geom-reset': {
       const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
-      const uid = el.dataset.uid || (VG_FLOAT && VG_FLOAT.uid);
+      const uid = el.dataset.uid || (S.varSel && S.varSel.uid) || (VG_FLOAT && VG_FLOAT.uid);
       if (!uid) break;
       const rec = variantPartRec(v, uid) || variantExtraRec(v, uid);
       const isExtra = variantIsExtraUid(v, uid) || !!(v.extraParts && v.extraParts[uid]);
-      if (!rec || (isExtra ? !rec.img : !variantRecActive(rec))) break;
-      // t56-R1：「恢复默认」只复位几何/位置，身份字段（defName/标签/灰图）必须保留 ——
-      // 否则专属部位会丢掉 name，导出时被判非法名而整行跳过。
-      const next = rec.img ? { img: rec.img } : { inheritImg: true };
-      if (isExtra) {
-        if (rec.name) next.name = rec.name;
-        if (rec.label) next.label = rec.label;
+      if (!rec || (isExtra ? !(rec.img || rec.isNewDecor) : !variantRecActive(rec))) break;
+      let next;
+      if (isExtra && rec.isNewDecor) {
+        const b = canvasBounds(c);
+        next = Object.assign({}, rec, {
+          x: round(b.x + b.w / 2, 1),
+          y: round(b.y + b.h / 2, 1),
+          sx: 1, sy: 1, rot: 0, flip: false,
+        });
+        delete next.hbox;
+      } else {
+        // t56-R1：「恢复默认」只复位几何/位置，身份字段（defName/标签/灰图）必须保留 ——
+        // 否则专属部位会丢掉 name，导出时被判非法名而整行跳过。
+        next = rec.img ? { img: rec.img } : { inheritImg: true };
+        if (isExtra) {
+          if (rec.defName) next.defName = rec.defName;
+          if (rec.name) next.name = rec.name;
+          if (rec.label) next.label = rec.label;
+        }
+        if (rec.gray) next.gray = rec.gray;
       }
-      if (rec.gray) next.gray = rec.gray;
       // asExtra 必须显式传：extra 的记录若写进 v.parts 会变成悬空覆盖
       variantSetRec(v, uid, next, isExtra);
       syncVariantGeomFloat(true);
-      renderVariantPane(); renderStage(); persist(); break;
+      renderVariantPane(); renderStage(); renderOverlay(); renderInspector(); persist();
+      toast('已恢复默认坐标与缩放');
+      break;
     }
-    case 'variant-pick': { variantPickModal(el.dataset.uid); break; }
+    case 'variant-pick': { variantPickModal(el.dataset.uid || (S.varSel && S.varSel.uid)); break; }
     case 'variant-pick-group': {
       const key = el.dataset.key || '';
       variantPickOpen[key] = !variantPickIsOpen(key);
@@ -26831,14 +27450,43 @@ document.addEventListener('click', e => {
         }
         closeModal();
         renderVariantPane(); renderAll(); persist(); saveAllCanvasFiles(true);
-        // 新建后直接打开调整面板，省得用户再找一次
-        if (isNewPart) { try { variantGeomFloat(uid); } catch (e) { } }
+        if (S.varSel && S.varSel.uid === uid) { try { renderInspector(); } catch (e) { } }
+        // 新建后直接打开调整页，省得用户再找一次
+        if (isNewPart) { try { openVariantPartEdit(uid, true); } catch (e) { } }
       })();
       break;
     }
     case 'variant-add-part': {
-      // t58：不再要求手填 defName —— 弹窗里从模组自带部位中挑一个
+      // t58：不再要求手填 defName —— 弹窗里支持新增异种专属装饰或从模组自带部位中挑选
       modalAddVariantPart();
+      break;
+    }
+    case 'variant-add-mode': {
+      if (!S.ui) S.ui = {};
+      const curNm = document.getElementById('vpDecorName');
+      if (curNm) S.ui.addVpName = curNm.value;
+      S.ui.addVpMode = el.dataset.v === 'bind' ? 'bind' : 'decor';
+      const body = document.getElementById('vpAddModalBody');
+      if (body) body.innerHTML = addVariantPartModalBodyHTML(activeCanvas());
+      if (S.ui.addVpMode === 'bind') renderAddVariantPartList();
+      break;
+    }
+    case 'variant-add-kind': {
+      if (!S.ui) S.ui = {};
+      const curNm = document.getElementById('vpDecorName');
+      if (curNm) S.ui.addVpName = curNm.value;
+      S.ui.addVpKind = (el.dataset.v === 'organ' || el.dataset.v === 'bone') ? el.dataset.v : 'body';
+      const body = document.getElementById('vpAddModalBody');
+      if (body) body.innerHTML = addVariantPartModalBodyHTML(activeCanvas());
+      break;
+    }
+    case 'variant-add-decormode': {
+      if (!S.ui) S.ui = {};
+      const curNm = document.getElementById('vpDecorName');
+      if (curNm) S.ui.addVpName = curNm.value;
+      S.ui.addVpDecorMode = el.dataset.v === 'named' ? 'named' : 'sticker';
+      const body = document.getElementById('vpAddModalBody');
+      if (body) body.innerHTML = addVariantPartModalBodyHTML(activeCanvas());
       break;
     }
     case 'variant-add-part-pick': {
@@ -26862,6 +27510,7 @@ document.addEventListener('click', e => {
       const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
       const uid = el.dataset.uid;
       try { closeVariantGeomFloat(false); } catch (e) { }
+      if (S.varSel && S.varSel.uid === uid) { S.varSel = null; S.sel = null; S.tab = 'variant'; renderTabs(); }
       if (v.extraParts && uid) delete v.extraParts[uid];
       renderVariantPane(); renderAll(); persist(); saveAllCanvasFiles(true);
       toast('已删除这个异种专属部位');
@@ -26871,6 +27520,7 @@ document.addEventListener('click', e => {
       const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
       const uid = el.dataset.uid;
       if (VG_FLOAT && VG_FLOAT.uid === uid) { try { closeVariantGeomFloat(false); } catch (e) { } }
+      if (S.varSel && S.varSel.uid === uid) { S.varSel = null; S.sel = null; S.tab = 'variant'; renderTabs(); }
       // t52：异种专属部位没有基础部位可回退，删掉整条记录
       if (uid && variantIsExtraUid(v, uid)) { if (v.extraParts) delete v.extraParts[uid]; }
       else if (v.parts) delete v.parts[uid];
@@ -27000,7 +27650,7 @@ document.addEventListener('click', e => {
       const p = activeInspectorPart();
       if (p) {
         p.armor = !(p.armor !== false);
-        if (p._winId) saveWinPartObj(p); else { persist(); renderAll(); }
+        if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderAll(); }
         renderInspector(); renderLibrary();
       }
       break;
@@ -27186,6 +27836,33 @@ document.addEventListener('click', e => {
     }
     case 'add-asset': {
       const path = el.dataset.p;
+      if (S.ui.pick && String(S.ui.pick).indexOf('var:') === 0) {
+        const rest = String(S.ui.pick).slice(4);
+        const colAt = rest.indexOf(':');
+        const vid = colAt >= 0 ? rest.slice(0, colAt) : '';
+        const uid = colAt >= 0 ? rest.slice(colAt + 1) : '';
+        const c = activeCanvas();
+        const v = c && (c.colorVariants || []).find(x => x && x.id === vid);
+        S.ui.pick = null;
+        if (c && v && uid) {
+          const isExtra = variantIsExtraUid(v, uid) || !!(v.extraParts && v.extraParts[uid]);
+          const crop = !!(S.settings && S.settings.autoCrop);
+          (async () => {
+            const saved = await saveVariantTexture(c, v, uid, path, crop);
+            if (!saved || !saved.img) { toast('保存异种贴图失败', true); return; }
+            const prev = variantPartRec(v, uid) || variantExtraRec(v, uid) || {};
+            const next = Object.assign({}, prev, { img: saved.img });
+            delete next.inheritImg; delete next.auto;
+            if (saved.gray) next.gray = saved.gray; else delete next.gray;
+            variantSetRec(v, uid, next, isExtra);
+            S.varSel = { cid: c.id, vid: v.id, uid, isExtra };
+            S.sel = uid; S.tab = 'inspect';
+            renderTabs(); renderAll(); persist(); saveAllCanvasFiles(true);
+            toast('异种贴图已更新：' + prettyAsset(path));
+          })();
+        }
+        break;
+      }
       if (S.ui.pick && String(S.ui.pick).indexOf('win:') === 0) {
         const parts3 = String(S.ui.pick).split(':');
         const wid = parts3[1], wkey = parts3.slice(2).join(':');
@@ -28091,7 +28768,7 @@ document.addEventListener('click', e => {
   $$('.tab').forEach(t => t.addEventListener('click', () => {
     if (t.dataset.tab === 'global') {
       if (S.sel) S.lastSel = S.sel;          // 记住，切回部位属性时恢复
-      S.sel = null; S.winSel = null;
+      S.sel = null; S.winSel = null; S.varSel = null;
     } else if (t.dataset.tab === 'inspect') {
       if (!S.sel && S.lastSel) {
         const cv = activeCanvas();
@@ -28375,11 +29052,14 @@ document.addEventListener('input', e => {
   const pEdit = activeInspectorPart();
   if (!pEdit) return;
   const isWinPart = !!pEdit._winId;
+  const isVarPart = !!pEdit._varEdit;
   switch (f) {
     case 'name': {
       pEdit.name = e.target.value;
       if (isWinPart) {
         saveWinPartObj(pEdit);
+      } else if (isVarPart) {
+        saveVarPartObj(pEdit, true);
       } else {
         applyAutoPartId(activeCanvas(), pEdit);
         const dn = document.getElementById('partDefName');
@@ -28391,21 +29071,25 @@ document.addEventListener('input', e => {
     case 'nameEn': {
       pEdit.nameEn = e.target.value;
       if (isWinPart) saveWinPartObj(pEdit);
+      else if (isVarPart) saveVarPartObj(pEdit, true);
       break;
     }
     case 'decorLabel': {
       pEdit.decorLabel = e.target.value;
       if (isWinPart) saveWinPartObj(pEdit);
+      else if (isVarPart) saveVarPartObj(pEdit, true);
       break;
     }
-    case 'id': pEdit.id = e.target.value; if (isWinPart) saveWinPartObj(pEdit); break;
-    case 'bid': pEdit.bid = Math.round(num(e.target.value, pEdit.bid)); if (isWinPart) saveWinPartObj(pEdit); else renderTree(); break;
+    case 'id': pEdit.id = e.target.value; if (isWinPart) saveWinPartObj(pEdit); else if (isVarPart) saveVarPartObj(pEdit, true); break;
+    case 'bid': pEdit.bid = Math.round(num(e.target.value, pEdit.bid)); if (isWinPart) saveWinPartObj(pEdit); else if (isVarPart) saveVarPartObj(pEdit, true); else renderTree(); break;
     case 'layer': {
       const raw = Math.round(num(e.target.value, pEdit.layer || 0));
       const v = clamp(raw, 0, 29);
       pEdit.layer = v;
       if (String(raw) !== String(v)) e.target.value = String(v);   // 超范围立刻回写，别等失焦
-      if (isWinPart) saveWinPartObj(pEdit); else { renderStage(); renderOverlay(); }
+      if (isWinPart) saveWinPartObj(pEdit);
+      else if (isVarPart) { saveVarPartObj(pEdit); renderOverlay(); }
+      else { renderStage(); renderOverlay(); }
       break;
     }
     case 'overlevel': {
@@ -28413,7 +29097,9 @@ document.addEventListener('input', e => {
       const v = clamp(raw, 0, 99);
       pEdit.overLevel = v;
       if (String(raw) !== String(v)) e.target.value = String(v);
-      if (isWinPart) saveWinPartObj(pEdit); else { renderStage(); renderOverlay(); renderTree(); renderInspector(); }
+      if (isWinPart) saveWinPartObj(pEdit);
+      else if (isVarPart) { saveVarPartObj(pEdit); renderInspector(); }
+      else { renderStage(); renderOverlay(); renderTree(); renderInspector(); }
       break;
     }
     case 'x': pEdit.x = round(num(e.target.value, pEdit.x), 1); paintPart(pEdit); if (!isWinPart) { renderOverlay(); renderSelInfo(); } break;
@@ -28450,9 +29136,9 @@ document.addEventListener('input', e => {
       }
       pEdit.rot = num(e.target.value, pEdit.rot); paintPart(pEdit); if (!isWinPart) renderOverlay(); break;
     }
-    case 'hbx': pEdit.hb[0] = clamp(num(e.target.value, pEdit.hb[0]), 0.05, 3); if (isWinPart) saveWinPartObj(pEdit); else renderOverlay(); break;
-    case 'nx': pEdit.nx = round(num(e.target.value, pEdit.nx || 0), 1); if (isWinPart) saveWinPartObj(pEdit); else renderOverlay(); break;
-    case 'ny': pEdit.ny = round(num(e.target.value, pEdit.ny || 0), 1); if (isWinPart) saveWinPartObj(pEdit); else renderOverlay(); break;
+    case 'hbx': pEdit.hb[0] = clamp(num(e.target.value, pEdit.hb[0]), 0.05, 3); if (isWinPart) saveWinPartObj(pEdit); else { if (isVarPart) saveVarPartObj(pEdit, true); renderOverlay(); } break;
+    case 'nx': pEdit.nx = round(num(e.target.value, pEdit.nx || 0), 1); if (isWinPart) saveWinPartObj(pEdit); else { if (isVarPart) saveVarPartObj(pEdit, true); renderOverlay(); } break;
+    case 'ny': pEdit.ny = round(num(e.target.value, pEdit.ny || 0), 1); if (isWinPart) saveWinPartObj(pEdit); else { if (isVarPart) saveVarPartObj(pEdit, true); renderOverlay(); } break;
     case 'hx': case 'hy': case 'hw': case 'hh': {
       const cur = hitBox(pEdit);
       const next = { dx: cur.dx, dy: cur.dy, w: cur.w, h: cur.h };
@@ -28472,10 +29158,10 @@ document.addEventListener('input', e => {
       }
       pEdit.hbox = next;
       syncHbFromBox(pEdit);
-      if (isWinPart) saveWinPartObj(pEdit); else renderOverlay();
+      if (isWinPart) saveWinPartObj(pEdit); else { if (isVarPart) saveVarPartObj(pEdit, true); renderOverlay(); }
       break;
     }
-    case 'hby': pEdit.hb[1] = clamp(num(e.target.value, pEdit.hb[1]), 0.05, 3); if (isWinPart) saveWinPartObj(pEdit); else renderOverlay(); break;
+    case 'hby': pEdit.hb[1] = clamp(num(e.target.value, pEdit.hb[1]), 0.05, 3); if (isWinPart) saveWinPartObj(pEdit); else { if (isVarPart) saveVarPartObj(pEdit, true); renderOverlay(); } break;
     case 'sev': pEdit.sev = clamp(Math.round(num(e.target.value, pEdit.sev)), 0, 100); if (isWinPart) saveWinPartObj(pEdit); else renderStage(); break;
     case 'rjwsize': {
       const def = rjwDefOfPart(pEdit);
@@ -30464,50 +31150,78 @@ async function saveArtToAssets(planIn) {
 
 /* assets: pick images from this computer (with up to 3-level folder under 我的素材), or pull a whole mod folder */
 function modalAssetImport() {
-  const last = (S.ui && S.ui.mineImportLast) || {};
-  const initCat = String(last.cat || '').trim() || customCat() || '未分类';
-  const initSub = String(last.sub || '').trim();
-  const initSub2 = String(last.sub2 || '').trim();
+  const byCanvas = (S.ui && S.ui.mineImportLastByCanvas && S.active) ? S.ui.mineImportLastByCanvas[S.active] : null;
+  const globalLast = (S.ui && S.ui.mineImportLast) || {};
+  const curCanvasCat = customCat() || '未分类';
+  const canUseGlobal = !globalLast.canvasId || globalLast.canvasId === S.active
+    || String(globalLast.cat || '').trim().toLowerCase() === curCanvasCat.toLowerCase();
+  const last = byCanvas || (canUseGlobal ? globalLast : { cat: curCanvasCat, sub: '', sub2: '' });
+  const initFolders = collectMineImportFolders();
+  const initResolved = resolveMineCanonicalPath(
+    String(last.cat || '').trim() || curCanvasCat,
+    String(last.sub || '').trim(),
+    String(last.sub2 || '').trim(),
+    initFolders
+  );
+  const initCat = initResolved.cat || curCanvasCat;
+  const initSub = initResolved.sub;
+  const initSub2 = initSub ? initResolved.sub2 : '';
 
-  const renderForm = () => {
-    const { cats, subs, subs2 } = collectMineImportFolders();
+  const renderForm = (syncInputs = false) => {
+    const folders = collectMineImportFolders();
+    const { cats, subs, subs2 } = folders;
     const catInp = document.getElementById('aiCatInput');
     const subInp = document.getElementById('aiSubInput');
     const sub2Inp = document.getElementById('aiSub2Input');
-    const curCat = catInp ? catInp.value.trim() : initCat;
-    const curSub = subInp ? subInp.value.trim() : initSub;
-    const curSub2 = (curSub && sub2Inp) ? sub2Inp.value.trim() : (curSub ? initSub2 : '');
+    const rawCat = catInp ? catInp.value.trim() : initCat;
+    const rawSub = subInp ? subInp.value.trim() : initSub;
+    const rawSub2 = (rawSub && sub2Inp) ? sub2Inp.value.trim() : (rawSub ? initSub2 : '');
+    const res = resolveMineCanonicalPath(rawCat, rawSub, rawSub2, folders);
+    if (syncInputs) {
+      if (catInp && document.activeElement !== catInp && res.matchedCat && res.matchedCat !== rawCat) {
+        catInp.value = res.matchedCat;
+      }
+      if (subInp && document.activeElement !== subInp && res.matchedSub && res.matchedSub !== rawSub) {
+        subInp.value = res.matchedSub;
+      }
+      if (sub2Inp && document.activeElement !== sub2Inp && res.matchedSub2 && res.matchedSub2 !== rawSub2) {
+        sub2Inp.value = res.matchedSub2;
+      }
+    }
+    const effCat = res.matchedCat || rawCat;
+    const effSub = res.matchedSub || rawSub;
+    const effSub2 = effSub ? (res.matchedSub2 || rawSub2) : '';
     const catSel = document.getElementById('aiCatSel');
     const subSel = document.getElementById('aiSubSel');
     const sub2Sel = document.getElementById('aiSub2Sel');
     const sub2Wrap = document.getElementById('aiSub2Wrap');
     if (catSel) {
       catSel.innerHTML = `<option value="__new__">＋ 手动输入新分类名…</option>`
-        + cats.map(c => `<option value="${esc(c)}"${c === curCat ? ' selected' : ''}>${esc(c)}</option>`).join('');
-      if (!cats.includes(curCat)) catSel.value = '__new__';
+        + cats.map(c => `<option value="${esc(c)}"${c === res.matchedCat ? ' selected' : ''}>${esc(c)}</option>`).join('');
+      if (!res.matchedCat) catSel.value = '__new__';
     }
-    const subList = subs[curCat] || [];
+    const subList = (res.matchedCat && subs[res.matchedCat]) || [];
     if (subSel) {
       subSel.innerHTML = `<option value="">（无二级分类，直接放入该目录）</option>`
-        + subList.map(s => `<option value="${esc(s)}"${s === curSub ? ' selected' : ''}>${esc(s)}</option>`).join('')
+        + subList.map(s => `<option value="${esc(s)}"${s === res.matchedSub ? ' selected' : ''}>${esc(s)}</option>`).join('')
         + `<option value="__new__">＋ 新建二级分类文件夹…</option>`;
-      if (curSub && !subList.includes(curSub)) subSel.value = '__new__';
-      else if (!curSub) subSel.value = '';
+      if (rawSub && !res.matchedSub) subSel.value = '__new__';
+      else if (!rawSub) subSel.value = '';
     }
-    if (sub2Wrap) sub2Wrap.style.display = curSub ? '' : 'none';
-    const sub2List = (curCat && curSub && subs2[curCat + '/' + curSub]) || [];
+    if (sub2Wrap) sub2Wrap.style.display = effSub ? '' : 'none';
+    const sub2List = (res.matchedCat && res.matchedSub && subs2[res.matchedCat + '/' + res.matchedSub]) || [];
     if (sub2Sel) {
       sub2Sel.innerHTML = `<option value="">（无三级分类，直接放入二级目录）</option>`
-        + sub2List.map(s => `<option value="${esc(s)}"${s === curSub2 ? ' selected' : ''}>${esc(s)}</option>`).join('')
+        + sub2List.map(s => `<option value="${esc(s)}"${s === res.matchedSub2 ? ' selected' : ''}>${esc(s)}</option>`).join('')
         + `<option value="__new__">＋ 新建三级分类文件夹…</option>`;
-      if (curSub2 && !sub2List.includes(curSub2)) sub2Sel.value = '__new__';
-      else if (!curSub2) sub2Sel.value = '';
+      if (rawSub2 && !res.matchedSub2) sub2Sel.value = '__new__';
+      else if (!rawSub2) sub2Sel.value = '';
     }
     const prev = document.getElementById('aiPathPrev');
     if (prev) {
-      const cs = curCat ? safeSeg(curCat) : '<一级分类>';
-      const ss = curSub ? (safeSeg(curSub) + '/') : '';
-      const ss2 = (curSub && curSub2) ? (safeSeg(curSub2) + '/') : '';
+      const cs = effCat ? safeSeg(effCat) : '<一级分类>';
+      const ss = effSub ? (safeSeg(effSub) + '/') : '';
+      const ss2 = (effSub && effSub2) ? (safeSeg(effSub2) + '/') : '';
       prev.textContent = `Textures/Custom/${cs}/${ss}${ss2}<图片名>.png`;
     }
   };
@@ -30548,7 +31262,7 @@ function modalAssetImport() {
       <div class="modal__foot"><button class="btn" data-act="close-modal">取消</button></div>
     </div>`);
 
-  renderForm();
+  renderForm(true);
   const catSel = document.getElementById('aiCatSel');
   const catInp = document.getElementById('aiCatInput');
   const subSel = document.getElementById('aiSubSel');
@@ -30590,7 +31304,7 @@ function modalAssetImport() {
   if (sub2Inp) sub2Inp.addEventListener('input', () => renderForm());
 
   refreshMineDiskFolders().then(() => {
-    if (document.getElementById('aiCatSel')) renderForm();
+    if (document.getElementById('aiCatSel')) renderForm(true);
   }).catch(() => { });
 }
 
