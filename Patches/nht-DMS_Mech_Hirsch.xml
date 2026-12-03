@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-11-30 21:30
+  Nice Health Tab · 体型补丁
+  由 NHT Anatomy Editor 生成 · 2026-12-04 04:38
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：44 个 · 补丁操作：28 段
@@ -598,7 +598,6 @@
         <hitboxScale><x>0.95</x><y>0.87</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleNeck</key>
         <labelCn>颈部</labelCn>
         <labelEn>Neck</labelEn>
         </li>
@@ -625,7 +624,6 @@
         <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleShoulderLeft</key>
         <labelCn>右肩</labelCn>
         <labelEn>Right shoulder</labelEn>
         </li>
@@ -652,7 +650,6 @@
         <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleShoulderRight</key>
         <labelCn>左肩</labelCn>
         <labelEn>Left shoulder</labelEn>
         </li>
@@ -679,7 +676,6 @@
         <hitboxScale><x>0.87</x><y>0.88</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleTorso</key>
         <labelCn>躯干</labelCn>
         <labelEn>Torso</labelEn>
         </li>
@@ -706,7 +702,6 @@
         <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleArmLeft</key>
         <labelCn>生物合成臂</labelCn>
         <labelEn>Right arm</labelEn>
         </li>
@@ -733,7 +728,6 @@
         <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleArmRight</key>
         <labelCn>生物合成臂</labelCn>
         <labelEn>Left arm</labelEn>
         </li>
@@ -760,7 +754,6 @@
         <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleLegLeft</key>
         <labelCn>生物合成腿</labelCn>
         <labelEn>Right leg</labelEn>
         </li>
@@ -787,7 +780,6 @@
         <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleLegRight</key>
         <labelCn>生物合成腿</labelCn>
         <labelEn>Left leg</labelEn>
         </li>
@@ -814,7 +806,6 @@
         <hitboxScale><x>0.96</x><y>0.96</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleHead</key>
         <labelCn>头部</labelCn>
         <labelEn>Head</labelEn>
         </li>
@@ -841,7 +832,6 @@
         <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleHandLeft</key>
         <labelCn>生物合成手</labelCn>
         <labelEn>Right hand</labelEn>
         </li>
@@ -868,7 +858,6 @@
         <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleHandRight</key>
         <labelCn>生物合成手</labelCn>
         <labelEn>Left hand</labelEn>
         </li>
@@ -895,7 +884,6 @@
         <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleFeetLeft</key>
         <labelCn>生物合成足</labelCn>
         <labelEn>Right foot</labelEn>
         </li>
@@ -922,7 +910,6 @@
         <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleFeetRight</key>
         <labelCn>生物合成足</labelCn>
         <labelEn>Left foot</labelEn>
         </li>
@@ -949,7 +936,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_foot_L</key>
         <labelCn>左脚骨</labelCn>
         <labelEn>左脚骨</labelEn>
         </li>
@@ -977,7 +963,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_foot_R</key>
         <labelCn>右脚骨</labelCn>
         <labelEn>右脚骨</labelEn>
         </li>
@@ -1005,7 +990,6 @@
         <hitboxScale><x>0.99</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_tibia_L</key>
         <labelCn>左胫骨</labelCn>
         <labelEn>LTibia</labelEn>
         </li>
@@ -1033,7 +1017,6 @@
         <hitboxScale><x>0.99</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_tibia_R</key>
         <labelCn>右胫骨</labelCn>
         <labelEn>RTibia</labelEn>
         </li>
@@ -1061,7 +1044,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_femur_L</key>
         <labelCn>左股骨</labelCn>
         <labelEn>LFemur</labelEn>
         </li>
@@ -1089,7 +1071,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_femur_R</key>
         <labelCn>右股骨</labelCn>
         <labelEn>RFemur</labelEn>
         </li>
@@ -1117,7 +1098,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_jaw</key>
         <labelCn>下额脊柱</labelCn>
         <labelEn>JawSpine</labelEn>
         </li>
@@ -1145,7 +1125,6 @@
         <hitboxScale><x>0.88</x><y>0.9</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemalePelvis</key>
         <labelCn>骨盆</labelCn>
         <labelEn>Pelvis</labelEn>
         </li>
@@ -1180,7 +1159,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_hand_L</key>
         <labelCn>左手骨</labelCn>
         <labelEn>左手骨</labelEn>
         </li>
@@ -1208,7 +1186,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_hand_R</key>
         <labelCn>右手骨</labelCn>
         <labelEn>右手骨</labelEn>
         </li>
@@ -1236,7 +1213,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_jaw_2</key>
         <labelCn>下颚</labelCn>
         <labelEn>Jaw</labelEn>
         </li>
@@ -1268,7 +1244,6 @@
         <y>0</y>
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleSpine</key>
         <labelCn>脊柱</labelCn>
         <labelEn>Spine</labelEn>
         </li>
@@ -1296,7 +1271,6 @@
         <hitboxScale><x>0.92</x><y>0.92</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_skull</key>
         <labelCn>头骨</labelCn>
         <labelEn>Skull</labelEn>
         </li>
@@ -1324,7 +1298,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_radius_L</key>
         <labelCn>左桡骨尺骨</labelCn>
         <labelEn>LRadius</labelEn>
         </li>
@@ -1352,7 +1325,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_radius_R</key>
         <labelCn>右桡骨尺骨</labelCn>
         <labelEn>RRadius</labelEn>
         </li>
@@ -1380,7 +1352,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_humerus_L</key>
         <labelCn>左肱骨</labelCn>
         <labelEn>LHumerus</labelEn>
         </li>
@@ -1408,7 +1379,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_humerus_R</key>
         <labelCn>右肱骨</labelCn>
         <labelEn>RHumerus</labelEn>
         </li>
@@ -1436,7 +1406,6 @@
         <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_clavicle_L</key>
         <labelCn>左锁骨</labelCn>
         <labelEn>Left clavicle</labelEn>
         </li>
@@ -1464,7 +1433,6 @@
         <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_Bone_clavicle_R</key>
         <labelCn>右锁骨</labelCn>
         <labelEn>Right clavicle</labelEn>
         </li>
@@ -1492,7 +1460,6 @@
         <hitboxScale><x>1</x><y>1</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleNose</key>
         <labelCn>鼻子</labelCn>
         <labelEn>Nose</labelEn>
         </li>
@@ -1572,7 +1539,6 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleBrain</key>
         <labelCn>大脑</labelCn>
         <labelEn>Brain</labelEn>
         </li>
@@ -1600,7 +1566,6 @@
         <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_DMS_Mech_Lady_u53cdu5e94u5806</key>
         <labelCn>反应堆</labelCn>
         <labelEn>Reactor</labelEn>
         </li>
@@ -1628,7 +1593,6 @@
         <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleKidneyLeft</key>
         <labelCn>右肾</labelCn>
         <labelEn>Right kidney</labelEn>
         </li>
@@ -1656,7 +1620,6 @@
         <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleKidneyRight</key>
         <labelCn>左肾</labelCn>
         <labelEn>Left kidney</labelEn>
         </li>
@@ -1684,7 +1647,6 @@
         <hitboxScale><x>0.88</x><y>0.94</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleLiver</key>
         <labelCn>肝脏</labelCn>
         <labelEn>Liver</labelEn>
         </li>
@@ -1712,7 +1674,6 @@
         <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleLungLeft</key>
         <labelCn>右肺</labelCn>
         <labelEn>Right lung</labelEn>
         </li>
@@ -1740,7 +1701,6 @@
         <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleLungRight</key>
         <labelCn>左肺</labelCn>
         <labelEn>Left lung</labelEn>
         </li>
@@ -1768,7 +1728,6 @@
         <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleStomach</key>
         <labelCn>胃</labelCn>
         <labelEn>Stomach</labelEn>
         </li>
@@ -1800,7 +1759,6 @@
         <y>-0.01</y>
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_DMS_Mech_Hirsch_FemaleRibcage</key>
         <labelCn>胸腔</labelCn>
         <labelEn>Ribcage</labelEn>
         </li>

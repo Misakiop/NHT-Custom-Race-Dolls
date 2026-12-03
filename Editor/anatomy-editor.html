@@ -2078,11 +2078,12 @@ body.is-host .iconbtn.btn--host:hover svg{transform:rotate(180deg)}
 
 /* 颜色异种页 */
 .varlist{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.varrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:4px;border:1px solid var(--line);border-radius:4px}
+.varrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px;border:1px solid var(--line);border-radius:4px}
 .varrow__img{width:34px;height:34px;border-radius:3px;background:#0a0c0d center/contain no-repeat;border:1px solid rgba(255,255,255,.06)}
 .varrow__t{min-width:0;display:flex;flex-direction:column;gap:2px}
 .varrow__t b{font-size:11px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .varrow__t i{font:9px/1.2 var(--font-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.varrow__acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .varpickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:5px;max-height:60vh;overflow:auto}
 .varpick{display:flex;flex-direction:column;gap:3px;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--raise);color:var(--text);cursor:pointer}
 .varpick span{display:block;height:54px;background:#0a0c0d center/contain no-repeat;border-radius:3px}
@@ -9951,6 +9952,20 @@ function variantPartRec(v, uid) {
   return (typeof r === 'string') ? { img: r } : r;
 }
 
+function variantRecHasGeom(r) {
+  return !!(r && (Number.isFinite(r.x) || Number.isFinite(r.y)
+    || Number.isFinite(r.sx) || Number.isFinite(r.sy)
+    || Number.isFinite(r.rot) || r.flip != null));
+}
+
+function variantRecActive(r) {
+  return !!(r && (r.img || r.inheritImg || variantRecHasGeom(r)));
+}
+
+function variantEffImg(p, r) {
+  return (r && r.img) ? r.img : ((p && p.img) ? p.img : '');
+}
+
 /* ---- t52：异种专属部位 ----
    只属于某一个异种、不覆盖基础画布的部位。数据存 v.extraParts[uid]，与
    v.parts[uid]（覆盖基础部位）语义分开：老工程没有 extraParts 字段 = 空，零迁移。
@@ -14439,7 +14454,11 @@ function canvasSig(c) {
     d: c.displayBox ? [Math.round(c.displayBox.w), Math.round(c.displayBox.h), c.displayBox.pos] : null,
     meta: [c.doll || '', c.xenotype || '', c.bodytype || '', c.base || '', c.kind || '', c.rjw ? 1 : 0],
     cv: (c.colorVariants || []).map(v => [v.id, v.label, v.hediff, v.xenotype, v.headType || '', v.races || null, v.genes || null,
-      Object.entries(Object.assign({}, v.parts || {}, v.extraParts || {})).map(([uid, r]) => [uid, r && r.img, r && r.gray])]),
+      Object.entries(Object.assign({}, v.parts || {}, v.extraParts || {})).map(([uid, r]) => [
+        uid, r && r.img, r && r.gray, r && r.inheritImg ? 1 : 0,
+        r && Number.isFinite(r.x) ? r.x : null, r && Number.isFinite(r.y) ? r.y : null,
+        r && Number.isFinite(r.sx) ? r.sx : null, r && Number.isFinite(r.sy) ? r.sy : null,
+      ])]),
     ba: c.bodyAliases || [],
     ts: (c.tplSrc && (c.tplSrc.body?.on || c.tplSrc.organ?.on || c.tplSrc.bone?.on || c.tplSrc.body?.name || c.tplSrc.organ?.name || c.tplSrc.bone?.name))
       ? ['body', 'organ', 'bone'].map(k => [c.tplSrc[k]?.on ? 1 : 0, c.tplSrc[k]?.name || '']) : null,
@@ -15154,7 +15173,7 @@ function renderVariantPane() {
   const extraPartList = cur ? variantExtraParts(cur) : [];
   const visCanvasParts = (c.parts || []).filter(p => p.img && !(c.rjw !== true && p.source === 'rjw'));
   const overParts = cur
-    ? visCanvasParts.filter(p => variantPartRec(cur, p.uid)).concat(extraPartList)
+    ? visCanvasParts.filter(p => variantRecActive(variantPartRec(cur, p.uid))).concat(extraPartList)
     : [];
   const allParts = visCanvasParts.concat(extraPartList);
   const onlyOver = S.ui.variantScope !== 'all';
@@ -15168,18 +15187,32 @@ function renderVariantPane() {
     // t52：异种专属部位没有基础部位，记录在 cur.extraParts[uid]，其它逻辑与覆盖一致
     const isExtra = p.source === 'variant-extra' || variantIsExtraUid(cur, p.uid);
     const rec = isExtra ? variantExtraRec(cur, p.uid) : variantPartRec(cur, p.uid);
-    const over = rec && rec.img ? rec.img : '';
-    const src = over || p.img;
-    const tuned = !(rec && rec.auto) && !!(rec && (Number.isFinite(rec.x) || Number.isFinite(rec.y) || Number.isFinite(rec.sx) || Number.isFinite(rec.sy)));
+    const customImg = !!(rec && rec.img);
+    const hasOver = isExtra ? customImg : variantRecActive(rec);
+    const src = (rec && rec.img) || p.img;
+    const tuned = !(rec && rec.auto) && variantRecHasGeom(rec);
     const isTail = /tail|尾/i.test(String(p.nameEn || '') + ' ' + String(p.name || '') + ' ' + String(p.id || ''));
-    const tag = isExtra ? '异种专属' : (over ? ('覆盖' + (tuned ? ' · 已调坐标' : '')) : '继承基础贴图');
+    const tag = isExtra
+      ? '异种专属'
+      : (customImg
+        ? ('覆盖' + (tuned ? ' · 已调坐标' : ''))
+        : (hasOver ? ('继承原贴图' + (tuned ? ' · 已调坐标' : ' · 待调坐标')) : '继承基础贴图'));
+    const acts = hasOver
+      ? `<span class="varrow__acts">
+          <button class="btn btn--xs" data-act="variant-geom" data-uid="${esc(p.uid)}">调整</button>
+          <button class="btn btn--xs" data-act="variant-pick" data-uid="${esc(p.uid)}">${customImg ? '更换' : '换图'}</button>
+          ${isExtra
+            ? `<button class="iconbtn" data-act="variant-extra-del" data-uid="${esc(p.uid)}" title="删除这个异种专属部位（不影响基础画布）">${icon('x')}</button>`
+            : `<button class="iconbtn" data-act="variant-clear" data-uid="${esc(p.uid)}" title="移除覆盖（恢复基础）">${icon('x')}</button>`}
+        </span>`
+      : `<span class="varrow__acts">
+          <button class="btn btn--xs" data-act="variant-inherit" data-uid="${esc(p.uid)}" title="继承原部位贴图与数据，直接加入覆盖并调整">调整</button>
+          <button class="btn btn--xs" data-act="variant-pick" data-uid="${esc(p.uid)}" title="选择一张新贴图替换该部位">选图</button>
+        </span>`;
     return `<div class="varrow${p.raceOff ? ' is-raceoff' : ''}">
       <span class="varrow__img" style="background-image:url('${imgURL(src)}')"></span>
-      <span class="varrow__t"><b>${esc(partDisplayName(p) || p.name || p.id)}</b><i>${p.raceOff ? '<span class="race-off-pill">种族无此部位</span>' : tag}${isTail && over ? ' · 左右自动' : ''}</i></span>
-      ${over ? `<button class="btn btn--xs" data-act="variant-geom" data-uid="${esc(p.uid)}">调整</button>` : ''}
-      <button class="btn btn--xs" data-act="variant-pick" data-uid="${esc(p.uid)}">${over ? '更换' : '选择'}</button>
-      ${over && isExtra ? `<button class="iconbtn" data-act="variant-extra-del" data-uid="${esc(p.uid)}" title="删除这个异种专属部位（不影响基础画布）">${icon('x')}</button>`
-        : (over ? `<button class="iconbtn" data-act="variant-clear" data-uid="${esc(p.uid)}" title="恢复基础贴图">${icon('x')}</button>` : '')}
+      <span class="varrow__t"><b>${esc(partDisplayName(p) || p.name || p.id)}</b><i>${p.raceOff ? '<span class="race-off-pill">种族无此部位</span>' : tag}${isTail && hasOver ? ' · 左右自动' : ''}</i></span>
+      ${acts}
     </div>`;
   };
   const pgMap = new Map();
@@ -16802,7 +16835,7 @@ function variantGeomCtx() {
     const er = variantExtraRec(v, VG_FLOAT.uid);
     if (er) { p = variantExtraAsPart(v, VG_FLOAT.uid); r = er; isExtra = true; }
   }
-  if (!p || !r || !r.img) return null;
+  if (!p || !r || (isExtra ? !r.img : !variantRecActive(r)) || !variantEffImg(p, r)) return null;
   return { c, v, p, r, isExtra };
 }
 
@@ -16910,19 +16943,21 @@ function variantGeomInput(e, commit) {
 
 async function variantCropPart(ctx) {
   try {
-    const { c, v, r } = ctx;
-    if (!r.img) return;
+    const { c, v, p, r } = ctx;
+    const imgSrc = variantEffImg(p, r);
+    if (!imgSrc) return;
     // t44-A：改走 saveVariantTexture，输出规范路径 Custom/<race>/<异种名>/<部位>_<素材>（同时生成 _Gray）。
     // 旧实现 saveCroppedAsset(r.img,'new',customCatFor(c)) 会把文件写成 Custom/<race>/Crop_<素材>_<hash>，
     // buildPatchXML 认不出这个命名，导出后异种部位会退回默认贴图，等于裁剪白做。
     const uid = (VG_FLOAT && VG_FLOAT.uid) || (ctx.p && ctx.p.uid);
     if (!uid) { toast('裁剪失败：找不到部位 uid，请先在异种页选中该部位', true); return; }
-    const saved = await saveVariantTexture(c, v, uid, r.img, true);
-    if (!saved || !saved.img || saved.img === r.img) return;   // 保存失败或已在该目录（幂等）
+    const saved = await saveVariantTexture(c, v, uid, imgSrc, true);
+    if (!saved || !saved.img || saved.img === imgSrc) return;   // 保存失败或已在该目录（幂等）
     // 回写方式与 variant-set 一致：保留原 rec 的几何字段，只换 img / gray
     const prevRec = variantPartRec(v, uid) || variantExtraRec(v, uid);
     const prev = (prevRec && typeof prevRec === 'object') ? prevRec : (prevRec ? { img: String(prevRec) } : {});
     const next = Object.assign({}, prev, { img: saved.img });
+    delete next.inheritImg;
     if (saved.gray) next.gray = saved.gray; else delete next.gray;
     variantSetRec(v, uid, next, ctx.isExtra);
     try { renderStage(); renderVariantPane(); } catch (e) { }
@@ -16936,7 +16971,7 @@ async function variantCropPart(ctx) {
 function variantVisboxToHit(ctx) {
   const { p, r } = ctx;
   const vp = Object.assign({}, p, {
-    img: r.img,
+    img: variantEffImg(p, r),
     sx: Number.isFinite(r.sx) ? r.sx : p.sx,
     sy: Number.isFinite(r.sy) ? r.sy : p.sy,
     flip: (r.flip != null) ? r.flip : p.flip,
@@ -16971,7 +17006,8 @@ function variantGeomFloat(uid) {
   const p = (c.parts || []).find(x => x.uid === uid)
     || (variantExtraRec(v, uid) ? variantExtraAsPart(v, uid) : null);
   const r = variantPartRec(v, uid) || variantExtraRec(v, uid);
-  if (!p || !r || !r.img) { toast('这个部位没有异种贴图', true); return; }
+  const isExtraP = !!(p && p.source === 'variant-extra');
+  if (!p || !r || (isExtraP ? !r.img : !variantRecActive(r)) || !variantEffImg(p, r)) { toast('这个部位尚未加入异种覆盖', true); return; }
   // t58：专属部位所属的模组部位（defName）只在上面只读显示 —— 名称在「+ 添加部位」弹窗里定，不再手填 defName
   const extraDef = (p && p.source === 'variant-extra') ? variantExtraDefName(r) : '';
   const el = document.createElement('div');
@@ -17005,7 +17041,9 @@ function variantGeomFloat(uid) {
       <div class="vgfloat__row"><label>宽</label><input class="inp" type="number" id="vgHW" data-vg="hw" step="1" min="1"><label>高</label><input class="inp" type="number" id="vgHH" data-vg="hh" step="1" min="1"></div>
       <div class="vgfloat__row vgfloat__row--one"><label></label><button class="btn btn--xs" data-act="variant-geom-hitreset" title="命中框恢复自动（按贴图比例）">复位命中框</button></div>
       <div class="vgfloat__sec">贴图 TEXTURE</div>
+      ${(!r.img && !extraDef) ? `<p class="mini-note" style="margin:0 0 4px">当前继承基础贴图（改坐标即可直接导出）</p>` : ''}
       <div class="vgfloat__btns">
+        ${(!r.img && !extraDef) ? `<button class="btn btn--xs" data-act="variant-pick" data-uid="${esc(uid)}">替换贴图…</button>` : ''}
         <button class="btn btn--xs" data-act="variant-geom-crop" title="把异种贴图的透明边裁掉，生成新的异种贴图">自动裁剪透明区域</button>
         <button class="btn btn--xs" data-act="variant-geom-visbox" title="按异种贴图的可见像素设置基础部位命中框">可见框→命中框</button>
       </div>
@@ -17569,10 +17607,20 @@ function variantPickModal(uid, isNew) {
   variantPickQ = '';
   variantPickCat = 'all';
   variantPickCrop = !!(S.settings && S.settings.autoCrop);
+  const c = activeCanvas();
+  const basePart = (!isNew && c) ? (c.parts || []).find(x => x.uid === uid) : null;
+  const inheritBar = (basePart && basePart.img)
+    ? `<div class="varrow" style="margin:0 0 8px;background:rgba(255,255,255,.03)">
+        <span class="varrow__img" style="background-image:url('${imgURL(basePart.img)}')"></span>
+        <span class="varrow__t"><b>${esc(partDisplayName(basePart) || basePart.name || basePart.id)}</b><i>沿用原部位贴图与原有数据（不替换贴图，直接覆盖调整）</i></span>
+        <span class="varrow__acts"><button class="btn btn--sm btn--primary" data-act="variant-inherit-pick">继承原数据</button></span>
+      </div>`
+    : '';
   openModal(`<div style="width:min(760px,94vw)">
     <div class="modal__head"><span class="idx">PICK</span><h3>选择异种贴图</h3>
       <button class="iconbtn x" data-act="close-modal">${icon('x')}</button></div>
     <div class="modal__body">
+      ${inheritBar}
       <div class="vpbar">
         <div class="libsearch">${icon('search')}<input class="inp inp--txt" id="vpQ" data-vp-q="1" placeholder="搜索贴图：耳朵 / tail / wing …" spellcheck="false"></div>
         <select class="inp vpcat" id="vpCat" title="分类">${VP_CATS.map(([k, l]) => `<option value="${k}"${variantPickCat === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
@@ -20740,12 +20788,18 @@ ${rows}
         const dn = nameOf(p);
         if (!dn) return '';
         const r = variantPartRec(v, uid);
-        if (!r || !r.img) return '';
-        // 优先用异种文件夹里的灰度（迁移后的 r.gray）；没有才退回部位基础灰度。
-        const gray = (r.gray && String(r.gray).startsWith('Custom/NHTCD_Gray/'))
-          ? r.gray
-          : ((p && p.grayImg) || r.gray);
-        let out = `        <li><part>${xesc(dn)}</part><imagePath>${xesc(r.img)}</imagePath>`;
+        if (!r) return '';
+        const hasGeom = Number.isFinite(r.x) || Number.isFinite(r.y) || Number.isFinite(r.sx) || Number.isFinite(r.sy);
+        if (!r.img && !hasGeom) return '';
+        const outImg = r.img || p.img;
+        if (!outImg) return '';
+        // 优先用异种文件夹里的灰度（迁移后的 r.gray）；继承原贴图或未单独设灰时退回部位基础灰度。
+        const gray = r.img
+          ? ((r.gray && String(r.gray).startsWith('Custom/NHTCD_Gray/'))
+            ? r.gray
+            : ((p && p.grayImg) || r.gray))
+          : (p.grayImg || '');
+        let out = `        <li><part>${xesc(dn)}</part><imagePath>${xesc(outImg)}</imagePath>`;
         // t20：只写磁盘上确实存在的灰图，避免重新生成/迁移后 <grayPath> 指向消失的文件
         if (gray && grayKeyUsable(gray)) out += `<grayPath>${xesc(gray)}</grayPath>`;
         if (Number.isFinite(r.x)) out += `<x>${nf((r.x - vfit.cx) * vfit.k + (vfit.ox || 0) + (vfit.ax || 0))}</x>`;
@@ -26619,23 +26673,60 @@ document.addEventListener('click', e => {
       S.ui.variantSel[c.id] = null;
       closeModal(); renderAll(); persist(); saveAllCanvasFiles(true); break;
     }
+    case 'variant-inherit': {
+      const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
+      const uid = el.dataset.uid;
+      const baseP = uid ? (c.parts || []).find(x => x.uid === uid) : null;
+      if (!baseP || !baseP.img) { toast('找不到可继承的基础部位贴图', true); break; }
+      const curRec = variantPartRec(v, uid);
+      if (!curRec) variantSetRec(v, uid, { inheritImg: true }, false);
+      else if (!curRec.img && !curRec.inheritImg) {
+        const next = Object.assign({}, curRec, { inheritImg: true });
+        variantSetRec(v, uid, next, false);
+      }
+      renderVariantPane(); renderStage(); persist(); saveAllCanvasFiles(true);
+      variantGeomFloat(uid);
+      break;
+    }
+    case 'variant-inherit-pick': {
+      const c = activeCanvas(); const v = c && variantState(c); if (!v || !variantPickUid) break;
+      const uid = variantPickUid;
+      const baseP = (c.parts || []).find(x => x.uid === uid);
+      if (!baseP || !baseP.img) { toast('找不到可继承的基础部位贴图', true); break; }
+      const prev = variantPartRec(v, uid) || {};
+      const next = Object.assign({}, prev, { inheritImg: true });
+      delete next.img; delete next.gray; delete next.auto;
+      variantSetRec(v, uid, next, false);
+      closeModal();
+      renderVariantPane(); renderAll(); persist(); saveAllCanvasFiles(true);
+      try { variantGeomFloat(uid); } catch (e) { }
+      toast('已切回继承原部位贴图（保留已调坐标）');
+      break;
+    }
     case 'variant-geom': { variantGeomFloat(el.dataset.uid); break; }
     case 'variant-geom-close': { closeVariantGeomFloat(true); renderVariantPane(); break; }
     case 'variant-geom-do': {
       const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
       const uid = el.dataset.uid || (VG_FLOAT && VG_FLOAT.uid);
       if (!uid) break;
-      const rec = variantPartRec(v, uid) || variantExtraRec(v, uid); if (!rec || !rec.img) break;
+      const rec = variantPartRec(v, uid) || variantExtraRec(v, uid);
+      const isExtra = variantIsExtraUid(v, uid) || !!(v.extraParts && v.extraParts[uid]);
+      if (!rec || (isExtra ? !rec.img : !variantRecActive(rec))) break;
       const next = Object.assign({}, rec);
+      const baseP = isExtra ? null : (c.parts || []).find(x => x.uid === uid);
       const fields = [['x', 'vgX'], ['y', 'vgY'], ['sx', 'vgSX'], ['sy', 'vgSY']];
       fields.forEach(([key, id]) => {
         const raw = (document.getElementById(id) || {}).value;
         if (raw == null || String(raw).trim() === '') { delete next[key]; return; }
         const n = Number(raw);
         if (!Number.isFinite(n) || ((key === 'sx' || key === 'sy') && n <= 0)) { delete next[key]; return; }
+        if (!Number.isFinite(rec[key]) && baseP && Number.isFinite(baseP[key]) && Math.abs(n - round(baseP[key], 2)) < 0.001) {
+          delete next[key];
+          return;
+        }
         next[key] = n;
       });
-      variantSetRec(v, uid, next);
+      variantSetRec(v, uid, next, isExtra);
       closeVariantGeomFloat(false);
       renderVariantPane(); renderStage(); persist(); saveAllCanvasFiles(true); break;
     }
@@ -26679,11 +26770,12 @@ document.addEventListener('click', e => {
       const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
       const uid = el.dataset.uid || (VG_FLOAT && VG_FLOAT.uid);
       if (!uid) break;
-      const rec = variantPartRec(v, uid) || variantExtraRec(v, uid); if (!rec || !rec.img) break;
+      const rec = variantPartRec(v, uid) || variantExtraRec(v, uid);
+      const isExtra = variantIsExtraUid(v, uid) || !!(v.extraParts && v.extraParts[uid]);
+      if (!rec || (isExtra ? !rec.img : !variantRecActive(rec))) break;
       // t56-R1：「恢复默认」只复位几何/位置，身份字段（defName/标签/灰图）必须保留 ——
       // 否则专属部位会丢掉 name，导出时被判非法名而整行跳过。
-      const isExtra = variantIsExtraUid(v, uid) || !!(v.extraParts && v.extraParts[uid]);
-      const next = { img: rec.img };
+      const next = rec.img ? { img: rec.img } : { inheritImg: true };
       if (isExtra) {
         if (rec.name) next.name = rec.name;
         if (rec.label) next.label = rec.label;
@@ -26733,6 +26825,7 @@ document.addEventListener('click', e => {
           // 替换已有贴图时保留坐标；异种专属部位的记录不在 v.parts 里
           const prev = variantPartRec(v, uid) || variantExtraRec(v, uid) || {};
           const next = Object.assign({}, prev, { img: saved.img });
+          delete next.inheritImg; delete next.auto;
           if (saved.gray) next.gray = saved.gray; else delete next.gray;
           variantSetRec(v, uid, next);
         }
@@ -26777,6 +26870,7 @@ document.addEventListener('click', e => {
     case 'variant-clear': {
       const c = activeCanvas(); const v = c && variantState(c); if (!v) break;
       const uid = el.dataset.uid;
+      if (VG_FLOAT && VG_FLOAT.uid === uid) { try { closeVariantGeomFloat(false); } catch (e) { } }
       // t52：异种专属部位没有基础部位可回退，删掉整条记录
       if (uid && variantIsExtraUid(v, uid)) { if (v.extraParts) delete v.extraParts[uid]; }
       else if (v.parts) delete v.parts[uid];
