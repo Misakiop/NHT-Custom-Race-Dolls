@@ -13810,6 +13810,7 @@ function modDirtyList() {
 async function exportModFiles() {
   // 先问版本号：默认用编辑器里保存的 About.xml 的 modVersion
   const v0 = aboutVersion();
+  const pub0 = publishedFileIdCurrent();
   openModal(`<div style="width:min(460px,92vw)">
     <div class="modal__head"><span class="idx">MOD</span><h3>导出模组文件</h3>
       <button class="iconbtn x" data-act="close-modal">${icon('x')}</button></div>
@@ -13819,6 +13820,7 @@ async function exportModFiles() {
       </div></div>
       <p class="mini-note" style="margin:2px 0 0">导出的是<b>模组文件夹当前的真实文件</b>（1.6 / 1.7、Patches、Textures、LoadFolders.xml 全部按原结构打包），<b>不会</b>重新生成补丁或改动任何文件；编辑器里未注入的改动不会包含在内。</p>
       <p class="mini-note" style="margin:4px 0 0">版本号留空 = 使用模组里的 <code>About.xml</code> 原样；填写则只覆盖 zip 内 About 的 <code>&lt;modVersion&gt;</code>。</p>
+      <p class="mini-note" style="margin:4px 0 0">导出将自动写入 <code>About/PublishedFileId.txt</code>：<b>${pub0 ? esc(pub0) : '（未设置，按模组目录原样）'}</b>（可在「设置 → About」中修改）。</p>
     </div>
     <div class="modal__foot">
       <button class="btn" data-act="close-modal">取消</button>
@@ -13869,7 +13871,7 @@ async function doExportModFiles() {
     if (typeof MOD_EXPORT_VERSION !== 'undefined' && MOD_EXPORT_VERSION) {
       try { aboutSetVersion(MOD_EXPORT_VERSION); } catch (e) { }
     }
-    let aboutQ = '';
+    const qs = [];
     if (aboutTxt.trim()) {
       const chk = aboutCheck(aboutTxt);
       if (!chk.ok) {
@@ -13879,14 +13881,19 @@ async function doExportModFiles() {
         progDone();
         return;
       }
-      aboutQ = '?about=' + encodeURIComponent(aboutTxt);
+      qs.push('about=' + encodeURIComponent(aboutTxt));
     }
+    const pubIdTxt = publishedFileIdCurrent();
+    if (pubIdTxt) qs.push('pubid=' + encodeURIComponent(pubIdTxt));
+    const aboutQ = qs.length ? ('?' + qs.join('&')) : '';
 
     // 4) 打包并下载
     progStep(4, '打包模组文件夹…');
     let blob;
     if (HOST && !LOCAL_HTTP) {
-      const b64 = await HOST.MakeModZip(aboutTxt && aboutTxt.trim() ? aboutTxt : '');
+      const b64 = (typeof HOST.MakeModZipWithPubId === 'function')
+        ? await HOST.MakeModZipWithPubId(aboutTxt && aboutTxt.trim() ? aboutTxt : '', pubIdTxt || '')
+        : await HOST.MakeModZip(aboutTxt && aboutTxt.trim() ? aboutTxt : '');
       if (!b64) throw new Error('zip failed');
       const bin = atob(b64);
       const arr = new Uint8Array(bin.length);
@@ -14071,8 +14078,16 @@ function aboutSetVersion(v) {
   return true;
 }
 
+const DEFAULT_PUBLISHED_FILE_ID = '3832548635';
+
 function aboutCurrent() {
   return String((S.project && S.project.aboutXml) || '');
+}
+
+function publishedFileIdCurrent() {
+  if (!S.project || typeof S.project !== 'object') return DEFAULT_PUBLISHED_FILE_ID;
+  if (S.project.publishedFileId === undefined) return DEFAULT_PUBLISHED_FILE_ID;
+  return String(S.project.publishedFileId || '').trim();
 }
 
 function settingsBodyHTML(tab) {
@@ -14126,6 +14141,20 @@ function settingsBodyHTML(tab) {
       <textarea class="inp aboutta" id="aboutTa" spellcheck="false"
         placeholder="在这里粘贴 About.xml 内容，或点上面的「上传 About.xml」">${esc(txt)}</textarea>
       <p class="mini-note" style="margin:6px 0 0">修改后会随项目一起保存；导出模组文件时用这份。</p>
+      <hr class="sec__rule" style="margin:12px 0 10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+        <b style="font-size:12px">PublishedFileId.txt（Steam 创意工坊 ID）</b>
+        <div class="rowflex" style="gap:6px;flex-wrap:wrap">
+          <button class="btn btn--sm" data-act="about-pubid-up">${icon('file')}上传 txt</button>
+          <button class="btn btn--sm" data-act="about-pubid-load" ${LOCAL_HTTP ? '' : 'disabled'}>读取模组现有</button>
+          <button class="btn btn--sm" data-act="about-pubid-default">恢复默认</button>
+          <button class="btn btn--sm btn--danger" data-act="about-pubid-clear">清空</button>
+        </div>
+      </div>
+      <input class="inp inp--txt" id="aboutPubId" value="${esc(publishedFileIdCurrent())}" spellcheck="false"
+        placeholder="默认 ${DEFAULT_PUBLISHED_FILE_ID}；留空则导出时不覆盖模组目录中的 PublishedFileId.txt"
+        style="width:100%;font-family:var(--font-mono)">
+      <p class="mini-note" style="margin:5px 0 0">导出模组文件时会自动写入 zip 内的 <code>About/PublishedFileId.txt</code>；默认值为当前模组的 <code>${DEFAULT_PUBLISHED_FILE_ID}</code>，可随时手动修改并随项目保存。</p>
     `;
   }
   if (tab === 'ui') {
@@ -15154,23 +15183,25 @@ function directChildText(el, tag) {
   return n ? String(n.textContent || '').trim() : '';
 }
 
-/* 从一批文件里收集异种来源：HAR <body> 里的 Hediff 引用 + Biotech 的 XenotypeDef + 同身体多子型号分叉（如机械体系列） */
+/* 从一批文件里收集异种来源：HAR <body> 里的 Hediff 引用 + Biotech 的 XenotypeDef + 同身体多子型号分叉 + 形态/外观 HediffDef */
 async function collectVariantSources(files, canvas) {
   const xmls = (files || []).filter(f => /\.xml$/i.test(f.name || ''));
   const labels = new Map();     // HediffDef defName -> label
-  const refs = [];              // <body><Hediff For="..."> 引用 + 外观 HediffDef
+  const refs = [];              // <body><Hediff For="..."> 引用 + 外观/形态 HediffDef
   const xenos = new Map();      // XenotypeDef defName -> label
   const appearances = new Map();// 纯外观 HediffDef：defName -> { label, group, priority }
   const thingDefs = [];         // ThingDef / AlienRace.ThingDef_AlienRace（供方案 1 子型号分叉识别）
+  const pawnKindDefs = [];      // PawnKindDef（供永久形态 Hediff 与种族/子职业关联）
+  const hediffRawList = [];     // 跨文件汇总 HediffDef 后统一做继承解析
   const verOf = (f) => {
     const p = String((f && (f.webkitRelativePath || f.__relPath || f.name)) || '').replace(/\\/g, '/');
-    const m = /(?:^|\/)(\d+)\.(\d+)\//.exec(p);
+    const m = /(?:^|\/)v?(\d+)\.(\d+)\//i.exec(p);
     return m ? (Number(m[1]) * 100 + Number(m[2])) : 0;
   };
   for (const f of xmls) {
     let text = '';
     try { text = await f.text(); } catch (e) { continue; }
-    if (!/Hediff|Xenotype|BodyType|ThingDef/i.test(text)) continue;
+    if (!/Hediff|Xenotype|BodyType|ThingDef|PawnKindDef/i.test(text)) continue;
     let doc;
     try { doc = new DOMParser().parseFromString(text, 'text/xml'); } catch (e) { continue; }
     if (!doc || doc.querySelector('parsererror')) continue;
@@ -15192,42 +15223,34 @@ async function collectVariantSources(files, canvas) {
       if (!defName && !nameAttr) return;
       thingDefs.push({ defName, nameAttr, parentName, isAbstract, body, headTypes, hints, ver: fver });
     });
-    const hdList = Array.from(doc.querySelectorAll('HediffDef'));
-    const hdByKey = new Map();
-    const ownInfo = (hd) => {
+    Array.from(doc.querySelectorAll('PawnKindDef')).forEach(pk => {
+      const defName = directChildText(pk, 'defName');
+      const nameAttr = String(pk.getAttribute('Name') || '').trim();
+      const parentName = String(pk.getAttribute('ParentName') || '').trim();
+      const isAbstract = String(pk.getAttribute('Abstract') || '').toLowerCase() === 'true';
+      const race = directChildText(pk, 'race');
+      const label = directChildText(pk, 'label');
+      if (!defName && !nameAttr) return;
+      pawnKindDefs.push({ defName, nameAttr, parentName, isAbstract, race, label, ver: fver });
+    });
+    Array.from(doc.querySelectorAll('HediffDef')).forEach(hd => {
       const defName = directChildText(hd, 'defName');
       const name = String(hd.getAttribute('Name') || '').trim();
       const parent = String(hd.getAttribute('ParentName') || '').trim();
+      const isAbstract = String(hd.getAttribute('Abstract') || '').toLowerCase() === 'true';
+      if (!defName && !name) return;
       const stageLis = Array.from(hd.querySelectorAll(':scope > stages > li'));
       const hidden = stageLis.some(li => String(directChildText(li, 'becomeVisible')).toLowerCase() === 'false');
       const notCurable = String(directChildText(hd, 'everCurableByItem')).toLowerCase() === 'false';
       const notDup = String(directChildText(hd, 'duplicationAllowed')).toLowerCase() === 'false';
-      return { defName, name, parent, hidden, notCurable, notDup, label: directChildText(hd, 'label') };
-    };
-    hdList.forEach(hd => {
-      const info = ownInfo(hd);
-      if (info.defName) hdByKey.set(info.defName, info);
-      if (info.name) hdByKey.set(info.name, info);
-      if (info.defName && !labels.has(info.defName)) labels.set(info.defName, info.label);
-    });
-    hdList.forEach(hd => {
-      const info = ownInfo(hd);
-      let eff = info;
-      let guard = 0;
-      // 外观开关常常定义在 Abstract 父级（Axolotl_LotlQiChangeStyleHediffBase），子级只写 defName；
-      // 所以沿 ParentName 继承父级的 becomeVisible/everCurableByItem/duplicationAllowed。
-      while (eff && eff.parent && hdByKey.has(eff.parent) && guard++ < 8) {
-        const par = hdByKey.get(eff.parent);
-        eff = {
-          defName: eff.defName, name: eff.name, label: eff.label,
-          parent: par.parent || eff.parent,
-          hidden: eff.hidden || par.hidden,
-          notCurable: eff.notCurable || par.notCurable,
-          notDup: eff.notDup || par.notDup,
-        };
-      }
-      const dn = info.defName;
-      if (!dn || !(eff.hidden && eff.notCurable && eff.notDup)) return;
+      const isBadFalse = String(directChildText(hd, 'isBad')).toLowerCase() === 'false';
+      const noScen = String(directChildText(hd, 'scenarioCanAdd')).toLowerCase() === 'false';
+      const hasDisappear = Array.from(hd.querySelectorAll(':scope > comps > li')).some(li =>
+        /Disappears|SeverityPerDay|KillAfterDays/i.test(String(li.getAttribute('Class') || ''))
+        || !!li.querySelector(':scope > severityPerDay'));
+      const isImplant = /(Implant|AddedBodyPart)/i.test(parent)
+        || !!directChildText(hd, 'spawnThingOnRemoved')
+        || !!hd.querySelector(':scope > addedPartProps');
       let commentLabel = '';
       try {
         let sib = hd.previousSibling;
@@ -15240,11 +15263,11 @@ async function collectVariantSources(files, canvas) {
           sib = sib.previousSibling;
         }
       } catch (e) { }
-      const suffix = dn.split('_').filter(Boolean).pop() || dn;
-      const label = info.label || commentLabel || upperFirst(suffix.replace(/([a-z])([A-Z])/g, '$1 $2'));
-      const group = info.parent || eff.parent || 'appearance';
-      if (!appearances.has(dn)) appearances.set(dn, { label, group, priority: 1000 + appearances.size });
-      if (refs.indexOf(dn) < 0) refs.push(dn);
+      hediffRawList.push({
+        defName, name, parent, isAbstract,
+        hidden, notCurable, notDup, isBadFalse, noScen, hasDisappear, isImplant,
+        label: directChildText(hd, 'label'), commentLabel, ver: fver
+      });
     });
     Array.from(doc.querySelectorAll('XenotypeDef')).forEach(xd => {
       const dn = directChildText(xd, 'defName');
@@ -15261,6 +15284,113 @@ async function collectVariantSources(files, canvas) {
         const dn = String(hd.getAttribute('For') || '').trim();
         if (dn && refs.indexOf(dn) < 0) refs.push(dn);
       });
+    });
+  }
+
+  // 跨文件整合 HediffDef（同 defName/Name 在多个版本目录出现时取高版本）并沿 ParentName 解析继承属性
+  if (hediffRawList.length) {
+    const hdByKey = new Map();
+    const concreteHediffs = new Map();
+    const putHd = (map, k, item) => {
+      if (!k) return;
+      const prev = map.get(k);
+      if (!prev || item.ver >= prev.ver) map.set(k, item);
+    };
+    hediffRawList.forEach(info => {
+      if (info.defName) {
+        putHd(hdByKey, info.defName, info);
+        if (!info.isAbstract) putHd(concreteHediffs, info.defName, info);
+      }
+      if (info.name) putHd(hdByKey, info.name, info);
+      if (info.defName && info.label) labels.set(info.defName, info.label);
+      else if (info.defName && !labels.has(info.defName)) labels.set(info.defName, info.label || '');
+    });
+
+    // 从 PawnKindDef 提取与当前种族相关的子形态 defName / label（例如 Royal Vivi -> VV_RoyalVivi / royal vivi）
+    const raceKindDefs = new Set();
+    const raceKindLabels = new Set();
+    const ownRaceLow = String((canvas && canvas.race && (canvas.race.defName || canvas.race.name)) || (canvas && canvas.doll) || '').trim().toLowerCase();
+    const aliasLowSet = new Set([
+      ownRaceLow,
+      ...((canvas && Array.isArray(canvas.raceAliases) ? canvas.raceAliases : []).map(x => String(x || '').trim().toLowerCase()))
+    ].filter(Boolean));
+    if (pawnKindDefs.length && aliasLowSet.size) {
+      const pkByKey = new Map();
+      const pkConcrete = new Map();
+      const putPk = (map, k, item) => {
+        if (!k) return;
+        const prev = map.get(k);
+        if (!prev || item.ver >= prev.ver) map.set(k, item);
+      };
+      pawnKindDefs.forEach(pk => {
+        if (pk.nameAttr) putPk(pkByKey, pk.nameAttr, pk);
+        if (pk.defName) {
+          putPk(pkByKey, pk.defName, pk);
+          if (!pk.isAbstract) putPk(pkConcrete, pk.defName, pk);
+        }
+      });
+      const pkRaceOf = (pk) => {
+        let cur = pk;
+        const seen = new Set();
+        for (let d = 0; d < 12 && cur && !seen.has(cur); d++) {
+          seen.add(cur);
+          if (cur.race) return String(cur.race).trim().toLowerCase();
+          cur = cur.parentName ? pkByKey.get(String(cur.parentName).trim()) : null;
+        }
+        return '';
+      };
+      pkConcrete.forEach(pk => {
+        const r = pkRaceOf(pk);
+        if (!r || !aliasLowSet.has(r)) return;
+        if (pk.defName) raceKindDefs.add(pk.defName.toLowerCase());
+        if (pk.label) raceKindLabels.add(String(pk.label).trim().toLowerCase());
+      });
+    }
+    const raceCore = (ownRaceLow.split('_').filter(Boolean).pop() || ownRaceLow);
+
+    concreteHediffs.forEach(info => {
+      let eff = info;
+      let guard = 0;
+      // 外观开关常常定义在 Abstract 父级（Axolotl_LotlQiChangeStyleHediffBase），子级只写 defName；
+      // 所以沿 ParentName 继承父级的 becomeVisible/everCurableByItem/duplicationAllowed 等标记。
+      while (eff && eff.parent && hdByKey.has(eff.parent) && guard++ < 8) {
+        const par = hdByKey.get(eff.parent);
+        eff = {
+          defName: eff.defName, name: eff.name, label: eff.label || par.label,
+          parent: par.parent || eff.parent,
+          hidden: eff.hidden || par.hidden,
+          notCurable: eff.notCurable || par.notCurable,
+          notDup: eff.notDup || par.notDup,
+          isBadFalse: eff.isBadFalse || par.isBadFalse,
+          noScen: eff.noScen || par.noScen,
+          hasDisappear: eff.hasDisappear || par.hasDisappear,
+          isImplant: eff.isImplant || par.isImplant,
+        };
+      }
+      const dn = info.defName;
+      if (!dn) return;
+      const dnLow = dn.toLowerCase();
+      const labLow = String(eff.label || '').trim().toLowerCase();
+      if (eff.label && !labels.get(dn)) labels.set(dn, eff.label);
+
+      // 规则 0：隐藏外观开关 HediffDef（becomeVisible=false + everCurableByItem=false + duplicationAllowed=false）
+      if (eff.hidden && eff.notCurable && eff.notDup) {
+        const suffix = dn.split('_').filter(Boolean).pop() || dn;
+        const label = eff.label || info.commentLabel || upperFirst(suffix.replace(/([a-z])([A-Z])/g, '$1 $2'));
+        const group = info.parent || eff.parent || 'appearance';
+        if (!appearances.has(dn)) appearances.set(dn, { label, group, priority: 1000 + appearances.size });
+        if (refs.indexOf(dn) < 0) refs.push(dn);
+        return;
+      }
+
+      // 规则 1：永久非负面种族形态 HediffDef（如 Royal Vivi 的 VV_RoyalVivi；排除手术植入物）
+      const isPermForm = eff.isBadFalse && eff.notCurable && !eff.hasDisappear && !eff.isImplant;
+      const matchesKind = raceKindDefs.has(dnLow) || (!!labLow && raceKindLabels.has(labLow));
+      const matchesSingleXml = pawnKindDefs.length === 0 && eff.noScen && raceCore.length >= 3
+        && (dnLow.endsWith(raceCore) || (!!labLow && labLow.endsWith(raceCore)));
+      if (isPermForm && (matchesKind || matchesSingleXml)) {
+        if (refs.indexOf(dn) < 0) refs.push(dn);
+      }
     });
   }
 
@@ -15437,8 +15567,8 @@ async function importVariantFolder(files, opts) {
   const subGroups = Array.isArray(src.subtypeGroups) ? src.subtypeGroups : [];
   if (!uniq.length && !xenos.length && !subGroups.length) {
     toast(opts && opts.xml
-      ? '没有识别到异种：选中的 XML 里没有 XenotypeDef、子型号分叉或 body 的 Hediff 引用'
-      : '没有识别到异种：这个模组里没有 XenotypeDef、子型号分叉或 body 的 Hediff 引用', true);
+      ? '没有识别到异种：选中的 XML 里没有 XenotypeDef、子型号分叉、形态/外观 Hediff 或 body 的 Hediff 引用'
+      : '没有识别到异种：这个模组里没有 XenotypeDef、子型号分叉、形态/外观 Hediff 或 body 的 Hediff 引用', true);
     return 0;
   }
   if (!Array.isArray(c.colorVariants)) c.colorVariants = [];
@@ -27277,10 +27407,43 @@ document.addEventListener('click', e => {
       fetch('/__about', { cache: 'no-store' }).then(r => r.json()).then(j => {
         if (j && j.ok) {
           S.project.aboutXml = j.text;
+          if (typeof j.publishedFileId === 'string' && j.publishedFileId.trim()) {
+            S.project.publishedFileId = j.publishedFileId.trim();
+          }
           persist(); modalSettings();
-          toast('已读取模组目录里的 About.xml');
+          toast(j.publishedFileId ? '已读取模组目录里的 About.xml 与 PublishedFileId.txt' : '已读取模组目录里的 About.xml');
         } else toast('读取失败：' + ((j && j.error) || '未知错误'), true);
       }).catch(err => toast('读取失败：' + err.message, true));
+      break;
+    }
+    case 'about-pubid-up': {
+      const fi = $('#fileInput');
+      fi.accept = '.txt,text/plain';
+      fi.multiple = false;
+      filePurpose = 'pubid';
+      fi.click();
+      break;
+    }
+    case 'about-pubid-load': {
+      fetch('/__about', { cache: 'no-store' }).then(r => r.json()).then(j => {
+        if (j && typeof j.publishedFileId === 'string' && j.publishedFileId.trim()) {
+          S.project.publishedFileId = j.publishedFileId.trim();
+          persist(); modalSettings();
+          toast('已读取模组目录里的 PublishedFileId.txt：' + S.project.publishedFileId);
+        } else toast('模组目录里没有找到 PublishedFileId.txt 或内容为空', true);
+      }).catch(err => toast('读取失败：' + err.message, true));
+      break;
+    }
+    case 'about-pubid-default': {
+      S.project.publishedFileId = DEFAULT_PUBLISHED_FILE_ID;
+      persist(); modalSettings();
+      toast('PublishedFileId.txt 已恢复默认：' + DEFAULT_PUBLISHED_FILE_ID);
+      break;
+    }
+    case 'about-pubid-clear': {
+      S.project.publishedFileId = '';
+      persist(); modalSettings();
+      toast('已清空 PublishedFileId.txt（导出时按模组目录原样）');
       break;
     }
     case 'about-auto': {
@@ -28862,6 +29025,11 @@ document.addEventListener('input', e => {
     renderVariantPickBody();
     return;
   }
+  if (t && t.id === 'aboutPubId') {
+    S.project.publishedFileId = String(t.value || '').trim();
+    persist();
+    return;
+  }
   if (!t || t.id !== 'aboutTa') return;
   S.project.aboutXml = t.value;
   persist();
@@ -28874,6 +29042,22 @@ document.addEventListener('input', e => {
 $('#fileInput').addEventListener('change', e => {
   if (filePurpose === 'asset') { addAssetFiles(e.target.files); e.target.value = ''; return; }
   const f = e.target.files && e.target.files[0];
+  if (filePurpose === 'pubid') {
+    if (f) {
+      const rd = new FileReader();
+      rd.onload = () => {
+        S.project.publishedFileId = String(rd.result || '').trim();
+        persist();
+        try { modalSettings(); } catch (err) { }
+        toast(S.project.publishedFileId
+          ? ('PublishedFileId.txt 已载入：' + S.project.publishedFileId)
+          : '载入的 PublishedFileId.txt 为空', !S.project.publishedFileId);
+      };
+      rd.readAsText(f, 'utf-8');
+    }
+    e.target.value = '';
+    return;
+  }
   if (filePurpose === 'about') {
     if (f) {
       const rd = new FileReader();

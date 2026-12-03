@@ -987,15 +987,20 @@ while ($true) {
         }
         elseif ($pathPart -eq '/__about' -and $method -eq 'GET') {
             $f = Join-Path $ModRoot 'About\About.xml'
+            $pf = Join-Path $ModRoot 'About\PublishedFileId.txt'
+            $pubId = ''
+            if (Test-Path -LiteralPath $pf) {
+                try { $pubId = ([System.IO.File]::ReadAllText($pf, [System.Text.Encoding]::UTF8)).Trim() } catch { }
+            }
             if (Test-Path -LiteralPath $f) {
                 try {
                     $txt = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
-                    Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $true; path = $f; text = $txt })
+                    Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $true; path = $f; text = $txt; publishedFileId = $pubId })
                 } catch {
-                    Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $false; error = $_.Exception.Message })
+                    Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $false; error = $_.Exception.Message; publishedFileId = $pubId })
                 }
             } else {
-                Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $false; error = 'About.xml not found' })
+                Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $false; error = 'About.xml not found'; publishedFileId = $pubId })
             }
             continue
         }
@@ -1313,6 +1318,13 @@ while ($true) {
                     $aboutDir = Join-Path $stage 'About'
                     if (-not (Test-Path -LiteralPath $aboutDir)) { New-Item -ItemType Directory -Path $aboutDir -Force | Out-Null }
                     [System.IO.File]::WriteAllText((Join-Path $aboutDir 'About.xml'), $aboutTxt, (New-Object System.Text.UTF8Encoding($false)))
+                }
+                # 用编辑器里保存的 PublishedFileId.txt 写入 zip 内 About/PublishedFileId.txt（传了 pubid 参数时覆盖/新增）
+                $pubIdTxt = $query['pubid']
+                if ($pubIdTxt -and $pubIdTxt.Trim()) {
+                    $aboutDir = Join-Path $stage 'About'
+                    if (-not (Test-Path -LiteralPath $aboutDir)) { New-Item -ItemType Directory -Path $aboutDir -Force | Out-Null }
+                    [System.IO.File]::WriteAllText((Join-Path $aboutDir 'PublishedFileId.txt'), $pubIdTxt.Trim(), (New-Object System.Text.UTF8Encoding($false)))
                 }
                 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
                 Add-Type -AssemblyName System.IO.Compression

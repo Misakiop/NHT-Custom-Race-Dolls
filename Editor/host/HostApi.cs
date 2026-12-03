@@ -242,10 +242,16 @@ namespace NhtEditorHost
 
         public string MakeModZip(string aboutXml)
         {
+            return MakeModZipWithPubId(aboutXml, "");
+        }
+
+        public string MakeModZipWithPubId(string aboutXml, string pubId)
+        {
             string tmp = Path.Combine(Path.GetTempPath(), "nhtmod-" + Guid.NewGuid().ToString("N") + ".zip");
             try
             {
                 string[] official = { "About", "Assemblies", "Defs", "Languages", "Patches", "Textures", "Sounds" };
+                string cleanPubId = string.IsNullOrEmpty(pubId) ? "" : pubId.Trim();
                 using (var z = ZipFile.Open(tmp, ZipArchiveMode.Create))
                 {
                     foreach (var dirName in official)
@@ -256,6 +262,7 @@ namespace NhtEditorHost
                         {
                             string rel = f.Substring(modRoot.Length + 1).Replace('\\', '/');
                             if (!string.IsNullOrEmpty(aboutXml) && rel.Equals("About/About.xml", StringComparison.OrdinalIgnoreCase)) continue;
+                            if (!string.IsNullOrEmpty(cleanPubId) && rel.Equals("About/PublishedFileId.txt", StringComparison.OrdinalIgnoreCase)) continue;
                             string ext = Path.GetExtension(f).ToLowerInvariant();
                             if (dirName == "Patches" && ext != ".xml") continue;
                             if (dirName == "Assemblies" && ext != ".dll") continue;
@@ -270,6 +277,15 @@ namespace NhtEditorHost
                         using (var st = entry.Open())
                         {
                             var b = new UTF8Encoding(false).GetBytes(aboutXml);
+                            st.Write(b, 0, b.Length);
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(cleanPubId))
+                    {
+                        var entry = z.CreateEntry("About/PublishedFileId.txt");
+                        using (var st = entry.Open())
+                        {
+                            var b = new UTF8Encoding(false).GetBytes(cleanPubId);
                             st.Write(b, 0, b.Length);
                         }
                     }
