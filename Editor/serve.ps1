@@ -184,29 +184,52 @@ function Send-Text($stream, [string]$status, [string]$text) {
 
 
 # ---------------- Custom 清理 / 备份 / 还原 ----------------
+function Add-CustomRef($refs, [string]$raw) {
+    if ([string]::IsNullOrWhiteSpace($raw)) { return }
+    $k = ($raw.Trim() -replace '\\/', '/' -replace '\\', '/')
+    $k = [regex]::Replace($k, '\.png$', '', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if ($k -match '^Custom/') { [void]$refs.Add($k) }
+}
+
 function Get-CustomRefs {
-    $refs = New-Object 'System.Collections.Generic.HashSet[string]'
+    $refs = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
     $cvRoot = Join-Path $ModRoot 'Editor\canvases'
     if (Test-Path -LiteralPath $cvRoot) {
         Get-ChildItem -LiteralPath $cvRoot -Recurse -File -Filter '*.json' -ErrorAction SilentlyContinue | ForEach-Object {
             try {
                 if ($_.Name -ieq 'index.json') { return }
+                if ($_.FullName -match '(^|[\\/])\.backup([\\/]|$)') { return }
                 $t = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
-                if ($t.IndexOf('"parts"') -lt 0) { return }
-                foreach ($m in [regex]::Matches($t, 'Custom/[^"\\\s]+')) { [void]$refs.Add($m.Value) }
+                foreach ($m in [regex]::Matches($t, '"(Custom/(?:[^"\\\r\n]|\\.)+)"', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) {
+                    Add-CustomRef $refs $m.Groups[1].Value
+                }
             } catch { }
         }
     }
-    $ptRoot = Join-Path $ModRoot 'Patches'
-    if (Test-Path -LiteralPath $ptRoot) {
-        Get-ChildItem -LiteralPath $ptRoot -File -Filter '*.xml' -ErrorAction SilentlyContinue | ForEach-Object {
+    foreach ($subDir in @('Patches', 'Defs', '1.6\Patches', '1.6\Defs', '1.7\Patches', '1.7\Defs')) {
+        $dir = Join-Path $ModRoot $subDir
+        if (-not (Test-Path -LiteralPath $dir)) { continue }
+        Get-ChildItem -LiteralPath $dir -Recurse -File -Filter '*.xml' -ErrorAction SilentlyContinue | ForEach-Object {
             try {
                 $t = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
-                foreach ($m in [regex]::Matches($t, '<imagePath>(Custom/[^<]+)</imagePath>')) { [void]$refs.Add($m.Groups[1].Value) }
+                foreach ($m in [regex]::Matches($t, '>(Custom/[^<\r\n]+)<', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) {
+                    Add-CustomRef $refs $m.Groups[1].Value
+                }
             } catch { }
         }
     }
-    return $refs
+    return ,$refs
+}
+
+function Test-CustomRef($refs, [string]$key) {
+    if ($refs.Contains($key)) { return $true }
+    foreach ($suf in @('_southm', '_northm', '_m', '_back_south', '_back', '_south', '_north', '_east', '_west')) {
+        if ($key.Length -gt $suf.Length -and $key.EndsWith($suf, [System.StringComparison]::OrdinalIgnoreCase)) {
+            $base = $key.Substring(0, $key.Length - $suf.Length)
+            if ($refs.Contains($base)) { return $true }
+        }
+    }
+    return $false
 }
 
 function Get-CleanupCandidates([bool]$includeGray, [bool]$keepUncat) {
@@ -216,12 +239,12 @@ function Get-CleanupCandidates([bool]$includeGray, [bool]$keepUncat) {
     if (-not (Test-Path -LiteralPath $croot)) { return $out }
     Get-ChildItem -LiteralPath $croot -Recurse -File -Filter '*.png' -ErrorAction SilentlyContinue | ForEach-Object {
         $rel = $_.FullName.Substring($croot.Length + 1) -replace '\\', '/'
-        $key = 'Custom/' + ($rel -replace '\.png$', '')
-        if ($key -match '^Custom/Icons/') { return }   # UI 图标固定保留
-        if ($key -match '^Custom/Rot/' -and $refs.Contains($key)) { return }
+        $key = 'Custom/' + ([regex]::Replace($rel, '\.png$', '', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase))
+        if ($key -match '^Custom/(Icons|NHTCD)/') { return }   # UI 图标 / 内置占位贴图固定保留
+        if ($key -match '^Custom/Rot/' -and (Test-CustomRef $refs $key)) { return }
         if (-not $includeGray -and $key -match '^Custom/NHTCD_Gray/') { return }
         if ($keepUncat -and $key -match '^Custom/未分类/') { return }
-        if ($refs.Contains($key)) { return }
+        if (Test-CustomRef $refs $key) { return }
         $out += [pscustomobject]@{ key = $key; rel = $rel; size = $_.Length }
     }
     return $out
@@ -267,6 +290,11 @@ function Backup-CleanupFiles($files, [string]$mode) {
 
     $manifest = [pscustomobject]@{ time = (Get-Date).ToString('o'); mode = $mode; files = $snapshot }
     [System.IO.File]::WriteAllText((Join-Path $dir 'manifest.json'), ($manifest | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
+    $tsvLines = foreach ($s in $snapshot) {
+        $srel = ($s.path -replace '^Custom/', '') + '.png'
+        "$($s.path)`t$($s.size)`t$($s.sha256.ToLowerInvariant())`t$srel"
+    }
+    [System.IO.File]::WriteAllText((Join-Path $dir 'manifest.tsv'), (($tsvLines -join "`n") + $(if ($tsvLines) { "`n" } else { '' })), (New-Object System.Text.UTF8Encoding($false)))
     $all = @(Get-ChildItem -LiteralPath $hist -Directory -Filter 'cleanup-*' -ErrorAction SilentlyContinue | Sort-Object Name)
     while ($all.Count -gt 3) {
         Remove-Item -LiteralPath $all[0].FullName -Recurse -Force -ErrorAction SilentlyContinue
@@ -567,7 +595,7 @@ while ($true) {
             $keepUncat = "$($query['keepUncat'])" -ne '0'
             $files = @(Get-CleanupCandidates $incGray $keepUncat)
             $bytes = 0; foreach ($f in $files) { $bytes += $f.size }
-            Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $true; count = $files.Count; bytes = $bytes; files = @($files | Select-Object -First 50) })
+            Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $true; count = $files.Count; bytes = $bytes; files = @($files | Select-Object -First 500) })
         }
         elseif ($pathPart -eq '/__cleanup-apply' -and ($method -eq 'GET' -or $method -eq 'POST')) {
             $incGray = "$($query['includeGray'])" -ne '0'

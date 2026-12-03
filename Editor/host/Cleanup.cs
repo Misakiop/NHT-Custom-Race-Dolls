@@ -45,6 +45,16 @@ namespace NhtEditorHost
             }
         }
 
+        static void AddRef(HashSet<string> refs, string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return;
+            string k = raw.Trim().Replace("\\/", "/").Replace('\\', '/');
+            if (k.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                k = k.Substring(0, k.Length - 4);
+            if (k.StartsWith("Custom/", StringComparison.OrdinalIgnoreCase))
+                refs.Add(k);
+        }
+
         public static HashSet<string> Refs(string modRoot)
         {
             var refs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -56,27 +66,59 @@ namespace NhtEditorHost
                     foreach (var f in Directory.GetFiles(cv, "*.json", SearchOption.AllDirectories))
                     {
                         if (Path.GetFileName(f).Equals("index.json", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (f.IndexOf("\\.backup\\", StringComparison.OrdinalIgnoreCase) >= 0
+                            || f.IndexOf("/.backup/", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                         string t = File.ReadAllText(f, Encoding.UTF8);
-                        if (t.IndexOf("\"parts\"", StringComparison.Ordinal) < 0) continue;
-                        foreach (Match m in Regex.Matches(t, "Custom/[^\"\\\\\\s]+")) refs.Add(m.Value);
+                        foreach (Match m in Regex.Matches(t, "\"(Custom/(?:[^\"\\\\\\r\\n]|\\\\.)+)\"", RegexOptions.IgnoreCase))
+                            AddRef(refs, m.Groups[1].Value);
                     }
                 }
             }
             catch { }
-            try
+            string[] xmlDirs = new[]
             {
-                string pt = Path.Combine(modRoot, "Patches");
-                if (Directory.Exists(pt))
+                "Patches",
+                "Defs",
+                Path.Combine("1.6", "Patches"),
+                Path.Combine("1.6", "Defs"),
+                Path.Combine("1.7", "Patches"),
+                Path.Combine("1.7", "Defs")
+            };
+            foreach (var subDir in xmlDirs)
+            {
+                try
                 {
-                    foreach (var f in Directory.GetFiles(pt, "*.xml"))
+                    string pt = Path.Combine(modRoot, subDir);
+                    if (!Directory.Exists(pt)) continue;
+                    foreach (var f in Directory.GetFiles(pt, "*.xml", SearchOption.AllDirectories))
                     {
                         string t = File.ReadAllText(f, Encoding.UTF8);
-                        foreach (Match m in Regex.Matches(t, "<imagePath>(Custom/[^<]+)</imagePath>")) refs.Add(m.Groups[1].Value);
+                        foreach (Match m in Regex.Matches(t, ">(Custom/[^<\\r\\n]+)<", RegexOptions.IgnoreCase))
+                            AddRef(refs, m.Groups[1].Value);
                     }
                 }
+                catch { }
             }
-            catch { }
             return refs;
+        }
+
+        static readonly string[] CompanionSuffixes = new[]
+        {
+            "_southm", "_northm", "_m", "_back_south", "_back", "_south", "_north", "_east", "_west"
+        };
+
+        static bool IsReferenced(HashSet<string> refs, string key)
+        {
+            if (refs.Contains(key)) return true;
+            foreach (var suf in CompanionSuffixes)
+            {
+                if (key.Length > suf.Length && key.EndsWith(suf, StringComparison.OrdinalIgnoreCase))
+                {
+                    string parent = key.Substring(0, key.Length - suf.Length);
+                    if (refs.Contains(parent)) return true;
+                }
+            }
+            return false;
         }
 
         public static List<Cand> Scan(string modRoot, bool includeGray, bool keepUncat)
@@ -89,11 +131,12 @@ namespace NhtEditorHost
             {
                 string rel = f.Substring(root.Length + 1).Replace('\\', '/');
                 string key = "Custom/" + rel.Substring(0, rel.Length - 4);
-                if (key.StartsWith("Custom/Icons/")) continue;
-                if (key.StartsWith("Custom/Rot/") && refs.Contains(key)) continue;
-                if (!includeGray && key.StartsWith("Custom/NHTCD_Gray/")) continue;
-                if (keepUncat && key.StartsWith("Custom/未分类/")) continue;
-                if (refs.Contains(key)) continue;
+                if (key.StartsWith("Custom/Icons/", StringComparison.OrdinalIgnoreCase)) continue;
+                if (key.StartsWith("Custom/NHTCD/", StringComparison.OrdinalIgnoreCase)) continue;
+                if (key.StartsWith("Custom/Rot/", StringComparison.OrdinalIgnoreCase) && IsReferenced(refs, key)) continue;
+                if (!includeGray && key.StartsWith("Custom/NHTCD_Gray/", StringComparison.OrdinalIgnoreCase)) continue;
+                if (keepUncat && key.StartsWith("Custom/未分类/", StringComparison.OrdinalIgnoreCase)) continue;
+                if (IsReferenced(refs, key)) continue;
                 list.Add(new Cand { Key = key, Rel = rel, Size = new FileInfo(f).Length });
             }
             return list;
@@ -106,7 +149,7 @@ namespace NhtEditorHost
             foreach (var c in list) bytes += c.Size;
             var sb = new StringBuilder();
             sb.Append("{\"ok\":true,\"count\":").Append(list.Count).Append(",\"bytes\":").Append(bytes).Append(",\"files\":[");
-            for (int i = 0; i < list.Count && i < 50; i++)
+            for (int i = 0; i < list.Count && i < 500; i++)
             {
                 if (i > 0) sb.Append(',');
                 sb.Append("{\"key\":\"").Append(Esc(list[i].Key)).Append("\",\"size\":").Append(list[i].Size).Append('}');

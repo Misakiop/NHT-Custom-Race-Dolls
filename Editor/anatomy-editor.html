@@ -17643,17 +17643,24 @@ function migrateGlowVariantPathsSync(c) {
 async function migrateVariantPaths(c) {
   if (!c || !Array.isArray(c.colorVariants) || (!LOCAL_HTTP && !HOST)) return 0;
   const raceDir = variantTextureFolder(c);
+  const byUid = new Map((c.parts || []).map(p => [p.uid, p]));
   let n = 0;
   for (const v of c.colorVariants) {
-    if (!v || !v.parts) continue;
+    if (!v) continue;
     const folder = variantNameFolder(v);
     const prefix = 'Custom/' + raceDir + '/' + folder + '/';
-    const byUid = new Map((c.parts || []).map(p => [p.uid, p]));
-    for (const uid of Object.keys(v.parts)) {
-      const r = v.parts[uid];
-      if (!r || !r.img) continue;
+    for (const uid of variantAllUids(v)) {
+      const rec0 = variantRecOf(v, uid);
+      if (!rec0) continue;
+      let r = rec0;
+      const isExtra = variantIsExtraUid(v, uid);
+      if (typeof rec0 === 'string') {
+        r = { img: rec0 };
+        variantSetRec(v, uid, r, isExtra);
+      }
+      if (!r.img) continue;
       const src = String(r.img);
-      if (!/^Custom\//.test(src)) continue;
+      if (!/^Custom\//i.test(src)) continue;
       // 图片已经在磁盘上时先把索引补上，否则检查会一直报“不在磁盘”
       if (await textureLooksValid(src)) {
         if (DISK_TEX_KEYS) DISK_TEX_KEYS.add(src);
@@ -17661,18 +17668,29 @@ async function migrateVariantPaths(c) {
       }
       if (src.indexOf(prefix) === 0) continue;
       const p = byUid.get(uid);
-      const pname = String((p && (p.id || p.name)) || 'Part').replace(/[^\w\u4e00-\u9fa5-]+/g, '_');
-      const bname = String(src.split('/').pop() || 'tex').replace(/[^\w\u4e00-\u9fa5-]+/g, '_');
-      const newKey = prefix + pname + '_' + bname;
+      const extraName = isExtra ? variantExtraDefName(r) : '';
+      const pname = (p && (p.id || p.name))
+        ? String(p.id || p.name).replace(/[^\w\u4e00-\u9fa5-]+/g, '_')
+        : (/^[A-Za-z0-9_]+$/.test(extraName) ? extraName : 'Part');
+      const bname = String(src.split('/').pop() || 'tex').replace(/\.[^.]+$/, '').replace(/[^\w\u4e00-\u9fa5-]+/g, '_');
+      const fname = bname.indexOf(pname + '_') === 0 ? bname : (pname + '_' + bname);
+      const newKey = prefix + fname;
       try {
-        if (!(await textureLooksValid(newKey))) {
-          const data = await textureDataURL(src);
+        let ready = await textureLooksValid(newKey);
+        if (!ready) {
+          const data = (await textureDataURL(src)) || (await cropDataOfKey(src));
           if (data) {
             const d = imgDim(src);
-            await saveBakedTexture(newKey, data, d[0] || 64, d[1] || 64);
+            const ok = await saveBakedTexture(newKey, data, d[0] || 64, d[1] || 64);
+            if (ok || await textureLooksValid(newKey)) ready = true;
           }
         }
-        if (await textureLooksValid(newKey)) { r.img = newKey; n++; }
+        if (ready) {
+          if (DISK_TEX_KEYS) DISK_TEX_KEYS.add(newKey);
+          try { TEX_ON_DISK.add(newKey); } catch (e) { }
+          r.img = newKey;
+          n++;
+        }
       } catch (e) { }
     }
   }
@@ -22689,35 +22707,180 @@ async function saveCroppedAsset(key, mode, targetCat) {
 }
 
 /* 本地保存时：把已裁剪且当前画布在用的素材写成正式文件 */
+function collectLiveCustomRefs() {
+  const refs = new Set();
+  const seen = new Set();
+  const addVal = (raw) => {
+    if (typeof raw !== 'string') return;
+    const k = raw.trim().replace(/\\\//g, '/').replace(/\\/g, '/').replace(/\.png$/i, '');
+    if (/^Custom\//i.test(k)) refs.add(k.toLowerCase());
+  };
+  const walk = (v) => {
+    if (!v) return;
+    if (typeof v === 'string') { addVal(v); return; }
+    if (typeof v !== 'object') return;
+    if (seen.has(v)) return;
+    seen.add(v);
+    if (Array.isArray(v)) {
+      for (let i = 0; i < v.length; i++) walk(v[i]);
+      return;
+    }
+    const keys = Object.keys(v);
+    for (let i = 0; i < keys.length; i++) walk(v[keys[i]]);
+  };
+  (S && Array.isArray(S.canvases) ? S.canvases : []).forEach(c => walk(c));
+  return refs;
+}
+
+function isLiveCustomRef(liveSet, key) {
+  const k = String(key || '').trim().replace(/\\/g, '/').replace(/\.png$/i, '').toLowerCase();
+  if (!k) return false;
+  if (/^custom\/(icons|nhtcd)\//i.test(k)) return true;
+  if (liveSet && liveSet.has(k)) return true;
+  if (!liveSet) return false;
+  const sufs = ['_southm', '_northm', '_m', '_back_south', '_back', '_south', '_north', '_east', '_west'];
+  for (let i = 0; i < sufs.length; i++) {
+    const s = sufs[i];
+    if (k.length > s.length && k.endsWith(s) && liveSet.has(k.slice(0, -s.length))) return true;
+  }
+  return false;
+}
+
 async function cleanupScan(incGray, keepUncat) {
+  if (LOCAL_HTTP) {
+    try {
+      const r = await fetch('/__cleanup-scan?includeGray=' + (incGray ? 1 : 0) + '&keepUncat=' + (keepUncat ? 1 : 0), { cache: 'no-store' });
+      return await r.json();
+    } catch (e) { }
+  }
   if (HOST) { try { return JSON.parse(await HOST.CleanupScan(!!incGray, !!keepUncat)); } catch (e) { return { ok: false }; } }
-  try {
-    const r = await fetch('/__cleanup-scan?includeGray=' + (incGray ? 1 : 0) + '&keepUncat=' + (keepUncat ? 1 : 0), { cache: 'no-store' });
-    return await r.json();
-  } catch (e) { return { ok: false }; }
+  return { ok: false };
 }
 async function cleanupApply(incGray, keepUncat) {
+  if (LOCAL_HTTP) {
+    try {
+      const r = await fetch('/__cleanup-apply?includeGray=' + (incGray ? 1 : 0) + '&keepUncat=' + (keepUncat ? 1 : 0), { cache: 'no-store' });
+      return await r.json();
+    } catch (e) { }
+  }
   if (HOST) { try { return JSON.parse(await HOST.CleanupApply(!!incGray, !!keepUncat)); } catch (e) { return { ok: false }; } }
-  try {
-    const r = await fetch('/__cleanup-apply?includeGray=' + (incGray ? 1 : 0) + '&keepUncat=' + (keepUncat ? 1 : 0), { cache: 'no-store' });
-    return await r.json();
-  } catch (e) { return { ok: false }; }
+  return { ok: false };
 }
 async function cleanupList() {
+  if (LOCAL_HTTP) {
+    try { return await (await fetch('/__cleanup-list', { cache: 'no-store' })).json(); } catch (e) { }
+  }
   if (HOST) { try { return JSON.parse(await HOST.CleanupList()); } catch (e) { return { ok: false, backups: [] }; } }
-  try { return await (await fetch('/__cleanup-list', { cache: 'no-store' })).json(); } catch (e) { return { ok: false, backups: [] }; }
+  return { ok: false, backups: [] };
 }
 async function cleanupDiff(name) {
+  if (LOCAL_HTTP) {
+    try { return await (await fetch('/__cleanup-diff?name=' + encodeURIComponent(name), { cache: 'no-store' })).json(); } catch (e) { }
+  }
   if (HOST) { try { return JSON.parse(await HOST.CleanupDiff(name)); } catch (e) { return { ok: false, changes: [] }; } }
-  try { return await (await fetch('/__cleanup-diff?name=' + encodeURIComponent(name), { cache: 'no-store' })).json(); } catch (e) { return { ok: false, changes: [] }; }
+  return { ok: false, changes: [] };
 }
 async function cleanupRestoreSelected(name, paths) {
+  if (LOCAL_HTTP) {
+    try { return await (await fetch('/__cleanup-restore-selected?name=' + encodeURIComponent(name) + '&paths=' + encodeURIComponent(paths.join('|')), { cache: 'no-store' })).json(); } catch (e) { }
+  }
   if (HOST) { try { return { ok: true, restored: await HOST.CleanupRestoreSelected(name, paths.join('|')) }; } catch (e) { return { ok: false, restored: 0 }; } }
-  try { return await (await fetch('/__cleanup-restore-selected?name=' + encodeURIComponent(name) + '&paths=' + encodeURIComponent(paths.join('|')), { cache: 'no-store' })).json(); } catch (e) { return { ok: false, restored: 0 }; }
+  return { ok: false, restored: 0 };
 }
 function cleanupBackupURL(name, key) {
-  if (HOST) return 'https://history.local/' + encodeURIComponent(name) + '/files/' + key + '.png';
+  if (HOST && !LOCAL_HTTP) return 'https://history.local/' + encodeURIComponent(name) + '/files/' + key + '.png';
   return '/__cleanup-backup-tex?name=' + encodeURIComponent(name) + '&key=' + encodeURIComponent(key);
+}
+
+async function openCleanupScanModal() {
+  try {
+    try { await saveAllCanvasFiles(false); } catch (e) { }
+    const old = document.getElementById('cleanScanModal');
+    if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'cleanScanModal';
+    box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';
+    box.innerHTML = '<div style="width:min(820px,94vw);max-height:86vh;display:flex;flex-direction:column;background:#141a1d;border:1px solid #2b3438;border-radius:4px;padding:14px 16px;color:#d7dde0">'
+      + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'
+      + '<b style="font-size:14px">清理无用贴图（预览）</b>'
+      + '<button class="btn btn--sm" id="csClose" style="margin-left:auto">关闭</button></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;margin-bottom:8px">'
+      + '<label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="csIncGray" checked>清理未引用的灰度图（NHTCD_Gray）</label>'
+      + '<label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="csKeepUncat" checked>保留「未分类」目录（建议勾选）</label>'
+      + '<button class="btn btn--sm" id="csRescan" style="margin-left:auto">重新扫描</button></div>'
+      + '<div id="csSummary" style="font-size:12px;opacity:.85;margin-bottom:6px">正在扫描…</div>'
+      + '<div id="csWarn" style="display:none;font-size:12px;background:#3a1919;border:1px solid #8c2f2f;color:#ffb4b4;padding:8px 10px;border-radius:3px;margin-bottom:8px"></div>'
+      + '<div id="csList" style="flex:1;min-height:140px;max-height:50vh;overflow:auto;font-size:12px;border:1px solid #232b2f;border-radius:3px;padding:6px 8px;background:#0d1011"></div>'
+      + '<div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">'
+      + '<button class="btn btn--sm" id="csCancel">取消</button>'
+      + '<button class="btn btn--sm btn--primary" id="csApply" disabled>确认备份并清理</button></div></div>';
+    document.body.appendChild(box);
+    const closeBox = () => box.remove();
+    box.querySelector('#csClose').onclick = closeBox;
+    box.querySelector('#csCancel').onclick = closeBox;
+
+    const incGrayEl = box.querySelector('#csIncGray');
+    const keepUncatEl = box.querySelector('#csKeepUncat');
+    const summaryEl = box.querySelector('#csSummary');
+    const warnEl = box.querySelector('#csWarn');
+    const listEl = box.querySelector('#csList');
+    const applyBtn = box.querySelector('#csApply');
+
+    const runScan = async () => {
+      applyBtn.disabled = true;
+      warnEl.style.display = 'none';
+      warnEl.innerHTML = '';
+      summaryEl.textContent = '正在扫描…';
+      listEl.innerHTML = '<p class="mini-note">扫描中…</p>';
+      const incGray = !!incGrayEl.checked;
+      const keepUncat = !!keepUncatEl.checked;
+      const scan = await cleanupScan(incGray, keepUncat);
+      if (!scan || !scan.ok) {
+        summaryEl.textContent = '扫描失败';
+        listEl.innerHTML = '<p class="mini-note">扫描失败，请确认本地编辑器服务正在运行。</p>';
+        return;
+      }
+      const files = Array.isArray(scan.files) ? scan.files : [];
+      const mb = (Number(scan.bytes || 0) / 1048576).toFixed(2);
+      summaryEl.textContent = `共检出 ${scan.count | 0} 个候选文件（约 ${mb} MB），删除前会完整备份到 Editor/history。`;
+      if (!scan.count) {
+        listEl.innerHTML = '<p class="mini-note">没有需要清理的贴图。</p>';
+        return;
+      }
+      const liveRefs = collectLiveCustomRefs();
+      const conflicts = files.filter(f => isLiveCustomRef(liveRefs, f && f.key));
+      listEl.innerHTML = files.map(f => {
+        const k = String((f && f.key) || '');
+        const hit = isLiveCustomRef(liveRefs, k);
+        const kb = (Number((f && f.size) || 0) / 1024).toFixed(1);
+        return '<div style="display:flex;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px solid #1b2226;' + (hit ? 'color:#ff9e9e;' : '') + '">'
+          + '<code style="flex:1;word-break:break-all">' + esc(k) + '</code>'
+          + (hit ? '<span style="font-size:11px;color:#ff8080">内存中仍在引用</span>' : '')
+          + '<span style="opacity:.65;white-space:nowrap">' + kb + ' KB</span></div>';
+      }).join('') + (scan.count > files.length ? `<p class="mini-note" style="margin:6px 2px 0">…仅预览前 ${files.length} 项（共 ${scan.count} 项）</p>` : '');
+      if (conflicts.length) {
+        warnEl.style.display = 'block';
+        warnEl.innerHTML = '检测到 <b>' + conflicts.length + '</b> 个候选贴图仍在当前画布内存中被引用（例如：<code>' + esc(conflicts[0].key) + '</code>）。如果你刚更新过编辑器脚本，请先重启编辑器再执行清理；当前已禁用清理以防误删。';
+        applyBtn.disabled = true;
+        return;
+      }
+      applyBtn.disabled = false;
+    };
+
+    box.querySelector('#csRescan').onclick = runScan;
+    incGrayEl.onchange = runScan;
+    keepUncatEl.onchange = runScan;
+    applyBtn.onclick = async () => {
+      applyBtn.disabled = true;
+      const r = await cleanupApply(!!incGrayEl.checked, !!keepUncatEl.checked);
+      if (!r || !r.ok) { toast('清理失败', true); applyBtn.disabled = false; return; }
+      closeBox();
+      toast('已清理 ' + r.deleted + ' 个文件，备份：' + r.backup);
+      if (typeof syncCustomPathsFromDisk === 'function') await syncCustomPathsFromDisk(true);
+      if (typeof loadMineDirs === 'function') loadMineDirs(true);
+    };
+    await runScan();
+  } catch (e) { toast('扫描失败：' + (e && e.message), true); }
 }
 
 async function openCleanupRestore() {
@@ -24649,6 +24812,7 @@ function healthBubbleHTML(c) {
     hair: en ? 'Go to Hair' : '去发型页',
     gray: en ? 'Generate grayscale' : '生成并写入灰图',
     'gray-path': en ? 'Generate grayscale' : '生成并写入灰图',
+    'variant-tex': en ? 'Migrate grayscale' : '迁移并写入灰度',
     'variant-gray': en ? 'Migrate grayscale' : '迁移并写入灰度',
     'variant-path': en ? 'Migrate grayscale' : '迁移并写入灰度',
     'variant-path-gray': en ? 'Migrate grayscale' : '迁移并写入灰度',
@@ -24660,7 +24824,7 @@ function healthBubbleHTML(c) {
     let act = '';
     if (x.key === 'hair') act = 'health-hair';
     else if (x.key === 'gray' || x.key === 'gray-path') act = 'health-gray';
-    else if (x.key === 'variant-gray' || x.key === 'variant-path' || x.key === 'variant-path-gray') act = 'health-variant-gray';
+    else if (x.key === 'variant-tex' || x.key === 'variant-gray' || x.key === 'variant-path' || x.key === 'variant-path-gray') act = 'health-variant-gray';
     else if (x.key === 'tex') act = 'health-sync';
     else if (x.key === 'inject') act = 'health-inject';
     if (!act) return '';
@@ -27009,9 +27173,12 @@ document.addEventListener('click', e => {
             await migrateVariantGrays(c);
             await ensureGrayArt([c]);
             await flushGrayForCanvas(c);
+            persist();
             try { await saveAllCanvasFiles(true); } catch (e) { }
           }
           renderAll();
+          renderLibrary();
+          if (c) updateHarBadge(c);
           scheduleHarBadgeRefresh();
           toast('已迁移异种图片/灰度到对应文件夹，并写入 NHTCD_Gray', false);
         } catch (e) { toast('迁移异种灰度失败：' + (e && e.message ? e.message : e), true); }
@@ -27575,20 +27742,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'clean-scan': {
-      (async () => {
-        try {
-          const scan = await cleanupScan(true, false);
-          if (!scan || !scan.ok) { toast('扫描失败', true); return; }
-          if (!scan.count) { toast('没有需要清理的贴图'); return; }
-          const mb = (scan.bytes / 1048576).toFixed(2);
-          if (!window.confirm('将删除 ' + scan.count + ' 个未被画布/补丁引用的贴图（约 ' + mb + ' MB）。\n会先完整备份到 Editor/history。继续？')) return;
-          const r = await cleanupApply(true, false);
-          if (!r || !r.ok) { toast('清理失败', true); return; }
-          toast('已清理 ' + r.deleted + ' 个文件，备份：' + r.backup);
-          if (typeof syncCustomPathsFromDisk === 'function') await syncCustomPathsFromDisk(true);
-          if (typeof loadMineDirs === 'function') loadMineDirs(true);
-        } catch (e) { toast('清理失败：' + (e && e.message), true); }
-      })();
+      openCleanupScanModal();
       break;
     }
     case 'clean-restore': {

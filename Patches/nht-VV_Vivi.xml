@@ -1,0 +1,1304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nice Health Tab · 体型补丁
+  由 NHT Anatomy Editor 生成 · 2026-12-04 06:18
+  基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
+  RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
+  画布：1 个 · 部位：31 个 · 补丁操作：8 段
+  贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
+  备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
+-->
+<Patch>
+  <!-- race marker: VV_Vivi -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs</xpath>
+    <value>
+      <NHT_CustomDolls.RaceMarkerDef>
+        <defName>NHTCD_RaceMarker_VV_Vivi</defName>
+        <race>VV_Vivi</race>
+      </NHT_CustomDolls.RaceMarkerDef>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName='VV_Vivi'] | Defs/AlienRace.ThingDef_AlienRace[defName='VV_Vivi']</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <!-- Vivi · HAR 头发参数（种族 VV_Vivi） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_VV_Vivi</defName>
+        <race>VV_Vivi</race>
+        <scale>0.320</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.370</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Vivi · HAR 头发参数（种族 vivi） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_VV_Vivi_vivi</defName>
+        <race>vivi</race>
+        <scale>0.320</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.370</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Vivi · 部位颜色开关：关闭后这些部位显示为黑白 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.DesatPartsDef>
+        <defName>NHTCD_Desat_VV_Vivi</defName>
+        <label>Vivi</label>
+        <race>VV_Vivi</race>
+        <doll>VV_Vivi</doll>
+        <parts>
+        <li><part>VV_Vivi_VV_Vivi_u5de6u7ffc</part><id>66</id><label>左翼</label></li>
+        <li><part>VV_Vivi_VV_Vivi_u53f3u7ffc</part><id>67</id><label>右翼</label></li>
+        <li><part>VV_Vivi_VVViviVVAntennae</part><id>64</id><label>左触角</label></li>
+        <li><part>VV_Vivi_VVViviVVAntennae_2</part><id>65</id><label>右触角</label></li>
+        <li><part>VV_Vivi_Royal_vivi</part><id>0</id><label>皇冠</label></li>
+        </parts>
+        </NHT_CustomDolls.DesatPartsDef>
+        </value>
+        </li>
+        <!-- Vivi · 画在头发之上的部位（NHTCD_HairFit_VV_Vivi） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_VV_Vivi"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_VV_Vivi"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- Vivi · 画在头发之上的部位（NHTCD_HairFit_VV_Vivi_vivi） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_VV_Vivi_vivi"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_VV_Vivi_vivi"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- 新增定义 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <!-- Vivi · 发型组合：VV_Vivi · 组合 2 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_VV_Vivi_1</defName>
+        <race>VV_Vivi</race>
+        
+        <nativeFront>false</nativeFront>
+        <scale>1.400</scale>
+        <offsetX>-0.002</offsetX>
+        <offsetY>-0.003</offsetY>
+        <front>
+        <li>Things/Pawn/Vivi/Hairs/HairH_south</li>
+        </front>
+        <back>
+        <li>Things/Pawn/Vivi/Hairs/HairH_north</li>
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Vivi · 发型组合：VV_Vivi · 组合 1 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_VV_Vivi_2</defName>
+        <race>VV_Vivi</race>
+        
+        <nativeFront>false</nativeFront>
+        <scale>1.000</scale>
+        <offsetX>-0.004</offsetX>
+        <offsetY>-0.010</offsetY>
+        <front>
+        <li>Things/Pawn/Vivi/Hairs/HairE_south</li>
+        </front>
+        <back>
+        <li>Things/Pawn/Vivi/Hairs/HairE_north</li>
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Vivi · 发型组合：VV_Vivi · 组合 3 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_VV_Vivi_3</defName>
+        <race>VV_Vivi</race>
+        
+        <nativeFront>false</nativeFront>
+        <scale>1.340</scale>
+        <offsetX>-0.006</offsetX>
+        <offsetY>0.000</offsetY>
+        <front>
+        <li>Things/Pawn/Vivi/Hairs/HairI_south</li>
+        </front>
+        <back>
+        <li>Things/Pawn/Vivi/Hairs/HairI_north</li>
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Vivi · 发型组合：vivi · 组合 2 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_VV_Vivi_vivi_1</defName>
+        <race>vivi</race>
+        
+        <nativeFront>false</nativeFront>
+        <scale>1.400</scale>
+        <offsetX>-0.002</offsetX>
+        <offsetY>-0.003</offsetY>
+        <front>
+        <li>Things/Pawn/Vivi/Hairs/HairH_south</li>
+        </front>
+        <back>
+        <li>Things/Pawn/Vivi/Hairs/HairH_north</li>
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Vivi · 发型组合：vivi · 组合 1 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_VV_Vivi_vivi_2</defName>
+        <race>vivi</race>
+        
+        <nativeFront>false</nativeFront>
+        <scale>1.000</scale>
+        <offsetX>-0.004</offsetX>
+        <offsetY>-0.010</offsetY>
+        <front>
+        <li>Things/Pawn/Vivi/Hairs/HairE_south</li>
+        </front>
+        <back>
+        <li>Things/Pawn/Vivi/Hairs/HairE_north</li>
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Vivi · 发型组合：vivi · 组合 3 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_VV_Vivi_vivi_3</defName>
+        <race>vivi</race>
+        
+        <nativeFront>false</nativeFront>
+        <scale>1.340</scale>
+        <offsetX>-0.006</offsetX>
+        <offsetY>0.000</offsetY>
+        <front>
+        <li>Things/Pawn/Vivi/Hairs/HairI_south</li>
+        </front>
+        <back>
+        <li>Things/Pawn/Vivi/Hairs/HairI_north</li>
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Vivi · 异种 Royal vivi -->
+        <NHT_CustomDolls.ColorVariantDef>
+        <defName>NHTCD_Color_VV_Vivi_Royal_vivi</defName>
+        <race>VV_Vivi</race>
+        <bodyType>*</bodyType>
+        <hediff>VV_RoyalVivi</hediff>
+        <parts>
+        <li><part>VV_Vivi_VV_Vivi_u5de6u7ffc</part><imagePath>Custom/vivi/Crop_WingR_a3cbf03f</imagePath><grayPath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VV_Vivi_u5de6u7ffc</grayPath><width>3.5</width><height>3.5</height></li>
+        <li><part>VV_Vivi_VV_Vivi_u53f3u7ffc</part><imagePath>Custom/vivi/Crop_WingR_a3cbf03f</imagePath><grayPath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VV_Vivi_u53f3u7ffc</grayPath><width>-3.5</width><height>3.5</height></li>
+        </parts>
+        </NHT_CustomDolls.ColorVariantDef>
+        <!-- 自定义部位 · 皇冠 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_Royal_vivi</defName>
+        <label>皇冠</label>
+        <imagePath>Custom/vivi/RoyalVivi/Part_VV_Crown</imagePath>
+        <position>
+        <x>-1</x>
+        <y>-429.75</y>
+        </position>
+        <layer>15</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.51</width>
+        <height>1.51</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_VV_Vivi_Royal_vivi</key>
+        <labelCn>皇冠</labelCn>
+        <labelEn>VV_Crown</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>皇冠</decorLabel>
+        <decorLabelEn>VV_Crown</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.VariantOnlyExtension">
+        <race>VV_Vivi</race>
+        <bodyType>*</bodyType>
+        <hediff>VV_RoyalVivi</hediff>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 皇冠（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_Royal_vivi_NHTCD_Gray</defName>
+        <label>皇冠（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VV_Vivi_Royal_vivi</imagePath>
+        <position>
+        <x>-1</x>
+        <y>-429.75</y>
+        </position>
+        <layer>15</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1.51</width>
+        <height>1.51</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>皇冠（灰）</labelCn>
+        <labelEn>VV_Crown</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>皇冠</decorLabel>
+        <decorLabelEn>VV_Crown</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.VariantOnlyExtension">
+        <race>VV_Vivi</race>
+        <bodyType>*</bodyType>
+        <hediff>VV_RoyalVivi</hediff>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- Vivi · 新建 HumanlikeDoll VV_Vivi -->
+        <NiceHealthTab.HumanlikeDoll>
+        <defName>VV_Vivi</defName>
+        <gender>Female</gender>
+        <xenotype>VV_Vivi</xenotype>
+        <bodytype>*</bodytype>
+        <outlinePath>HediffTab/Baseliner/Female/Outline</outlinePath>
+        <headPart>VV_Vivi_FemaleHead</headPart>
+        <BoundingBox>
+        <m_XMin>-160</m_XMin>
+        <m_YMin>-455</m_YMin>
+        <m_Width>320</m_Width>
+        <m_Height>890</m_Height>
+        </BoundingBox>
+        <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
+        <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>-9.75</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.HumanlikeDoll>
+        <!-- 自定义部位 · 左翼 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_VV_Vivi_u5de6u7ffc</defName>
+        <label>左翼</label>
+        <imagePath>Custom/vivi/Crop_WingR_a3cbf03f</imagePath>
+        <position>
+        <x>130</x>
+        <y>-139.75</y>
+        </position>
+        <layer>0</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>66</bodyPartId>
+        <notifyPosition><x>45.4</x><y>20.2</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>3</width>
+        <height>3</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_VV_Vivi_VV_Vivi_u5de6u7ffc</key>
+        <labelCn>左翼</labelCn>
+        <labelEn>Left wing</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 左翼（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_VV_Vivi_u5de6u7ffc_NHTCD_Gray</defName>
+        <label>左翼（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VV_Vivi_u5de6u7ffc</imagePath>
+        <position>
+        <x>130</x>
+        <y>-139.75</y>
+        </position>
+        <layer>0</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>66</bodyPartId>
+        <notifyPosition><x>45.4</x><y>20.2</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>3</width>
+        <height>3</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左翼（灰）</labelCn>
+        <labelEn>WingL</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右翼 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_VV_Vivi_u53f3u7ffc</defName>
+        <label>右翼</label>
+        <imagePath>Custom/vivi/Crop_WingR_a3cbf03f</imagePath>
+        <position>
+        <x>-130</x>
+        <y>-139.75</y>
+        </position>
+        <layer>0</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>67</bodyPartId>
+        <notifyPosition><x>-45.4</x><y>26.1</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-3</width>
+        <height>3</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_VV_Vivi_VV_Vivi_u53f3u7ffc</key>
+        <labelCn>右翼</labelCn>
+        <labelEn>Right wing</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 右翼（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_VV_Vivi_u53f3u7ffc_NHTCD_Gray</defName>
+        <label>右翼（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VV_Vivi_u53f3u7ffc</imagePath>
+        <position>
+        <x>-130</x>
+        <y>-139.75</y>
+        </position>
+        <layer>0</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>67</bodyPartId>
+        <notifyPosition><x>-45.4</x><y>26.1</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-3</width>
+        <height>3</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右翼（灰）</labelCn>
+        <labelEn>WingR</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 躯干 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleTorso</defName>
+        <label>躯干</label>
+        <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
+        <position>
+        <x>2</x>
+        <y>-170.25</y>
+        </position>
+        <layer>1</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>躯干</labelCn>
+        <labelEn>Torso</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleLegLeft</defName>
+        <label>右腿</label>
+        <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
+        <position>
+        <x>-45</x>
+        <y>149.75</y>
+        </position>
+        <layer>2</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>55</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右腿</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleLegRight</defName>
+        <label>左腿</label>
+        <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
+        <position>
+        <x>45</x>
+        <y>149.75</y>
+        </position>
+        <layer>2</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>46</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左腿</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 颈部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleNeck</defName>
+        <label>颈部</label>
+        <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
+        <position>
+        <x>1</x>
+        <y>-333.25</y>
+        </position>
+        <layer>2</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>12</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>颈部</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleShoulderLeft</defName>
+        <label>右肩</label>
+        <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
+        <position>
+        <x>-81.5</x>
+        <y>-227.75</y>
+        </position>
+        <layer>2</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>34</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肩</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleShoulderRight</defName>
+        <label>左肩</label>
+        <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
+        <position>
+        <x>81.5</x>
+        <y>-227.75</y>
+        </position>
+        <layer>2</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>23</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肩</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleArmLeft</defName>
+        <label>右臂</label>
+        <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
+        <position>
+        <x>-107</x>
+        <y>-111.75</y>
+        </position>
+        <layer>3</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>36</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右臂</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleArmRight</defName>
+        <label>左臂</label>
+        <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
+        <position>
+        <x>107</x>
+        <y>-111.75</y>
+        </position>
+        <layer>3</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>25</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左臂</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleFeetLeft</defName>
+        <label>右脚</label>
+        <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
+        <position>
+        <x>-47.5</x>
+        <y>381.75</y>
+        </position>
+        <layer>3</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>58</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右脚</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleFeetRight</defName>
+        <label>左脚</label>
+        <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
+        <position>
+        <x>47.5</x>
+        <y>381.75</y>
+        </position>
+        <layer>3</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>49</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左脚</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 头部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleHead</defName>
+        <label>头部</label>
+        <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
+        <position>
+        <x>-1</x>
+        <y>-381.75</y>
+        </position>
+        <layer>3</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>13</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.96</x><y>0.96</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头部</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleHandLeft</defName>
+        <label>右手</label>
+        <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
+        <position>
+        <x>-121</x>
+        <y>-24.25</y>
+        </position>
+        <layer>4</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>39</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_FemaleHandRight</defName>
+        <label>左手</label>
+        <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
+        <position>
+        <x>121</x>
+        <y>-24.25</y>
+        </position>
+        <layer>4</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>28</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 骨盆 -->
+        <NiceHealthTab.DollBone>
+        <defName>VV_Vivi_FemalePelvis</defName>
+        <label>骨盆</label>
+        <imagePath>HediffTab/Bones/Pelvis</imagePath>
+        <position>
+        <x>0</x>
+        <y>-72.25</y>
+        </position>
+        <layer>9</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>3</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.88</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>骨盆</labelCn>
+        <labelEn>Pelvis</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>VV_Vivi_FemaleSpine</defName>
+        <label>脊柱</label>
+        <imagePath>HediffTab/Bones/Spine</imagePath>
+        <position>
+        <x>0</x>
+        <y>-182.25</y>
+        </position>
+        <layer>10</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>4</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.7</width>
+        <height>0.7</height>
+        <hitboxScale><x>1</x><y>0.91</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>脊柱</labelCn>
+        <labelEn>Spine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 鼻子 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleNose</defName>
+        <label>鼻子</label>
+        <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
+        <position>
+        <x>0</x>
+        <y>-359.25</y>
+        </position>
+        <layer>14</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>20</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.94</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>鼻子</labelCn>
+        <labelEn>Nose</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>VV_Vivi_FemaleEyeLeft</defName>
+        <label>左眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <position>
+        <x>18</x>
+        <y>-371.25</y>
+        </position>
+        <layer>15</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>16</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼</labelCn>
+        <labelEn>Left eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 右眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>VV_Vivi_FemaleEyeRight</defName>
+        <label>右眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <position>
+        <x>-18</x>
+        <y>-371.25</y>
+        </position>
+        <layer>15</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>17</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼</labelCn>
+        <labelEn>Right eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 自定义部位 · 左触角 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_VVViviVVAntennae</defName>
+        <label>左触角</label>
+        <imagePath>Custom/vivi/Crop_AntennaL_54354bab</imagePath>
+        <position>
+        <x>40</x>
+        <y>-421.75</y>
+        </position>
+        <layer>16</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>64</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_VV_Vivi_VVViviVVAntennae</key>
+        <labelCn>左触角</labelCn>
+        <labelEn>Left antenna</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 左触角（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_VVViviVVAntennae_NHTCD_Gray</defName>
+        <label>左触角（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VVViviVVAntennae</imagePath>
+        <position>
+        <x>40</x>
+        <y>-421.75</y>
+        </position>
+        <layer>16</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>64</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左触角（灰）</labelCn>
+        <labelEn>AntennaL</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右触角 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_VVViviVVAntennae_2</defName>
+        <label>右触角</label>
+        <imagePath>Custom/vivi/Crop_AntennaL_54354bab</imagePath>
+        <position>
+        <x>-40</x>
+        <y>-421.75</y>
+        </position>
+        <layer>16</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>65</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_VV_Vivi_VVViviVVAntennae_2</key>
+        <labelCn>右触角</labelCn>
+        <labelEn>Right antenna</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 右触角（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>VV_Vivi_VVViviVVAntennae_2_NHTCD_Gray</defName>
+        <label>右触角（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VVViviVVAntennae_2</imagePath>
+        <position>
+        <x>-40</x>
+        <y>-421.75</y>
+        </position>
+        <layer>16</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>65</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右触角（灰）</labelCn>
+        <labelEn>AntennaR</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 大脑 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleBrain</defName>
+        <label>大脑</label>
+        <imagePath>HediffTab/Organs/Brain</imagePath>
+        <position>
+        <x>1</x>
+        <y>-408.75</y>
+        </position>
+        <layer>20</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>15</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>大脑</labelCn>
+        <labelEn>Brain</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 心脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleHeart</defName>
+        <label>心脏</label>
+        <imagePath>HediffTab/Organs/Heart</imagePath>
+        <position>
+        <x>4.5</x>
+        <y>-197.25</y>
+        </position>
+        <layer>21</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>6</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>心脏</labelCn>
+        <labelEn>Heart</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleKidneyLeft</defName>
+        <label>右肾</label>
+        <imagePath>HediffTab/Organs/Kidney</imagePath>
+        <position>
+        <x>-37.5</x>
+        <y>-100.75</y>
+        </position>
+        <layer>22</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>10</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肾</labelCn>
+        <labelEn>Right kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleKidneyRight</defName>
+        <label>左肾</label>
+        <imagePath>HediffTab/Organs/Kidney</imagePath>
+        <position>
+        <x>37.5</x>
+        <y>-100.75</y>
+        </position>
+        <layer>22</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>9</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肾</labelCn>
+        <labelEn>Left kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 肝脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleLiver</defName>
+        <label>肝脏</label>
+        <imagePath>HediffTab/Organs/Liver</imagePath>
+        <position>
+        <x>-25.5</x>
+        <y>-149.75</y>
+        </position>
+        <layer>23</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>11</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>肝脏</labelCn>
+        <labelEn>Liver</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleLungLeft</defName>
+        <label>右肺</label>
+        <imagePath>HediffTab/Organs/Lung</imagePath>
+        <position>
+        <x>-23.5</x>
+        <y>-259.25</y>
+        </position>
+        <layer>24</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>8</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肺</labelCn>
+        <labelEn>Right lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleLungRight</defName>
+        <label>左肺</label>
+        <imagePath>HediffTab/Organs/Lung</imagePath>
+        <position>
+        <x>23.5</x>
+        <y>-259.25</y>
+        </position>
+        <layer>24</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>7</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肺</labelCn>
+        <labelEn>Left lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胃 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>VV_Vivi_FemaleStomach</defName>
+        <label>胃</label>
+        <imagePath>HediffTab/Organs/Stomach</imagePath>
+        <position>
+        <x>19.5</x>
+        <y>-143.75</y>
+        </position>
+        <layer>25</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>5</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胃</labelCn>
+        <labelEn>Stomach</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胸腔 -->
+        <NiceHealthTab.DollBone>
+        <defName>VV_Vivi_FemaleRibcage</defName>
+        <label>胸腔</label>
+        <imagePath>HediffTab/Bones/Ribcage</imagePath>
+        <position>
+        <x>0</x>
+        <y>-244.25</y>
+        </position>
+        <layer>11</layer>
+        <dollName>VV_Vivi</dollName>
+        <bodyPartId>1</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>0.9</height>
+        <hitboxScale><x>0.89</x><y>0.98</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胸腔</labelCn>
+        <labelEn>Ribcage</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>30</extraLayer>
+        </NiceHealthTab.DollBone>
+        </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>
