@@ -931,7 +931,7 @@ namespace NHT_CustomDolls
                     string race = d.race == "*" ? null : d.race;
                     string doll = d.doll == "*" ? null : d.doll;
                     bool on = Desat.PartOn(race, doll, pr.part, pr.id);
-                    string txt = (string.IsNullOrEmpty(pr.label) ? ("#" + pr.id) : NhtL10n.Tr(pr.label)) + "  (#" + pr.id + ")";   // t113
+                    string txt = (string.IsNullOrEmpty(pr.label) ? ("#" + pr.id) : NhtL10n.Tr(pr.label)) + (pr.id >= 0 ? ("  (#" + pr.id + ")") : "");   // t113
                     bool next = on;
                     Widgets.CheckboxLabeled(new Rect(12f, y, view.width - 12f, 24f), txt, ref next);
                     if (next != on) Desat.SetPartOn(race, doll, pr.part, pr.id, next);

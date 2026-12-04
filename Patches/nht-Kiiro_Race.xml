@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 01:40
+  由 NHT Anatomy Editor 生成 · 2026-12-05 04:39
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：9 段
@@ -664,6 +664,9 @@
         <defName>Kiiro_Race_FemaleEyeLeft</defName>
         <label>左眼</label>
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <imagePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imagePathVanilla>
+        <imageFemalePath>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePath>
+        <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>18</x>
         <y>-361.5</y>
@@ -690,6 +693,9 @@
         <defName>Kiiro_Race_FemaleEyeRight</defName>
         <label>右眼</label>
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <imagePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imagePathVanilla>
+        <imageFemalePath>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePath>
+        <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>-18</x>
         <y>-361.5</y>

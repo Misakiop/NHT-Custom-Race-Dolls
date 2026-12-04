@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 01:40
+  由 NHT Anatomy Editor 生成 · 2026-12-05 04:39
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
-  画布：1 个 · 部位：30 个 · 补丁操作：7 段
+  画布：1 个 · 部位：30 个 · 补丁操作：8 段
   贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
   备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
 -->
@@ -69,6 +69,24 @@
         <topParts>
         </topParts>
         </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Monolyn · 部位颜色开关：关闭后这些部位显示为黑白 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.DesatPartsDef>
+        <defName>NHTCD_Desat_MNRace</defName>
+        <label>Monolyn</label>
+        <race>MNRace</race>
+        <doll>MNRace</doll>
+        <parts>
+        <li><part>MNRace_MNRace_u63d0u706f</part><id>-1</id><label>提灯</label></li>
+        <li><part>MNRace_MNRace_u5de6u5929u7ebf</part><id>-1</id><label>左天线</label></li>
+        <li><part>MNRace_MNRace_u53f3u5929u7ebf</part><id>-1</id><label>右天线</label></li>
+        </parts>
+        </NHT_CustomDolls.DesatPartsDef>
         </value>
         </li>
         <!-- Monolyn · 画在头发之上的部位（NHTCD_HairFit_MNRace） -->
@@ -667,6 +685,9 @@
         <defName>MNRace_FemaleEyeLeft</defName>
         <label>左眼</label>
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <imagePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imagePathVanilla>
+        <imageFemalePath>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePath>
+        <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>18</x>
         <y>-341.5</y>
@@ -693,6 +714,9 @@
         <defName>MNRace_FemaleEyeRight</defName>
         <label>右眼</label>
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <imagePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imagePathVanilla>
+        <imageFemalePath>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePath>
+        <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>-18</x>
         <y>-341.5</y>

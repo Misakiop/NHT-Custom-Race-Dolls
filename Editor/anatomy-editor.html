@@ -3778,6 +3778,7 @@ const I18N_MODAL = {
   "肤色预览": "Skin preview",
   "已设为跟随小人当前肤色（导出 SkinTintDef）": "Set to follow pawn skin color (exports SkinTintDef)",
   "已取消跟随肤色": "Skin color follow disabled",
+  "导入蒙版 PNG（烘焙旋转与裁剪时自动同步）": "Import mask PNG (auto-synced when baking rotation or cropping)",
   "仅编辑器预览：游戏里实时读取小人 pawn.story.SkinColor": "Editor preview only: in game it reads pawn.story.SkinColor in real time",
   "始终显示眼睛": "Always show eyes",
   "已开启：始终显示眼睛": "Enabled: Always show eyes",
@@ -10360,6 +10361,7 @@ function partEl(p, z) {
     el.appendChild(im);
   }
 
+  const flipTf = stagePartFlip(p) ? 'scaleX(-1)' : '';
   const tintColorNow = (p.hairTint && cv0 && cv0.hairTintPartsSync !== false && cv0.hairTintShow !== false)
     ? (cv0.hairTint || '#c8b48a')
     : ((p.skinTint && cv0 && cv0.skinTintShow !== false) ? (cv0.skinTint || '#404253') : '');
@@ -10368,6 +10370,7 @@ function partEl(p, z) {
     ht.className = 'tint';
     ht.style.background = tintColorNow;
     ht.style.mixBlendMode = 'multiply';
+    ht.style.transform = flipTf;
     const srcPath = (pimg || p.img);
     const murl = `url("${imgURL(srcPath)}")`;
     ht.style.webkitMaskImage = murl;
@@ -10392,6 +10395,7 @@ function partEl(p, z) {
     const tint = document.createElement('div');
     tint.className = 'tint';
     tint.style.background = tier.color;
+    tint.style.transform = flipTf;
     const maskURL = `url("${imgURL(p.img)}")`;
     tint.style.webkitMaskImage = maskURL;
     tint.style.maskImage = maskURL;
@@ -10467,6 +10471,49 @@ function expectedMaskKeyFor(img) {
   if (!k) return '';
   if (/^Custom\//i.test(k)) return k + '_m';
   return 'Custom/NHTCD_Mask/' + k + '_m';
+}
+function isMaskKeyStillReferenced(maskKey, skipPart) {
+  if (!maskKey) return false;
+  try {
+    for (const c of (S.canvases || [])) {
+      if (!c) continue;
+      for (const p of (c.parts || []).concat(c.detached || [])) {
+        if (p && p !== skipPart && p.mask === maskKey) return true;
+      }
+      for (const v of (c.colorVariants || [])) {
+        if (!v) continue;
+        for (const r of Object.values(v.parts || {})) {
+          if (r && r !== skipPart && r.mask === maskKey) return true;
+        }
+        for (const r of Object.values(v.extraParts || {})) {
+          if (r && r !== skipPart && r.mask === maskKey) return true;
+        }
+      }
+    }
+    for (const w of Object.values(S.wins || {})) {
+      for (const wp of Object.values((w && w.parts) || {})) {
+        if (wp && wp !== skipPart && wp.mask === maskKey) return true;
+      }
+    }
+  } catch (e) { }
+  return false;
+}
+function cleanupUnusedTempMask(oldMaskKey, skipPart) {
+  const k = String(oldMaskKey || '');
+  if (!/^Custom\/NHTCD_Mask\//i.test(k)) return false;
+  if (isMaskKeyStillReferenced(k, skipPart)) return false;
+  try { if (DISK_TEX_KEYS) DISK_TEX_KEYS.delete(k); } catch (e) { }
+  try { TEX_ON_DISK.delete(k); } catch (e) { }
+  try { EXT.delete(k); } catch (e) { }
+  try { CUSTOM.delete(k); } catch (e) { }
+  try {
+    const aidx = artLoadIndex();
+    if (aidx && aidx[k]) { delete aidx[k]; artSaveIndex(); }
+  } catch (e) { }
+  if (LOCAL_HTTP) {
+    try { fetch('/__customdelfile?key=' + encodeURIComponent(k), { cache: 'no-store' }); } catch (e) { }
+  }
+  return true;
 }
 function autoMaskOfPath(path) {
   if (!path) return '';
@@ -10563,10 +10610,18 @@ function pickMaskForPart(p) {
       CUSTOM.set(key, { p: key, n: key.split('/').pop(), w: cv.width, h: cv.height, data });
     } catch (e) { }
     try { if (DISK_TEX_KEYS) DISK_TEX_KEYS.add(key); TEX_ON_DISK.add(key); } catch (e) { }
+    try {
+      if (typeof MASK_ALPHA !== 'undefined' && MASK_ALPHA) {
+        const imgMatch = String(p.img || '');
+        for (const mk of [...MASK_ALPHA.keys()]) {
+          if (mk.includes(key) || (imgMatch && mk.includes(imgMatch))) MASK_ALPHA.delete(mk);
+        }
+      }
+    } catch (e) { }
     try { loadTextureEl(key); } catch (e) { }
     commitEditedPart(p);
     renderInspector(); renderStage(); pushHistory();
-    toast('蒙版已导入：' + key.split('/').pop());
+    toast('蒙版已导入：' + key.split('/').pop() + '（烘焙旋转/裁剪时将自动跟随）');
   };
   inp.click();
 }
@@ -10592,10 +10647,12 @@ function paintPart(p) {
   el.style.height = (h * g.sy) + 'px';
   el.style.transform = `translate(-50%,-50%) translate(${g.x}px,${g.y}px) rotate(${stagePartRot(p)}deg)`;
   const im = el.querySelector('img');
+  const flipTf = stagePartFlip(p) ? 'scaleX(-1)' : '';
   if (im) {
     im.src = imgURL(pimg || p.img);
-    im.style.transform = stagePartFlip(p) ? 'scaleX(-1)' : '';
+    im.style.transform = flipTf;
   }
+  el.querySelectorAll('.tint').forEach(t => { t.style.transform = flipTf; });
 }
 function partZ(p) {
   const c = activeCanvas(); if (!c) return 0;
@@ -11188,7 +11245,7 @@ function partInspector(p) {
     <div class="part-flags part-flags--sub">
       ${(() => {
         const cc = activeCanvas();
-        const raceOk = !!(cc && cc.race && cc.race.defName);
+        const raceOk = !!(cc && (cc.kind === 'race' || (cc.race && (cc.race.defName || cc.race.xenotype)) || cc.xenotype));
         return raceOk ? `<span class="pf"><b>色彩</b><span class="qmark" title="受「部位颜色」开关控制：模组设置里关掉总开关（或单独关掉这一格）后，这个部位会以黑白显示；开启时和现在完全一样。只对种族画布有效。">?</span><button class="switch${p.desat ? ' is-on' : ''}" data-act="part-desat" role="switch" aria-checked="${p.desat ? 'true' : 'false'}" title="勾上后，模组设置里关闭「部位颜色」时这个部位会变黑白"><i></i></button></span>${p.desat ? `<span class="pf"><b>默认去色</b><span class="qmark" title="开启后该部位在游戏内默认不显示颜色（按灰度显示），玩家仍可在模组设置中单独开启">?</span><button class="switch${p.desatDefaultOff ? ' is-on' : ''}" data-act="part-desat-default-off" role="switch" aria-checked="${p.desatDefaultOff ? 'true' : 'false'}" title="开启后该部位在游戏内默认不显示颜色（按灰度显示），玩家仍可在模组设置中单独开启"><i></i></button></span>` : ''}` : '';
       })()}
       <span class="pf"><b>发色</b><span class="qmark" title="跟随小人当前发色（story.hairColor）给这个部位着色。适合 bodyAddon colorChannel=hair 的耳朵/尾巴；关色彩时自动不染色。">?</span>
@@ -11199,8 +11256,8 @@ function partInspector(p) {
         <button class="switch${p.skinTint ? ' is-on' : ''}" data-act="part-skin-tint" role="switch"
           aria-checked="${p.skinTint ? 'true' : 'false'}"
           title="跟随小人当前肤色：导出 SkinTintDef，游戏里用 pawn.story.SkinColor 给这个部位着色"><i></i></button></span>
-      <span class="pf"><b>蒙版</b><span class="qmark" title="遮罩贴图：黑色区域不染发色、其余区域染色（与游戏同一套红通道权重）。导入后自动保存为「贴图名_m.png」。画布上需打开「显示发色」才能看到效果。">?</span>
-        <button class="btn" style="padding:2px 8px;font-size:11px" data-act="part-mask-import" title="导入蒙版 PNG">导入</button>
+      <span class="pf"><b>蒙版</b><span class="qmark" title="遮罩贴图：黑色区域不染色、红/白色区域吃发色或肤色（与游戏同一套红通道权重）。导入后自动保存在 Custom/ 下；对该部位执行「把旋转烘焙进贴图」或「裁剪 ✂」时，蒙版会自动跟随同步烘焙。">?</span>
+        <button class="btn" style="padding:2px 8px;font-size:11px" data-act="part-mask-import" title="导入蒙版 PNG（烘焙旋转与裁剪时自动同步）">导入</button>
         <button class="btn" style="padding:2px 8px;font-size:11px" data-act="part-mask-clear"${p.mask ? '' : ' disabled'} title="清除蒙版">清除</button>
         <span class="pf-lb" style="opacity:.75;max-width:120px;overflow:hidden;text-overflow:ellipsis">${p.mask ? esc(String(p.mask).split('/').pop()) : '无'}</span></span>
       ${p.followDetected ? `<span class="pf"><b>自动变换</b><span class="qmark" title="读取小人身上对应 HAR bodyAddon 的实际贴图 / 颜色 / 旋转，并替换这个部位的贴图；导出 AddonFollowDef。默认关闭。">?</span><button class="switch${p.autoFollow ? ' is-on' : ''}" data-act="part-auto-follow" role="switch" aria-checked="${p.autoFollow ? 'true' : 'false'}" title="开启后按小人实际 bodyAddon 自动变换（级别 / 颜色）"><i></i></button></span>` : ''}
@@ -11240,7 +11297,7 @@ function partInspector(p) {
     <div class="rowline" style="margin-top:6px">
       <button class="btn btn--sm" data-act="reset-scale" title="缩放恢复成 100%（判定框按同比例回退）">${icon('rot')}重置缩放</button>
     </div>
-    ${Math.abs(p.rot || 0) > 0.01 ? `<p class="mini-note" style="margin:-2px 0 6px;color:var(--warn)">模组的 DollBodyPart 没有旋转字段，角度不会导出；游戏里会按未旋转显示。<button class="linkbtn" data-act="bake-rot">把旋转烘焙进贴图</button></p>` : ''}
+    ${Math.abs(p.rot || 0) > 0.01 ? `<p class="mini-note" style="margin:-2px 0 6px;color:var(--warn)">模组的 DollBodyPart 没有旋转字段，角度不会导出；游戏里会按未旋转显示。<button class="linkbtn" data-act="bake-rot">把旋转烘焙进贴图</button>${(p.mask || autoMaskOfPath(p.img)) ? ' <span style="color:#86c98a">（蒙版将自动同步烘焙）</span>' : ''}</p>` : ''}
   </div>
 
   <div class="sec">
@@ -18481,6 +18538,7 @@ async function bakeRotation(p) {
 
   const oldImgKey = p.img;
   const oldMaskKey = p.mask || autoMaskOfPath(oldImgKey);
+  let maskBaked = false, maskFailed = false;
   if (oldMaskKey) {
     try {
       const mim = await loadTextureEl(oldMaskKey);
@@ -18493,9 +18551,20 @@ async function bakeRotation(p) {
         const mTarget = key + '_m';
         await saveBakedAsset(mTarget, mUrl, bw, bh);
         p.mask = mTarget;
+        maskBaked = true;
+        if (oldMaskKey !== mTarget) cleanupUnusedTempMask(oldMaskKey, p);
+      } else {
+        maskFailed = true;
       }
-    } catch (e) { }
+    } catch (e) { maskFailed = true; }
   }
+  try {
+    if (typeof MASK_ALPHA !== 'undefined' && MASK_ALPHA) {
+      for (const mk of [...MASK_ALPHA.keys()]) {
+        if (mk.includes(key) || (oldImgKey && mk.includes(oldImgKey))) MASK_ALPHA.delete(mk);
+      }
+    }
+  } catch (e) { }
 
   const oldHbox = (p.hbox && p.hbox.w > 0) ? Object.assign({}, p.hbox) : null;
   p.img = key;
@@ -18523,7 +18592,8 @@ async function bakeRotation(p) {
     syncHbFromBox(p);
   }
 
-  const bakedMsg = '已烘焙：新贴图 ' + bw + '×' + bh + '，角度归零'
+  const maskNote = maskBaked ? '（含同步旋转蒙版）' : (maskFailed ? '（⚠ 蒙版读取失败未同步，请重新导入）' : '');
+  const bakedMsg = '已烘焙：新贴图 ' + bw + '×' + bh + maskNote + '，角度归零'
     + (onDisk ? '，已保存到 Textures/Custom/' + targetCat : '（尚未写盘，保存素材时会写入）');
 
   if (p && p._varEdit) {
@@ -20270,7 +20340,10 @@ async function cropSelectedPart() {
       await ensureCropEntry(picked.key, rec, cat, data);
       if (srcMaskKey) {
         const reusedMask = picked.key + '_m';
-        if (await cropMaskToMatch(srcMaskKey, rec, reusedMask)) p.mask = reusedMask;
+        if (await cropMaskToMatch(srcMaskKey, rec, reusedMask)) {
+          p.mask = reusedMask;
+          if (srcMaskKey !== reusedMask) cleanupUnusedTempMask(srcMaskKey, p);
+        }
       }
       if (p._winId) { p.img = picked.key; saveWinPartObj(p); renderInspector(); renderLibrary(); }
       else { applyCroppedPart(p, key, rec, picked.key); persist(); renderAll(); renderLibrary(); }
@@ -20280,7 +20353,10 @@ async function cropSelectedPart() {
     const newKey = picked.key;
     if (srcMaskKey) {
       const newMaskKey = newKey + '_m';
-      if (await cropMaskToMatch(srcMaskKey, rec, newMaskKey)) p.mask = newMaskKey;
+      if (await cropMaskToMatch(srcMaskKey, rec, newMaskKey)) {
+        p.mask = newMaskKey;
+        if (srcMaskKey !== newMaskKey) cleanupUnusedTempMask(srcMaskKey, p);
+      }
     }
     // 先只进缓存，不立刻写盘；点「本地保存」时只写真正用在部位上的裁剪图
     const old = CUSTOM.get(newKey) || {};
@@ -21613,7 +21689,7 @@ ${rowsOf(h, 'back')}
     {
       const desatParts = sortParts(c.parts || []).map(p => ({ p, dn: nameOf(p), bid: p.bid })).filter(x =>
         x.dn && !x.p.raceOff && x.p.desat && x.p.img &&
-        Number.isFinite(Number(x.bid)) && Number(x.bid) >= 0);
+        (isDecorPart(x.p) || (Number.isFinite(Number(x.bid)) && Number(x.bid) >= 0)));
       varDecors.forEach(x => {
         if (!x.r.desat) return;
         const b = (isDecorPart(x.r) && x.r.decorFollowDmg) ? decorFollowBidOf(x.r) : 0;
@@ -21625,8 +21701,10 @@ ${rowsOf(h, 'back')}
       if (desatParts.length && key && !DESAT_DEFS.has(key)) {
         DESAT_DEFS.add(key);
         const defName = 'NHTCD_Desat_' + safeDefName(key, 'Parts');
-        const rows = desatParts.map(({ p, dn, bid }) =>
-          `          <li><part>${xesc(dn)}</part><id>${Math.trunc(Number(bid))}</id><label>${xesc(p.name || ('#' + bid))}</label>${p.desatDefaultOff ? '<defaultOff>true</defaultOff>' : ''}</li>`).join('\n');
+        const rows = desatParts.map(({ p, dn, bid }) => {
+          const bidNum = Number.isFinite(Number(bid)) ? Math.trunc(Number(bid)) : -1;
+          return `          <li><part>${xesc(dn)}</part><id>${bidNum}</id><label>${xesc(p.name || ('#' + bidNum))}</label>${p.desatDefaultOff ? '<defaultOff>true</defaultOff>' : ''}</li>`;
+        }).join('\n');
         ops.push(`  <!-- ${c.title} · 部位颜色开关：关闭后这些部位显示为黑白 -->`);
         ops.push(`  <Operation Class="PatchOperationAdd">
     <xpath>Defs</xpath>
@@ -27392,7 +27470,7 @@ document.addEventListener('click', e => {
     case 'part-desat': {
       const p = activeInspectorPart(); if (!p) break;
       const cc = activeCanvas();
-      if (!cc || !cc.race || !cc.race.defName) { toast('只有种族画布的部位可以设置颜色开关', true); break; }
+      if (!cc || !(cc.kind === 'race' || (cc.race && (cc.race.defName || cc.race.xenotype)) || cc.xenotype)) { toast('只有种族画布的部位可以设置颜色开关', true); break; }
       p.desat = !p.desat;
       if (!p.desat) p.desatDefaultOff = false;
       commitEditedPart(p);
@@ -27403,7 +27481,7 @@ document.addEventListener('click', e => {
     case 'part-desat-default-off': {
       const p = activeInspectorPart(); if (!p) break;
       const cc = activeCanvas();
-      if (!cc || !cc.race || !cc.race.defName) { toast('只有种族画布的部位可以设置默认去色', true); break; }
+      if (!cc || !(cc.kind === 'race' || (cc.race && (cc.race.defName || cc.race.xenotype)) || cc.xenotype)) { toast('只有种族画布的部位可以设置默认去色', true); break; }
       p.desatDefaultOff = !p.desatDefaultOff;
       commitEditedPart(p);
       renderInspector(); pushHistory();
