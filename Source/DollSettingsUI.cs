@@ -853,8 +853,11 @@ namespace NHT_CustomDolls
 
         private static int CountDesatOff()
         {
-            return CustomDollsMod.Settings != null && CustomDollsMod.Settings.desatOff != null
-                ? CustomDollsMod.Settings.desatOff.Count : 0;
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st == null) return 0;
+            int n = st.desatOff != null ? st.desatOff.Count : 0;
+            if (st.desatOn != null) n += st.desatOn.Count;
+            return n;
         }
 
         private static List<DesatPartsDef> DesatDefs()
@@ -896,7 +899,9 @@ namespace NHT_CustomDolls
                     {
                         DesatPartRef pr = d.parts[k];
                         if (pr == null) continue;
-                        Desat.SetPartOn(d.race == "*" ? null : d.race, d.doll == "*" ? null : d.doll, pr.part, pr.id, true);
+                        string r = d.race == "*" ? null : d.race;
+                        string dl = d.doll == "*" ? null : d.doll;
+                        Desat.SetPartOn(r, dl, pr.part, pr.id, !Desat.IsDefaultOff(r, dl, pr.part, pr.id));
                     }
                 }
             }

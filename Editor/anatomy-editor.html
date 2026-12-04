@@ -4271,6 +4271,18 @@ function imgURL(path) {
     return withTexVer('/__tex?key=' + encodeURIComponent(path));
   }
   if (/^assets\//i.test(String(path))) return withTexVer(safeAssetURL(path));
+  // 兜底：组合卡/部位记录存了去除 assets/<Mod>/ 前缀的规范路径（如 Antylike/Hairs/AThair_A_south）
+  const wantNorm = String(path).replace(/\\/g, '/').replace(/\.png$/i, '').toLowerCase();
+  if (wantNorm) {
+    for (const [k, v] of EXT.entries()) {
+      if (!v || !v.url || !/^assets\/[^/]+\//i.test(String(k))) continue;
+      const stripped = String(k).replace(/\\/g, '/').replace(/^assets\/[^/]+\//i, '').replace(/\.png$/i, '').toLowerCase();
+      if (stripped === wantNorm) {
+        EXT.set(path, v);
+        return withTexVer(safeAssetURL(v.url));
+      }
+    }
+  }
   return MISSING_IMG;
 }
 function imgDim(path) {
@@ -9279,6 +9291,7 @@ function winParts(id, c) {
       hbBig: !!o.hbBig,
       hbPx: !!o.hbPx,
       desat: !!o.desat,
+      desatDefaultOff: !!o.desatDefaultOff,
       hairTint: !!o.hairTint,
       mask: o.mask || '',
       overHair: !!o.overHair,
@@ -9447,7 +9460,7 @@ function saveWinPartObj(p, syncFromScale) {
   }
   const fields = [
     'name', 'nameEn', 'img', 'x', 'y', 'w', 'sx', 'sy', 'rot', 'flip', 'bid', 'layer',
-    'armor', 'nx', 'ny', 'hb', 'hbBig', 'hbPx', 'desat', 'hairTint', 'mask',
+    'armor', 'nx', 'ny', 'hb', 'hbBig', 'hbPx', 'desat', 'desatDefaultOff', 'hairTint', 'mask',
     'overHair', 'linkTop', 'overLevel', 'state', 'sev', 'wound', 'bandage', 'prosth',
     'decor', 'decorMode', 'decorFollowDmg', 'decorFollowBid', 'decorLabel', 'bidBeforeDecor',
     'followHeadMissing', 'hideOnMissing', 'hideOnMissingBid',
@@ -10007,7 +10020,7 @@ function setHairMode(on, target) {
   if (chip) chip.classList.toggle('is-on', HAIR_MODE);
   document.body.classList.toggle('is-hairmode', HAIR_MODE);
   if (HAIR_MODE) {
-    if (HAIR_MODE_TARGET === 'preview' && c) { c.hairPreviewShow = true; c.hairFitEnabled = true; }
+    if (HAIR_MODE_TARGET === 'preview' && c) { c.hairPreviewShow = true; }
     renderStage();
   }
   toast(HAIR_MODE
@@ -11069,7 +11082,7 @@ function partInspector(p) {
       ${(() => {
         const cc = activeCanvas();
         const raceOk = !!(cc && cc.race && cc.race.defName);
-        return raceOk ? `<span class="pf"><b>色彩</b><span class="qmark" title="受「部位颜色」开关控制：模组设置里关掉总开关（或单独关掉这一格）后，这个部位会以黑白显示；开启时和现在完全一样。只对种族画布有效。">?</span><button class="switch${p.desat ? ' is-on' : ''}" data-act="part-desat" role="switch" aria-checked="${p.desat ? 'true' : 'false'}" title="勾上后，模组设置里关闭「部位颜色」时这个部位会变黑白"><i></i></button></span>` : '';
+        return raceOk ? `<span class="pf"><b>色彩</b><span class="qmark" title="受「部位颜色」开关控制：模组设置里关掉总开关（或单独关掉这一格）后，这个部位会以黑白显示；开启时和现在完全一样。只对种族画布有效。">?</span><button class="switch${p.desat ? ' is-on' : ''}" data-act="part-desat" role="switch" aria-checked="${p.desat ? 'true' : 'false'}" title="勾上后，模组设置里关闭「部位颜色」时这个部位会变黑白"><i></i></button></span>${p.desat ? `<span class="pf"><b>默认去色</b><span class="qmark" title="开启后该部位在游戏内默认不显示颜色（按灰度显示），玩家仍可在模组设置中单独开启">?</span><button class="switch${p.desatDefaultOff ? ' is-on' : ''}" data-act="part-desat-default-off" role="switch" aria-checked="${p.desatDefaultOff ? 'true' : 'false'}" title="开启后该部位在游戏内默认不显示颜色（按灰度显示），玩家仍可在模组设置中单独开启"><i></i></button></span>` : ''}` : '';
       })()}
       <span class="pf"><b>发色</b><span class="qmark" title="跟随小人当前发色（story.hairColor）给这个部位着色。适合 bodyAddon colorChannel=hair 的耳朵/尾巴；关色彩时自动不染色。">?</span>
         <button class="switch${p.hairTint ? ' is-on' : ''}" data-act="part-hair-tint" role="switch"
@@ -12813,7 +12826,6 @@ async function applyHair(path, silent) {
     if (savedFit.s != null && Math.abs(savedFit.s) < 10) c.hairFit.scale = savedFit.s;
     if (savedFit.dx != null) c.hairFit.offsetX += (Number(savedFit.dx) || 0) / 1024;
     if (savedFit.dy != null) c.hairFit.offsetY += (Number(savedFit.dy) || 0) / 1024;
-    c.hairFitEnabled = true;
   }
 
   const bxRaw = EXT.get(path) || {};
@@ -14653,7 +14665,7 @@ function canvasSig(c) {
       Math.round(p.x || 0), Math.round(p.y || 0),
       +(+p.sx || 1).toFixed(3), +(+p.sy || 1).toFixed(3), Math.round(p.rot || 0),
       p.layer, p.overHair ? 1 : 0, p.linkTop ? 1 : 0, Math.round(overLevelOf(p)),
-      p.desat ? 1 : 0, p.grayImg || '', p.vis === false ? 0 : 1, p.flip ? 1 : 0,
+      p.desat ? 1 : 0, p.desatDefaultOff ? 1 : 0, p.grayImg || '', p.vis === false ? 0 : 1, p.flip ? 1 : 0,
       p.state || 'ok', p.extra || 0,
       p.armor === false ? 0 : 1, p.onlyBad ? 1 : 0, p.nx || 0, p.ny || 0,
       p.hb ? [p.hb[0], p.hb[1]] : null,
@@ -16814,7 +16826,7 @@ async function buildGeneLooks(inputFiles, opts) {
         flip: false, rot: 0, layer: (Number(parts.layer) || 0) + 1, extra: 0,
         hb: [0.9, 0.9], armor: false, vis: true, locked: false,
         state: 'ok', sev: 0, wound: 'cut', prosth: null,
-        overHair: !!parts.overHair, linkTop: !!parts.linkTop, desat: !!parts.desat,
+        overHair: !!parts.overHair, linkTop: !!parts.linkTop, desat: !!parts.desat, desatDefaultOff: !!parts.desatDefaultOff,
         atlas: null, uv: null, custom: false, source: parts.source || 'race',
         glowLayer: true, glowFor: parts.uid,
       };
@@ -20681,11 +20693,31 @@ function normBodyLabel(s) {
     .trim().split(/\s+/).filter(Boolean).sort().join(' ');
 }
 
+function bodyLabelSide(lab) {
+  if (!lab) return 0;
+  const w = lab.split(' ');
+  if (w.includes('left') || lab.includes('左')) return -1;
+  if (w.includes('right') || lab.includes('右')) return 1;
+  return 0;
+}
+
+function bodyLabelOrdinal(lab) {
+  if (!lab) return 0;
+  if (/pinky|little|小指|小趾/.test(lab)) return 1;
+  if (/ring|fourth|无名指|第四趾|四趾/.test(lab)) return 2;
+  if (/middle|中指|中趾/.test(lab)) return 3;
+  if (/index|second|食指|第二趾|二趾/.test(lab)) return 4;
+  if (/thumb|big|拇指|大趾|大脚趾/.test(lab)) return 5;
+  return 0;
+}
+
 function remapFromBodyParts(list) {
   if (!Array.isArray(list) || !list.length) return null;
   const defs = list.map(x => String((x && x.def) || '').toLowerCase());
   const labs = list.map(x => normBodyLabel(x && x.label));
   const idx = list.map((x, i) => Number.isFinite(Number(x && x.i)) ? Number(x.i) : i);
+  const sides = labs.map(bodyLabelSide);
+  const ords = labs.map(bodyLabelOrdinal);
   const used = new Array(defs.length).fill(false);
   const slotIdx = new Array(HUMAN_SLOTS.length).fill(-1);
   const take = (slot, hit) => { used[hit] = true; slotIdx[slot] = idx[hit]; };
@@ -20698,6 +20730,34 @@ function remapFromBodyParts(list) {
     if (!ln) return;
     for (let i = 0; i < defs.length; i++) {
       if (used[i] || defs[i] !== dn || labs[i] !== ln) continue;
+      take(slot, i); return;
+    }
+  });
+  // Pass 1b-i：按精确 def + 左右侧 + 指/趾序数匹配（如 Anty 的 Left Compound eyes / Left Feeler）
+  HUMAN_SLOTS.forEach(([def, label], slot) => {
+    if (slotIdx[slot] >= 0) return;
+    const dn = String(def).toLowerCase();
+    const ln = normBodyLabel(label);
+    if (!ln) return;
+    const ws = bodyLabelSide(ln);
+    const wo = bodyLabelOrdinal(ln);
+    for (let i = 0; i < defs.length; i++) {
+      if (used[i] || defs[i] !== dn) continue;
+      if (ws !== 0 && sides[i] !== ws) continue;
+      if (wo !== 0 && ords[i] !== wo) continue;
+      take(slot, i); return;
+    }
+  });
+  // Pass 1b-ii：无可识别序数时按精确 def + 同侧出现顺序兜底
+  HUMAN_SLOTS.forEach(([def, label], slot) => {
+    if (slotIdx[slot] >= 0) return;
+    const dn = String(def).toLowerCase();
+    const ln = normBodyLabel(label);
+    if (!ln) return;
+    const ws = bodyLabelSide(ln);
+    if (ws === 0) return;
+    for (let i = 0; i < defs.length; i++) {
+      if (used[i] || defs[i] !== dn || sides[i] !== ws) continue;
       take(slot, i); return;
     }
   });
@@ -21160,7 +21220,7 @@ ${rowsOf(h, 'back')}
         DESAT_DEFS.add(key);
         const defName = 'NHTCD_Desat_' + safeDefName(key, 'Parts');
         const rows = desatParts.map(({ p, dn, bid }) =>
-          `          <li><part>${xesc(dn)}</part><id>${Math.trunc(Number(bid))}</id><label>${xesc(p.name || ('#' + bid))}</label></li>`).join('\n');
+          `          <li><part>${xesc(dn)}</part><id>${Math.trunc(Number(bid))}</id><label>${xesc(p.name || ('#' + bid))}</label>${p.desatDefaultOff ? '<defaultOff>true</defaultOff>' : ''}</li>`).join('\n');
         ops.push(`  <!-- ${c.title} · 部位颜色开关：关闭后这些部位显示为黑白 -->`);
         ops.push(`  <Operation Class="PatchOperationAdd">
     <xpath>Defs</xpath>
@@ -22283,7 +22343,6 @@ function onPointerMove(e) {
   }
   if (d.mode === 'hairmove') {
     if (d.c.hairLocked) return;          // 锁定后即使指针事件漏进来也不移动
-    d.c.hairFitEnabled = true;
     const hf = d.c.hairFit || (d.c.hairFit = { scale: 0.78, offsetX: 0, offsetY: -0.21 });
     let nx = d.x0 + (pt.x - d.start.x) / 1024;
     let ny = d.y0 + (pt.y - d.start.y) / 1024;
@@ -22321,7 +22380,6 @@ function onPointerMove(e) {
     return;
   }
   if (d.mode === 'hairscale') {
-    d.c.hairFitEnabled = true;
     const dx = pt.x - d.start.x, dy = pt.y - d.start.y;
     const hset = d.setId ? hairSetBy(d.c, d.setId) : null;
     if (hset) {
@@ -26312,7 +26370,6 @@ document.addEventListener('click', e => {
     case 'har-badge-open': {
       const c = activeCanvas(); if (!c) break;
       c.harBubbleOpen = false; updateHarBadge(c);
-      c.hairFitEnabled = true;
       if (!c.hairFit) c.hairFit = { scale: 0.78, offsetX: 0, offsetY: -0.21 };
       c.hairPreviewShow = true;
       S.tab = 'global'; S.sel = null;
@@ -26326,7 +26383,7 @@ document.addEventListener('click', e => {
         }
       }, 120);
       pushHistory();
-      toast('已开启 HAR 头发自绘，接着调缩放 / 偏移即可');
+      toast('已打开「发型」设置（如需开启「发型重绘」请手动切换）');
       break;
     }
     case 'hair-mode': openHairModeMenu(); break;
@@ -26897,9 +26954,20 @@ document.addEventListener('click', e => {
       const cc = activeCanvas();
       if (!cc || !cc.race || !cc.race.defName) { toast('只有种族画布的部位可以设置颜色开关', true); break; }
       p.desat = !p.desat;
+      if (!p.desat) p.desatDefaultOff = false;
       commitEditedPart(p);
       renderInspector(); syncHairSwitches(); pushHistory();
       toast(p.desat ? '已设为受「部位颜色」开关控制（关闭后会变黑白）' : '已取消颜色开关控制');
+      break;
+    }
+    case 'part-desat-default-off': {
+      const p = activeInspectorPart(); if (!p) break;
+      const cc = activeCanvas();
+      if (!cc || !cc.race || !cc.race.defName) { toast('只有种族画布的部位可以设置默认去色', true); break; }
+      p.desatDefaultOff = !p.desatDefaultOff;
+      commitEditedPart(p);
+      renderInspector(); pushHistory();
+      toast(p.desatDefaultOff ? '已设为游戏内默认不显示颜色（按灰度绘制）' : '已恢复为游戏内默认显示颜色');
       break;
     }
     case 'part-hair-tint': {
@@ -28195,7 +28263,7 @@ document.addEventListener('click', e => {
       const h = { id: hairSetId(), name: '固定发型 ' + (sets.length + 1), of: 'fixed', key: '',
         nativeFront: false, customFit: false, scale: 1, offsetX: 0, offsetY: 0, layers: [] };
       sets.push(h); c.hairSetActive = h.id; c.hairSetPreview = true;
-      c.hairPreviewShow = true; c.hairFitEnabled = true;
+      c.hairPreviewShow = true;
       renderStage(); renderHairPane(); renderInspector(); persist(); pushHistory();
       toast('已新建固定发型卡（贴图将自动存入 Textures/' + hairCustomFolderOf(c) + '/）');
       break;
@@ -28210,7 +28278,6 @@ document.addEventListener('click', e => {
         c.hairSetActive = id;
         c.hairSetPreview = true;
         c.hairPreviewShow = true;
-        c.hairFitEnabled = true;
       }
       renderStage(); renderHairPane(); renderInspector(); persist(); pushHistory();
       break;
@@ -28264,7 +28331,7 @@ document.addEventListener('click', e => {
         h.offsetX = Number.isFinite(+h.offsetX) ? +h.offsetX : 0;
         h.offsetY = Number.isFinite(+h.offsetY) ? +h.offsetY : 0;
         c.hairSetActive = h.id; c.hairSetPreview = true;
-        c.hairPreviewShow = true; c.hairFitEnabled = true;
+        c.hairPreviewShow = true;
       } else {
         h.scale = 1; h.offsetX = 0; h.offsetY = 0;
       }
@@ -28367,7 +28434,7 @@ document.addEventListener('click', e => {
           archiveHairTextureToCustom(c, picked).then(savedKey => {
             hs.layers.push({ p: savedKey || picked, role: 'front' });
             c.hairSetActive = hs.id; c.hairSetPreview = true;
-            c.hairPreviewShow = true; c.hairFitEnabled = true;
+            c.hairPreviewShow = true;
             renderStage(); renderHairPane(); renderInspector(); persist(); pushHistory();
             toast('已归档并添加固定发型层：' + String(savedKey || picked));
           });
@@ -28375,7 +28442,7 @@ document.addEventListener('click', e => {
         }
         hs.layers.push({ p: picked, role: 'front' });
         c.hairSetActive = hs.id; c.hairSetPreview = true;
-        c.hairPreviewShow = true; c.hairFitEnabled = true;
+        c.hairPreviewShow = true;
         renderStage(); renderHairPane(); renderInspector(); persist(); pushHistory();
         toast('已添加发型层：' + String(picked).split('/').pop());
         break;
@@ -28383,7 +28450,6 @@ document.addEventListener('click', e => {
       c.hairPreviewImg = el.dataset.p;
       c.hairSetPreview = false;
       c.hairPreviewShow = true;          // 选了预览就一定要看得见
-      c.hairFitEnabled = true;           // 允许在画布里点选/拖动
       if (!el.closest('#hairPickFloat')) closeModal();
       renderStage(); renderInspector(); renderHairPane(); syncHairSwitches(); pushHistory();
       toast('头发预览已设为：' + String(el.dataset.p).split('/').pop());
@@ -30079,7 +30145,7 @@ async function importHairLayerFiles(files, setId) {
   }
   if (!added) { toast('未导入任何有效图片（仅支持 PNG / WebP / JPG）', true); return; }
   c.hairSetActive = hs.id; c.hairSetPreview = true;
-  c.hairPreviewShow = true; c.hairFitEnabled = true;
+  c.hairPreviewShow = true;
   renderStage(); renderHairPane(); renderInspector(); renderLibrary(); persist(); pushHistory();
   toast(`已导入 ${added} 张发型图到「${hs.name}」，并保存到 Textures/${hairCustomFolderOf(c)}/`);
 }
@@ -30368,7 +30434,7 @@ async function scanSavedHairAssets(force) {
     files = Array.isArray(j && j.files) ? j.files : [];
     ART_DIAG.index = files.length;
   } catch (e) { savedHairScanBusy = false; ART_DIAG.err = 'asset index failed: ' + (e && e.message || e); return 0; }
-  let n = 0;
+  let n = 0, extAdded = 0;
   const savedMasks = [];
   const hairSigNorm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '');
   const hairPathSig = p => {
@@ -30394,6 +30460,8 @@ async function scanSavedHairAssets(force) {
       && !/(^|\/)(hairband|headdress|hairpin|hairclip)/i.test(rel);
 
     if (isHair) {
+      const canon = parts.slice(1).join('/').replace(/\.png$/i, '');
+      if (canon && !EXT.has(canon)) { EXT.set(canon, { url: key, w: 256, h: 256 }); extAdded++; }
       if (existingHairSrcs.has(key.toLowerCase())) return;
       const m = String(rel).match(/_(north|south|east|west)m\.png$/i);
       if (m) {
@@ -30442,8 +30510,9 @@ async function scanSavedHairAssets(force) {
   }
   ART_DIAG.added = (ART_DIAG.added || 0) + n;
   savedHairScanBusy = false;
-  if (n) {
+  if (n || extAdded) {
     try { renderLibrary(); } catch (e) { }
+    try { renderStage(); } catch (e) { }
     try { if (S.tab === 'hair') renderHairPane(); } catch (e) { }
     try { if (document.getElementById('hairPickFloat')) renderHairPickBody(); } catch (e) { }
   }
@@ -30469,6 +30538,10 @@ function loadLocalArt() {
           if (!r || !r.key) return;
           const src = r.src || ('assets/' + r.key + '.png');
           if (!EXT.has(r.key)) EXT.set(r.key, { url: src, w: r.w | 0 || 64, h: r.h | 0 || 64, ab: r.ab || null });
+          if (/^assets\/[^/]+\//i.test(String(r.key))) {
+            const ckey = String(r.key).replace(/^assets\/[^/]+\//i, '').replace(/\.png$/i, '');
+            if (ckey && !EXT.has(ckey)) EXT.set(ckey, { url: src, w: r.w | 0 || 64, h: r.h | 0 || 64, ab: r.ab || null });
+          }
           if (r.cat === 'asset' && !ASSETS.some(a => a.p === r.key)) {
             ASSETS.push({ p: r.key, n: r.name || r.key.split('/').pop(), g: r.group || '模组素材', cat: 'race', w: r.w | 0, h: r.h | 0, ext: true, modKey: r.modKey || r.mod || '' });
             n++;

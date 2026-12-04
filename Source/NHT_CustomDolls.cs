@@ -136,6 +136,8 @@ namespace NHT_CustomDolls
         public List<string> hairOverrides = new List<string>();
         // 单独关掉颜色的部位：key = "doll#bodyPartId"
         public List<string> desatOff = new List<string>();
+        // 单独开启颜色的部位（覆盖 XML 中 <defaultOff>true</defaultOff> 的默认去色）
+        public List<string> desatOn = new List<string>();
         // 形态别名后缀：例如 _YR_Bote → 复用去后缀的形态（Mincho RJW 附加形态共用主形态画布）
         public List<string> bodyAliasSuffixes = new List<string> { "_YR_Bote" };
         // 原版发型补画层（Mincho 等原版 HairDef 种族，按发色补画一次；关闭后不再补画）
@@ -206,6 +208,7 @@ namespace NHT_CustomDolls
             vanillaHairOff = new List<string>();
             hairOverrides = new List<string>();
             desatOff = new List<string>();
+            desatOn = new List<string>();
             autoCorrectedParts = new List<string>();
             bodyAliasSuffixes = new List<string> { "_YR_Bote" };
 
@@ -331,6 +334,7 @@ namespace NHT_CustomDolls
             if (Scribe.mode == LoadSaveMode.PostLoadInit && vanillaHairOff == null) vanillaHairOff = new List<string>();
             if (Scribe.mode == LoadSaveMode.PostLoadInit && hairOverrides == null) hairOverrides = new List<string>();
             Scribe_Collections.Look(ref desatOff, "desatOff", LookMode.Value);
+            Scribe_Collections.Look(ref desatOn, "desatOn", LookMode.Value);
             Scribe_Collections.Look(ref bodyAliasSuffixes, "bodyAliasSuffixes", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && (bodyAliasSuffixes == null || bodyAliasSuffixes.Count == 0))
             {
@@ -343,6 +347,10 @@ namespace NHT_CustomDolls
             if (Scribe.mode == LoadSaveMode.PostLoadInit && desatOff == null)
             {
                 desatOff = new List<string>();
+            }
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && desatOn == null)
+            {
+                desatOn = new List<string>();
             }
             // t43：读档/存档是低频事件，顺手把调试日志缓冲落盘（不依赖 0.5s 节流，
             if ((Scribe.mode == LoadSaveMode.PostLoadInit || Scribe.mode == LoadSaveMode.Saving)
@@ -386,15 +394,19 @@ namespace NHT_CustomDolls
         {
             public readonly List<string> names = new List<string>();
             public readonly List<int> ids = new List<int>();
+            public readonly List<string> defaultOffNames = new List<string>();
+            public readonly List<int> defaultOffIds = new List<int>();
         }
         private static Dictionary<string, Entry> byRace;
         private static Dictionary<string, Entry> byDoll;
         private static bool loaded;
+        private static bool anyDefaultOff;
 
         public static void Ensure()
         {
             if (loaded) return;
             loaded = true;
+            anyDefaultOff = false;
             byRace = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
             byDoll = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
             try
@@ -429,14 +441,28 @@ namespace NHT_CustomDolls
                 if (!string.IsNullOrEmpty(p.part))
                 {
                     if (!e.names.Contains(p.part)) e.names.Add(p.part);
+                    if (p.defaultOff)
+                    {
+                        anyDefaultOff = true;
+                        if (!e.defaultOffNames.Contains(p.part)) e.defaultOffNames.Add(p.part);
+                    }
                 }
-                else if (!e.ids.Contains(p.id)) e.ids.Add(p.id);   // 旧数据没有 defName 时才按 id 兜底
+                else
+                {
+                    if (!e.ids.Contains(p.id)) e.ids.Add(p.id);   // 旧数据没有 defName 时才按 id 兜底
+                    if (p.defaultOff)
+                    {
+                        anyDefaultOff = true;
+                        if (!e.defaultOffIds.Contains(p.id)) e.defaultOffIds.Add(p.id);
+                    }
+                }
             }
         }
 
         public static void Reset()
         {
             loaded = false;
+            anyDefaultOff = false;
             byRace = null;
             byDoll = null;
         }
@@ -446,6 +472,13 @@ namespace NHT_CustomDolls
             if (e == null) return false;
             if (!string.IsNullOrEmpty(part) && e.names.Contains(part)) return true;
             return id >= 0 && e.ids.Contains(id);
+        }
+
+        private static bool HitDefaultOff(Entry e, string part, int id)
+        {
+            if (e == null) return false;
+            if (!string.IsNullOrEmpty(part) && e.defaultOffNames.Contains(part)) return true;
+            return id >= 0 && e.defaultOffIds.Contains(id);
         }
 
         public static bool Controlled(string race, string doll, string part, int id)
@@ -459,6 +492,18 @@ namespace NHT_CustomDolls
             return false;
         }
 
+        public static bool IsDefaultOff(string race, string doll, string part, int id)
+        {
+            if (id < 0 && string.IsNullOrEmpty(part)) return false;
+            Ensure();
+            if (!anyDefaultOff) return false;
+            Entry e;
+            string arace = Dolls.AliasRace(race);
+            if (!string.IsNullOrEmpty(arace) && byRace != null && byRace.TryGetValue(arace, out e) && HitDefaultOff(e, part, id)) return true;
+            if (!string.IsNullOrEmpty(doll) && byDoll != null && byDoll.TryGetValue(doll, out e) && HitDefaultOff(e, part, id)) return true;
+            return false;
+        }
+
         public static string Key(string race, string doll, string part, int id)
         {
             string k = !string.IsNullOrEmpty(race) ? race : (string.IsNullOrEmpty(doll) ? "*" : doll);
@@ -468,8 +513,20 @@ namespace NHT_CustomDolls
         public static bool PartOn(string race, string doll, string part, int id)
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
-            if (st == null || st.desatOff == null) return true;
-            return !st.desatOff.Contains(Key(race, doll, part, id));
+            bool hasOff = st != null && st.desatOff != null && st.desatOff.Count > 0;
+            bool hasOn = st != null && st.desatOn != null && st.desatOn.Count > 0;
+            if (hasOff || hasOn)
+            {
+                string arace = !string.IsNullOrEmpty(race) ? Dolls.AliasRace(race) : race;
+                string k = Key(arace, doll, part, id);
+                string kDoll = (!string.IsNullOrEmpty(doll) && !string.Equals(doll, arace, StringComparison.OrdinalIgnoreCase))
+                    ? Key(doll, doll, part, id) : null;
+                if (hasOff && (st.desatOff.Contains(k) || (kDoll != null && st.desatOff.Contains(kDoll))))
+                    return false;
+                if (hasOn && (st.desatOn.Contains(k) || (kDoll != null && st.desatOn.Contains(kDoll))))
+                    return true;
+            }
+            return !IsDefaultOff(race, doll, part, id);
         }
 
         public static void SetPartOn(string race, string doll, string part, int id, bool on)
@@ -477,9 +534,17 @@ namespace NHT_CustomDolls
             CustomDollsSettings st = CustomDollsMod.Settings;
             if (st == null) return;
             if (st.desatOff == null) st.desatOff = new List<string>();
-            string k = Key(race, doll, part, id);
+            if (st.desatOn == null) st.desatOn = new List<string>();
+            string arace = !string.IsNullOrEmpty(race) ? Dolls.AliasRace(race) : race;
+            string k = Key(arace, doll, part, id);
             st.desatOff.Remove(k);
-            if (!on) st.desatOff.Add(k);
+            st.desatOn.Remove(k);
+            bool dfltOn = !IsDefaultOff(race, doll, part, id);
+            if (on != dfltOn)
+            {
+                if (!on) st.desatOff.Add(k);
+                else st.desatOn.Add(k);
+            }
             st.Write();
         }
 
@@ -1264,12 +1329,14 @@ namespace NHT_CustomDolls
             if (string.IsNullOrEmpty(race)) return null;
             if (raceAliasCache == null)
             {
+                Ensure();
                 raceAliasCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 try
                 {
                     foreach (RaceAliasDef a in DefDatabase<RaceAliasDef>.AllDefs)
                     {
                         if (a == null || string.IsNullOrEmpty(a.from) || string.IsNullOrEmpty(a.to)) continue;
+                        if (byRace != null && byRace.ContainsKey(a.from)) continue;
                         if (!raceAliasCache.ContainsKey(a.from)) raceAliasCache[a.from] = a.to;
                     }
                 }
@@ -2317,6 +2384,75 @@ namespace NHT_CustomDolls
                 }
                 catch (Exception) { }
 
+                // 兼容「自定义前缀 / 混合自定义部位身体」（如 Milian_Body、DMS_Synthroid 等）：
+                // 编辑器按精确 defName 对齐 0..63，其余部位排到 64+；而 BuildRemap 剥前缀后会把部分自定义部位归进 0..63，
+                // 导致 64+ 槽位错位或缺失。只要当前娃娃（含手/脚覆写）用到了 >= 64 的槽位，就在保留 0..63 标准槽位的同时，
+                // 把 64+ 槽位整体同步为与编辑器完全一致的 BuildEditorExactRemap 编号。
+                try
+                {
+                    HumanlikeDoll pickDoll = Dolls.Pick(pawn);
+                    bool usesExtra = false;
+                    if (pickDoll != null && pickDoll.Parts != null)
+                    {
+                        for (int pi = 0; pi < pickDoll.Parts.Count; pi++)
+                        {
+                            DollBodyPartDef pd = pickDoll.Parts[pi];
+                            if (pd != null && pd.bodyPartId >= 64)
+                            {
+                                usesExtra = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (usesExtra)
+                    {
+                        Dictionary<int, int> edMap = BuildEditorExactRemap(body);
+                        int edExtraCount = 0;
+                        foreach (KeyValuePair<int, int> kv in edMap)
+                        {
+                            if (kv.Key >= 64) edExtraCount++;
+                        }
+                        if (edExtraCount > 0)
+                        {
+                            List<int> usedBody063 = new List<int>();
+                            foreach (KeyValuePair<int, int> kv in existing)
+                            {
+                                if (kv.Key >= 0 && kv.Key < 64 && !usedBody063.Contains(kv.Value)) usedBody063.Add(kv.Value);
+                            }
+                            foreach (KeyValuePair<int, int> kv in edMap)
+                            {
+                                if (kv.Key >= 0 && kv.Key < 64 && !existing.ContainsKey(kv.Key) && !usedBody063.Contains(kv.Value))
+                                {
+                                    existing[kv.Key] = kv.Value;
+                                    usedBody063.Add(kv.Value);
+                                }
+                            }
+                            List<int> stale = new List<int>();
+                            foreach (KeyValuePair<int, int> kv in existing)
+                            {
+                                if (kv.Key >= 64 && !edMap.ContainsKey(kv.Key)) stale.Add(kv.Key);
+                            }
+                            for (int si = 0; si < stale.Count; si++) existing.Remove(stale[si]);
+                            int syncedExtra = 0;
+                            foreach (KeyValuePair<int, int> kv in edMap)
+                            {
+                                if (kv.Key >= 64)
+                                {
+                                    int curVal;
+                                    if (!existing.TryGetValue(kv.Key, out curVal) || curVal != kv.Value)
+                                    {
+                                        existing[kv.Key] = kv.Value;
+                                        syncedExtra++;
+                                    }
+                                }
+                            }
+                            if (syncedExtra > 0 && Dolls.DebugOn && Dolls.LogOnce("edremap:" + body.defName))
+                                Log.Message("[NHT Custom Dolls] synced " + syncedExtra + " editor 64+ remap slot(s) for " + body.defName);
+                        }
+                    }
+                }
+                catch (Exception) { }
+
                 // 一次性诊断：游戏里 AllParts 的真实下标顺序（编辑器对照表就用它校准）
                 // t123：整段只在 debug 开启时输出（body order / remap / body-map 写入提示都是排查用）
                 if (Dolls.DebugOn && !bodyOrderLogged.Contains(body.defName))
@@ -2357,9 +2493,15 @@ namespace NHT_CustomDolls
                                 string path = System.IO.Path.Combine(metaDir, "body-map.json");
                                 StringBuilder sb = new StringBuilder();
                                 sb.Append("{\"body\":\"").Append(body.defName).Append("\",\"pairs\":[");
+                                List<int> written063 = new List<int>();
+                                foreach (KeyValuePair<int, int> kv3 in existing)
+                                {
+                                    if (kv3.Key >= 0 && kv3.Key < 64 && !written063.Contains(kv3.Value)) written063.Add(kv3.Value);
+                                }
                                 bool first = true;
                                 foreach (KeyValuePair<int, int> kv3 in existing)
                                 {
+                                    if (kv3.Key >= 64 && written063.Contains(kv3.Value)) continue;
                                     string dn = (kv3.Value >= 0 && kv3.Value < ap.Count && ap[kv3.Value].def != null) ? ap[kv3.Value].def.defName : "?";
                                     if (!first) sb.Append(",");
                                     first = false;
@@ -2378,62 +2520,6 @@ namespace NHT_CustomDolls
                     }
                     catch (Exception) { }
                 }
-
-                // 兼容「自定义前缀 / 混合自定义部位身体」（如 Milian_Body、DMS_Synthroid 等）：
-                // 编辑器按精确 defName 对齐 0..63，其余部位排到 64+；而 BuildRemap 剥前缀后会把部分自定义部位归进 0..63，
-                // 导致 64+ 槽位错位或缺失。只要当前娃娃（含手/脚覆写）用到了 >= 64 的槽位，就在保留 0..63 标准槽位的同时，
-                // 把 64+ 槽位整体同步为与编辑器完全一致的 BuildEditorExactRemap 编号。
-                try
-                {
-                    HumanlikeDoll pickDoll = Dolls.Pick(pawn);
-                    bool usesExtra = false;
-                    if (pickDoll != null && pickDoll.Parts != null)
-                    {
-                        for (int pi = 0; pi < pickDoll.Parts.Count; pi++)
-                        {
-                            DollBodyPartDef pd = pickDoll.Parts[pi];
-                            if (pd != null && pd.bodyPartId >= 64)
-                            {
-                                usesExtra = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (usesExtra)
-                    {
-                        Dictionary<int, int> edMap = BuildEditorExactRemap(body);
-                        int edExtraCount = 0;
-                        foreach (KeyValuePair<int, int> kv in edMap)
-                        {
-                            if (kv.Key >= 64) edExtraCount++;
-                        }
-                        if (edExtraCount > 0)
-                        {
-                            List<int> stale = new List<int>();
-                            foreach (KeyValuePair<int, int> kv in existing)
-                            {
-                                if (kv.Key >= 64 && !edMap.ContainsKey(kv.Key)) stale.Add(kv.Key);
-                            }
-                            for (int si = 0; si < stale.Count; si++) existing.Remove(stale[si]);
-                            int syncedExtra = 0;
-                            foreach (KeyValuePair<int, int> kv in edMap)
-                            {
-                                if (kv.Key >= 64)
-                                {
-                                    int curVal;
-                                    if (!existing.TryGetValue(kv.Key, out curVal) || curVal != kv.Value)
-                                    {
-                                        existing[kv.Key] = kv.Value;
-                                        syncedExtra++;
-                                    }
-                                }
-                            }
-                            if (syncedExtra > 0 && Dolls.DebugOn && Dolls.LogOnce("edremap:" + body.defName))
-                                Log.Message("[NHT Custom Dolls] synced " + syncedExtra + " editor 64+ remap slot(s) for " + body.defName);
-                        }
-                    }
-                }
-                catch (Exception) { }
 
                 List<string> pairs = new List<string>();
                 List<int> usedIdx = new List<int>();
@@ -3095,7 +3181,6 @@ namespace NHT_CustomDolls
             private static Texture2D haloOldTex;
             private static readonly Dictionary<RotTexKey, Texture2D> haloRotCache = new Dictionary<RotTexKey, Texture2D>();
             private static readonly Dictionary<int, AlphaBoxEntry> alphaBoxCache = new Dictionary<int, AlphaBoxEntry>();
-            private static bool haloApplyLogged;
             // 绘制框/命中框放大约 6 倍，鼠标悬在可见部位上时框并不在那里（表现为没有部位名）。
             // 这里把换上去的贴图裁到 alpha 包围盒，并按「静态贴图尺寸 / 裁后尺寸」折算 width/height，
             // 使盒子与静态贴图完全一致；裁完仍全透明的（尾巴 _south 是 355 字节空图）跳过换图。
@@ -5040,22 +5125,30 @@ namespace NHT_CustomDolls
                 {
                     // t10-P8：Dummy-HAR 与真 HAR 同口径（滑块单位/量程/默认值都按 HAR 画布）
                     bool mechHair = HasMechHair(pawn);
-                    bool har = IsHarHairRace(pawn.def) || mechHair;
+                    bool hasFixedHair = hairLayerDef != null && hairLayerDef.fixedForDoll;
+                    bool har = IsHarHairRace(pawn.def) || mechHair || hasFixedHair;
                     if (!har)
                     {
-                        if (hairFits == null) LoadHairFits();
-                        HairFitDef f0;
-                        if (hairFits == null || !hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out f0) || f0 == null)
+                        if (pawn.story == null)
                         {
-                            if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nofit:" + pawn.def.defName))
-                                Log.Message("[NHT gear] skip no hairFit race=" + pawn.def.defName);
-                            return;
+                            if (Dolls.ForRace(pawn.def.defName) == null) return;
                         }
-                        if (pawn.story == null || pawn.story.hairDef == null)
+                        else
                         {
-                            if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nohair:" + pawn.def.defName))
-                                Log.Message("[NHT gear] skip no hairDef race=" + pawn.def.defName);
-                            return;
+                            if (hairFits == null) LoadHairFits();
+                            HairFitDef f0;
+                            if (hairFits == null || !hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out f0) || f0 == null)
+                            {
+                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nofit:" + pawn.def.defName))
+                                    Log.Message("[NHT gear] skip no hairFit race=" + pawn.def.defName);
+                                return;
+                            }
+                            if (pawn.story.hairDef == null)
+                            {
+                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nohair:" + pawn.def.defName))
+                                    Log.Message("[NHT gear] skip no hairDef race=" + pawn.def.defName);
+                                return;
+                            }
                         }
                     }
                     float gsz = 20f;
@@ -5401,8 +5494,11 @@ namespace NHT_CustomDolls
                 // HairDrawPrefix 也拦不到宿主发。只在真正重新扫描前才清空。
                 if (pawn == null || pawn.def == null) { hairLayerDef = null; return; }
                 string race = pawn.def.defName ?? "";
-                HumanlikeDoll pickDoll = null;
-                try { pickDoll = Dolls.Pick(pawn); } catch (Exception) { }
+                HumanlikeDoll pickDoll = MissingPartRuntime.CurMainDoll as HumanlikeDoll;
+                if (pickDoll == null)
+                {
+                    try { pickDoll = Dolls.Pick(pawn); } catch (Exception) { }
+                }
                 string dollName = (pickDoll == null || string.IsNullOrEmpty(pickDoll.defName)) ? "" : pickDoll.defName;
                 string hd = (pawn.story == null || pawn.story.hairDef == null) ? "" : (pawn.story.hairDef.defName ?? "");
                 string act = (cur == null ? "" : (cur.mainPath ?? "") + "|" + (cur.bgPath ?? ""));
@@ -5895,9 +5991,18 @@ namespace NHT_CustomDolls
         /* t47：只写文件通道、不碰 Player.log 的入口（halo 需要「Player.log 只第一条、文件全量」） */
             private static HumanlikeDoll MainDollOf(object widget)
             {
+                HumanlikeDoll cur = MissingPartRuntime.CurMainDoll as HumanlikeDoll;
+                if (cur != null) return cur;
                 if (widget == null) return null;
                 try
                 {
+                    object ctx = GetCtxCached(widget);
+                    if (ctx != null)
+                    {
+                        FieldInfo mf = CachedField(mainDollFieldByType, ctx.GetType(), "MainDoll");
+                        HumanlikeDoll md = mf == null ? null : (mf.GetValue(ctx) as HumanlikeDoll);
+                        if (md != null) return md;
+                    }
                     if (!dollFieldLooked)
                     {
                         dollFieldLooked = true;
@@ -6089,7 +6194,6 @@ namespace NHT_CustomDolls
                             {
                                 bool cOn = HairTuning.GetPawnFlag(CustomDollsMod.Settings.pawnColor, pid, true);
                                 if (!cOn) return true;
-                                return false;
                             }
                         }
                     }
@@ -7014,14 +7118,20 @@ namespace NHT_CustomDolls
 
             private static void LogOnceHalo(string msg)
             {
-                // t43：一次性日志 —— Player.log 仍只打第一条（保持原行为），同时写一份到文件通道
-                // t47-F2：文件通道必须用 LogDebugFile；若走 LogDebug 会再经 LogOnce→Log.Message，
-                if (!haloApplyLogged && Dolls.DebugOn)
+                if (!Dolls.DebugOn || string.IsNullOrEmpty(msg)) return;
+                // t43：按 part/消息前缀去重，确保每个部位都能在 Player.log 和 NHTCD_Debug.log 各自打印一条诊断
+                string key = msg;
+                int pi = msg.IndexOf("part=", StringComparison.Ordinal);
+                if (pi >= 0)
                 {
-                    haloApplyLogged = true;
-                    Log.Message("[NHTCD halo apply] " + msg);
+                    int pe = msg.IndexOf(' ', pi);
+                    key = pe > pi ? msg.Substring(pi, pe - pi) : msg.Substring(pi);
                 }
-                if (Dolls.DebugOn) Dolls.LogDebugFile("halo:" + msg, "[NHTCD halo apply] " + msg);
+                else if (key.Length > 48)
+                {
+                    key = key.Substring(0, 48);
+                }
+                Dolls.LogDebug("halo:" + key, "[NHTCD halo apply] " + msg);
             }
 
             private static List<string> ActiveAddonPathsOf(Pawn pawn)
@@ -7476,8 +7586,24 @@ namespace NHT_CustomDolls
                     {
                         if (directG != null)
                         {
-                            Material m = directG.MatSingle;
-                            if (m != null) { src = m.mainTexture as Texture2D; if (src != null) fromGraphic = true; }
+                            string staticImg = ImagePathOf(def);
+                            Material dirMat = null;
+                            if (!string.IsNullOrEmpty(staticImg))
+                            {
+                                if (staticImg.EndsWith("_east", StringComparison.OrdinalIgnoreCase)) dirMat = directG.MatEast;
+                                else if (staticImg.EndsWith("_north", StringComparison.OrdinalIgnoreCase)) dirMat = directG.MatNorth;
+                                else if (staticImg.EndsWith("_west", StringComparison.OrdinalIgnoreCase)) dirMat = directG.MatWest;
+                            }
+                            if (dirMat != null)
+                            {
+                                Texture2D dt = dirMat.mainTexture as Texture2D;
+                                if (dt != null && HasVisiblePixels(dt)) { src = dt; fromGraphic = true; }
+                            }
+                            if (src == null)
+                            {
+                                Material m = directG.MatSingle;
+                                if (m != null) { src = m.mainTexture as Texture2D; if (src != null) fromGraphic = true; }
+                            }
                         }
                         if (src == null)
                         {
@@ -7535,6 +7661,7 @@ namespace NHT_CustomDolls
                     }
                     Texture2D swapTex = rot;
                     float wScale = 1f, hScale = 1f;
+                    bool flipFix = false;
                     Texture2D defTex = tf.GetValue(def) as Texture2D;
                     if (defTex != null && (defTex.width != rot.width || defTex.height != rot.height))
                     {
@@ -7546,8 +7673,30 @@ namespace NHT_CustomDolls
                             hScale = (float)defTex.height / cropped.height;
                         }
                     }
+                    else if (swapTex == rot && defTex != null && defTex.width > 0 && rot.width > 0)
+                    {
+                        // 静态占位图（如 EarL + flip）与活体 addon 贴图（如 EarR）非对称且左右反向时，自动纠正水平翻转避免左右重叠
+                        int dbx, dby, dbw, dbh;
+                        if (AlphaBBox(defTex, out dbx, out dby, out dbw, out dbh))
+                        {
+                            float defCx = (dbx + dbw * 0.5f) / defTex.width;
+                            float rotCx = (abx + abw * 0.5f) / rot.width;
+                            if (Math.Abs(defCx - 0.5f) > 0.08f && Math.Abs(rotCx - 0.5f) > 0.08f)
+                            {
+                                InitDpFields();
+                                float origW = dpWF != null ? (float)dpWF.GetValue(def) : 1f;
+                                float wantCx = origW < 0f ? (1f - defCx) : defCx;
+                                float gotCx = origW < 0f ? (1f - rotCx) : rotCx;
+                                if ((wantCx - 0.5f) * (gotCx - 0.5f) < 0f)
+                                {
+                                    wScale = -wScale;
+                                    flipFix = true;
+                                }
+                            }
+                        }
+                    }
                     if (Dolls.DebugOn)
-                        LogOnceHalo("ok part=" + pn + " graySwapped=" + graySwap + " path=" + path + " fromGraphic=" + fromGraphic + " color=" + col.r.ToString("F2") + "," + col.g.ToString("F2") + "," + col.b.ToString("F2") + " rot=" + wantRot.ToString("F1") + " tinted=" + (tinted != src) + " mask=" + (maskTex != null) + " dirFallback=" + dirFallback + " " + rot.width + "x" + rot.height + " swap=" + swapTex.width + "x" + swapTex.height + " crop=" + (swapTex != rot) + " scale=" + wScale.ToString("F2") + "," + hScale.ToString("F2"));
+                        LogOnceHalo("ok part=" + pn + " graySwapped=" + graySwap + " path=" + path + " fromGraphic=" + fromGraphic + " color=" + col.r.ToString("F2") + "," + col.g.ToString("F2") + "," + col.b.ToString("F2") + " rot=" + wantRot.ToString("F1") + " tinted=" + (tinted != src) + " mask=" + (maskTex != null) + " dirFallback=" + dirFallback + " flipFix=" + flipFix + " " + rot.width + "x" + rot.height + " swap=" + swapTex.width + "x" + swapTex.height + " crop=" + (swapTex != rot) + " scale=" + wScale.ToString("F2") + "," + hScale.ToString("F2"));
                     haloOldTex = defTex;
                     haloPart = def; haloField = tf;
                     tf.SetValue(def, swapTex);
@@ -8083,6 +8232,23 @@ namespace NHT_CustomDolls
                                 mainDrawn = true; extrasDrawn = true;
                             }
                         }
+                        else
+                        {
+                            LoadHairLayerDef(pawn);
+                            if (hairLayerDef != null)
+                            {
+                                if (hairLayerDef.fixedForDoll && !string.IsNullOrEmpty(hairLayerDef.doll)
+                                    && (hairFit == null || hairFit.race == "*"))
+                                {
+                                    UseFit(hairLayerDef.doll);
+                                }
+                                if (hairLayerDef.back != null)
+                                {
+                                    for (int bi = 0; bi < hairLayerDef.back.Count; bi++)
+                                        DrawHairPath(pawn, curRect, hairLayerDef.back[bi]);
+                                }
+                            }
+                        }
                         return;
                     }
                     if (alienCompType == null || addonVariantsField == null) return;
@@ -8267,6 +8433,8 @@ public class DesatPartRef
     public string part;
     public int id;
     public string label;
+    /// <summary>true = 该部位默认不显示颜色（按灰度绘制），玩家可在模组设置中单独打开</summary>
+    public bool defaultOff;
 }
 
 class TopPartRef
@@ -8899,7 +9067,13 @@ public class HairAdjustWindow : Window
         foreach (DollBodyPartDef d in DefDatabase<DollBodyPartDef>.AllDefsListForReading)
         {
             if (d == null || string.IsNullOrEmpty(d.defName)) continue;
-            if (!d.defName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+            DollBodyPart bp = d as DollBodyPart;
+            string partDoll = bp != null ? bp.dollName : null;
+            if (!string.IsNullOrEmpty(partDoll))
+            {
+                if (!string.Equals(partDoll, doll, StringComparison.OrdinalIgnoreCase)) continue;
+            }
+            else if (!d.defName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
             if (!IsPanelSelectable(d)) continue;
             list.Add(d);
         }

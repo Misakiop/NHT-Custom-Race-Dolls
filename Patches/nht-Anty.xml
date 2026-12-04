@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-04 06:54
+  由 NHT Anatomy Editor 生成 · 2026-12-04 09:10
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：6 段
@@ -31,9 +31,9 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_Anty</defName>
         <race>Anty</race>
-        <scale>0.330</scale>
+        <scale>0.360</scale>
         <offsetX>0.000</offsetX>
-        <offsetY>-0.306</offsetY>
+        <offsetY>-0.363</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -58,9 +58,9 @@
         <race>Anty</race>
         <doll>Anty</doll>
         <parts>
-        <li><part>Anty_Anty_u8179u90e8</part><id>71</id><label>腹部</label></li>
-        <li><part>Anty_Anty_u53f3u89e6u89d2</part><id>69</id><label>右触角</label></li>
-        <li><part>Anty_Anty_u5de6u89e6u89d2</part><id>68</id><label>左触角</label></li>
+        <li><part>Anty_Anty_u8179u90e8</part><id>67</id><label>腹部</label></li>
+        <li><part>Anty_Anty_u53f3u89e6u89d2</part><id>19</id><label>右触角</label></li>
+        <li><part>Anty_Anty_u5de6u89e6u89d2</part><id>18</id><label>左触角</label></li>
         </parts>
         </NHT_CustomDolls.DesatPartsDef>
         </value>
@@ -159,48 +159,6 @@
         <from>Anty_prototype</from>
         <to>Anty</to>
         </NHT_CustomDolls.RaceAliasDef>
-        <!-- Anty · 种族映射 AT_TriJaw → Anty -->
-        <NHT_CustomDolls.RaceAliasDef>
-        <defName>NHTCD_RaceAlias_AT_TriJaw_to_Anty</defName>
-        <from>AT_TriJaw</from>
-        <to>Anty</to>
-        </NHT_CustomDolls.RaceAliasDef>
-        <!-- Anty · 种族映射 AT_dreadnought → Anty -->
-        <NHT_CustomDolls.RaceAliasDef>
-        <defName>NHTCD_RaceAlias_AT_dreadnought_to_Anty</defName>
-        <from>AT_dreadnought</from>
-        <to>Anty</to>
-        </NHT_CustomDolls.RaceAliasDef>
-        <!-- Anty · 种族映射 AT_Hiveguard → Anty -->
-        <NHT_CustomDolls.RaceAliasDef>
-        <defName>NHTCD_RaceAlias_AT_Hiveguard_to_Anty</defName>
-        <from>AT_Hiveguard</from>
-        <to>Anty</to>
-        </NHT_CustomDolls.RaceAliasDef>
-        <!-- Anty · 种族映射 Anty_prototype_Wild → Anty -->
-        <NHT_CustomDolls.RaceAliasDef>
-        <defName>NHTCD_RaceAlias_Anty_prototype_Wild_to_Anty</defName>
-        <from>Anty_prototype_Wild</from>
-        <to>Anty</to>
-        </NHT_CustomDolls.RaceAliasDef>
-        <!-- Anty · 种族映射 Anty_swarmy → Anty -->
-        <NHT_CustomDolls.RaceAliasDef>
-        <defName>NHTCD_RaceAlias_Anty_swarmy_to_Anty</defName>
-        <from>Anty_swarmy</from>
-        <to>Anty</to>
-        </NHT_CustomDolls.RaceAliasDef>
-        <!-- Anty · 种族映射 AT_Oppressor → Anty -->
-        <NHT_CustomDolls.RaceAliasDef>
-        <defName>NHTCD_RaceAlias_AT_Oppressor_to_Anty</defName>
-        <from>AT_Oppressor</from>
-        <to>Anty</to>
-        </NHT_CustomDolls.RaceAliasDef>
-        <!-- Anty · 种族映射 AT_Lacerator → Anty -->
-        <NHT_CustomDolls.RaceAliasDef>
-        <defName>NHTCD_RaceAlias_AT_Lacerator_to_Anty</defName>
-        <from>AT_Lacerator</from>
-        <to>Anty</to>
-        </NHT_CustomDolls.RaceAliasDef>
         <!-- Anty · 新建 HumanlikeDoll Anty -->
         <NiceHealthTab.HumanlikeDoll>
         <defName>Anty</defName>
@@ -218,13 +176,6 @@
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.DollOutlineExtension">
-        <offsetX>0</offsetX>
-        <offsetY>58.25</offsetY>
-        <scale>1</scale>
-        <scaleX>1</scaleX>
-        <scaleY>1</scaleY>
-        </li>
         <li Class="NHT_CustomDolls.DollScopeExtension">
         <isDefault>true</isDefault>
         <bodyScopes>
@@ -244,12 +195,12 @@
         <imagePath>Antylike/Tails/ATTailB_east</imagePath>
         <position>
         <x>60</x>
-        <y>-91.75</y>
+        <y>-150</y>
         </position>
         <layer>0</layer>
         <dollName>Anty</dollName>
-        <bodyPartId>71</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <bodyPartId>67</bodyPartId>
+        <notifyPosition><x>-184</x><y>245.2</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
@@ -281,12 +232,12 @@
         <imagePath>Custom/NHTCD_Gray/Anty/Anty_Anty_u8179u90e8</imagePath>
         <position>
         <x>60</x>
-        <y>-91.75</y>
+        <y>-150</y>
         </position>
         <layer>0</layer>
         <dollName>Anty</dollName>
-        <bodyPartId>71</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <bodyPartId>67</bodyPartId>
+        <notifyPosition><x>-184</x><y>245.2</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
@@ -313,7 +264,7 @@
         <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
         <position>
         <x>2</x>
-        <y>-102.25</y>
+        <y>-160.5</y>
         </position>
         <layer>1</layer>
         <dollName>Anty</dollName>
@@ -339,7 +290,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>-45</x>
-        <y>217.75</y>
+        <y>159.5</y>
         </position>
         <layer>2</layer>
         <dollName>Anty</dollName>
@@ -365,7 +316,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>45</x>
-        <y>217.75</y>
+        <y>159.5</y>
         </position>
         <layer>2</layer>
         <dollName>Anty</dollName>
@@ -391,7 +342,7 @@
         <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
         <position>
         <x>1</x>
-        <y>-265.25</y>
+        <y>-323.5</y>
         </position>
         <layer>2</layer>
         <dollName>Anty</dollName>
@@ -417,7 +368,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>-81.5</x>
-        <y>-159.75</y>
+        <y>-218</y>
         </position>
         <layer>2</layer>
         <dollName>Anty</dollName>
@@ -443,7 +394,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>81.5</x>
-        <y>-159.75</y>
+        <y>-218</y>
         </position>
         <layer>2</layer>
         <dollName>Anty</dollName>
@@ -469,7 +420,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>-107</x>
-        <y>-43.75</y>
+        <y>-102</y>
         </position>
         <layer>3</layer>
         <dollName>Anty</dollName>
@@ -495,7 +446,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>107</x>
-        <y>-43.75</y>
+        <y>-102</y>
         </position>
         <layer>3</layer>
         <dollName>Anty</dollName>
@@ -521,7 +472,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>-47.5</x>
-        <y>449.75</y>
+        <y>391.5</y>
         </position>
         <layer>3</layer>
         <dollName>Anty</dollName>
@@ -547,7 +498,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>47.5</x>
-        <y>449.75</y>
+        <y>391.5</y>
         </position>
         <layer>3</layer>
         <dollName>Anty</dollName>
@@ -573,7 +524,7 @@
         <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
         <position>
         <x>0</x>
-        <y>-313.75</y>
+        <y>-372</y>
         </position>
         <layer>3</layer>
         <dollName>Anty</dollName>
@@ -598,8 +549,8 @@
         <label>右手</label>
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
-        <x>-121</x>
-        <y>43.75</y>
+        <x>-120</x>
+        <y>-14.5</y>
         </position>
         <layer>4</layer>
         <dollName>Anty</dollName>
@@ -625,7 +576,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>121</x>
-        <y>43.75</y>
+        <y>-14.5</y>
         </position>
         <layer>4</layer>
         <dollName>Anty</dollName>
@@ -651,7 +602,7 @@
         <imagePath>HediffTab/Bones/Pelvis</imagePath>
         <position>
         <x>0</x>
-        <y>-4.25</y>
+        <y>-62.5</y>
         </position>
         <layer>9</layer>
         <dollName>Anty</dollName>
@@ -678,7 +629,7 @@
         <imagePath>HediffTab/Bones/Spine</imagePath>
         <position>
         <x>0</x>
-        <y>-114.25</y>
+        <y>-172.5</y>
         </position>
         <layer>10</layer>
         <dollName>Anty</dollName>
@@ -705,7 +656,7 @@
         <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
         <position>
         <x>0</x>
-        <y>-291.25</y>
+        <y>-349.5</y>
         </position>
         <layer>14</layer>
         <dollName>Anty</dollName>
@@ -732,11 +683,11 @@
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
         <position>
         <x>18</x>
-        <y>-303.25</y>
+        <y>-361.5</y>
         </position>
         <layer>15</layer>
         <dollName>Anty</dollName>
-        <bodyPartId>66</bodyPartId>
+        <bodyPartId>16</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>false</visibleByDefault>
@@ -758,11 +709,11 @@
         <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
         <position>
         <x>-18</x>
-        <y>-303.25</y>
+        <y>-361.5</y>
         </position>
         <layer>15</layer>
         <dollName>Anty</dollName>
-        <bodyPartId>67</bodyPartId>
+        <bodyPartId>17</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>false</visibleByDefault>
@@ -781,24 +732,24 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Anty_Anty_u53f3u89e6u89d2</defName>
         <label>右触角</label>
-        <imagePath>Antylike/Ear/Slave/EarR/Ear_R1_east</imagePath>
+        <imagePath>Antylike/Ear/Slave/EarL/Ear_L1_south</imagePath>
         <position>
         <x>0</x>
-        <y>-321.75</y>
+        <y>-380</y>
         </position>
         <layer>15</layer>
         <dollName>Anty</dollName>
-        <bodyPartId>69</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <bodyPartId>19</bodyPartId>
+        <notifyPosition><x>-85</x><y>-35</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>-1.5</width>
         <height>1.5</height>
-        <hitboxScale><x>0.68</x><y>0.57</y></hitboxScale>
+        <hitboxScale><x>0.6</x><y>0.57</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
-        <w>135</w>
+        <w>80</w>
         <h>55.5</h>
         <dx>-85.5</dx>
         <dy>-47.2</dy>
@@ -821,21 +772,21 @@
         <imagePath>Custom/NHTCD_Gray/Anty/Anty_Anty_u53f3u89e6u89d2</imagePath>
         <position>
         <x>0</x>
-        <y>-321.75</y>
+        <y>-380</y>
         </position>
         <layer>15</layer>
         <dollName>Anty</dollName>
-        <bodyPartId>69</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <bodyPartId>19</bodyPartId>
+        <notifyPosition><x>-85</x><y>-35</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>-1.5</width>
         <height>1.5</height>
-        <hitboxScale><x>0.68</x><y>0.57</y></hitboxScale>
+        <hitboxScale><x>0.6</x><y>0.57</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
-        <w>135</w>
+        <w>80</w>
         <h>55.5</h>
         <dx>-85.5</dx>
         <dy>-47.2</dy>
@@ -853,21 +804,21 @@
         <imagePath>Antylike/Ear/Slave/EarL/Ear_L1_south</imagePath>
         <position>
         <x>0</x>
-        <y>-321.75</y>
+        <y>-380</y>
         </position>
         <layer>15</layer>
         <dollName>Anty</dollName>
-        <bodyPartId>68</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <bodyPartId>18</bodyPartId>
+        <notifyPosition><x>85</x><y>-35</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.5</width>
         <height>1.5</height>
-        <hitboxScale><x>0.68</x><y>0.57</y></hitboxScale>
+        <hitboxScale><x>0.6</x><y>0.57</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
-        <w>135</w>
+        <w>80</w>
         <h>55.5</h>
         <dx>85.5</dx>
         <dy>-47.2</dy>
@@ -890,21 +841,21 @@
         <imagePath>Custom/NHTCD_Gray/Anty/Anty_Anty_u5de6u89e6u89d2</imagePath>
         <position>
         <x>0</x>
-        <y>-321.75</y>
+        <y>-380</y>
         </position>
         <layer>15</layer>
         <dollName>Anty</dollName>
-        <bodyPartId>68</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <bodyPartId>18</bodyPartId>
+        <notifyPosition><x>85</x><y>-35</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.5</width>
         <height>1.5</height>
-        <hitboxScale><x>0.68</x><y>0.57</y></hitboxScale>
+        <hitboxScale><x>0.6</x><y>0.57</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
-        <w>135</w>
+        <w>80</w>
         <h>55.5</h>
         <dx>85.5</dx>
         <dy>-47.2</dy>
@@ -922,7 +873,7 @@
         <imagePath>HediffTab/Organs/Brain</imagePath>
         <position>
         <x>1</x>
-        <y>-340.75</y>
+        <y>-399</y>
         </position>
         <layer>20</layer>
         <dollName>Anty</dollName>
@@ -949,7 +900,7 @@
         <imagePath>HediffTab/Organs/Heart</imagePath>
         <position>
         <x>4.5</x>
-        <y>-129.25</y>
+        <y>-187.5</y>
         </position>
         <layer>21</layer>
         <dollName>Anty</dollName>
@@ -976,7 +927,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>-37.5</x>
-        <y>-32.75</y>
+        <y>-91</y>
         </position>
         <layer>22</layer>
         <dollName>Anty</dollName>
@@ -1003,7 +954,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>37.5</x>
-        <y>-32.75</y>
+        <y>-91</y>
         </position>
         <layer>22</layer>
         <dollName>Anty</dollName>
@@ -1030,7 +981,7 @@
         <imagePath>HediffTab/Organs/Liver</imagePath>
         <position>
         <x>-25.5</x>
-        <y>-81.75</y>
+        <y>-140</y>
         </position>
         <layer>23</layer>
         <dollName>Anty</dollName>
@@ -1057,7 +1008,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>-23.5</x>
-        <y>-191.25</y>
+        <y>-249.5</y>
         </position>
         <layer>24</layer>
         <dollName>Anty</dollName>
@@ -1084,7 +1035,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>23.5</x>
-        <y>-191.25</y>
+        <y>-249.5</y>
         </position>
         <layer>24</layer>
         <dollName>Anty</dollName>
@@ -1111,7 +1062,7 @@
         <imagePath>HediffTab/Organs/Stomach</imagePath>
         <position>
         <x>19.5</x>
-        <y>-75.75</y>
+        <y>-134</y>
         </position>
         <layer>25</layer>
         <dollName>Anty</dollName>
@@ -1138,7 +1089,7 @@
         <imagePath>HediffTab/Bones/Ribcage</imagePath>
         <position>
         <x>0</x>
-        <y>-176.25</y>
+        <y>-234.5</y>
         </position>
         <layer>11</layer>
         <dollName>Anty</dollName>
