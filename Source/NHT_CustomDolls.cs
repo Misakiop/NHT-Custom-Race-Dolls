@@ -3269,6 +3269,14 @@ namespace NHT_CustomDolls
             private static readonly Dictionary<string, bool> hairTintPartCache = new Dictionary<string, bool>();
             private static readonly Dictionary<string, bool> skinTintPartCache = new Dictionary<string, bool>();
             private static int skinTintDefCountCache = -1; // -1=未初始化, 0=无 SkinTintDef（热路径零分配）, >0=存在
+            private static FieldInfo nhtShowEyesField;
+            private static bool nhtShowEyesLooked;
+            private static FieldInfo eyeFemaleTexF, eyeVanillaTexF, eyeFemaleVanillaTexF;
+            private static bool eyeFieldsLooked;
+            private static readonly Dictionary<Doll, bool> dollAlwaysShowEyesCache = new Dictionary<Doll, bool>();
+            private static readonly Dictionary<DollEye, bool> eyeTexFallbackDone = new Dictionary<DollEye, bool>();
+            private static bool eyeShowOverrideActive;
+            private static bool eyeShowSavedVal;
             private static FieldInfo thingDefCompsField;
             private static bool thingDefCompsLooked;
             private static FieldInfo alienAddonGraphicsField;
@@ -3600,6 +3608,8 @@ namespace NHT_CustomDolls
                     hairTintPartCache.Clear();
                     skinTintPartCache.Clear();
                     skinTintDefCountCache = -1;
+                    dollAlwaysShowEyesCache.Clear();
+                    eyeTexFallbackDone.Clear();
                 }
                 catch (Exception) { }
             }
@@ -7394,6 +7404,8 @@ namespace NHT_CustomDolls
                     string nm = src.name == null ? "" : src.name;
                     if (!string.IsNullOrEmpty(path))
                     {
+                        if (!path.StartsWith("Custom/", StringComparison.OrdinalIgnoreCase))
+                            cands.Add("Custom/NHTCD_Mask/" + path + "_m");
                         cands.Add(path + "_m");
                         cands.Add(path + "m");
                         cands.Add(path + "_southm");
@@ -8093,8 +8105,107 @@ namespace NHT_CustomDolls
                 return false;
             }
 
+            private static void EnsureEyeShowFields()
+            {
+                if (!nhtShowEyesLooked)
+                {
+                    nhtShowEyesLooked = true;
+                    try
+                    {
+                        Type stType = typeof(HumanlikeDoll).Assembly.GetType("NiceHealthTab.NiceHediffTabSettings");
+                        if (stType != null)
+                            nhtShowEyesField = stType.GetField("ShowEyes", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                    }
+                    catch (Exception) { }
+                }
+                if (!eyeFieldsLooked)
+                {
+                    eyeFieldsLooked = true;
+                    try
+                    {
+                        BindingFlags bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                        eyeFemaleTexF = typeof(DollEye).GetField("femaleTex", bf);
+                        eyeVanillaTexF = typeof(DollEye).GetField("texVanilla", bf);
+                        eyeFemaleVanillaTexF = typeof(DollEye).GetField("texFemaleVanilla", bf);
+                    }
+                    catch (Exception) { }
+                }
+            }
+
+            private static bool DollAlwaysShowEyes(Doll doll)
+            {
+                if (doll == null) return false;
+                bool hit;
+                if (dollAlwaysShowEyesCache.TryGetValue(doll, out hit)) return hit;
+                bool show = false;
+                try
+                {
+                    HumanlikeDoll hd = doll as HumanlikeDoll;
+                    if (hd != null)
+                    {
+                        DollScopeExtension ext = hd.GetModExtension<DollScopeExtension>();
+                        if (ext != null && ext.alwaysShowEyes) show = true;
+                    }
+                }
+                catch (Exception) { }
+                dollAlwaysShowEyesCache[doll] = show;
+                return show;
+            }
+
+            private static void EnsureDollEyeTexFallback(DollEye eye)
+            {
+                if (eye == null || eyeTexFallbackDone.ContainsKey(eye)) return;
+                eyeTexFallbackDone[eye] = true;
+                try
+                {
+                    InitDpFields();
+                    EnsureEyeShowFields();
+                    Texture2D baseTex = dpTexF != null ? (dpTexF.GetValue(eye) as Texture2D) : null;
+                    if (baseTex == null) return;
+                    if (eyeFemaleTexF != null && eyeFemaleTexF.GetValue(eye) == null) eyeFemaleTexF.SetValue(eye, baseTex);
+                    if (eyeVanillaTexF != null && eyeVanillaTexF.GetValue(eye) == null) eyeVanillaTexF.SetValue(eye, baseTex);
+                    if (eyeFemaleVanillaTexF != null && eyeFemaleVanillaTexF.GetValue(eye) == null) eyeFemaleVanillaTexF.SetValue(eye, baseTex);
+                }
+                catch (Exception) { }
+            }
+
+            private static void ApplyEyeShowOverride(object[] args)
+            {
+                eyeShowOverrideActive = false;
+                if (args == null) return;
+                DollEye eye = PartDefOfArgs(args) as DollEye;
+                if (eye == null) return;
+                EnsureDollEyeTexFallback(eye);
+                Doll doll = DollOfArgs(args) ?? MissingPartRuntime.CurMainDoll;
+                if (!DollAlwaysShowEyes(doll)) return;
+                EnsureEyeShowFields();
+                if (nhtShowEyesField == null) return;
+                try
+                {
+                    bool cur = (bool)nhtShowEyesField.GetValue(null);
+                    if (!cur)
+                    {
+                        eyeShowSavedVal = false;
+                        nhtShowEyesField.SetValue(null, true);
+                        eyeShowOverrideActive = true;
+                    }
+                }
+                catch (Exception) { eyeShowOverrideActive = false; }
+            }
+
+            private static void RestoreEyeShowOverride()
+            {
+                if (!eyeShowOverrideActive) return;
+                if (nhtShowEyesField != null)
+                {
+                    try { nhtShowEyesField.SetValue(null, eyeShowSavedVal); } catch (Exception) { }
+                }
+                eyeShowOverrideActive = false;
+            }
+
             private static bool PartPrefix(object[] __args)
             {
+                eyeShowOverrideActive = false;
                 if (curPawn == null)
                 {
                     try { ApplyHandOverride(__args); } catch (Exception) { }
@@ -8112,6 +8223,7 @@ namespace NHT_CustomDolls
                         if (HandleCustomPartPrefix(__args, false, false)) return false;
                     }
                     catch (Exception) { }
+                    ApplyEyeShowOverride(__args);
                     return true;
                 }
                 bool deferThis = false;
@@ -8144,6 +8256,7 @@ namespace NHT_CustomDolls
                     if (xrayHideHair || mainDrawn)
                     {
                         if (HandleCustomPartPrefix(__args, deferThis, fallbackTint)) return false;
+                        if (!deferThis) ApplyEyeShowOverride(__args);
                         return !deferThis;
                     }
 
@@ -8153,12 +8266,14 @@ namespace NHT_CustomDolls
                     if (layer < 0)
                     {
                         if (HandleCustomPartPrefix(__args, deferThis, fallbackTint)) return false;
+                        if (!deferThis) ApplyEyeShowOverride(__args);
                         return !deferThis;
                     }
 
                     if (IsOtherDollArgs(__args))
                     {
                         if (HandleCustomPartPrefix(__args, deferThis, fallbackTint)) return false;
+                        if (!deferThis) ApplyEyeShowOverride(__args);
                         return !deferThis;
                     }
 
@@ -8170,6 +8285,7 @@ namespace NHT_CustomDolls
                     if (!cross)
                     {
                         if (HandleCustomPartPrefix(__args, deferThis, fallbackTint)) return false;
+                        if (!deferThis) ApplyEyeShowOverride(__args);
                         return !deferThis;
                     }
 
@@ -8238,12 +8354,14 @@ namespace NHT_CustomDolls
                     if (HandleCustomPartPrefix(__args, deferThis, hairTintActive && hairTintPart == null)) return false;
                 }
                 catch (Exception) { }
+                if (!deferThis) ApplyEyeShowOverride(__args);
                 return !deferThis;
             }
 
 
             private static void PartPostfix(object[] __args)
             {
+                RestoreEyeShowOverride();
                 RestoreHeadMissingSilhouette();
                 if (hairTintActive)
                 {
@@ -9662,6 +9780,7 @@ class HairLayerDef : Def
     public class DollScopeExtension : DefModExtension
     {
         public bool isDefault = false;
+        public bool alwaysShowEyes = false;
         public List<string> bodyScopes = new List<string>();
 
         public bool HasScope(string bucket)

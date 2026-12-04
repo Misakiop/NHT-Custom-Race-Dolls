@@ -3763,6 +3763,12 @@ const I18N_MODAL = {
   "已设为跟随小人当前肤色（导出 SkinTintDef）": "Set to follow pawn skin color (exports SkinTintDef)",
   "已取消跟随肤色": "Skin color follow disabled",
   "仅编辑器预览：游戏里实时读取小人 pawn.story.SkinColor": "Editor preview only: in game it reads pawn.story.SkinColor in real time",
+  "始终显示眼睛": "Always show eyes",
+  "已开启：始终显示眼睛": "Enabled: Always show eyes",
+  "始终显示眼睛（本画布）": "Always show eyes (canvas)",
+  "开启后仅本画布在游戏内始终显示眼睛（无视原版 NHT 全局关闭眼睛设置），不影响其他补丁与原版娃娃": "Forces eyes to always display in game for this canvas only, ignoring NHT's global hide-eyes setting without affecting other patches or vanilla dolls.",
+  "游戏内忽略原版 NHT 全局隐藏眼睛开关，仅对本画布生效（不影响其他种族/原版娃娃）": "Ignores NHT's global hide-eyes setting in game for this canvas only (other races/vanilla dolls unaffected)",
+  "默认跟随原版 NHT 全局设置；开启后仅本补丁单独显示眼睛": "Follows NHT's global eye setting by default; enable to show eyes for this patch only",
   "置顶系列专用层级（0–99，默认 1）：只有开启「置顶重画」或「联动置顶」时才生效，但数值一直保存。它独立于原版图层 0–29——哪怕填 0，也在所有原版图层之上。越大越靠上。": "Top-series layer (0–99, default 1): only active with On-top redraw or Linked top, but always saved. Separate from vanilla layers 0–29 — even 0 is above every vanilla layer. Higher is on top.",
   "导出模组文件时会忽略模组目录里的 About/About.xml，用这里的内容写进 zip。": "Export mod files ignores the mod folder's About/About.xml and uses this content in the zip.",
   "如果这里没配置，才回退到模组目录里的那份。": "If nothing is configured here, it falls back to the mod folder's copy.",
@@ -4636,6 +4642,7 @@ function normalizeCanvas(c) {
     c.bodyScopes = ['Male', 'Female', 'Fat', 'Hulk', 'Kid'];
   }
   c.isDefault = !!c.isDefault;
+  c.alwaysShowEyes = !!c.alwaysShowEyes;
   // 第二套骨骼（兼容旧数据）：套用状态 / 未匹配根数 / 被换过的贴图
   if (c.skel2 && typeof c.skel2 !== 'object') c.skel2 = null;
   if (c.skel2 && (!c.skel2.tex || typeof c.skel2.tex !== 'object')) c.skel2.tex = {};
@@ -10436,11 +10443,19 @@ function scheduleOverflowRefresh() {
   ovTimer = requestAnimationFrame(() => { ovTimer = 0; try { refreshOverflowBadges(); } catch (e) { } });
 }
 
-/* t114：部位蒙版（遮罩）—— 导入后存成「<贴图key>_m」，游戏端 AddonMaskOf 按同名查找 */
+/* t114：部位蒙版（遮罩）—— 导入后统一保存在 Custom/ 下，游戏端 AddonMaskOf 按同名查找 */
+function expectedMaskKeyFor(img) {
+  const k = String(img || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!k) return '';
+  if (/^Custom\//i.test(k)) return k + '_m';
+  return 'Custom/NHTCD_Mask/' + k + '_m';
+}
 function autoMaskOfPath(path) {
   if (!path) return '';
-  const k = String(path);
-  const cands = [k + '_m', k + 'm', k + '_southm', k + '_northm', k + '_eastm', k + '_westm'];
+  const k = String(path).replace(/\\/g, '/').replace(/^\/+/, '');
+  const cands = [];
+  if (!/^Custom\//i.test(k)) cands.push('Custom/NHTCD_Mask/' + k + '_m');
+  cands.push(k + '_m', k + 'm', k + '_southm', k + '_northm', k + '_eastm', k + '_westm');
   for (let i = 0; i < cands.length; i++) {
     const c = cands[i];
     if ((typeof EXT !== 'undefined' && EXT.has(c))
@@ -10488,7 +10503,7 @@ async function cropMaskToMatch(srcMaskKey, rec, targetMaskKey) {
 function partMaskKey(p) {
   if (!p) return '';
   if (p.mask) return p.mask;
-  return p.img ? (String(p.img) + '_m') : ('Custom/NHTCD_Mask/' + (p.uid || 'part'));
+  return p.img ? expectedMaskKeyFor(p.img) : ('Custom/NHTCD_Mask/' + (p.uid || 'part'));
 }
 function pickMaskForPart(p) {
   if (!p) return;
@@ -10522,7 +10537,14 @@ function pickMaskForPart(p) {
     try { ok = await apiSave('to=texture&key=' + encodeURIComponent(key), data); } catch (e) { ok = false; }
     if (!ok) { toast('保存失败：需要本地服务器（exe）在运行'); return; }
     p.mask = key;
-    try { if (DISK_TEX_KEYS) DISK_TEX_KEYS.add(key); } catch (e) { }
+    try {
+      const aidx = artLoadIndex();
+      aidx[key] = { d: data, w: cv.width, h: cv.height };
+      artSaveIndex();
+      EXT.set(key, { url: data, w: cv.width, h: cv.height });
+      CUSTOM.set(key, { p: key, n: key.split('/').pop(), w: cv.width, h: cv.height, data });
+    } catch (e) { }
+    try { if (DISK_TEX_KEYS) DISK_TEX_KEYS.add(key); TEX_ON_DISK.add(key); } catch (e) { }
     try { loadTextureEl(key); } catch (e) { }
     commitEditedPart(p);
     renderInspector(); renderStage(); pushHistory();
@@ -11170,6 +11192,9 @@ function partInspector(p) {
       <input class="inp" type="color" data-f="c.stint" value="${esc(c.skinTint || '#404253')}" style="width:38px;flex:0 0 38px;padding:2px" title="仅编辑器预览：游戏里实时读取小人 pawn.story.SkinColor">
       <button class="switch${c.skinTintShow === false ? '' : ' is-on'}" data-act="skin-tint-toggle" role="switch" aria-checked="${c.skinTintShow === false ? 'false' : 'true'}" title="${c.skinTintShow === false ? '点击开启肤色预览' : '点击暂停肤色预览'}"><i></i></button>
       <button class="btn btn--sm" data-act="skin-tint-reset" title="恢复默认深灰毛皮色 #404253">重置</button>
+    </div></div>` : ''}    ${(!isWin && p.kind === 'eye' && c) ? `<div class="field" style="margin-top:4px"><label>${LANG === 'en' ? 'Always show eyes (canvas)' : '始终显示眼睛（本画布）'}</label><div class="ctl" style="gap:6px">
+      <button type="button" class="switch${c.alwaysShowEyes ? ' is-on' : ''}" data-act="canvas-show-eyes" role="switch" aria-checked="${c.alwaysShowEyes ? 'true' : 'false'}" title="开启后仅本画布在游戏内始终显示眼睛（无视原版 NHT 全局关闭眼睛设置），不影响其他补丁与原版娃娃"><i></i></button>
+      <span class="mini-note" style="margin:0">${c.alwaysShowEyes ? '游戏内忽略 NHT 隐藏眼睛，仅本补丁显示' : '跟随 NHT 全局开关'}</span>
     </div></div>` : ''}` : ''}
     ${p.followDetected ? `<p class="mini-note" style="margin:-2px 0 6px">HAR bodyAddon：<b>${esc(p.followAddon || p.followPath || '—')}</b> · 自动旋转 ${round(Number(p.followRot) || 0, 1)}°${p.autoFollow ? ' · <b style="color:#86c98a">自动变换已开</b>' : ' · 默认关闭'}</p>` : ''}
     `}
@@ -11733,6 +11758,13 @@ function canvasInspector(c) {
       <div style="min-width:0">
         <b>${c.isDefault ? '已设为默认画布' : '设为默认画布'}</b>
         <span>${c.isDefault ? '勾选的体型在游戏内默认优先使用此画布（左侧卡片显示「默认」标识）' : '开启后优先于同种族普通画布生效；旧画布仍保留在模组设置可选项中'}</span>
+      </div>
+    </div>
+    <div class="swrow" style="margin-top:6px">
+      <button type="button" class="switch${c.alwaysShowEyes ? ' is-on' : ''}" data-act="canvas-show-eyes" role="switch" aria-checked="${c.alwaysShowEyes ? 'true' : 'false'}" title="开启后仅本画布在游戏内始终显示眼睛（无视原版 NHT 全局关闭眼睛设置），不影响其他补丁与原版娃娃"><i></i></button>
+      <div style="min-width:0">
+        <b>${c.alwaysShowEyes ? '已开启：始终显示眼睛' : '始终显示眼睛'}</b>
+        <span>${c.alwaysShowEyes ? '游戏内忽略原版 NHT 全局隐藏眼睛开关，仅对本画布生效（不影响其他种族/原版娃娃）' : '默认跟随原版 NHT 全局设置；开启后仅本补丁单独显示眼睛'}</span>
       </div>
     </div>
     <div style="margin-top:8px">
@@ -14812,6 +14844,7 @@ function canvasSig(c) {
       ? [round(c.outlineTransform.x || 0, 1), round(c.outlineTransform.y || 0, 1), round(c.outlineTransform.sx || 1, 3), round(c.outlineTransform.sy || 1, 3)] : null,
     bs: (Array.isArray(c.bodyScopes) && normalizeBodyScopes(c.bodyScopes).length < NHT_BODY_SCOPES.length) ? normalizeBodyScopes(c.bodyScopes) : null,
     df: c.isDefault ? 1 : 0,
+    ase: c.alwaysShowEyes ? 1 : 0,
     gs: [+(c.globalScale == null ? 1 : c.globalScale).toFixed(3), c.scaleHair === false ? 0 : 1],
     hcm: c.hairColorMode === undefined ? null : (c.hairColorMode === hairColorModeDefaultOn(c) ? null : (c.hairColorMode ? 1 : 0)),
     hsa: c.hairSetActive || '',
@@ -18395,7 +18428,15 @@ async function bakeRotation(p) {
   const cleanStem = rawStem.replace(/_r-?\d+(?:p\d+)?(?:_f)?(?:_[0-9a-z]+)?$/i, '') || rawStem;
   const rotTag = String(round(rotDeg, 1)).replace('.', 'p');
   const name = cleanStem + '_r' + rotTag + (flipped ? '_f' : '') + '_' + Date.now().toString(36);
-  const key = 'Custom/Rot/' + name;
+  const curCanvas = activeCanvas();
+  let targetCat = '';
+  if (p && p._varEdit && curCanvas) {
+    const vv0 = (curCanvas.colorVariants || []).find(x => x && x.id === p._varEdit.vid);
+    if (vv0) targetCat = variantTextureFolder(curCanvas) + '/' + variantNameFolder(vv0);
+  }
+  if (!targetCat) targetCat = cropCatForSource(curCanvas, p.img, p) || customPartCatFor(curCanvas, p) || '未分类';
+  targetCat = String(targetCat).replace(/^\/+|\/+$/g, '') || '未分类';
+  const key = 'Custom/' + targetCat + '/' + name;
 
   const saveBakedAsset = async (tKey, tUrl, tw, th) => {
     CUSTOM.set(tKey, { data: tUrl, w: tw, h: th });
@@ -18417,11 +18458,8 @@ async function bakeRotation(p) {
   };
 
   const onDisk = await saveBakedAsset(key, url, bw, bh);
-  // keep it in the project so a refresh (and a project export) still has the baked art
-  const rec = { p: key, n: name, w: bw, h: bh, data: url, cat: 'mine', custom: true, disk: onDisk };
-  const at = (S.customAssets || []).findIndex(a => a.p === key);
-  if (at >= 0) S.customAssets[at] = rec; else (S.customAssets = S.customAssets || []).push(rec);
-  registerCustomAsset(rec);
+  // keep it in the project under the matching canonical category so refresh/library/export stay organized
+  cropCustomAssetRec(key, { w: bw, h: bh }, targetCat, { data: url, custom: true, disk: onDisk });
 
   const oldImgKey = p.img;
   const oldMaskKey = p.mask || autoMaskOfPath(oldImgKey);
@@ -18467,10 +18505,12 @@ async function bakeRotation(p) {
     syncHbFromBox(p);
   }
 
+  const bakedMsg = '已烘焙：新贴图 ' + bw + '×' + bh + '，角度归零'
+    + (onDisk ? '，已保存到 Textures/Custom/' + targetCat : '（尚未写盘，保存素材时会写入）');
+
   if (p && p._varEdit) {
     const ve = p._varEdit;
-    const cv = activeCanvas();
-    const vv = cv && (cv.colorVariants || []).find(x => x && x.id === ve.vid);
+    const vv = curCanvas && (curCanvas.colorVariants || []).find(x => x && x.id === ve.vid);
     if (vv) {
       const prevR = (ve.isExtra ? variantExtraRec(vv, ve.uid) : variantPartRec(vv, ve.uid)) || {};
       const nextR = Object.assign({}, prevR, {
@@ -18482,13 +18522,13 @@ async function bakeRotation(p) {
     }
     saveVarPartObj(p);
     renderInspector(); renderLibrary(); pushHistory();
-    toast('已烘焙：新贴图 ' + bw + '×' + bh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+    toast(bakedMsg);
     return;
   }
   if (p._winId) {
     saveWinPartObj(p);
     renderInspector(); renderLibrary(); pushHistory();
-    toast('已烘焙：新贴图 ' + bw + '×' + bh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+    toast(bakedMsg);
     return;
   }
   p.custom = true;
@@ -18497,7 +18537,7 @@ async function bakeRotation(p) {
   persist();
   try { saveAllCanvasFiles(true); } catch (e) { }
   renderStage(); renderInspector(); renderLibrary(); pushHistory();
-  toast('已烘焙：新贴图 ' + bw + '×' + bh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+  toast(bakedMsg);
 }
 /* every doll uses the same in-game canvas as the stock bodies (512×1024, the outline artwork
    the mod stretches into each doll). No special case for race canvases: a race part that
@@ -19529,6 +19569,11 @@ function partXML(p, doll, indent, fit, idOverride, extraExtXml) {  const tag = t
   const labelOut = String(p.name || p.nameEn || '').trim();
   if (labelOut) lines.push(`${i2}  <label>${xesc(labelOut)}</label>`);
   lines.push(`${i2}  <imagePath>${xesc(p.img)}</imagePath>`);
+  if (p.kind === 'eye' && p.img) {
+    lines.push(`${i2}  <imagePathVanilla>${xesc(p.img)}</imagePathVanilla>`);
+    lines.push(`${i2}  <imageFemalePath>${xesc(p.img)}</imageFemalePath>`);
+    lines.push(`${i2}  <imageFemalePathVanilla>${xesc(p.img)}</imageFemalePathVanilla>`);
+  }
   if (p.kind === 'bone' && p.atlas) {
     lines.push(`${i2}  <atlasPath>${xesc(p.atlas)}</atlasPath>`);
     if (p.uv) {
@@ -20694,7 +20739,7 @@ function dollXML(c, indent, nameOf) {
   const outScale = (outSx + outSy) / 2;
   const needOutlineExt = Math.abs(outOx) > 0.01 || Math.abs(outOy) > 0.01 || Math.abs(outSx - 1) > 0.001 || Math.abs(outSy - 1) > 0.001;
   const scopes = normalizeBodyScopes(c.bodyScopes);
-  const needScopeExt = !!(c.isDefault || (c.kind === 'race' && scopes.length < NHT_BODY_SCOPES.length));
+  const needScopeExt = !!(c.isDefault || c.alwaysShowEyes || (c.kind === 'race' && scopes.length < NHT_BODY_SCOPES.length));
   if (needOutlineExt || needScopeExt) {
     lines.push(`${i2}  <modExtensions>`);
     if (needOutlineExt) {
@@ -20709,6 +20754,7 @@ function dollXML(c, indent, nameOf) {
     if (needScopeExt) {
       lines.push(`${i2}    <li Class="NHT_CustomDolls.DollScopeExtension">`);
       lines.push(`${i2}      <isDefault>${c.isDefault ? 'true' : 'false'}</isDefault>`);
+      if (c.alwaysShowEyes) lines.push(`${i2}      <alwaysShowEyes>true</alwaysShowEyes>`);
       lines.push(`${i2}      <bodyScopes>`);
       scopes.forEach(sc => lines.push(`${i2}        <li>${xesc(sc)}</li>`));
       lines.push(`${i2}      </bodyScopes>`);
@@ -24996,7 +25042,7 @@ function canvasHealth(c) {
     const scanMask = (p) => {
       if (!p || !p.mask) return;
       if (DISK_TEX_KEYS && !DISK_TEX_KEYS.has(p.mask)) maskMiss.push(p.mask);
-      if (p.img && p.mask !== (String(p.img) + '_m')) maskName.push(p.mask);
+      if (p.img && p.mask !== expectedMaskKeyFor(p.img)) maskName.push(p.mask);
     };
     (c.parts || []).concat(c.detached || []).forEach(scanMask);
     (c.colorVariants || []).forEach(v => variantExtraParts(v).forEach(scanMask));
@@ -29201,6 +29247,15 @@ document.addEventListener('click', e => {
     case 'canvas-default-toggle': {
       const c = activeCanvas(); if (!c) break;
       toggleCanvasDefault(c);
+      break;
+    }
+    case 'canvas-show-eyes': {
+      const c = activeCanvas(); if (!c) break;
+      c.alwaysShowEyes = !c.alwaysShowEyes;
+      persist();
+      try { saveAllCanvasFiles(true); } catch (e) { }
+      renderInspector(); pushHistory();
+      toast(c.alwaysShowEyes ? '已开启：本画布在游戏内始终显示眼睛（需重新导出补丁生效）' : '已关闭：本画布眼睛恢复跟随原版 NHT 全局设置');
       break;
     }
     case 'scope-toggle': {
