@@ -1,0 +1,845 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nice Health Tab · 体型补丁
+  由 NHT Anatomy Editor 生成 · 2026-12-05 04:49
+  基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
+  RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
+  画布：1 个 · 部位：28 个 · 补丁操作：12 段
+  贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
+  备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
+-->
+<Patch>
+  <!-- race marker: ERN_Expie -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs</xpath>
+    <value>
+      <NHT_CustomDolls.RaceMarkerDef>
+        <defName>NHTCD_RaceMarker_ERN_Expie</defName>
+        <race>ERN_Expie</race>
+      </NHT_CustomDolls.RaceMarkerDef>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName='ERN_Expie'] | Defs/AlienRace.ThingDef_AlienRace[defName='ERN_Expie']</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <!-- Experiment · HAR 头发参数（种族 experiment） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_ERN_Expie_experiment</defName>
+        <race>experiment</race>
+        <scale>0.780</scale>
+        <offsetX>0.044</offsetX>
+        <offsetY>-0.162</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Experiment · HAR 头发参数（种族 ERN_Expie） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_ERN_Expie</defName>
+        <race>ERN_Expie</race>
+        <scale>0.780</scale>
+        <offsetX>0.044</offsetX>
+        <offsetY>-0.162</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Experiment · HAR 头发参数（种族 NHTCD_X_ERN_Expie） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_ERN_Expie_NHTCD_X_ERN_Expie</defName>
+        <race>NHTCD_X_ERN_Expie</race>
+        <scale>0.780</scale>
+        <offsetX>0.044</offsetX>
+        <offsetY>-0.162</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Experiment · 部位颜色开关：关闭后这些部位显示为黑白 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.DesatPartsDef>
+        <defName>NHTCD_Desat_ERN_Expie</defName>
+        <label>Experiment</label>
+        <race>ERN_Expie</race>
+        <doll>ERN_Expie</doll>
+        <parts>
+        <li><part>ERN_Expie_NHTCD_X_ERN_Expie_u5c3eu5df4</part><id>-1</id><label>尾巴</label></li>
+        <li><part>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c</part><id>16</id><label>左眼</label></li>
+        <li><part>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c</part><id>17</id><label>右眼</label></li>
+        </parts>
+        </NHT_CustomDolls.DesatPartsDef>
+        </value>
+        </li>
+        <!-- Experiment · 跟随肤色部位 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.SkinTintDef>
+        <defName>NHTCD_SkinTint_ERN_Expie</defName>
+        <label>Experiment SkinTint</label>
+        <race>ERN_Expie</race>
+        <doll>ERN_Expie</doll>
+        <parts>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u817f</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u817f</li>
+        <li>ERN_Expie_FemaleNeck</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u80a9</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u80a9</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u81c2</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u81c2</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u811a</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u811a</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u624b</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u624b</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u9f3bu5b50</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u5c3eu5df4</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u8eabu4f53</li>
+        <li>ERN_Expie_NHTCD_X_ERN_Expie_u5934u90e8_2</li>
+        </parts>
+        </NHT_CustomDolls.SkinTintDef>
+        </value>
+        </li>
+        <!-- Experiment · 画在头发之上的部位（NHTCD_HairFit_ERN_Expie_experiment） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_ERN_Expie_experiment"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_ERN_Expie_experiment"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- Experiment · 画在头发之上的部位（NHTCD_HairFit_ERN_Expie） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_ERN_Expie"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_ERN_Expie"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- Experiment · 画在头发之上的部位（NHTCD_HairFit_ERN_Expie_NHTCD_X_ERN_Expie） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_ERN_Expie_NHTCD_X_ERN_Expie"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_ERN_Expie_NHTCD_X_ERN_Expie"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- 新增定义 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <!-- Experiment · 新建 HumanlikeDoll ERN_Expie -->
+        <NiceHealthTab.HumanlikeDoll>
+        <defName>ERN_Expie</defName>
+        <gender>Female</gender>
+        <xenotype>ERN_Expie</xenotype>
+        <bodytype>*</bodytype>
+        <outlinePath>HediffTab/Baseliner/Female/Outline</outlinePath>
+        <headPart>ERN_Expie_NHTCD_X_ERN_Expie_u5934u90e8_2</headPart>
+        <BoundingBox>
+        <m_XMin>-160</m_XMin>
+        <m_YMin>-455</m_YMin>
+        <m_Width>320</m_Width>
+        <m_Height>890</m_Height>
+        </BoundingBox>
+        <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
+        <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>45.25</offsetX>
+        <offsetY>48.69</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        <li Class="NHT_CustomDolls.DollScopeExtension">
+        <isDefault>true</isDefault>
+        <alwaysShowEyes>true</alwaysShowEyes>
+        <bodyScopes>
+        <li>Male</li>
+        <li>Female</li>
+        <li>Fat</li>
+        <li>Hulk</li>
+        <li>Kid</li>
+        </bodyScopes>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.HumanlikeDoll>
+        <!-- 自定义部位 · 尾巴 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5c3eu5df4</defName>
+        <label>尾巴</label>
+        <imagePath>Custom/experiment/ERN_ExpieTail_south_r-45_mx9de6zr</imagePath>
+        <position>
+        <x>-55.75</x>
+        <y>178.69</y>
+        </position>
+        <layer>0</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u5c3eu5df4</key>
+        <labelCn>尾巴</labelCn>
+        <labelEn>Tail</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>尾巴</decorLabel>
+        <decorLabelEn>tail</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 尾巴（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5c3eu5df4_NHTCD_Gray</defName>
+        <label>尾巴（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u5c3eu5df4</imagePath>
+        <position>
+        <x>-55.75</x>
+        <y>178.69</y>
+        </position>
+        <layer>0</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>尾巴（灰）</labelCn>
+        <labelEn>tail</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.DecorPartExtension">
+        <isDecor>true</isDecor>
+        <showTooltip>true</showTooltip>
+        <decorLabel>尾巴（灰）</decorLabel>
+        <decorLabelEn>tail</decorLabelEn>
+        <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 身体 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u8eabu4f53</defName>
+        <label>身体</label>
+        <imagePath>Custom/experiment/躯干</imagePath>
+        <position>
+        <x>45.25</x>
+        <y>-101.31</y>
+        </position>
+        <layer>1</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u8eabu4f53</key>
+        <labelCn>身体</labelCn>
+        <labelEn>Body</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u817f</defName>
+        <label>右腿</label>
+        <imagePath>Custom/experiment/整腿</imagePath>
+        <position>
+        <x>-5.75</x>
+        <y>185.89</y>
+        </position>
+        <layer>2</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>55</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.95</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u817f</key>
+        <labelCn>右腿</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u817f</defName>
+        <label>左腿</label>
+        <imagePath>Custom/experiment/整腿</imagePath>
+        <position>
+        <x>96.25</x>
+        <y>186.69</y>
+        </position>
+        <layer>2</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>46</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.95</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u817f</key>
+        <labelCn>左腿</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 颈部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_FemaleNeck</defName>
+        <label>颈部</label>
+        <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
+        <position>
+        <x>45.25</x>
+        <y>-256.31</y>
+        </position>
+        <layer>2</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>12</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.96</x><y>0.69</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>-0.01</x>
+        <y>0.25</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>颈部</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u80a9</defName>
+        <label>右肩</label>
+        <imagePath>Custom/experiment/上臂_r6_f_mx9e41ki</imagePath>
+        <position>
+        <x>-36.25</x>
+        <y>-161.81</y>
+        </position>
+        <layer>2</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>34</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u80a9</key>
+        <labelCn>右肩</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u80a9</defName>
+        <label>左肩</label>
+        <imagePath>Custom/experiment/上臂_r-5_mx9e3ztj</imagePath>
+        <position>
+        <x>126.75</x>
+        <y>-161.31</y>
+        </position>
+        <layer>2</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>23</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u80a9</key>
+        <labelCn>左肩</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 头部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5934u90e8_2</defName>
+        <label>头部</label>
+        <imagePath>Custom/experiment/EEHead</imagePath>
+        <position>
+        <x>45.25</x>
+        <y>-336.31</y>
+        </position>
+        <layer>2</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>13</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.75</width>
+        <height>0.75</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头部</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u81c2</defName>
+        <label>右臂</label>
+        <imagePath>Custom/experiment/前臂</imagePath>
+        <position>
+        <x>-64.75</x>
+        <y>-54.31</y>
+        </position>
+        <layer>3</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>36</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u81c2</key>
+        <labelCn>右臂</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u81c2</defName>
+        <label>左臂</label>
+        <imagePath>Custom/experiment/前臂</imagePath>
+        <position>
+        <x>155.25</x>
+        <y>-54.31</y>
+        </position>
+        <layer>3</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>25</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u81c2</key>
+        <labelCn>左臂</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u811a</defName>
+        <label>右脚</label>
+        <imagePath>Custom/experiment/脚</imagePath>
+        <position>
+        <x>-4.75</x>
+        <y>423.69</y>
+        </position>
+        <layer>3</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>58</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u811a</key>
+        <labelCn>右脚</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u811a</defName>
+        <label>左脚</label>
+        <imagePath>Custom/experiment/脚</imagePath>
+        <position>
+        <x>95.25</x>
+        <y>423.69</y>
+        </position>
+        <layer>3</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>49</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u811a</key>
+        <labelCn>左脚</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u624b</defName>
+        <label>右手</label>
+        <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
+        <position>
+        <x>-78.75</x>
+        <y>31.69</y>
+        </position>
+        <layer>4</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>39</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u624b</defName>
+        <label>左手</label>
+        <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
+        <position>
+        <x>169.25</x>
+        <y>31.69</y>
+        </position>
+        <layer>4</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>28</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 鼻子 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u9f3bu5b50</defName>
+        <label>鼻子</label>
+        <imagePath>Custom/experiment/Nose</imagePath>
+        <position>
+        <x>45.25</x>
+        <y>-281.31</y>
+        </position>
+        <layer>14</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>20</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.75</width>
+        <height>0.75</height>
+        <hitboxScale><x>1</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>鼻子</labelCn>
+        <labelEn>Nose</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 左眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c</defName>
+        <label>左眼</label>
+        <imagePath>Custom/experiment/EyeL</imagePath>
+        <imagePathVanilla>Custom/experiment/EyeL</imagePathVanilla>
+        <imageFemalePath>Custom/experiment/EyeL</imageFemalePath>
+        <imageFemalePathVanilla>Custom/experiment/EyeL</imageFemalePathVanilla>
+        <position>
+        <x>71.25</x>
+        <y>-300.31</y>
+        </position>
+        <layer>15</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>16</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.78</width>
+        <height>0.78</height>
+        <hitboxScale><x>0.94</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼</labelCn>
+        <labelEn>Left eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+
+        <!-- 自定义部位 · 左眼（灰） -->
+        <NiceHealthTab.DollEye>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c_NHTCD_Gray</defName>
+        <label>左眼（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c</imagePath>
+        <imagePathVanilla>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c</imagePathVanilla>
+        <imageFemalePath>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c</imageFemalePath>
+        <imageFemalePathVanilla>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c</imageFemalePathVanilla>
+        <position>
+        <x>71.25</x>
+        <y>-300.31</y>
+        </position>
+        <layer>15</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>16</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.78</width>
+        <height>0.78</height>
+        <hitboxScale><x>0.94</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼（灰）</labelCn>
+        <labelEn>EyeL</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 自定义部位 · 右眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c</defName>
+        <label>右眼</label>
+        <imagePath>Custom/experiment/EyeL</imagePath>
+        <imagePathVanilla>Custom/experiment/EyeL</imagePathVanilla>
+        <imageFemalePath>Custom/experiment/EyeL</imageFemalePath>
+        <imageFemalePathVanilla>Custom/experiment/EyeL</imageFemalePathVanilla>
+        <position>
+        <x>19.25</x>
+        <y>-300.31</y>
+        </position>
+        <layer>15</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>17</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.78</width>
+        <height>0.78</height>
+        <hitboxScale><x>0.94</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼</labelCn>
+        <labelEn>Right eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+
+        <!-- 自定义部位 · 右眼（灰） -->
+        <NiceHealthTab.DollEye>
+        <defName>ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c_NHTCD_Gray</defName>
+        <label>右眼（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c</imagePath>
+        <imagePathVanilla>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c</imagePathVanilla>
+        <imageFemalePath>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c</imageFemalePath>
+        <imageFemalePathVanilla>Custom/NHTCD_Gray/Experiment/ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c</imageFemalePathVanilla>
+        <position>
+        <x>19.25</x>
+        <y>-300.31</y>
+        </position>
+        <layer>15</layer>
+        <dollName>ERN_Expie</dollName>
+        <bodyPartId>17</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.78</width>
+        <height>0.78</height>
+        <hitboxScale><x>0.94</x><y>1</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼（灰）</labelCn>
+        <labelEn>EyeR</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>
