@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 04:39
+  由 NHT Anatomy Editor 生成 · 2026-12-05 05:49
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：31 个 · 补丁操作：8 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/ThingDef[defName='VV_Vivi'] | Defs/AlienRace.ThingDef_AlienRace[defName='VV_Vivi']</xpath>
+    <xpath>Defs/ThingDef[defName='VV_Vivi'] | Defs/AlienRace.ThingDef_AlienRace[defName='VV_Vivi'] | Defs/XenotypeDef[defName='VV_Vivi']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Vivi · HAR 头发参数（种族 VV_Vivi） -->
@@ -33,7 +33,7 @@
         <race>VV_Vivi</race>
         <scale>0.320</scale>
         <offsetX>0.000</offsetX>
-        <offsetY>-0.370</offsetY>
+        <offsetY>-0.360</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -57,7 +57,7 @@
         <race>vivi</race>
         <scale>0.320</scale>
         <offsetX>0.000</offsetX>
-        <offsetY>-0.370</offsetY>
+        <offsetY>-0.360</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -244,7 +244,7 @@
         <imagePath>Custom/vivi/RoyalVivi/Part_VV_Crown</imagePath>
         <position>
         <x>-1</x>
-        <y>-429.75</y>
+        <y>-420</y>
         </position>
         <layer>15</layer>
         <dollName>VV_Vivi</dollName>
@@ -287,7 +287,7 @@
         <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VV_Vivi_Royal_vivi</imagePath>
         <position>
         <x>-1</x>
-        <y>-429.75</y>
+        <y>-420</y>
         </position>
         <layer>15</layer>
         <dollName>VV_Vivi</dollName>
@@ -335,13 +335,6 @@
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.DollOutlineExtension">
-        <offsetX>0</offsetX>
-        <offsetY>-9.75</offsetY>
-        <scale>1</scale>
-        <scaleX>1</scaleX>
-        <scaleY>1</scaleY>
-        </li>
         <li Class="NHT_CustomDolls.DollScopeExtension">
         <isDefault>true</isDefault>
         <bodyScopes>
@@ -361,7 +354,7 @@
         <imagePath>Custom/vivi/Crop_WingR_a3cbf03f</imagePath>
         <position>
         <x>130</x>
-        <y>-139.75</y>
+        <y>-130</y>
         </position>
         <layer>0</layer>
         <dollName>VV_Vivi</dollName>
@@ -392,7 +385,7 @@
         <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VV_Vivi_u5de6u7ffc</imagePath>
         <position>
         <x>130</x>
-        <y>-139.75</y>
+        <y>-130</y>
         </position>
         <layer>0</layer>
         <dollName>VV_Vivi</dollName>
@@ -418,7 +411,7 @@
         <imagePath>Custom/vivi/Crop_WingR_a3cbf03f</imagePath>
         <position>
         <x>-130</x>
-        <y>-139.75</y>
+        <y>-130</y>
         </position>
         <layer>0</layer>
         <dollName>VV_Vivi</dollName>
@@ -449,7 +442,7 @@
         <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VV_Vivi_u53f3u7ffc</imagePath>
         <position>
         <x>-130</x>
-        <y>-139.75</y>
+        <y>-130</y>
         </position>
         <layer>0</layer>
         <dollName>VV_Vivi</dollName>
@@ -475,7 +468,7 @@
         <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
         <position>
         <x>2</x>
-        <y>-170.25</y>
+        <y>-160.5</y>
         </position>
         <layer>1</layer>
         <dollName>VV_Vivi</dollName>
@@ -501,7 +494,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>-45</x>
-        <y>149.75</y>
+        <y>159.5</y>
         </position>
         <layer>2</layer>
         <dollName>VV_Vivi</dollName>
@@ -527,7 +520,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>45</x>
-        <y>149.75</y>
+        <y>159.5</y>
         </position>
         <layer>2</layer>
         <dollName>VV_Vivi</dollName>
@@ -553,7 +546,7 @@
         <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
         <position>
         <x>1</x>
-        <y>-333.25</y>
+        <y>-323.5</y>
         </position>
         <layer>2</layer>
         <dollName>VV_Vivi</dollName>
@@ -579,7 +572,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>-81.5</x>
-        <y>-227.75</y>
+        <y>-218</y>
         </position>
         <layer>2</layer>
         <dollName>VV_Vivi</dollName>
@@ -605,7 +598,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>81.5</x>
-        <y>-227.75</y>
+        <y>-218</y>
         </position>
         <layer>2</layer>
         <dollName>VV_Vivi</dollName>
@@ -631,7 +624,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>-107</x>
-        <y>-111.75</y>
+        <y>-102</y>
         </position>
         <layer>3</layer>
         <dollName>VV_Vivi</dollName>
@@ -657,7 +650,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>107</x>
-        <y>-111.75</y>
+        <y>-102</y>
         </position>
         <layer>3</layer>
         <dollName>VV_Vivi</dollName>
@@ -683,7 +676,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>-47.5</x>
-        <y>381.75</y>
+        <y>391.5</y>
         </position>
         <layer>3</layer>
         <dollName>VV_Vivi</dollName>
@@ -709,7 +702,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>47.5</x>
-        <y>381.75</y>
+        <y>391.5</y>
         </position>
         <layer>3</layer>
         <dollName>VV_Vivi</dollName>
@@ -735,7 +728,7 @@
         <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
         <position>
         <x>-1</x>
-        <y>-381.75</y>
+        <y>-372</y>
         </position>
         <layer>3</layer>
         <dollName>VV_Vivi</dollName>
@@ -761,7 +754,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>-121</x>
-        <y>-24.25</y>
+        <y>-14.5</y>
         </position>
         <layer>4</layer>
         <dollName>VV_Vivi</dollName>
@@ -787,7 +780,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>121</x>
-        <y>-24.25</y>
+        <y>-14.5</y>
         </position>
         <layer>4</layer>
         <dollName>VV_Vivi</dollName>
@@ -813,7 +806,7 @@
         <imagePath>HediffTab/Bones/Pelvis</imagePath>
         <position>
         <x>0</x>
-        <y>-72.25</y>
+        <y>-62.5</y>
         </position>
         <layer>9</layer>
         <dollName>VV_Vivi</dollName>
@@ -840,7 +833,7 @@
         <imagePath>HediffTab/Bones/Spine</imagePath>
         <position>
         <x>0</x>
-        <y>-182.25</y>
+        <y>-172.5</y>
         </position>
         <layer>10</layer>
         <dollName>VV_Vivi</dollName>
@@ -867,7 +860,7 @@
         <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
         <position>
         <x>0</x>
-        <y>-359.25</y>
+        <y>-349.5</y>
         </position>
         <layer>14</layer>
         <dollName>VV_Vivi</dollName>
@@ -897,7 +890,7 @@
         <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>18</x>
-        <y>-371.25</y>
+        <y>-361.5</y>
         </position>
         <layer>15</layer>
         <dollName>VV_Vivi</dollName>
@@ -926,7 +919,7 @@
         <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>-18</x>
-        <y>-371.25</y>
+        <y>-361.5</y>
         </position>
         <layer>15</layer>
         <dollName>VV_Vivi</dollName>
@@ -952,7 +945,7 @@
         <imagePath>Custom/vivi/Crop_AntennaL_54354bab</imagePath>
         <position>
         <x>40</x>
-        <y>-421.75</y>
+        <y>-412</y>
         </position>
         <layer>16</layer>
         <dollName>VV_Vivi</dollName>
@@ -983,7 +976,7 @@
         <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VVViviVVAntennae</imagePath>
         <position>
         <x>40</x>
-        <y>-421.75</y>
+        <y>-412</y>
         </position>
         <layer>16</layer>
         <dollName>VV_Vivi</dollName>
@@ -1009,7 +1002,7 @@
         <imagePath>Custom/vivi/Crop_AntennaL_54354bab</imagePath>
         <position>
         <x>-40</x>
-        <y>-421.75</y>
+        <y>-412</y>
         </position>
         <layer>16</layer>
         <dollName>VV_Vivi</dollName>
@@ -1040,7 +1033,7 @@
         <imagePath>Custom/NHTCD_Gray/Vivi/VV_Vivi_VVViviVVAntennae_2</imagePath>
         <position>
         <x>-40</x>
-        <y>-421.75</y>
+        <y>-412</y>
         </position>
         <layer>16</layer>
         <dollName>VV_Vivi</dollName>
@@ -1066,7 +1059,7 @@
         <imagePath>HediffTab/Organs/Brain</imagePath>
         <position>
         <x>1</x>
-        <y>-408.75</y>
+        <y>-399</y>
         </position>
         <layer>20</layer>
         <dollName>VV_Vivi</dollName>
@@ -1093,7 +1086,7 @@
         <imagePath>HediffTab/Organs/Heart</imagePath>
         <position>
         <x>4.5</x>
-        <y>-197.25</y>
+        <y>-187.5</y>
         </position>
         <layer>21</layer>
         <dollName>VV_Vivi</dollName>
@@ -1120,7 +1113,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>-37.5</x>
-        <y>-100.75</y>
+        <y>-91</y>
         </position>
         <layer>22</layer>
         <dollName>VV_Vivi</dollName>
@@ -1147,7 +1140,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>37.5</x>
-        <y>-100.75</y>
+        <y>-91</y>
         </position>
         <layer>22</layer>
         <dollName>VV_Vivi</dollName>
@@ -1174,7 +1167,7 @@
         <imagePath>HediffTab/Organs/Liver</imagePath>
         <position>
         <x>-25.5</x>
-        <y>-149.75</y>
+        <y>-140</y>
         </position>
         <layer>23</layer>
         <dollName>VV_Vivi</dollName>
@@ -1201,7 +1194,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>-23.5</x>
-        <y>-259.25</y>
+        <y>-249.5</y>
         </position>
         <layer>24</layer>
         <dollName>VV_Vivi</dollName>
@@ -1228,7 +1221,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>23.5</x>
-        <y>-259.25</y>
+        <y>-249.5</y>
         </position>
         <layer>24</layer>
         <dollName>VV_Vivi</dollName>
@@ -1255,7 +1248,7 @@
         <imagePath>HediffTab/Organs/Stomach</imagePath>
         <position>
         <x>19.5</x>
-        <y>-143.75</y>
+        <y>-134</y>
         </position>
         <layer>25</layer>
         <dollName>VV_Vivi</dollName>
@@ -1282,7 +1275,7 @@
         <imagePath>HediffTab/Bones/Ribcage</imagePath>
         <position>
         <x>0</x>
-        <y>-244.25</y>
+        <y>-234.5</y>
         </position>
         <layer>11</layer>
         <dollName>VV_Vivi</dollName>
