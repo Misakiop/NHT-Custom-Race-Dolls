@@ -521,6 +521,51 @@ while ($true) {
             }
             if ($yes) { Send-Text $stream '200 OK' 'yes' } else { Send-Text $stream '200 OK' 'no' }
         }
+        if ($pathPart -eq '/__patch-list' -and ($method -eq 'GET' -or $method -eq 'HEAD')) {
+            $ptDir = Join-Path $ModRoot 'Patches'
+            $patchFiles = @()
+            if (Test-Path -LiteralPath $ptDir) {
+                $patchFiles = @(Get-ChildItem -LiteralPath $ptDir -File -Filter '*.xml' -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
+                    [pscustomobject]@{ name = $_.Name; size = [int64]$_.Length; mtime = $_.LastWriteTime.ToString('yyyy-MM-dd HH:mm') }
+                })
+            }
+            Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $true; files = $patchFiles })
+            continue
+        }
+        if ($pathPart -eq '/__patch-delete' -and ($method -eq 'POST' -or $method -eq 'GET')) {
+            $reqNames = @()
+            if ($req.body -and $req.body.Length -gt 0) {
+                try {
+                    $obj = ([System.Text.Encoding]::UTF8.GetString($req.body) | ConvertFrom-Json)
+                    if ($null -ne $obj -and $null -ne $obj.names) {
+                        foreach ($x in @($obj.names)) { if ($x) { $reqNames += "$x".Trim() } }
+                    }
+                } catch { }
+            }
+            if ($reqNames.Count -eq 0 -and $query['names']) {
+                foreach ($x in ("$($query['names'])" -split '\|')) { if ($x) { $reqNames += "$x".Trim() } }
+            }
+            $ptDir = Join-Path $ModRoot 'Patches'
+            $deleted = 0
+            $bytes = [int64]0
+            $removed = @()
+            foreach ($n in $reqNames) {
+                if ($n -notmatch '^nht-[A-Za-z0-9_.\-]+\.xml$') { continue }
+                $fp = Join-Path $ptDir $n
+                if (Test-Path -LiteralPath $fp -PathType Leaf) {
+                    try {
+                        $sz = [int64](Get-Item -LiteralPath $fp).Length
+                        Backup-Patch $n
+                        Remove-Item -LiteralPath $fp -Force
+                        $deleted++
+                        $bytes += $sz
+                        $removed += $n
+                    } catch { }
+                }
+            }
+            Send-Json $stream '200 OK' ([pscustomobject]@{ ok = $true; deleted = $deleted; bytes = $bytes; names = @($removed) })
+            continue
+        }
         if ($pathPart -eq '/__tex-exists' -and ($method -eq 'GET' -or $method -eq 'HEAD')) {
             $key = $query['key']
             $yes = $false

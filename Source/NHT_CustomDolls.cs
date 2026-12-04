@@ -1672,8 +1672,18 @@ namespace NHT_CustomDolls
         {
             if (pawn == null || pawn.def == null) return null;
             string race = pawn.def.defName;
-            List<HumanlikeDoll> list = ForRace(race);
-            // t116：只做异种的模组（Expie 这类）不改种族，小人仍是 Human；
+            List<HumanlikeDoll> list = null;
+            // t116：只做异种的模组（Expie 这类）不改种族，小人仍是 Human；非 Baseliner 异种优先匹配异种娃娃
+            if (string.Equals(race, "Human", StringComparison.OrdinalIgnoreCase))
+            {
+                string xenFirst = XenotypeOf(pawn);
+                if (!IsBaseXenotype(xenFirst) && !string.Equals(xenFirst, "Baseliner", StringComparison.OrdinalIgnoreCase))
+                {
+                    List<HumanlikeDoll> xlFirst = ForRace(xenFirst);
+                    if (xlFirst != null && xlFirst.Count > 0) { list = xlFirst; race = xenFirst; }
+                }
+            }
+            if (list == null || list.Count == 0) list = ForRace(race);
             if (list == null || list.Count == 0)
             {
                 string xen = XenotypeOf(pawn);
@@ -2316,6 +2326,16 @@ namespace NHT_CustomDolls
             try
             {
                 if (pawn == null || pawn.def == null) return true;
+                if (string.Equals(pawn.def.defName, "Human", StringComparison.OrdinalIgnoreCase))
+                {
+                    string xen = Dolls.XenotypeOf(pawn);
+                    if (!Dolls.IsBaseXenotype(xen) && !string.Equals(xen, "Baseliner", StringComparison.OrdinalIgnoreCase)
+                        && Dolls.ForRace(xen) != null)
+                    {
+                        __result = xen;
+                        return false;
+                    }
+                }
                 if (Dolls.ForRace(pawn.def.defName) != null)
                 {
                     __result = pawn.def.defName;

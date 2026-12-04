@@ -268,7 +268,11 @@ namespace NHT_CustomDolls
         private static bool RaceLoaded(string race)
         {
             if (string.IsNullOrEmpty(race)) return false;
-            try { return DefDatabase<ThingDef>.GetNamedSilentFail(race) != null; }
+            try
+            {
+                if (DefDatabase<ThingDef>.GetNamedSilentFail(race) != null) return true;
+                return DefDatabase<XenotypeDef>.GetNamedSilentFail(race) != null;
+            }
             catch (Exception) { return false; }
         }
 

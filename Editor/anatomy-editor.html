@@ -3429,6 +3429,7 @@ const I18N_MODAL = {
   "测试连接": "Test connection",
   "刷新状态": "Refresh status",
   "清理无用贴图": "Clean unused textures",
+  "清理无用补丁": "Clean unused patches",
   "还原清理备份": "Restore cleanup backup",
   "放弃": "Discard",
   "只选已修改": "Select modified only",
@@ -13317,6 +13318,7 @@ function renderPatch() {
     <div class="actions">
       <button class="btn btn--sm btn--primary" data-act="patch-to-mod">${icon('folder')}单独注入模组${injectDir ? `<span class="sub">${esc(injectDir.name)}</span>` : '<span class="sub">NHT_CustomDolls</span>'}</button>
       <button class="btn btn--sm btn--multi" data-act="multi-export">${icon('dl')}多选注入模组</button>
+      <button class="btn btn--sm" data-act="clean-patches" title="扫描 Patches/ 中不再对应任何画布的已注入补丁（nht-*.xml），备份到 Editor/history/Patches 后一键清理">${icon('trash')}清理无用补丁</button>
     </div>
     <p class="mini-note" style="margin:6px 0 0">单独注入只写<b>当前画布</b>（其它画布不动）；多选注入可以勾选多张画布一起写，
       改过的画布会自动预选。补丁写进模组的 <code>Patches/</code>，本机导入的贴图写进 <code>Textures/</code>。</p>
@@ -22098,7 +22100,7 @@ ${RJW_PARTS.length ? `  RJW 层：${xesc(RJW_MOD.name)} (${RJW_MOD.packageId}) �
   })();
   // t96: race markers live OUTSIDE the guard, so the settings page can still list
   // races whose mod is missing and show them as not loaded.
-  const markerRaces = [...new Set(list.map(c => String((c.race && c.race.defName) || '').trim()).filter(Boolean))];
+  const markerRaces = [...new Set(list.map(c => String((c.race && c.race.defName) || c.xenotype || (c.race && c.race.xenotype) || '').trim()).filter(Boolean))];
   const markerDollSuf = (list.length === 1 && list[0] && list[0].doll) ? String(list[0].doll) : '';
   const markerXml = markerRaces.map(r => {
     const mDef = (markerDollSuf && markerDollSuf !== r)
@@ -22118,7 +22120,7 @@ ${RJW_PARTS.length ? `  RJW 层：${xesc(RJW_MOD.name)} (${RJW_MOD.packageId}) �
 
   let patchBody = guardRace
     ? `  <Operation Class="PatchOperationConditional">
-    <xpath>Defs/ThingDef[defName='${xesc(guardRace)}'] | Defs/AlienRace.ThingDef_AlienRace[defName='${xesc(guardRace)}']</xpath>
+    <xpath>Defs/ThingDef[defName='${xesc(guardRace)}'] | Defs/AlienRace.ThingDef_AlienRace[defName='${xesc(guardRace)}'] | Defs/XenotypeDef[defName='${xesc(guardRace)}']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
 ${body.split('\n').map(l => {
@@ -23453,6 +23455,133 @@ async function openCleanupScanModal() {
       toast('已清理 ' + r.deleted + ' 个文件，备份：' + r.backup);
       if (typeof syncCustomPathsFromDisk === 'function') await syncCustomPathsFromDisk(true);
       if (typeof loadMineDirs === 'function') loadMineDirs(true);
+    };
+    await runScan();
+  } catch (e) { toast('扫描失败：' + (e && e.message), true); }
+}
+
+function collectLivePatchNames() {
+  const names = new Set();
+  (S && Array.isArray(S.canvases) ? S.canvases : []).forEach(c => {
+    if (!c || (typeof skel2NoExport === 'function' && skel2NoExport(c))) return;
+    const key = String(c.doll || c.title || '').trim();
+    if (!key) return;
+    names.add(('nht-' + slug(key) + '.xml').toLowerCase());
+  });
+  return names;
+}
+
+async function openCleanUnusedPatchesModal() {
+  if (!LOCAL_HTTP) {
+    toast('需要通过本地编辑器服务运行才能清理 Patches/', true);
+    return;
+  }
+  try {
+    const old = document.getElementById('cleanPatchesModal');
+    if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'cleanPatchesModal';
+    box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';
+    box.innerHTML = '<div style="width:min(760px,94vw);max-height:86vh;display:flex;flex-direction:column;background:#141a1d;border:1px solid #2b3438;border-radius:4px;padding:14px 16px;color:#d7dde0">'
+      + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'
+      + '<b style="font-size:14px">清理无用的已注入补丁</b>'
+      + '<button class="btn btn--sm" id="cpRescan" style="margin-left:auto">重新扫描</button>'
+      + '<button class="btn btn--sm" id="cpClose">关闭</button></div>'
+      + '<div id="cpSummary" style="font-size:12px;opacity:.85;margin-bottom:8px">正在扫描 Patches/…</div>'
+      + '<div id="cpList" style="flex:1;min-height:120px;max-height:50vh;overflow:auto;font-size:12px;border:1px solid #232b2f;border-radius:3px;padding:6px 8px;background:#0d1011"></div>'
+      + '<div style="margin-top:10px;display:flex;gap:8px;align-items:center">'
+      + '<button class="btn btn--sm" id="cpAll">全选</button>'
+      + '<button class="btn btn--sm" id="cpNone">全不选</button>'
+      + '<button class="btn btn--sm" id="cpCancel" style="margin-left:auto">取消</button>'
+      + '<button class="btn btn--sm btn--primary" id="cpApply" disabled>确认备份并清理（0）</button></div></div>';
+    document.body.appendChild(box);
+    const closeBox = () => box.remove();
+    box.querySelector('#cpClose').onclick = closeBox;
+    box.querySelector('#cpCancel').onclick = closeBox;
+
+    const summaryEl = box.querySelector('#cpSummary');
+    const listEl = box.querySelector('#cpList');
+    const applyBtn = box.querySelector('#cpApply');
+    const allBtn = box.querySelector('#cpAll');
+    const noneBtn = box.querySelector('#cpNone');
+
+    const updateSelectedCount = () => {
+      const checked = listEl.querySelectorAll('input[type="checkbox"]:checked').length;
+      applyBtn.disabled = checked === 0;
+      applyBtn.textContent = `确认备份并清理（${checked}）`;
+    };
+
+    const runScan = async () => {
+      applyBtn.disabled = true;
+      applyBtn.textContent = '确认备份并清理（0）';
+      summaryEl.textContent = '正在扫描 Patches/…';
+      listEl.innerHTML = '<p class="mini-note">扫描中…</p>';
+      let data = null;
+      try {
+        const r = await fetch('/__patch-list', { cache: 'no-store' });
+        data = await r.json();
+      } catch (e) { data = null; }
+      if (!data || !data.ok) {
+        summaryEl.textContent = '扫描失败';
+        listEl.innerHTML = '<p class="mini-note">扫描 Patches/ 失败，请确认本地编辑器服务正在运行。</p>';
+        return;
+      }
+      const files = Array.isArray(data.files) ? data.files : (data.files ? [data.files] : []);
+      const liveSet = collectLivePatchNames();
+      const unused = files.filter(f => {
+        const nm = String((f && f.name) || '');
+        return /^nht-.*\.xml$/i.test(nm) && !liveSet.has(nm.toLowerCase());
+      });
+      const protectedFiles = files.filter(f => !/^nht-.*\.xml$/i.test(String((f && f.name) || '')));
+      const totalKb = (unused.reduce((acc, f) => acc + Number((f && f.size) || 0), 0) / 1024).toFixed(1);
+      summaryEl.textContent = `Patches/ 共 ${files.length} 个补丁，检出 ${unused.length} 个无用已注入补丁（约 ${totalKb} KB），删除前会自动备份到 Editor/history/Patches/`
+        + (protectedFiles.length ? `（已自动跳过 ${protectedFiles.length} 个非 nht- 手写补丁）` : '') + '。';
+      if (!unused.length) {
+        listEl.innerHTML = '<p class="mini-note">所有已注入补丁均与当前画布对应，没有需要清理的补丁。</p>';
+        allBtn.disabled = true;
+        noneBtn.disabled = true;
+        return;
+      }
+      allBtn.disabled = false;
+      noneBtn.disabled = false;
+      listEl.innerHTML = unused.map(f => {
+        const nm = String((f && f.name) || '');
+        const kb = (Number((f && f.size) || 0) / 1024).toFixed(1);
+        const mt = String((f && f.mtime) || '');
+        return '<label style="display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #1b2226;cursor:pointer">'
+          + `<input type="checkbox" value="${esc(nm)}" checked>`
+          + `<code style="flex:1;word-break:break-all">${esc(nm)}</code>`
+          + (mt ? `<span style="opacity:.6;font-size:11px;white-space:nowrap">${esc(mt)}</span>` : '')
+          + `<span style="opacity:.7;white-space:nowrap">${kb} KB</span></label>`;
+      }).join('');
+      listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.onchange = updateSelectedCount; });
+      updateSelectedCount();
+    };
+
+    allBtn.onclick = () => { listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = true; }); updateSelectedCount(); };
+    noneBtn.onclick = () => { listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; }); updateSelectedCount(); };
+    box.querySelector('#cpRescan').onclick = runScan;
+    applyBtn.onclick = async () => {
+      const selected = [...listEl.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value).filter(Boolean);
+      if (!selected.length) return;
+      applyBtn.disabled = true;
+      let res = null;
+      try {
+        const r = await fetch('/__patch-delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ names: selected }),
+        });
+        res = await r.json();
+      } catch (e) { res = null; }
+      if (!res || !res.ok) {
+        toast('清理补丁失败', true);
+        updateSelectedCount();
+        return;
+      }
+      closeBox();
+      toast(`已清理 ${res.deleted | 0} 个无用补丁（已备份至 Editor/history/Patches）`);
+      if (typeof renderPatch === 'function') renderPatch();
     };
     await runScan();
   } catch (e) { toast('扫描失败：' + (e && e.message), true); }
@@ -28339,6 +28468,10 @@ document.addEventListener('click', e => {
     }
     case 'clean-scan': {
       openCleanupScanModal();
+      break;
+    }
+    case 'clean-patches': {
+      openCleanUnusedPatchesModal();
       break;
     }
     case 'clean-restore': {
