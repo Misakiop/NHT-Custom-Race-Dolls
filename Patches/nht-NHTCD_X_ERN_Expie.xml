@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 05:01
+  由 NHT Anatomy Editor 生成 · 2026-12-05 05:24
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：28 个 · 补丁操作：12 段
@@ -32,8 +32,8 @@
         <defName>NHTCD_HairFit_NHTCD_X_ERN_Expie_experiment</defName>
         <race>experiment</race>
         <scale>0.780</scale>
-        <offsetX>0.044</offsetX>
-        <offsetY>-0.162</offsetY>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.186</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -56,8 +56,8 @@
         <defName>NHTCD_HairFit_NHTCD_X_ERN_Expie_ERN_Expie</defName>
         <race>ERN_Expie</race>
         <scale>0.780</scale>
-        <offsetX>0.044</offsetX>
-        <offsetY>-0.162</offsetY>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.186</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -80,8 +80,8 @@
         <defName>NHTCD_HairFit_NHTCD_X_ERN_Expie</defName>
         <race>NHTCD_X_ERN_Expie</race>
         <scale>0.780</scale>
-        <offsetX>0.044</offsetX>
-        <offsetY>-0.162</offsetY>
+        <offsetX>0.000</offsetX>
+        <offsetY>-0.186</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -217,8 +217,8 @@
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.DollOutlineExtension">
-        <offsetX>45.25</offsetX>
-        <offsetY>48.69</offsetY>
+        <offsetX>0</offsetX>
+        <offsetY>25</offsetY>
         <scale>1</scale>
         <scaleX>1</scaleX>
         <scaleY>1</scaleY>
@@ -242,8 +242,8 @@
         <label>尾巴</label>
         <imagePath>Custom/experiment/ERN_ExpieTail_south_r-45_mx9de6zr</imagePath>
         <position>
-        <x>-55.75</x>
-        <y>178.69</y>
+        <x>-101</x>
+        <y>155</y>
         </position>
         <layer>0</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -284,8 +284,8 @@
         <label>尾巴（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Experiment/NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u5c3eu5df4</imagePath>
         <position>
-        <x>-55.75</x>
-        <y>178.69</y>
+        <x>-101</x>
+        <y>155</y>
         </position>
         <layer>0</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -321,8 +321,8 @@
         <label>身体</label>
         <imagePath>Custom/experiment/躯干</imagePath>
         <position>
-        <x>45.25</x>
-        <y>-101.31</y>
+        <x>0</x>
+        <y>-125</y>
         </position>
         <layer>1</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -336,12 +336,11 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u8eabu4f53</key>
         <labelCn>身体</labelCn>
         <labelEn>Body</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -351,8 +350,8 @@
         <label>右腿</label>
         <imagePath>Custom/experiment/整腿</imagePath>
         <position>
-        <x>-5.75</x>
-        <y>185.89</y>
+        <x>-51</x>
+        <y>162.2</y>
         </position>
         <layer>2</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -366,12 +365,11 @@
         <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u817f</key>
         <labelCn>右腿</labelCn>
         <labelEn>Right leg</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -381,8 +379,8 @@
         <label>左腿</label>
         <imagePath>Custom/experiment/整腿</imagePath>
         <position>
-        <x>96.25</x>
-        <y>186.69</y>
+        <x>51</x>
+        <y>163</y>
         </position>
         <layer>2</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -396,12 +394,11 @@
         <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u817f</key>
         <labelCn>左腿</labelCn>
         <labelEn>Left leg</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -411,8 +408,8 @@
         <label>颈部</label>
         <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
         <position>
-        <x>45.25</x>
-        <y>-256.31</y>
+        <x>0</x>
+        <y>-280</y>
         </position>
         <layer>2</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -441,8 +438,8 @@
         <label>右肩</label>
         <imagePath>Custom/experiment/上臂_r6_f_mx9e41ki</imagePath>
         <position>
-        <x>-36.25</x>
-        <y>-161.81</y>
+        <x>-81.5</x>
+        <y>-185.5</y>
         </position>
         <layer>2</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -456,12 +453,11 @@
         <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u80a9</key>
         <labelCn>右肩</labelCn>
         <labelEn>Right shoulder</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -471,8 +467,8 @@
         <label>左肩</label>
         <imagePath>Custom/experiment/上臂_r-5_mx9e3ztj</imagePath>
         <position>
-        <x>126.75</x>
-        <y>-161.31</y>
+        <x>81.5</x>
+        <y>-185</y>
         </position>
         <layer>2</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -486,12 +482,11 @@
         <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u80a9</key>
         <labelCn>左肩</labelCn>
         <labelEn>Left shoulder</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -501,8 +496,8 @@
         <label>头部</label>
         <imagePath>Custom/experiment/EEHead</imagePath>
         <position>
-        <x>45.25</x>
-        <y>-336.31</y>
+        <x>0</x>
+        <y>-360</y>
         </position>
         <layer>2</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -527,8 +522,8 @@
         <label>右臂</label>
         <imagePath>Custom/experiment/前臂</imagePath>
         <position>
-        <x>-64.75</x>
-        <y>-54.31</y>
+        <x>-110</x>
+        <y>-78</y>
         </position>
         <layer>3</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -542,12 +537,11 @@
         <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u81c2</key>
         <labelCn>右臂</labelCn>
         <labelEn>Right arm</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -557,8 +551,8 @@
         <label>左臂</label>
         <imagePath>Custom/experiment/前臂</imagePath>
         <position>
-        <x>155.25</x>
-        <y>-54.31</y>
+        <x>110</x>
+        <y>-78</y>
         </position>
         <layer>3</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -572,12 +566,11 @@
         <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u81c2</key>
         <labelCn>左臂</labelCn>
         <labelEn>Left arm</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -587,8 +580,8 @@
         <label>右脚</label>
         <imagePath>Custom/experiment/脚</imagePath>
         <position>
-        <x>-4.75</x>
-        <y>423.69</y>
+        <x>-50</x>
+        <y>400</y>
         </position>
         <layer>3</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -602,12 +595,11 @@
         <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u811a</key>
         <labelCn>右脚</labelCn>
         <labelEn>Right foot</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -617,8 +609,8 @@
         <label>左脚</label>
         <imagePath>Custom/experiment/脚</imagePath>
         <position>
-        <x>95.25</x>
-        <y>423.69</y>
+        <x>50</x>
+        <y>400</y>
         </position>
         <layer>3</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -632,12 +624,11 @@
         <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u811a</key>
         <labelCn>左脚</labelCn>
         <labelEn>Left foot</labelEn>
         </li>
         <li Class="NHT_CustomDolls.PanelAdjustExtension">
-        <enabled>true</enabled>
+        <enabled>false</enabled>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -647,8 +638,8 @@
         <label>右手</label>
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
-        <x>-78.75</x>
-        <y>31.69</y>
+        <x>-124</x>
+        <y>8</y>
         </position>
         <layer>4</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -673,8 +664,8 @@
         <label>左手</label>
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
-        <x>169.25</x>
-        <y>31.69</y>
+        <x>124</x>
+        <y>8</y>
         </position>
         <layer>4</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -699,8 +690,8 @@
         <label>鼻子</label>
         <imagePath>Custom/experiment/Nose</imagePath>
         <position>
-        <x>45.25</x>
-        <y>-281.31</y>
+        <x>0</x>
+        <y>-305</y>
         </position>
         <layer>14</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -728,8 +719,8 @@
         <imageFemalePath>Custom/experiment/EyeL</imageFemalePath>
         <imageFemalePathVanilla>Custom/experiment/EyeL</imageFemalePathVanilla>
         <position>
-        <x>71.25</x>
-        <y>-300.31</y>
+        <x>26</x>
+        <y>-324</y>
         </position>
         <layer>15</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -758,8 +749,8 @@
         <imageFemalePath>Custom/NHTCD_Gray/Experiment/NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c</imageFemalePath>
         <imageFemalePathVanilla>Custom/NHTCD_Gray/Experiment/NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u5de6u773c</imageFemalePathVanilla>
         <position>
-        <x>71.25</x>
-        <y>-300.31</y>
+        <x>26</x>
+        <y>-324</y>
         </position>
         <layer>15</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -787,8 +778,8 @@
         <imageFemalePath>Custom/experiment/EyeL</imageFemalePath>
         <imageFemalePathVanilla>Custom/experiment/EyeL</imageFemalePathVanilla>
         <position>
-        <x>19.25</x>
-        <y>-300.31</y>
+        <x>-26</x>
+        <y>-324</y>
         </position>
         <layer>15</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
@@ -817,8 +808,8 @@
         <imageFemalePath>Custom/NHTCD_Gray/Experiment/NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c</imageFemalePath>
         <imageFemalePathVanilla>Custom/NHTCD_Gray/Experiment/NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u53f3u773c</imageFemalePathVanilla>
         <position>
-        <x>19.25</x>
-        <y>-300.31</y>
+        <x>-26</x>
+        <y>-324</y>
         </position>
         <layer>15</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>

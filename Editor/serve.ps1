@@ -427,6 +427,26 @@ function Read-Request($stream) {
     return @{ line = $first; headers = $headers; body = $body.ToArray() }
 }
 
+function Sync-DirCase([string]$root, [string[]]$segments) {
+    $cur = $root
+    foreach ($seg in $segments) {
+        if (-not $seg) { continue }
+        if (-not (Test-Path -LiteralPath $cur)) { break }
+        $match = Get-ChildItem -LiteralPath $cur -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -ieq $seg } | Select-Object -First 1
+        if ($match) {
+            if ($match.Name -cne $seg) {
+                $tmpName = $seg + '__casefix_' + [guid]::NewGuid().ToString('N').Substring(0, 6)
+                $tmpFull = Join-Path $cur $tmpName
+                Rename-Item -LiteralPath $match.FullName -NewName $tmpName -Force
+                Rename-Item -LiteralPath $tmpFull -NewName $seg -Force
+            }
+            $cur = Join-Path $cur $seg
+        } else {
+            break
+        }
+    }
+}
+
 function Save-File([string]$path, [byte[]]$bytes) {
     $dir = Split-Path -Parent $path
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
@@ -1485,6 +1505,12 @@ while ($true) {
                     $ci = $txt.IndexOf('base64,')
                     if ($ci -ge 0) { $b64 = $txt.Substring($ci + 7) }
                     $bytes = [Convert]::FromBase64String($b64)
+                    $keyNorm = ($key -replace '\\', '/').Trim('/')
+                    if ($keyNorm -imatch '^Custom/NHTCD_Gray/(.+)/[^/]+$') {
+                        $grayRoot = Join-Path (Join-Path (Join-Path $ModRoot 'Textures') 'Custom') 'NHTCD_Gray'
+                        $segs = @($Matches[1] -split '/')
+                        if ($segs.Count -gt 0) { Sync-DirCase $grayRoot $segs }
+                    }
                     $rel = ($key -replace '/', '\') + '.png'
                     Save-File (Join-Path (Join-Path $ModRoot 'Textures') $rel) $bytes
                     $ok = $true

@@ -1925,6 +1925,34 @@ namespace NHT_CustomDolls
                         }
                     }
                     
+                    // 个别画布「始终显示眼睛」：Patch NHT 汇编里所有 get_ShowEyes 属性 getter（NHT 里 ShowEyes 是计算属性）
+                    int eyeShowHooks = 0;
+                    try
+                    {
+                        MethodInfo showEyesPostfix = hairFix.GetMethod("ShowEyesPostfix", BindingFlags.Static | BindingFlags.NonPublic);
+                        if (showEyesPostfix != null)
+                        {
+                            BindingFlags gbf = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+                            foreach (Type tt in typeof(HumanlikeDoll).Assembly.GetTypes())
+                            {
+                                MethodInfo getShowEyes = null;
+                                try { getShowEyes = tt.GetMethod("get_ShowEyes", gbf); }
+                                catch (Exception) { }
+                                if (getShowEyes == null || getShowEyes.IsAbstract || getShowEyes.ContainsGenericParameters) continue;
+                                try
+                                {
+                                    harmony.Patch(getShowEyes, null, new HarmonyMethod(showEyesPostfix), null, null);
+                                    eyeShowHooks++;
+                                    patched++;
+                                    Log.Message("[NHT Custom Dolls] eye show hook #" + eyeShowHooks + ": " + tt.FullName + "." + getShowEyes.Name);
+                                }
+                                catch (Exception) { }
+                            }
+                        }
+                    }
+                    catch (Exception) { }
+                    if (eyeShowHooks == 0) Log.Warning("[NHT Custom Dolls] eye show hook: 0 get_ShowEyes found!");
+
                     // A 方案：给 NHT 画原版头发的方法挂前缀（开关打开时跳过白发）
                     int hairDrawHooks = 0;
                     try
@@ -3311,14 +3339,11 @@ namespace NHT_CustomDolls
             private static readonly Dictionary<string, bool> hairTintPartCache = new Dictionary<string, bool>();
             private static readonly Dictionary<string, bool> skinTintPartCache = new Dictionary<string, bool>();
             private static int skinTintDefCountCache = -1; // -1=未初始化, 0=无 SkinTintDef（热路径零分配）, >0=存在
-            private static FieldInfo nhtShowEyesField;
-            private static bool nhtShowEyesLooked;
             private static FieldInfo eyeFemaleTexF, eyeVanillaTexF, eyeFemaleVanillaTexF;
             private static bool eyeFieldsLooked;
             private static readonly Dictionary<Doll, bool> dollAlwaysShowEyesCache = new Dictionary<Doll, bool>();
             private static readonly Dictionary<DollEye, bool> eyeTexFallbackDone = new Dictionary<DollEye, bool>();
             private static bool eyeShowOverrideActive;
-            private static bool eyeShowSavedVal;
             private static FieldInfo thingDefCompsField;
             private static bool thingDefCompsLooked;
             private static FieldInfo alienAddonGraphicsField;
@@ -5218,25 +5243,29 @@ namespace NHT_CustomDolls
                     bool har = IsHarHairRace(pawn.def) || mechHair || hasFixedHair;
                     if (!har)
                     {
-                        if (pawn.story == null)
+                        HumanlikeDoll pickedDoll = Dolls.Pick(pawn);
+                        if (pickedDoll == null)
                         {
-                            if (Dolls.ForRace(pawn.def.defName) == null) return;
-                        }
-                        else
-                        {
-                            if (hairFits == null) LoadHairFits();
-                            HairFitDef f0;
-                            if (hairFits == null || !hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out f0) || f0 == null)
+                            if (pawn.story == null)
                             {
-                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nofit:" + pawn.def.defName))
-                                    Log.Message("[NHT gear] skip no hairFit race=" + pawn.def.defName);
-                                return;
+                                if (Dolls.ForRace(pawn.def.defName) == null) return;
                             }
-                            if (pawn.story.hairDef == null)
+                            else
                             {
-                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nohair:" + pawn.def.defName))
-                                    Log.Message("[NHT gear] skip no hairDef race=" + pawn.def.defName);
-                                return;
+                                if (hairFits == null) LoadHairFits();
+                                HairFitDef f0;
+                                if (hairFits == null || !hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out f0) || f0 == null)
+                                {
+                                    if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nofit:" + pawn.def.defName))
+                                        Log.Message("[NHT gear] skip no hairFit race=" + pawn.def.defName);
+                                    return;
+                                }
+                                if (pawn.story.hairDef == null)
+                                {
+                                    if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nohair:" + pawn.def.defName))
+                                        Log.Message("[NHT gear] skip no hairDef race=" + pawn.def.defName);
+                                    return;
+                                }
                             }
                         }
                     }
@@ -8144,6 +8173,7 @@ namespace NHT_CustomDolls
 
             private static bool HandleCustomPartPrefix(object[] args, bool deferThis, bool fallbackTint)
             {
+                if (BoneOrganRuntime.HandleAlwaysShowEyePrefix(args, deferThis, fallbackTint)) return true;
                 if (BoneOrganRuntime.HandlePartPrefix(args, deferThis)) return true;
                 if (DecorPartRuntime.HandlePartPrefix(args, deferThis, fallbackTint)) return true;
                 return false;
@@ -8151,17 +8181,6 @@ namespace NHT_CustomDolls
 
             private static void EnsureEyeShowFields()
             {
-                if (!nhtShowEyesLooked)
-                {
-                    nhtShowEyesLooked = true;
-                    try
-                    {
-                        Type stType = typeof(HumanlikeDoll).Assembly.GetType("NiceHealthTab.NiceHediffTabSettings");
-                        if (stType != null)
-                            nhtShowEyesField = stType.GetField("ShowEyes", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                    }
-                    catch (Exception) { }
-                }
                 if (!eyeFieldsLooked)
                 {
                     eyeFieldsLooked = true;
@@ -8174,6 +8193,11 @@ namespace NHT_CustomDolls
                     }
                     catch (Exception) { }
                 }
+            }
+
+            private static void ShowEyesPostfix(ref bool __result)
+            {
+                if (eyeShowOverrideActive) __result = true;
             }
 
             private static bool DollAlwaysShowEyes(Doll doll)
@@ -8222,28 +8246,13 @@ namespace NHT_CustomDolls
                 EnsureDollEyeTexFallback(eye);
                 Doll doll = DollOfArgs(args) ?? MissingPartRuntime.CurMainDoll;
                 if (!DollAlwaysShowEyes(doll)) return;
-                EnsureEyeShowFields();
-                if (nhtShowEyesField == null) return;
-                try
-                {
-                    bool cur = (bool)nhtShowEyesField.GetValue(null);
-                    if (!cur)
-                    {
-                        eyeShowSavedVal = false;
-                        nhtShowEyesField.SetValue(null, true);
-                        eyeShowOverrideActive = true;
-                    }
-                }
-                catch (Exception) { eyeShowOverrideActive = false; }
+                eyeShowOverrideActive = true;
+                if (Dolls.DebugOn && Dolls.LogOnce("eye-show:" + (doll != null ? doll.defName : "")))
+                    Log.Message("[NHT eye] alwaysShowEyes active doll=" + (doll != null ? doll.defName : "null") + " part=" + eye.defName);
             }
 
             private static void RestoreEyeShowOverride()
             {
-                if (!eyeShowOverrideActive) return;
-                if (nhtShowEyesField != null)
-                {
-                    try { nhtShowEyesField.SetValue(null, eyeShowSavedVal); } catch (Exception) { }
-                }
                 eyeShowOverrideActive = false;
             }
 
@@ -8455,6 +8464,7 @@ namespace NHT_CustomDolls
                 try
                 {
                     DecorPartRuntime.ResetFrame(__instance);
+                    eyeShowOverrideActive = false;
                     mechHairFront = null; mechHairBehind = null; mechHairColor = Color.white;
                     xrayHideHair = false;
                     Lookup();
@@ -10705,6 +10715,146 @@ class HairLayerDef : Def
                         return false;
                     }
                 }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        // 个别画布开启「始终显示眼睛」时直接绘制 DollEye，绕过 NHT 的隐藏眼睛设置与眼窝深灰着色，
+        // 同时保留悬停提示、点击手术菜单、缺失/灰化/受伤/植入体染色与头部缺失剪影。
+        public static bool HandleAlwaysShowEyePrefix(object[] args, bool deferThis, bool fallbackTint)
+        {
+            try
+            {
+                DollRenderContext ctx;
+                DollBodyPartDef dp;
+                Doll doll;
+                Rect rectDoll;
+                bool selectable;
+                int selectableIdx;
+                Vector2 extraOffset;
+                if (!DecorPartRuntime.ExtractArgs(args, out ctx, out dp, out doll, out rectDoll, out selectable, out selectableIdx, out extraOffset))
+                    return false;
+
+                DollEye eye = dp as DollEye;
+                if (eye == null) return false;
+
+                HumanlikeDoll hd = doll as HumanlikeDoll;
+                DollScopeExtension ext = hd != null ? hd.GetModExtension<DollScopeExtension>() : null;
+                if (ext == null || !ext.alwaysShowEyes) return false;
+
+                if (ctx != null)
+                {
+                    if (ctx.OperationPreviewEnabled && ctx.OperationHighlightActive) return false;
+                    if (ctx.ArmorMode) return false;
+                    int fm = 0;
+                    try { fm = Convert.ToInt32(ctx.FilterMode); } catch (Exception) { fm = 0; }
+                    if (fm != 0) return true;
+                }
+
+                Pawn pawn = ctx != null ? ctx.Pawn : null;
+                if (pawn == null && args != null)
+                {
+                    for (int i = 0; i < args.Length; i++)
+                    {
+                        if (args[i] is Pawn) { pawn = (Pawn)args[i]; break; }
+                    }
+                }
+                if (pawn == null || pawn.health == null || pawn.health.hediffSet == null) return false;
+
+                bool headSil = MissingPartRuntime.HeadMissing && MissingPartRuntime.PartFollowsHeadMissing(dp, doll);
+                if (headSil && !MissingPartRuntime.ShowMissingOutline) return true;
+
+                BodyPartRecord rec = MissingPartRuntime.ResolvePartRecordBySlot(pawn, ctx, dp.bodyPartId);
+                if (!headSil && rec != null && pawn.health.hediffSet.PartIsMissing(rec)) return false;
+
+                Color drawColor = Color.white;
+                if (!headSil && rec != null)
+                {
+                    Color impColor;
+                    BodyPartRecord impRec;
+                    bool fromAnc;
+                    if (FindSelfOrAncestorImplant(ctx, pawn, rec, out impColor, out impRec, out fromAnc) && !fromAnc)
+                    {
+                        drawColor = impColor;
+                    }
+                    else
+                    {
+                        float hp = pawn.health.hediffSet.GetPartHealth(rec);
+                        float maxHp = rec.def != null ? rec.def.GetMaxHealth(pawn) : 1f;
+                        if (maxHp > 0.001f && hp > 0f && (hp / maxHp) < 0.999f)
+                        {
+                            drawColor = ctx != null
+                                ? ((hp / maxHp) < 0.4f ? ctx.BloodProfile.SeriousWoundColor : ctx.BloodProfile.LightWoundColor)
+                                : new Color(0.88f, 0.36f, 0.36f);
+                        }
+                    }
+                }
+
+                EnsureRefl();
+                Rect partRect = dp.GetRect(doll.BoundingBox, rectDoll, extraOffset);
+                Rect drawRect = dp.width < 0f
+                    ? new Rect(partRect.xMax, partRect.y, -partRect.width, partRect.height)
+                    : partRect;
+
+                float mx = Mathf.Abs(partRect.width) * (1f - dp.hitboxScale.x);
+                float my = Mathf.Abs(partRect.height) * (1f - dp.hitboxScale.y);
+                Rect hitRect = GenUI.ContractedBy(partRect, mx, my);
+
+                bool hovered = selectable && hitRect.width > 0.01f && hitRect.height > 0.01f && Mouse.IsOver(hitRect);
+                if (hovered && ctx != null && ctx.BlockOverlay && ctx.OverlayBlockRect != Rect.zero && Mouse.IsOver(ctx.OverlayBlockRect))
+                    hovered = false;
+
+                if (!deferThis)
+                {
+                    Texture2D tex = dp.tex;
+                    Rect uv = new Rect(0f, 0f, 1f, 1f);
+                    if (tex == null)
+                    {
+                        try { dp.GetSource(out tex, out uv); }
+                        catch (Exception) { tex = dp.tex; uv = new Rect(0f, 0f, 1f, 1f); }
+                    }
+                    if (tex != null)
+                    {
+                        if (headSil) tex = MissingPartRuntime.SilhouettePixOutlineTex(tex);
+                        Color finalCol = headSil ? Color.white : (hovered ? Color.Lerp(drawColor, Color.white, 0.2f) : drawColor);
+                        if (fallbackTint && !headSil)
+                            finalCol = new Color(finalCol.r * GUI.color.r, finalCol.g * GUI.color.g, finalCol.b * GUI.color.b, finalCol.a * GUI.color.a);
+                        Color saved = GUI.color;
+                        GUI.color = finalCol;
+                        dp.PartColor = finalCol;
+                        GUI.DrawTextureWithTexCoords(drawRect, tex, uv, true);
+                        GUI.color = saved;
+                        if (Dolls.DebugOn && Dolls.LogOnce("eye-draw:" + doll.defName + ":" + dp.defName))
+                            Log.Message("[NHT eye] direct draw " + dp.defName + " rect=" + drawRect + " tex=" + tex.width + "x" + tex.height + " col=" + finalCol);
+                    }
+                }
+
+                if (hovered && ctx != null && !ctx.ArmorMode && rec != null)
+                {
+                    ctx.HoveredPart = rec;
+                    ctx.HoverRect = partRect;
+                    string tip = null;
+                    if (getCommonTooltipMethod != null)
+                    {
+                        try { tip = getCommonTooltipMethod.Invoke(null, new object[] { pawn, rec }) as string; }
+                        catch (Exception) { tip = null; }
+                    }
+                    if (string.IsNullOrEmpty(tip))
+                        tip = rec.LabelCap;
+                    ctx.HoverTooltip = tip ?? string.Empty;
+                    if (ctx.HitPercentMode)
+                        ctx.HoverFilterCandidate = rec;
+                    if (Event.current != null && Event.current.type == EventType.MouseDown && openFloatMenuMethod != null)
+                    {
+                        try { openFloatMenuMethod.Invoke(null, new object[] { pawn, rec, ctx.ThingForMedBills }); }
+                        catch (Exception) { }
+                    }
+                }
+
+                return true;
             }
             catch (Exception)
             {
