@@ -3756,6 +3756,13 @@ const I18N_MODAL = {
   "勾上后，模组设置里关闭「部位颜色」时这个部位会变黑白": "When checked, turning off Part color in mod settings draws this part in grayscale.",
   "跟随小人当前发色（story.hairColor）给这个部位着色。适合 bodyAddon colorChannel=hair 的耳朵/尾巴；关色彩时自动不染色。": "Tints this part with the pawn's current hair color (story.hairColor). Useful for bodyAddon colorChannel=hair ears/tails; skipped when color is off.",
   "跟随小人当前发色：导出 HairTintDef，游戏里用 pawn.story.hairColor 给这个部位着色": "Follow hair color: exports HairTintDef; in game the part is tinted with pawn.story.hairColor.",
+  "跟随小人当前肤色（pawn.story.SkinColor，自动兼容 Biotech skinColorOverride / VEF 毛皮随肤色 / HAR 肤色）；支持搭配右侧「蒙版」只染毛皮/皮肤区；与「发色」互斥。": "Tints this part with the pawn's current skin color (pawn.story.SkinColor; supports Biotech skinColorOverride, VEF fur skin color, and HAR skin color). Supports Mask; mutually exclusive with Hair.",
+  "跟随小人当前肤色：导出 SkinTintDef，游戏里用 pawn.story.SkinColor 给这个部位着色": "Follow skin color: exports SkinTintDef; in game the part is tinted with pawn.story.SkinColor.",
+  "肤色": "Skin",
+  "肤色预览": "Skin preview",
+  "已设为跟随小人当前肤色（导出 SkinTintDef）": "Set to follow pawn skin color (exports SkinTintDef)",
+  "已取消跟随肤色": "Skin color follow disabled",
+  "仅编辑器预览：游戏里实时读取小人 pawn.story.SkinColor": "Editor preview only: in game it reads pawn.story.SkinColor in real time",
   "置顶系列专用层级（0–99，默认 1）：只有开启「置顶重画」或「联动置顶」时才生效，但数值一直保存。它独立于原版图层 0–29——哪怕填 0，也在所有原版图层之上。越大越靠上。": "Top-series layer (0–99, default 1): only active with On-top redraw or Linked top, but always saved. Separate from vanilla layers 0–29 — even 0 is above every vanilla layer. Higher is on top.",
   "导出模组文件时会忽略模组目录里的 About/About.xml，用这里的内容写进 zip。": "Export mod files ignores the mod folder's About/About.xml and uses this content in the zip.",
   "如果这里没配置，才回退到模组目录里的那份。": "If nothing is configured here, it falls back to the mod folder's copy.",
@@ -9300,6 +9307,7 @@ function winParts(id, c) {
       desat: !!o.desat,
       desatDefaultOff: !!o.desatDefaultOff,
       hairTint: !!o.hairTint,
+      skinTint: !!o.skinTint && !o.hairTint,
       mask: o.mask || '',
       overHair: !!o.overHair,
       linkTop: !!o.linkTop,
@@ -9467,7 +9475,7 @@ function saveWinPartObj(p, syncFromScale) {
   }
   const fields = [
     'name', 'nameEn', 'img', 'x', 'y', 'w', 'sx', 'sy', 'rot', 'flip', 'bid', 'layer',
-    'armor', 'nx', 'ny', 'hb', 'hbBig', 'hbPx', 'desat', 'desatDefaultOff', 'hairTint', 'mask',
+    'armor', 'nx', 'ny', 'hb', 'hbBig', 'hbPx', 'desat', 'desatDefaultOff', 'hairTint', 'skinTint', 'mask',
     'overHair', 'linkTop', 'overLevel', 'state', 'sev', 'wound', 'bandage', 'prosth',
     'decor', 'decorMode', 'decorFollowDmg', 'decorFollowBid', 'decorLabel', 'bidBeforeDecor',
     'followHeadMissing', 'hideOnMissing', 'hideOnMissingBid',
@@ -10327,16 +10335,20 @@ function partEl(p, z) {
     el.appendChild(im);
   }
 
-  if (p.hairTint && cv0 && cv0.hairTintPartsSync !== false && cv0.hairTintShow !== false) {
+  const tintColorNow = (p.hairTint && cv0 && cv0.hairTintPartsSync !== false && cv0.hairTintShow !== false)
+    ? (cv0.hairTint || '#c8b48a')
+    : ((p.skinTint && cv0 && cv0.skinTintShow !== false) ? (cv0.skinTint || '#404253') : '');
+  if (tintColorNow) {
     const ht = document.createElement('div');
     ht.className = 'tint';
-    ht.style.background = cv0.hairTint || '#c8b48a';
+    ht.style.background = tintColorNow;
     ht.style.mixBlendMode = 'multiply';
-    const murl = `url("${imgURL(pimg || p.img)}")`;
+    const srcPath = (pimg || p.img);
+    const murl = `url("${imgURL(srcPath)}")`;
     ht.style.webkitMaskImage = murl;
     ht.style.maskImage = murl;
-    if (p.mask) {
-      const mk = p.mask, srcPath = (pimg || p.img);
+    const mk = p.mask || autoMaskOfPath(srcPath);
+    if (mk) {
       ht.dataset.maskKey = mk;
       el.dataset.maskKey = mk;
       maskAlphaURL(srcPath, mk).then(u => {
@@ -10425,6 +10437,54 @@ function scheduleOverflowRefresh() {
 }
 
 /* t114：部位蒙版（遮罩）—— 导入后存成「<贴图key>_m」，游戏端 AddonMaskOf 按同名查找 */
+function autoMaskOfPath(path) {
+  if (!path) return '';
+  const k = String(path);
+  const cands = [k + '_m', k + 'm', k + '_southm', k + '_northm', k + '_eastm', k + '_westm'];
+  for (let i = 0; i < cands.length; i++) {
+    const c = cands[i];
+    if ((typeof EXT !== 'undefined' && EXT.has(c))
+      || (typeof DISK_TEX_KEYS !== 'undefined' && DISK_TEX_KEYS && DISK_TEX_KEYS.has(c))
+      || (typeof CUSTOM !== 'undefined' && CUSTOM.has(c))) {
+      return c;
+    }
+  }
+  return '';
+}
+async function cropMaskToMatch(srcMaskKey, rec, targetMaskKey) {
+  if (!srcMaskKey || !rec || !targetMaskKey) return false;
+  try {
+    const im = await loadTextureEl(srcMaskKey);
+    const mw = im && (im.naturalWidth || im.width);
+    const mh = im && (im.naturalHeight || im.height);
+    if (!im || !mw || !mh || !rec.sw || !rec.sh || !rec.w || !rec.h) return false;
+    const sx0 = Math.max(0, Math.round((rec.x0 / rec.sw) * mw));
+    const sy0 = Math.max(0, Math.round((rec.y0 / rec.sh) * mh));
+    const sw = Math.max(1, Math.min(mw - sx0, Math.round((rec.w / rec.sw) * mw)));
+    const sh = Math.max(1, Math.min(mh - sy0, Math.round((rec.h / rec.sh) * mh)));
+    const cv = document.createElement('canvas');
+    cv.width = rec.w; cv.height = rec.h;
+    cv.getContext('2d').drawImage(im, sx0, sy0, sw, sh, 0, 0, rec.w, rec.h);
+    const maskData = cv.toDataURL('image/png');
+    try {
+      const aidx = artLoadIndex();
+      aidx[targetMaskKey] = { d: maskData, w: rec.w, h: rec.h };
+      artSaveIndex();
+      EXT.set(targetMaskKey, { url: maskData, w: rec.w, h: rec.h });
+      CUSTOM.set(targetMaskKey, { p: targetMaskKey, n: targetMaskKey.split('/').pop(), w: rec.w, h: rec.h, data: maskData });
+    } catch (e) { }
+    if (LOCAL_HTTP) {
+      try {
+        const ok = await apiSave('to=texture&key=' + encodeURIComponent(targetMaskKey), maskData);
+        if (ok) {
+          if (DISK_TEX_KEYS) DISK_TEX_KEYS.add(targetMaskKey);
+          TEX_ON_DISK.add(targetMaskKey);
+        }
+      } catch (e) { }
+    }
+    return true;
+  } catch (e) { return false; }
+}
 function partMaskKey(p) {
   if (!p) return '';
   if (p.mask) return p.mask;
@@ -11095,13 +11155,22 @@ function partInspector(p) {
         <button class="switch${p.hairTint ? ' is-on' : ''}" data-act="part-hair-tint" role="switch"
           aria-checked="${p.hairTint ? 'true' : 'false'}"
           title="跟随小人当前发色：导出 HairTintDef，游戏里用 pawn.story.hairColor 给这个部位着色"><i></i></button></span>
+      <span class="pf"><b>${LANG === 'en' ? 'Skin' : '肤色'}</b><span class="qmark" title="跟随小人当前肤色（pawn.story.SkinColor，自动兼容 Biotech skinColorOverride / VEF 毛皮随肤色 / HAR 肤色）；支持搭配右侧「蒙版」只染毛皮/皮肤区；与「发色」互斥。">?</span>
+        <button class="switch${p.skinTint ? ' is-on' : ''}" data-act="part-skin-tint" role="switch"
+          aria-checked="${p.skinTint ? 'true' : 'false'}"
+          title="跟随小人当前肤色：导出 SkinTintDef，游戏里用 pawn.story.SkinColor 给这个部位着色"><i></i></button></span>
       <span class="pf"><b>蒙版</b><span class="qmark" title="遮罩贴图：黑色区域不染发色、其余区域染色（与游戏同一套红通道权重）。导入后自动保存为「贴图名_m.png」。画布上需打开「显示发色」才能看到效果。">?</span>
         <button class="btn" style="padding:2px 8px;font-size:11px" data-act="part-mask-import" title="导入蒙版 PNG">导入</button>
         <button class="btn" style="padding:2px 8px;font-size:11px" data-act="part-mask-clear"${p.mask ? '' : ' disabled'} title="清除蒙版">清除</button>
         <span class="pf-lb" style="opacity:.75;max-width:120px;overflow:hidden;text-overflow:ellipsis">${p.mask ? esc(String(p.mask).split('/').pop()) : '无'}</span></span>
       ${p.followDetected ? `<span class="pf"><b>自动变换</b><span class="qmark" title="读取小人身上对应 HAR bodyAddon 的实际贴图 / 颜色 / 旋转，并替换这个部位的贴图；导出 AddonFollowDef。默认关闭。">?</span><button class="switch${p.autoFollow ? ' is-on' : ''}" data-act="part-auto-follow" role="switch" aria-checked="${p.autoFollow ? 'true' : 'false'}" title="开启后按小人实际 bodyAddon 自动变换（级别 / 颜色）"><i></i></button></span>` : ''}
       ${!isWin ? `<span class="pf"><b>${LANG === 'en' ? 'Panel' : '面板可控'}</b><span class="qmark" title="控制该部位是否出现在游戏内健康面板的微调下拉列表里（非基础外形/装饰部位默认开启，基础身体、骨骼、内脏默认关闭；均可手动开关）">?</span><button class="switch${isPartPanelAdjustable(p) ? ' is-on' : ''}" data-act="part-panel-adjust" role="switch" aria-checked="${isPartPanelAdjustable(p) ? 'true' : 'false'}" title="开启后该部位会出现在游戏内小面板微调下拉中；关闭则隐藏（重新导出该种族补丁后生效）"><i></i></button></span>` : ''}
-    </div>` : ''}
+    </div>
+    ${c && (c.parts || []).some(x => x && x.skinTint && !x.raceOff) ? `<div class="field" style="margin-top:4px"><label>${LANG === 'en' ? 'Skin preview' : '肤色预览'}</label><div class="ctl" style="gap:6px">
+      <input class="inp" type="color" data-f="c.stint" value="${esc(c.skinTint || '#404253')}" style="width:38px;flex:0 0 38px;padding:2px" title="仅编辑器预览：游戏里实时读取小人 pawn.story.SkinColor">
+      <button class="switch${c.skinTintShow === false ? '' : ' is-on'}" data-act="skin-tint-toggle" role="switch" aria-checked="${c.skinTintShow === false ? 'false' : 'true'}" title="${c.skinTintShow === false ? '点击开启肤色预览' : '点击暂停肤色预览'}"><i></i></button>
+      <button class="btn btn--sm" data-act="skin-tint-reset" title="恢复默认深灰毛皮色 #404253">重置</button>
+    </div></div>` : ''}` : ''}
     ${p.followDetected ? `<p class="mini-note" style="margin:-2px 0 6px">HAR bodyAddon：<b>${esc(p.followAddon || p.followPath || '—')}</b> · 自动旋转 ${round(Number(p.followRot) || 0, 1)}°${p.autoFollow ? ' · <b style="color:#86c98a">自动变换已开</b>' : ' · 默认关闭'}</p>` : ''}
     `}
   </div>
@@ -14725,7 +14794,7 @@ function canvasSig(c) {
       p.hbox ? [Math.round(p.hbox.dx || 0), Math.round(p.hbox.dy || 0), Math.round(p.hbox.w || 0), Math.round(p.hbox.h || 0)] : null,
       p.hbPx ? 1 : 0,
       p.autoFollow ? 1 : 0, p.followAddon || '', p.followPath || '', p.followRot || 0,
-      p.bodyType || '', p.hairTint ? 1 : 0, isPartPanelAdjustable(p) ? 1 : 0,
+      p.bodyType || '', p.hairTint ? 1 : 0, p.skinTint ? 1 : 0, p.mask || '', isPartPanelAdjustable(p) ? 1 : 0,
       p.decor ? 1 : 0, p.decorMode || '', p.decorFollowDmg ? 1 : 0, decorFollowBidOf(p), p.decorLabel || '',
       p.followHeadMissing || 'auto', p.hideOnMissing ? 1 : 0, missingHideBidOf(p)]),
     h: c.hairFit || null, en: !!c.hairFitEnabled, uo: !!c.hairFitUseWhenOff,
@@ -14734,6 +14803,7 @@ function canvasSig(c) {
     hl: Number.isFinite(c.hairPreviewLayer) ? c.hairPreviewLayer : null,
     hb: Number.isFinite(c.hairBackLayer) ? c.hairBackLayer : null,
     ht: c.hairTint || '', hts: c.hairTintShow !== false ? 1 : 0, htps: c.hairTintPartsSync !== false ? 1 : 0,
+    st: c.skinTint || '', sts: c.skinTintShow !== false ? 1 : 0,
     hx: c.hairShowInXray ? 1 : 0,
     hd: c.hairDisabled ? 1 : 0,
     eo: c.exportOffset ? [Math.round(c.exportOffset.x || 0), Math.round(c.exportOffset.y || 0)] : null,
@@ -18243,72 +18313,192 @@ function renderTabs() {
    validation
    ========================================================================== */
 /* NHT defs have no rotation field, so a tilted part must carry the tilt in its own png:
-   draw the art rotated into a new texture, point the part at it and zero the angle */
+   bake flip -> aspect scale -> rotate -> tight alpha trim at full aspect fidelity */
 async function bakeRotation(p) {
-  if (!p || !p.img || Math.abs(p.rot || 0) < 0.01) return;
+  if (!p || !p.img || Math.abs(Number(p.rot) || 0) < 0.01) return;
   const im = await loadTextureEl(p.img);
   if (!im) { toast('贴图读不出来，没法烘焙', true); return; }
+
   const w = im.naturalWidth || 1, h = im.naturalHeight || 1;
-  const a = ((p.rot || 0) * Math.PI) / 180;
-  const nw = Math.ceil(Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)));
-  const nh = Math.ceil(Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)));
-  const c = document.createElement('canvas');
-  c.width = nw; c.height = nh;
-  const g = c.getContext('2d');
-  g.translate(nw / 2, nh / 2);
-  g.rotate(a);
-  g.drawImage(im, -w / 2, -h / 2);
+  const rotDeg = Number(p.rot) || 0;
+  const a = (rotDeg * Math.PI) / 180;
+  const cosA = Math.cos(a), sinA = Math.sin(a);
+  const flipped = !!(typeof stagePartFlip === 'function' ? stagePartFlip(p) : p.flip);
+  const sx0 = Math.max(0.01, Math.abs(Number(p.sx) || 1));
+  const sy0 = Math.max(0.01, Math.abs(Number(p.sy) || 1));
+
+  // Preserve exact sx:sy aspect ratio in the baked pixels before rotation (stage applies Scale before Rotate)
+  let baseS = Math.min(sx0, sy0);
+  if (Math.max(sx0, sy0) / baseS > 4) baseS = Math.max(sx0, sy0) / 4;
+  const ax = sx0 / baseS, ay = sy0 / baseS;
+  const dw = w * ax, dh = h * ay;
+  const rawW = Math.max(1, Math.ceil(Math.abs(dw * cosA) + Math.abs(dh * sinA) - 1e-6));
+  const rawH = Math.max(1, Math.ceil(Math.abs(dw * sinA) + Math.abs(dh * cosA) - 1e-6));
+
+  const renderTransformed = (srcEl) => {
+    const cv = document.createElement('canvas');
+    cv.width = rawW; cv.height = rawH;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.translate(rawW / 2, rawH / 2);
+    ctx.rotate(a);
+    if (flipped) ctx.scale(-1, 1);
+    ctx.drawImage(srcEl, -dw / 2, -dh / 2, dw, dh);
+    return cv;
+  };
+
+  const rawCv = renderTransformed(im);
+
+  // Trim excess transparent padding while tracking exact center shift so every visible pixel stays put
+  let bx0 = 0, by0 = 0, bw = rawW, bh = rawH;
+  try {
+    const px = rawCv.getContext('2d').getImageData(0, 0, rawW, rawH).data;
+    let minX = rawW, minY = rawH, maxX = -1, maxY = -1;
+    for (let y = 0; y < rawH; y++) {
+      const row = y * rawW;
+      for (let x = 0; x < rawW; x++) {
+        if (px[(row + x) * 4 + 3] > 2) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX >= minX && maxY >= minY) {
+      bx0 = Math.max(0, minX - 1);
+      by0 = Math.max(0, minY - 1);
+      const bx1 = Math.min(rawW, maxX + 2);
+      const by1 = Math.min(rawH, maxY + 2);
+      bw = Math.max(1, bx1 - bx0);
+      bh = Math.max(1, by1 - by0);
+    }
+  } catch (e) { }
+
+  const extractTrimmed = (srcCv) => {
+    if (bx0 === 0 && by0 === 0 && bw === rawW && bh === rawH) return srcCv;
+    const out = document.createElement('canvas');
+    out.width = bw; out.height = bh;
+    out.getContext('2d').drawImage(srcCv, bx0, by0, bw, bh, 0, 0, bw, bh);
+    return out;
+  };
+
+  const outCv = extractTrimmed(rawCv);
+  const shiftX = ((bx0 + bw / 2) - rawW / 2) * baseS;
+  const shiftY = ((by0 + bh / 2) - rawH / 2) * baseS;
+
   let url;
-  try { url = c.toDataURL('image/png'); } catch (e) { toast('烘焙失败：' + e.message, true); return; }
-  const name = String(p.img).split('/').pop() + '_r' + Math.round(p.rot);
+  try { url = outCv.toDataURL('image/png'); } catch (e) { toast('烘焙失败：' + e.message, true); return; }
+
+  const rawStem = String(p.img).split('/').pop().replace(/\.png$/i, '');
+  const cleanStem = rawStem.replace(/_r-?\d+(?:p\d+)?(?:_f)?(?:_[0-9a-z]+)?$/i, '') || rawStem;
+  const rotTag = String(round(rotDeg, 1)).replace('.', 'p');
+  const name = cleanStem + '_r' + rotTag + (flipped ? '_f' : '') + '_' + Date.now().toString(36);
   const key = 'Custom/Rot/' + name;
-  CUSTOM.set(key, { data: url, w: nw, h: nh });
-  PENDING_CUSTOM.add(key);
-  let onDisk = false;
-  try { onDisk = await apiSave('to=texture&key=' + encodeURIComponent(key), url); } catch (e) { onDisk = false; }
-  if (onDisk) EXT.set(key, { url, w: nw, h: nh });
+
+  const saveBakedAsset = async (tKey, tUrl, tw, th) => {
+    CUSTOM.set(tKey, { data: tUrl, w: tw, h: th });
+    PENDING_CUSTOM.add(tKey);
+    try {
+      const aidx = artLoadIndex();
+      aidx[tKey] = { d: tUrl, w: tw, h: th };
+      artSaveIndex();
+    } catch (e) { }
+    let diskOk = false;
+    try { diskOk = await apiSave('to=texture&key=' + encodeURIComponent(tKey), tUrl); } catch (e) { diskOk = false; }
+    EXT.set(tKey, { url: tUrl, w: tw, h: th });
+    NAT_DIM.set(tKey, [tw, th]);
+    if (diskOk) {
+      if (DISK_TEX_KEYS) DISK_TEX_KEYS.add(tKey);
+      TEX_ON_DISK.add(tKey);
+    }
+    return diskOk;
+  };
+
+  const onDisk = await saveBakedAsset(key, url, bw, bh);
   // keep it in the project so a refresh (and a project export) still has the baked art
-  const rec = { p: key, n: name, w: nw, h: nh, data: url, cat: 'mine', custom: true, disk: onDisk };
+  const rec = { p: key, n: name, w: bw, h: bh, data: url, cat: 'mine', custom: true, disk: onDisk };
   const at = (S.customAssets || []).findIndex(a => a.p === key);
   if (at >= 0) S.customAssets[at] = rec; else (S.customAssets = S.customAssets || []).push(rec);
   registerCustomAsset(rec);
-  const kx = w / nw, ky = h / nh;
-  const sx = p.sx * kx, sy = p.sy * ky;
-  if (p.hbox && p.hbox.w > 0) {
+
+  const oldImgKey = p.img;
+  const oldMaskKey = p.mask || autoMaskOfPath(oldImgKey);
+  if (oldMaskKey) {
+    try {
+      const mim = await loadTextureEl(oldMaskKey);
+      const mrw = mim && (mim.naturalWidth || mim.width);
+      const mrh = mim && (mim.naturalHeight || mim.height);
+      if (mim && mrw && mrh) {
+        const mRawCv = renderTransformed(mim);
+        const mOutCv = extractTrimmed(mRawCv);
+        const mUrl = mOutCv.toDataURL('image/png');
+        const mTarget = key + '_m';
+        await saveBakedAsset(mTarget, mUrl, bw, bh);
+        p.mask = mTarget;
+      }
+    } catch (e) { }
+  }
+
+  const oldHbox = (p.hbox && p.hbox.w > 0) ? Object.assign({}, p.hbox) : null;
+  p.img = key;
+  p.x = round((Number(p.x) || 0) + shiftX, 1);
+  p.y = round((Number(p.y) || 0) + shiftY, 1);
+  p.sx = round(baseS, 4);
+  p.sy = round(baseS, 4);
+  p.flip = false;
+  p.rot = 0;
+  if (p._winId) p.w = clamp(round(bw * baseS, 1), 4, 400);
+  if (oldHbox) {
+    const hdx = Number(oldHbox.dx) || 0;
+    const hdy = Number(oldHbox.dy) || 0;
+    const nhdx = hdx * cosA - hdy * sinA - shiftX;
+    const nhdy = hdx * sinA + hdy * cosA - shiftY;
+    const nhw = Math.abs(Number(oldHbox.w) * cosA) + Math.abs(Number(oldHbox.h) * sinA);
+    const nhh = Math.abs(Number(oldHbox.w) * sinA) + Math.abs(Number(oldHbox.h) * cosA);
     p.hbox = {
-      dx: round(p.hbox.dx * kx, 1), dy: round(p.hbox.dy * ky, 1),
-      w: Math.max(4, round(p.hbox.w * kx, 1)), h: Math.max(4, round(p.hbox.h * ky, 1)),
+      dx: round(nhdx, 1),
+      dy: round(nhdy, 1),
+      w: Math.max(4, round(nhw, 1)),
+      h: Math.max(4, round(nhh, 1)),
     };
-    // t30：烘焙旋转后尺寸变化同样要走上限守卫
     clampHitboxToVis(p);
     syncHbFromBox(p);
   }
-  p.img = key;
-  p.sx = sx; p.sy = sy;
-  p.rot = 0;
-    if (p && p._varEdit) {
-      const ve = p._varEdit;
-      const cv = activeCanvas();
-      const vv = cv && (cv.colorVariants || []).find(x => x && x.id === ve.vid);
-      if (vv) {
-        const prevR = (ve.isExtra ? variantExtraRec(vv, ve.uid) : variantPartRec(vv, ve.uid)) || {};
-        const nextR = Object.assign({}, prevR, { img: key });
-        delete nextR.inheritImg; delete nextR.gray; delete nextR.auto;
-        variantSetRec(vv, ve.uid, nextR, ve.isExtra);
-      }
-      saveVarPartObj(p);
-      renderInspector(); renderLibrary(); pushHistory();
-      toast('已烘焙：新贴图 ' + nw + '×' + nh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
-      return;
+
+  if (p && p._varEdit) {
+    const ve = p._varEdit;
+    const cv = activeCanvas();
+    const vv = cv && (cv.colorVariants || []).find(x => x && x.id === ve.vid);
+    if (vv) {
+      const prevR = (ve.isExtra ? variantExtraRec(vv, ve.uid) : variantPartRec(vv, ve.uid)) || {};
+      const nextR = Object.assign({}, prevR, {
+        img: key, x: p.x, y: p.y, sx: p.sx, sy: p.sy, flip: false, rot: 0,
+      });
+      if (p.mask) nextR.mask = p.mask;
+      delete nextR.inheritImg; delete nextR.gray; delete nextR.auto;
+      variantSetRec(vv, ve.uid, nextR, ve.isExtra);
     }
-    p.custom = true;
-    delete p.grayImg;
-    select(p.uid);
-    persist();
-    try { saveAllCanvasFiles(true); } catch (e) { }
-    renderStage(); renderInspector(); renderLibrary(); pushHistory();
-    toast('已烘焙：新贴图 ' + nw + '×' + nh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+    saveVarPartObj(p);
+    renderInspector(); renderLibrary(); pushHistory();
+    toast('已烘焙：新贴图 ' + bw + '×' + bh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+    return;
   }
+  if (p._winId) {
+    saveWinPartObj(p);
+    renderInspector(); renderLibrary(); pushHistory();
+    toast('已烘焙：新贴图 ' + bw + '×' + bh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+    return;
+  }
+  p.custom = true;
+  delete p.grayImg;
+  select(p.uid);
+  persist();
+  try { saveAllCanvasFiles(true); } catch (e) { }
+  renderStage(); renderInspector(); renderLibrary(); pushHistory();
+  toast('已烘焙：新贴图 ' + bw + '×' + bh + '，角度归零' + (onDisk ? '，已保存到 Textures/Custom/Rot' : '（尚未写盘，保存素材时会写入）'));
+}
 /* every doll uses the same in-game canvas as the stock bodies (512×1024, the outline artwork
    the mod stretches into each doll). No special case for race canvases: a race part that
    lands outside this box would be clipped in game exactly like a stock one. */
@@ -19952,6 +20142,7 @@ async function cropSelectedPart() {
       }
     }
     const key = p.img;
+    const srcMaskKey = p.mask || autoMaskOfPath(key);
     const rec = await cropAssetKey(key);
     if (!rec) { toast('裁剪失败：读不到这张图', true); return; }
     // 保留原图在 Custom/ 下的子目录；非 Custom/ 贴图按画布名（骨骼/内脏入 Bones/Organs）归类
@@ -19960,12 +20151,20 @@ async function cropSelectedPart() {
     if (picked.reuse) {
       const data = await cropDataOfKey(picked.key);
       await ensureCropEntry(picked.key, rec, cat, data);
+      if (srcMaskKey) {
+        const reusedMask = picked.key + '_m';
+        if (await cropMaskToMatch(srcMaskKey, rec, reusedMask)) p.mask = reusedMask;
+      }
       if (p._winId) { p.img = picked.key; saveWinPartObj(p); renderInspector(); renderLibrary(); }
       else { applyCroppedPart(p, key, rec, picked.key); persist(); renderAll(); renderLibrary(); }
       toast('复用已有裁剪素材：' + picked.key.split('/').pop());
       return;
     }
     const newKey = picked.key;
+    if (srcMaskKey) {
+      const newMaskKey = newKey + '_m';
+      if (await cropMaskToMatch(srcMaskKey, rec, newMaskKey)) p.mask = newMaskKey;
+    }
     // 先只进缓存，不立刻写盘；点「本地保存」时只写真正用在部位上的裁剪图
     const old = CUSTOM.get(newKey) || {};
     const data = old.data || rec.data;
@@ -20760,6 +20959,7 @@ function renderGuides(c) {
 const HAIRFIT_DEF = new Map();
   const DESAT_DEFS = new Set();   // 每个种族只导一条 DesatPartsDef
   const HAIR_TINT_DEFS = new Set(); // 每个种族只导一条 HairTintDef
+  const SKIN_TINT_DEFS = new Set(); // 每个种族只导一条 SkinTintDef
   const ADDON_FOLLOW_DEFS = new Set(); // 每个种族只导一条 AddonFollowDef
 
 /* ---------------- NHT 种族部位对照表 ---------------- */
@@ -21071,6 +21271,7 @@ function buildPatchXML(scope) {
   list.forEach(cv => { try { HAIRFIT_DEF.delete(cv.id); } catch (e) { } });
   try { DESAT_DEFS.clear(); } catch (e) { }   // 每次生成都重算，别被上一次预览占掉
   try { HAIR_TINT_DEFS.clear(); } catch (e) { }
+  try { SKIN_TINT_DEFS.clear(); } catch (e) { }
   try { ADDON_FOLLOW_DEFS.clear(); } catch (e) { }
   // 导出前重新校验种族 BodyDef：种族没有的部位不写进补丁
   list.forEach(cv => { try { applyRaceBodyPartValidity(cv); } catch (e) { } });
@@ -21352,6 +21553,39 @@ ${rows}
 ${rows}
         </parts>
       </NHT_CustomDolls.HairTintDef>
+    </value>
+  </Operation>`);
+      }
+    }
+
+    {
+      // 跟随肤色：跟随小人当前肤色（pawn.story.SkinColor，自动兼容 Biotech skinColorOverride / VEF 毛皮随肤色 / HAR 肤色）
+      const skinPartNames = (c.parts || [])
+        .filter(p => p && p.skinTint && !p.raceOff && (p.id || p.name))
+        .map(p => nameOf(p));
+      varDecors.forEach(x => { if (x.r.skinTint) skinPartNames.push(x.dn); });
+      const raceKey = (c.race && c.race.defName)
+        ? String(c.race.defName)
+        : ((c.xenotype || (c.race && c.race.xenotype)) ? String(c.xenotype || c.race.xenotype) : '');
+      const dollKey = String(c.doll || '');
+      const key = dollKey || raceKey;
+      if (skinPartNames.length && key && !SKIN_TINT_DEFS.has(key)) {
+        SKIN_TINT_DEFS.add(key);
+        const defName = 'NHTCD_SkinTint_' + safeDefName(key, 'Parts');
+        const rows = skinPartNames.map(nm => `          <li>${xesc(nm)}</li>`).join('\n');
+        ops.push(`  <!-- ${c.title} · 跟随肤色部位 -->`);
+        ops.push(`  <Operation Class="PatchOperationAdd">
+    <xpath>Defs</xpath>
+    <value>
+      <NHT_CustomDolls.SkinTintDef>
+        <defName>${defName}</defName>
+        <label>${xesc(c.title || key)} SkinTint</label>
+        <race>${xesc(raceKey || '*')}</race>
+        <doll>${xesc(dollKey || '*')}</doll>
+        <parts>
+${rows}
+        </parts>
+      </NHT_CustomDolls.SkinTintDef>
     </value>
   </Operation>`);
       }
@@ -23197,6 +23431,7 @@ async function pushCustomTextures(c) {
   (c.parts || []).forEach(p => {
     if (p.img && String(p.img).indexOf('Custom/') === 0) keys.add(p.img);
     if (p.grayImg && String(p.grayImg).indexOf('Custom/') === 0) keys.add(p.grayImg);
+    if (p.mask && String(p.mask).indexOf('Custom/') === 0) keys.add(p.mask);
   });
   if (c.outline && String(c.outline).indexOf('Custom/') === 0) keys.add(c.outline);
   (c.hairSets || []).forEach(h => {
@@ -27060,9 +27295,19 @@ document.addEventListener('click', e => {
     case 'part-hair-tint': {
       const p = activeInspectorPart(); if (!p) break;
       p.hairTint = !p.hairTint;
+      if (p.hairTint) p.skinTint = false;
       commitEditedPart(p); if (!p._winId) renderStage();
       renderInspector(); pushHistory();
       toast(p.hairTint ? '已设为跟随小人当前发色（导出 HairTintDef）' : '已取消跟随发色');
+      break;
+    }
+    case 'part-skin-tint': {
+      const p = activeInspectorPart(); if (!p) break;
+      p.skinTint = !p.skinTint;
+      if (p.skinTint) p.hairTint = false;
+      commitEditedPart(p); if (!p._winId) renderStage();
+      renderInspector(); pushHistory();
+      toast(p.skinTint ? '已设为跟随小人当前肤色（导出 SkinTintDef）' : '已取消跟随肤色');
       break;
     }
     case 'part-mask-import': {
@@ -28233,6 +28478,8 @@ document.addEventListener('click', e => {
     case 'hair-tint-toggle': { const c0 = activeCanvas(); if (c0) { c0.hairTintShow = c0.hairTintShow === false; renderStage(); renderInspector(); syncHairSwitches(); pushHistory(); } break; }
     case 'hair-tint-parts-sync': { const c0 = activeCanvas(); if (c0) { c0.hairTintPartsSync = c0.hairTintPartsSync === false; renderStage(); renderInspector(); syncHairSwitches(); pushHistory(); } break; }
     case 'hair-tint-reset': { const c0 = activeCanvas(); if (c0) { c0.hairTint = '#c8b48a'; renderStage(); renderInspector(); syncHairSwitches(); pushHistory(); } break; }
+    case 'skin-tint-toggle': { const c0 = activeCanvas(); if (c0) { c0.skinTintShow = c0.skinTintShow === false; renderStage(); renderInspector(); persist(); pushHistory(); } break; }
+    case 'skin-tint-reset': { const c0 = activeCanvas(); if (c0) { c0.skinTint = '#404253'; c0.skinTintShow = true; renderStage(); renderInspector(); persist(); pushHistory(); } break; }
     case 'sync-body-parts': syncBodyPartsFromGame(); break;
     case 'rebuild-body-parts': rebuildBodyParts(activeCanvas()); break;
     case 'reimport-body-parts': reimportRaceBodyParts(activeCanvas()); break;
@@ -29263,6 +29510,11 @@ document.addEventListener('input', e => {
     else if (key === 'htint') {
       c.hairTint = String(e.target.value || '#c8b48a');
       c.hairTintShow = true;
+      renderStage(); persist();
+    }
+    else if (key === 'stint') {
+      c.skinTint = String(e.target.value || '#404253');
+      c.skinTintShow = true;
       renderStage(); persist();
     }
     else if (key === 'hlp') {
@@ -30391,7 +30643,7 @@ async function flushImportedArt(c) {
   const idx = artLoadIndex();
   const keys = new Set();
   const add = v => { if (v && /^Custom\//.test(String(v))) keys.add(String(v)); };
-  (c.parts || []).concat(c.detached || []).forEach(p => { add(p.img); add(p.grayImg); });
+  (c.parts || []).concat(c.detached || []).forEach(p => { add(p.img); add(p.grayImg); add(p.mask); });
   (c.colorVariants || []).forEach(v => {
     Object.values(v.parts || {}).forEach(r => {
       if (r && typeof r === 'object') { add(r.img); add(r.gray); }

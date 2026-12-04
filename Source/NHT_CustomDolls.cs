@@ -67,6 +67,14 @@ namespace NHT_CustomDolls
         public List<string> parts = new List<string>();
     }
 
+    // 编辑器标记：这些部位跟随小人当前肤色（pawn.story.SkinColor，自动兼容 Biotech skinColorOverride / VEF 毛皮随肤色 / HAR 肤色）
+    public class SkinTintDef : Def
+    {
+        public string race = "*";
+        public string doll = "*";
+        public List<string> parts = new List<string>();
+    }
+
     // 编辑器自动识别：这些部位跟随小人身上实际 HAR bodyAddon 的贴图 / 颜色 / 旋转
     public class AddonFollowPart
     {
@@ -3259,6 +3267,8 @@ namespace NHT_CustomDolls
             private static readonly Dictionary<ThingDef, object> alienSettingsCache = new Dictionary<ThingDef, object>();
             private static readonly Dictionary<ThingDef, bool> raceHasHairAddonCache = new Dictionary<ThingDef, bool>();
             private static readonly Dictionary<string, bool> hairTintPartCache = new Dictionary<string, bool>();
+            private static readonly Dictionary<string, bool> skinTintPartCache = new Dictionary<string, bool>();
+            private static int skinTintDefCountCache = -1; // -1=未初始化, 0=无 SkinTintDef（热路径零分配）, >0=存在
             private static FieldInfo thingDefCompsField;
             private static bool thingDefCompsLooked;
             private static FieldInfo alienAddonGraphicsField;
@@ -3587,6 +3597,9 @@ namespace NHT_CustomDolls
                     hairLayerKey = null;
                     hairLayerDef = null;
                     hairOverrideValid = false;
+                    hairTintPartCache.Clear();
+                    skinTintPartCache.Clear();
+                    skinTintDefCountCache = -1;
                 }
                 catch (Exception) { }
             }
@@ -4742,6 +4755,27 @@ namespace NHT_CustomDolls
                             }
                         }
                         catch (Exception) { }
+                        Color tintAbove = Color.white;
+                        if (!drawSil && ReferenceEquals(srcPt, pt) && pawn != null && pawn.story != null && !string.IsNullOrEmpty(defName))
+                        {
+                            try
+                            {
+                                string raceT = pawn.def != null ? pawn.def.defName : null;
+                                string xenT = Dolls.XenotypeOf(pawn);
+                                string dollT = DollNameOf(widget);
+                                bool mh = IsHairTintPart(raceT, xenT, dollT, defName);
+                                bool ms = !mh && IsSkinTintPart(raceT, xenT, dollT, defName);
+                                if (mh || ms)
+                                {
+                                    Color tc = mh ? pawn.story.HairColor : pawn.story.SkinColor;
+                                    Texture2D pm = AddonMaskOf(t, img2);
+                                    Texture2D tt = TintedTexture(t, tc, pm);
+                                    if (tt != null) t = tt;
+                                    else tintAbove = tc;
+                                }
+                            }
+                            catch (Exception) { }
+                        }
                         float sw = Math.Abs(w) * t.width * k, sh = Math.Abs(h) * t.height * k;
                         Rect r = new Rect(cx0 + pos.x * k - sw / 2f, cy0 + pos.y * k - sh / 2f, sw, sh);
                         bool flipX = w < 0f, flipY = h < 0f;
@@ -4753,6 +4787,7 @@ namespace NHT_CustomDolls
                         }
                         Color oldAboveC = GUI.color;
                         if (drawSil) GUI.color = Color.white;
+                        else if (tintAbove != Color.white) GUI.color = tintAbove;
                         GUI.DrawTexture(r, drawSil ? MissingPartRuntime.SilhouettePixOutlineTex(t) : t, ScaleMode.StretchToFill, true);
                         GUI.color = oldAboveC;
                         GUI.matrix = oldM;
@@ -6932,10 +6967,50 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
 
+            private static bool TintRaceMatches(string defRace, string race, string xenotype)
+            {
+                if (string.IsNullOrEmpty(defRace) || defRace == "*") return true;
+                if (!string.IsNullOrEmpty(race))
+                {
+                    if (string.Equals(defRace, race, StringComparison.OrdinalIgnoreCase)
+                        || race.StartsWith(defRace + "_", StringComparison.OrdinalIgnoreCase)
+                        || defRace.StartsWith(race + "_", StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                if (!string.IsNullOrEmpty(xenotype))
+                {
+                    if (string.Equals(defRace, xenotype, StringComparison.OrdinalIgnoreCase)
+                        || xenotype.StartsWith(defRace + "_", StringComparison.OrdinalIgnoreCase)
+                        || defRace.StartsWith(xenotype + "_", StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                return false;
+            }
+
+            private static bool TintPartNameMatches(List<string> parts, string part)
+            {
+                if (parts == null) return false;
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    string want = parts[i];
+                    if (string.IsNullOrEmpty(want)) continue;
+                    if (string.Equals(want, part, StringComparison.OrdinalIgnoreCase)
+                        || part.StartsWith(want, StringComparison.OrdinalIgnoreCase)
+                        || want.StartsWith(part, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                return false;
+            }
+
             private static bool IsHairTintPart(string race, string doll, string part)
             {
+                return IsHairTintPart(race, null, doll, part);
+            }
+
+            private static bool IsHairTintPart(string race, string xenotype, string doll, string part)
+            {
                 if (string.IsNullOrEmpty(part)) return false;
-                string key = (race ?? "") + "|" + (doll ?? "") + "|" + part;
+                string key = (race ?? "") + "|" + (xenotype ?? "") + "|" + (doll ?? "") + "|" + part;
                 bool hit;
                 if (hairTintPartCache.TryGetValue(key, out hit)) return hit;
                 bool found = false;
@@ -6945,34 +7020,50 @@ namespace NHT_CustomDolls
                     foreach (HairTintDef d in DefDatabase<HairTintDef>.AllDefs)
                     {
                         if (d == null) continue;
-                        bool raceOk = string.IsNullOrEmpty(d.race) || d.race == "*"
-                            || string.Equals(d.race, race, StringComparison.OrdinalIgnoreCase);
-                        if (!raceOk && !string.IsNullOrEmpty(race) && !string.IsNullOrEmpty(d.race))
-                        {
-                            // 编辑器里的 canvas 种族键可能是 Alien_Miho_Mech_Bulgasal，而 pawn 实际 defName 是 Alien_Miho
-                            raceOk = race.StartsWith(d.race + "_", StringComparison.OrdinalIgnoreCase)
-                                || d.race.StartsWith(race + "_", StringComparison.OrdinalIgnoreCase);
-                        }
-                        if (!raceOk) continue;
+                        if (!TintRaceMatches(d.race, race, xenotype)) continue;
                         if (!string.IsNullOrEmpty(d.doll) && d.doll != "*" && !string.IsNullOrEmpty(doll) && !string.Equals(d.doll, doll, StringComparison.OrdinalIgnoreCase)) continue;
-                        if (d.parts == null) continue;
-                        for (int i = 0; i < d.parts.Count; i++)
+                        if (TintPartNameMatches(d.parts, part))
                         {
-                            string want = d.parts[i];
-                            if (string.IsNullOrEmpty(want)) continue;
-                            if (string.Equals(want, part, StringComparison.OrdinalIgnoreCase)
-                                || part.StartsWith(want, StringComparison.OrdinalIgnoreCase)
-                                || want.StartsWith(part, StringComparison.OrdinalIgnoreCase))
-                            {
-                                found = true;
-                                break;
-                            }
+                            found = true;
+                            break;
                         }
-                        if (found) break;
                     }
                 }
                 catch (Exception) { }
                 hairTintPartCache[key] = found;
+                return found;
+            }
+
+            private static bool IsSkinTintPart(string race, string xenotype, string doll, string part)
+            {
+                if (string.IsNullOrEmpty(part)) return false;
+                if (skinTintDefCountCache < 0)
+                {
+                    try { skinTintDefCountCache = DefDatabase<SkinTintDef>.DefCount; }
+                    catch (Exception) { skinTintDefCountCache = 0; }
+                }
+                if (skinTintDefCountCache == 0) return false;
+                string key = (race ?? "") + "|" + (xenotype ?? "") + "|" + (doll ?? "") + "|" + part;
+                bool hit;
+                if (skinTintPartCache.TryGetValue(key, out hit)) return hit;
+                bool found = false;
+                race = Dolls.AliasRace(race);
+                try
+                {
+                    foreach (SkinTintDef d in DefDatabase<SkinTintDef>.AllDefs)
+                    {
+                        if (d == null) continue;
+                        if (!TintRaceMatches(d.race, race, xenotype)) continue;
+                        if (!string.IsNullOrEmpty(d.doll) && d.doll != "*" && !string.IsNullOrEmpty(doll) && !string.Equals(d.doll, doll, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (TintPartNameMatches(d.parts, part))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                catch (Exception) { }
+                skinTintPartCache[key] = found;
                 return found;
             }
 
@@ -7301,15 +7392,16 @@ namespace NHT_CustomDolls
                     bool hasBox = AlphaBBox(src, out sx, out sy, out sw, out sh);
                     List<string> cands = new List<string>();
                     string nm = src.name == null ? "" : src.name;
-                    if (nm.Length > 0) cands.Add(nm + "m");
                     if (!string.IsNullOrEmpty(path))
                     {
+                        cands.Add(path + "_m");
+                        cands.Add(path + "m");
                         cands.Add(path + "_southm");
                         cands.Add(path + "_northm");
                         cands.Add(path + "_eastm");
                         cands.Add(path + "_westm");
-                        cands.Add(path + "_m");
                     }
+                    if (nm.Length > 0) cands.Add(nm + "m");
                     Texture2D loose = null;
                     for (int i = 0; i < cands.Count; i++)
                     {
@@ -7780,9 +7872,12 @@ namespace NHT_CustomDolls
                     DollBodyPartDef dp = PartDefOfArgs(args) as DollBodyPartDef;
                     if (dp == null) return;
                     string race = curPawn.def == null ? null : curPawn.def.defName;
+                    string xen = Dolls.XenotypeOf(curPawn);
                     string doll = DollNameOf(curWidget);
                     string part = dp.defName;
-                    bool match = IsHairTintPart(race, doll, part);
+                    bool matchHair = IsHairTintPart(race, xen, doll, part);
+                    bool matchSkin = !matchHair && IsSkinTintPart(race, xen, doll, part);
+                    bool match = matchHair || matchSkin;
                     bool gray = WantGrayNow(curPawn, race, doll, part, 0);
                     if (!haloDiagLogged && part.IndexOf("u5149u73af", StringComparison.Ordinal) >= 0)
                     {
@@ -7793,18 +7888,20 @@ namespace NHT_CustomDolls
                     if (Dolls.DebugOn)
                     {
                         Color hc = curPawn.story.HairColor;
+                        Color sc = curPawn.story.SkinColor;
                         // t43：tint 是每帧最热的日志之一 —— 文件通道也走 key 去重，不按帧写
-                        Dolls.LogDebug("tint:" + race + "|" + doll + "|" + part, "[NHTCD hair tint] race=" + race + " doll=" + doll + " part=" + part
-                            + " match=" + match + " gray=" + gray
-                            + " hair=" + hc.r.ToString("F2") + "," + hc.g.ToString("F2") + "," + hc.b.ToString("F2"));
+                        Dolls.LogDebug("tint:" + race + "|" + xen + "|" + doll + "|" + part, "[NHTCD tint] race=" + race + " xen=" + xen + " doll=" + doll + " part=" + part
+                            + " hairMatch=" + matchHair + " skinMatch=" + matchSkin + " gray=" + gray
+                            + " hair=" + hc.r.ToString("F2") + "," + hc.g.ToString("F2") + "," + hc.b.ToString("F2")
+                            + " skin=" + sc.r.ToString("F2") + "," + sc.g.ToString("F2") + "," + sc.b.ToString("F2"));
                     }
                     if (!match || gray) return;
                     if (MissingPartRuntime.HeadMissing && MissingPartRuntime.ShowMissingOutline
                         && MissingPartRuntime.PartFollowsHeadMissing(dp, DollOfArgs(args)))
                         return;
                     hairTintSaved = GUI.color;
-                    Color hairNow = curPawn.story.HairColor;
-                    GUI.color = hairNow;
+                    Color tintNow = matchHair ? curPawn.story.HairColor : curPawn.story.SkinColor;
+                    GUI.color = tintNow;
                     object partObj = PartDefOfArgs(args);
                     if (partObj != null)
                     {
@@ -7814,7 +7911,7 @@ namespace NHT_CustomDolls
                         {
                             // t114：部位蒙版 —— 同目录 <贴图名>_m.png 决定哪些像素参与染色（黑=不染）
                             Texture2D partMask = AddonMaskOf(oldTex, ImagePathOf(partObj));
-                            Texture2D tinted = TintedTexture(oldTex, hairNow, partMask);
+                            Texture2D tinted = TintedTexture(oldTex, tintNow, partMask);
                             if (tinted != null)
                             {
                                 hairTintPart = partObj;
