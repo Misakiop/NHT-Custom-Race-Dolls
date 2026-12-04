@@ -101,6 +101,15 @@ input[type=range]::-webkit-slider-runnable-track{height:3px;background:#2d363b;b
 .langopt.is-on{background:rgba(255,255,255,.09)}
 .langopt .langdot.zh{background:#ff9a4d;box-shadow:0 0 7px rgba(255,154,77,.7)}
 .langopt .langdot.en{background:#5cc8ff;box-shadow:0 0 7px rgba(92,200,255,.75)}
+.savewrap{position:relative;display:inline-flex;align-items:center}
+.savemenu{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:300;min-width:184px;padding:4px;
+  border:1px solid var(--line);border-radius:6px;background:#14181b;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.savemenu::before{content:'';position:absolute;left:0;right:0;top:-8px;height:10px}
+.savewrap:hover .savemenu,.savewrap:focus-within .savemenu{display:block}
+.saveopt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:6px 8px;border:0;border-radius:4px;
+  background:transparent;color:var(--text);cursor:pointer;font:11.5px/1.3 var(--font-ui);text-align:left;white-space:nowrap}
+.saveopt:hover{background:rgba(255,255,255,.08)}
+.saveopt__kbd{font-size:10px;color:var(--muted);opacity:.85}
 .iconbtn{
   width:28px;height:28px;display:grid;place-items:center;border-radius:2px;border:1px solid transparent;color:var(--muted);
 }
@@ -2499,7 +2508,12 @@ body.is-host .iconbtn.btn--host:hover svg{transform:rotate(180deg)}
       <span class="vsep"></span>
       <button class="btn btn--ghost" data-act="history" title="查看最近 5 份本地保存历史，可挑一份载入"><svg><use href="#i-undo"/></svg>历史</button>
       <button class="btn btn--ghost" data-act="refresh-textures" title="重新从磁盘读取 Textures/Custom 贴图并刷新画布（不丢失当前未保存的编辑）"><svg><use href="#i-refresh"/></svg>刷新贴图</button>
-      <button class="btn btn--ghost" data-act="save" title="保存**全部画布**与素材清单到项目文件 nht-project.js（html 同目录），不是只存当前画布。Ctrl+S"><svg><use href="#i-save"/></svg>本地保存（全部画布）</button>
+      <span class="savewrap">
+        <button class="btn btn--ghost" data-act="save-current" title="仅保存当前画布与当前画布用到的贴图到本地（不影响其他画布）。Ctrl+S"><svg><use href="#i-save"/></svg>保存画布</button>
+        <div class="savemenu" role="menu">
+          <button class="saveopt" data-act="save" role="menuitem" title="保存全部画布、index.json 与项目文件 nht-project.js。Ctrl+Shift+S"><span>全部保存</span><span class="saveopt__kbd">Ctrl+Shift+S</span></button>
+        </div>
+      </span>
       <span id="buildTag" class="mini-note" style="margin:0 8px 0 0;align-self:center">build 11-23 11:23</span>
             <span class="notif" id="notifWrap">
         <button class="iconbtn notif__btn" data-act="notif-toggle" id="notifBtn" title="Git 更新通知：点「收到」后不再弹出，仓库有新的 Push 会再次提醒">
@@ -2780,6 +2794,8 @@ const I18N_EN = {
   "从文件重载": "Reload from file",
   "从文件重载项目": "Reload project from disk",
   "本地保存（全部画布）": "Save all canvases",
+  "保存画布": "Save canvas",
+  "全部保存": "Save all",
   "帮助 · 快捷键": "Help & shortcuts",
   "设置": "Settings",
   "指南": "Guides",
@@ -3835,6 +3851,8 @@ const I18N_MODAL = {
   "查看最近 5 份本地保存历史，可挑一份载入": "View the last 5 local save snapshots and load one",
   "丢弃浏览器 localStorage 缓存，重新读取 nht-project.js 和画布文件": "Discard the browser localStorage cache and reload nht-project.js and canvas files",
   "保存**全部画布**与素材清单到项目文件 nht-project.js（html 同目录），不是只存当前画布。Ctrl+S": "Save **all canvases** and the asset index into nht-project.js (next to the HTML), not just the current canvas. Ctrl+S",
+  "仅保存当前画布与当前画布用到的贴图到本地（不影响其他画布）。Ctrl+S": "Save only the current canvas and its textures locally (leaves other canvases untouched). Ctrl+S",
+  "保存全部画布、index.json 与项目文件 nht-project.js。Ctrl+Shift+S": "Save all canvases, index.json, and nht-project.js. Ctrl+Shift+S",
   "有需要检查的项目": "Needs attention",
   "关联画布": "Linked canvas",
   "有形态映射": "Has body aliases",
@@ -18535,7 +18553,7 @@ async function bakeRotation(p) {
   delete p.grayImg;
   select(p.uid);
   persist();
-  try { saveAllCanvasFiles(true); } catch (e) { }
+  try { saveSingleCanvasAndIndex(curCanvas, true); } catch (e) { }
   renderStage(); renderInspector(); renderLibrary(); pushHistory();
   toast(bakedMsg);
 }
@@ -19213,13 +19231,67 @@ function persistAboutNow(immediateDisk) {
   }
 }
 
-/* 异种编辑：只靠 scheduleCanvasSave 只会写当前画布，而且 900ms 内刷新会丢；
-   这里再做一个短防抖，把全部画布文件落盘。 */
+/* 增量更新 index.json 中单个画布条目，不改动其它画布在磁盘的索引与文件 */
+function mergeCanvasEntryInIndex(diskIdx, c, rel) {
+  const curPayload = canvasIndexPayload();
+  const baseFiles = (diskIdx && Array.isArray(diskIdx.canvasFiles))
+    ? diskIdx.canvasFiles.slice()
+    : (curPayload.canvasFiles || []).slice();
+  const nextEntry = { rel, id: c.id, title: c.title, kind: c.kind, doll: c.doll };
+  let oldRel = '';
+  const hitIdx = baseFiles.findIndex(x => x && x.id === c.id);
+  if (hitIdx >= 0) {
+    if (baseFiles[hitIdx] && baseFiles[hitIdx].rel && baseFiles[hitIdx].rel !== rel) {
+      oldRel = baseFiles[hitIdx].rel;
+    }
+    baseFiles[hitIdx] = nextEntry;
+  } else {
+    baseFiles.push(nextEntry);
+  }
+  curPayload.canvasFiles = baseFiles;
+  curPayload.v = 5;
+  curPayload.savedAt = Date.now();
+  return { payload: curPayload, oldRel };
+}
+
+/* 只把当前画布写到 canvases/*.json 并增量更新 index.json */
+async function saveSingleCanvasAndIndex(c, quiet) {
+  if (!LOCAL_HTTP || !c) return false;
+  if (S.preview) return false;
+  clearTimeout(indexSaveTimer);
+  indexSaveTimer = null;
+  indexDirty = false;
+  try {
+    const rel = canvasFileRel(c);
+    await canvasPut(rel, JSON.stringify(c));
+    let diskIdx = null;
+    try {
+      const idxText = await canvasGet('index.json');
+      if (idxText) diskIdx = JSON.parse(idxText);
+    } catch (e) { diskIdx = null; }
+    const merged = mergeCanvasEntryInIndex(diskIdx, c, rel);
+    await canvasPut('index.json', JSON.stringify(merged.payload));
+    if (merged.oldRel) {
+      try { await canvasDelete(merged.oldRel); } catch (e) { }
+    }
+    noteCanvasSaved();
+    if (!quiet) setSaveStatus('已保存画布「' + (c.title || c.doll || c.id) + '」· ' + now());
+    return true;
+  } catch (e) {
+    if (!quiet) toast('画布文件保存失败：' + (e && e.message), true);
+    return false;
+  }
+}
+
+/* 异种编辑：短防抖落盘时只保存当前画布，不重写其它画布文件。 */
 let variantCanvasTimer = null;
 function scheduleVariantCanvasSave() {
   if (!LOCAL_HTTP || S.preview) return;
   clearTimeout(variantCanvasTimer);
-  variantCanvasTimer = setTimeout(() => { saveAllCanvasFiles(true); }, 600);
+  variantCanvasTimer = setTimeout(() => {
+    const c = activeCanvas();
+    if (c) saveSingleCanvasAndIndex(c, true);
+  }, 600);
 }
 
 /* 启动时从 canvases/index.json 读回；返回 {payload, canvases} 或 null */
@@ -22936,7 +23008,7 @@ function onKeyDown(e) {
 
   if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
-  if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProjectFile(); return; }
+  if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); e.shiftKey ? saveProjectFile() : saveCurrentCanvasFile(); return; }
   if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); if (selPart()) duplicatePart(selPart()); return; }
 
   if (typing) return;
@@ -23614,7 +23686,7 @@ async function savePatchToMod() {
       try {
         cur.savedSig = canvasSig(cur); cur.sigVer = CANVAS_SIG_VER; cur._patchOn = true;
         updateHarBadge(cur); persist();
-        await saveAllCanvasFiles(true);
+        await saveSingleCanvasAndIndex(cur, true);
       } catch (e) { }
       if (tex.missing.length) {
         toast(`已写入 Patches/${name}，但有 ${tex.missing.length} 张贴图缺失`, true);
@@ -26230,7 +26302,7 @@ function modalHelp() {
        <div>Layer <span><kbd>[</kbd><kbd>]</kbd></span></div>
        <div>Grid / outline <span><kbd>G</kbd><kbd>O</kbd></span></div>
        <div>Undo / redo <span><kbd>Ctrl</kbd><kbd>Z</kbd></span></div>
-       <div>Save / cancel <span><kbd>Ctrl</kbd><kbd>S</kbd><kbd>Esc</kbd></span></div>`
+       <div>Save canvas / all / cancel <span><kbd>Ctrl</kbd><kbd>S</kbd><kbd>Ctrl+Shift+S</kbd><kbd>Esc</kbd></span></div>`
     : `<div>移动部位 <span><kbd>方向键</kbd><kbd>Shift</kbd>+10</span></div>
        <div>缩放画布 <span><kbd>滚轮</kbd></span></div>
        <div>平移 <span><kbd>空格</kbd>拖动</span></div>
@@ -26241,7 +26313,7 @@ function modalHelp() {
        <div>图层 <span><kbd>[</kbd><kbd>]</kbd></span></div>
        <div>网格 / 轮廓 <span><kbd>G</kbd><kbd>O</kbd></span></div>
        <div>撤销 / 重做 <span><kbd>Ctrl</kbd><kbd>Z</kbd></span></div>
-       <div>保存 / 取消 <span><kbd>Ctrl</kbd><kbd>S</kbd><kbd>Esc</kbd></span></div>`;
+       <div>保存当前 / 全部 / 取消 <span><kbd>Ctrl</kbd><kbd>S</kbd><kbd>Ctrl+Shift+S</kbd><kbd>Esc</kbd></span></div>`;
   const zhFirst = `
     <h4 class="help-h">画布与部位</h4>
     <p class="help-p"><b>每个体型都是一张独立画布</b>，左侧列表切换。模组 1.6 的 5 个体型（Male / Female / Fat / Hulk / Kid）已全部载入，共 135 个基础部位${RJW_PARTS.length ? `；启用 RJW 后每个体型再增加 ${(RJW_BY_DOLL.get('Male') || []).length} 个生殖 / 胸部标记` : ''}。</p>
@@ -29253,7 +29325,7 @@ document.addEventListener('click', e => {
       const c = activeCanvas(); if (!c) break;
       c.alwaysShowEyes = !c.alwaysShowEyes;
       persist();
-      try { saveAllCanvasFiles(true); } catch (e) { }
+      try { saveSingleCanvasAndIndex(c, true); } catch (e) { }
       renderInspector(); pushHistory();
       toast(c.alwaysShowEyes ? '已开启：本画布在游戏内始终显示眼睛（需重新导出补丁生效）' : '已关闭：本画布眼睛恢复跟随原版 NHT 全局设置');
       break;
@@ -29272,7 +29344,7 @@ document.addEventListener('click', e => {
       }
       c.bodyScopes = next;
       renderCanvasList(); renderInspector(); pushHistory(); persist();
-      try { saveAllCanvasFiles(true); } catch (e) { }
+      try { saveSingleCanvasAndIndex(c, true); } catch (e) { }
       break;
     }
     case 'scope-preset': {
@@ -29282,7 +29354,7 @@ document.addEventListener('click', e => {
       else if (pr === 'adult') c.bodyScopes = ['Male', 'Female', 'Fat', 'Hulk'];
       else if (pr === 'kid') c.bodyScopes = ['Kid'];
       renderCanvasList(); renderInspector(); pushHistory(); persist();
-      try { saveAllCanvasFiles(true); } catch (e) { }
+      try { saveSingleCanvasAndIndex(c, true); } catch (e) { }
       break;
     }
     case 'outline-edit-toggle': {
@@ -29361,6 +29433,7 @@ document.addEventListener('click', e => {
     }
     case 'undo': undo(); break;
     case 'redo': redo(); break;
+    case 'save-current': saveCurrentCanvasFile(); break;
     case 'save': saveProjectFile(); break;
     case 'help': modalHelp(); seenSet('help', hashStr(helpVersion())); refreshAttention(); break;
     case 'export-patch-top': exportPatch(); break;
@@ -32186,6 +32259,42 @@ function projectPayload() {
 
 let projDir = null;
 
+async function saveCurrentCanvasFile() {
+  if (S.preview) { toast('只读预览中，请先退出预览再保存', true); return; }
+  const c = activeCanvas();
+  if (!c) { toast('当前没有选中的画布', true); return; }
+  if (!LOCAL_HTTP) {
+    toast('纯本地网页模式无法写单画布文件，改为保存完整项目…');
+    return saveProjectFile();
+  }
+  if (!(await ensureSavePath('project'))) return;
+  progStart('保存当前画布…', 3);
+  doPersist();
+  try { await ensureGrayArt([c]); } catch (e) { }
+  try { await flushGrayForCanvas(c); } catch (e) { }
+  progStep(1, '整理当前画布贴图与灰度…');
+  try { await migrateVariantGrays(c); } catch (e) { }
+  progStep(2, '写入当前画布裁剪与自定义素材…');
+  try { await flushCroppedForCanvas(c); } catch (e) { }
+  try { await organizeCanvasCustomPartTextures(c); } catch (e) { }
+  try { await flushImportedArt(c); } catch (e) { }
+  try { await migrateVariantPaths(c); } catch (e) { }
+  progStep(3, '写入当前画布文件…');
+  const ok = await saveSingleCanvasAndIndex(c, false);
+  progDone();
+  if (ok) {
+    c.savedSig = canvasSig(c);
+    c.sigVer = CANVAS_SIG_VER;
+    doPersist();
+    scheduleHarBadgeRefresh();
+    try { renderCanvasList(); } catch (e) { }
+    setSaveStatus('已保存画布「' + (c.title || c.doll || c.id) + '」· ' + now());
+    toast('已保存当前画布：' + (c.title || c.doll || c.id));
+  } else {
+    toast('当前画布保存失败，请检查本地服务是否正常运行', true);
+  }
+}
+
 async function saveProjectFile(forcePick) {
   if (!(await ensureSavePath('project'))) return;
   progStart('保存项目…', 3);
@@ -32212,6 +32321,9 @@ async function saveProjectFile(forcePick) {
       const okFiles = await saveAllCanvasFiles(true);
       progDone();
       if (okFiles) {
+        S.canvases.forEach(cc => { if (cc) { cc.savedSig = canvasSig(cc); cc.sigVer = CANVAS_SIG_VER; } });
+        doPersist();
+        try { renderCanvasList(); } catch (e) { }
         setSaveStatus('已保存 ' + S.canvases.length + ' 个画布文件 · ' + now());
         toast('画布已分别保存到 Editor/canvases/（' + S.canvases.length + ' 个）');
       } else {
