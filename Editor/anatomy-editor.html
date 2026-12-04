@@ -2748,6 +2748,7 @@ const EXT = new Map();          // runtime textures from imported race mods: pat
 const CUSTOM = new Map();       // user-added materials: path -> {n,w,h,data}
 const PENDING_CUSTOM = new Set();  // baked / uploaded textures waiting to be written into the project
 const LS_KEY = 'nht.anatomy.editor.v3';
+const LS_ABOUT_KEY = 'nht.anatomy.about.v1';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -4752,7 +4753,13 @@ function migrateVanillaFitStop(c) {
 
 function applyProject(st) {
   S.trash = Array.isArray(st.trash) ? st.trash : (S.trash || []);
-  S.project = Object.assign(S.project, st.project || {});
+  const prevProject = Object.assign({}, S.project || {});
+  const incomingProj = (st && st.project && typeof st.project === 'object') ? st.project : {};
+  S.project = Object.assign({}, S.project, incomingProj);
+  if (!('aboutXml' in incomingProj)) S.project.aboutXml = '';
+  if (!('aboutUpdatedAt' in incomingProj)) S.project.aboutUpdatedAt = 0;
+  if (!('publishedFileId' in incomingProj)) delete S.project.publishedFileId;
+  mergeAboutFrom(prevProject);
   S.canvases = (st.canvases || []).map(normalizeCanvas);
   S.canvases.forEach(c => {
     try { pruneGlowLayers(c); } catch (e) { }
@@ -14348,11 +14355,57 @@ function aboutSetVersion(v) {
   if (!t) return false;
   S.project.aboutXml = t;
   try { const ta = document.getElementById('aboutTa'); if (ta) ta.value = t; } catch (e) { }
-  persist();
+  persistAboutNow(true);
   return true;
 }
 
 const DEFAULT_PUBLISHED_FILE_ID = '3832548635';
+
+function saveAboutStore() {
+  try {
+    if (!S.project || typeof S.project !== 'object') return;
+    localStorage.setItem(LS_ABOUT_KEY, JSON.stringify({
+      aboutXml: typeof S.project.aboutXml === 'string' ? S.project.aboutXml : '',
+      publishedFileId: S.project.publishedFileId,
+      aboutUpdatedAt: Number(S.project.aboutUpdatedAt) || 0,
+    }));
+  } catch (e) { }
+}
+
+function loadAboutStore() {
+  try {
+    const raw = localStorage.getItem(LS_ABOUT_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    return (obj && typeof obj === 'object') ? obj : null;
+  } catch (e) { return null; }
+}
+
+function mergeAboutFrom(srcProj) {
+  if (!srcProj || typeof srcProj !== 'object') return false;
+  if (!S.project || typeof S.project !== 'object') S.project = {};
+  const curTs = Number(S.project.aboutUpdatedAt) || 0;
+  const srcTs = Number(srcProj.aboutUpdatedAt) || 0;
+  const curXml = typeof S.project.aboutXml === 'string' ? S.project.aboutXml : '';
+  const srcXml = typeof srcProj.aboutXml === 'string' ? srcProj.aboutXml : '';
+  let changed = false;
+  if (srcTs > curTs) {
+    S.project.aboutXml = srcXml;
+    if (srcProj.publishedFileId !== undefined) S.project.publishedFileId = srcProj.publishedFileId;
+    S.project.aboutUpdatedAt = srcTs;
+    changed = true;
+  } else if (curTs === 0 && srcTs === 0) {
+    if (!curXml.trim() && srcXml.trim()) {
+      S.project.aboutXml = srcXml;
+      changed = true;
+    }
+    if (S.project.publishedFileId === undefined && srcProj.publishedFileId !== undefined) {
+      S.project.publishedFileId = srcProj.publishedFileId;
+      changed = true;
+    }
+  }
+  return changed;
+}
 
 function aboutCurrent() {
   return String((S.project && S.project.aboutXml) || '');
@@ -18894,6 +18947,40 @@ function scheduleCanvasSave() {
     const c = activeCanvas();
     if (c) saveCanvasFile(c);
   }, 900);
+}
+
+let indexSaveTimer = null;
+let indexDirty = false;
+async function saveProjectIndexNow() {
+  clearTimeout(indexSaveTimer);
+  indexSaveTimer = null;
+  if (!LOCAL_HTTP || S.preview) return false;
+  indexDirty = false;
+  try {
+    await canvasPut('index.json', JSON.stringify(canvasIndexPayload()));
+    noteCanvasSaved();
+    return true;
+  } catch (e) {
+    indexDirty = true;
+    return false;
+  }
+}
+function scheduleIndexSave() {
+  indexDirty = true;
+  if (!LOCAL_HTTP || S.preview) return;
+  clearTimeout(indexSaveTimer);
+  indexSaveTimer = setTimeout(() => { saveProjectIndexNow(); }, 350);
+}
+function persistAboutNow(immediateDisk) {
+  if (!S.project || typeof S.project !== 'object') S.project = {};
+  S.project.aboutUpdatedAt = Date.now();
+  saveAboutStore();
+  persist();
+  if (immediateDisk) {
+    saveProjectIndexNow();
+  } else {
+    scheduleIndexSave();
+  }
 }
 
 /* 异种编辑：只靠 scheduleCanvasSave 只会写当前画布，而且 900ms 内刷新会丢；
@@ -28545,7 +28632,7 @@ document.addEventListener('click', e => {
           if (typeof j.publishedFileId === 'string' && j.publishedFileId.trim()) {
             S.project.publishedFileId = j.publishedFileId.trim();
           }
-          persist(); modalSettings();
+          persistAboutNow(true); modalSettings();
           toast(j.publishedFileId ? '已读取模组目录里的 About.xml 与 PublishedFileId.txt' : '已读取模组目录里的 About.xml');
         } else toast('读取失败：' + ((j && j.error) || '未知错误'), true);
       }).catch(err => toast('读取失败：' + err.message, true));
@@ -28563,7 +28650,7 @@ document.addEventListener('click', e => {
       fetch('/__about', { cache: 'no-store' }).then(r => r.json()).then(j => {
         if (j && typeof j.publishedFileId === 'string' && j.publishedFileId.trim()) {
           S.project.publishedFileId = j.publishedFileId.trim();
-          persist(); modalSettings();
+          persistAboutNow(true); modalSettings();
           toast('已读取模组目录里的 PublishedFileId.txt：' + S.project.publishedFileId);
         } else toast('模组目录里没有找到 PublishedFileId.txt 或内容为空', true);
       }).catch(err => toast('读取失败：' + err.message, true));
@@ -28571,25 +28658,25 @@ document.addEventListener('click', e => {
     }
     case 'about-pubid-default': {
       S.project.publishedFileId = DEFAULT_PUBLISHED_FILE_ID;
-      persist(); modalSettings();
+      persistAboutNow(true); modalSettings();
       toast('PublishedFileId.txt 已恢复默认：' + DEFAULT_PUBLISHED_FILE_ID);
       break;
     }
     case 'about-pubid-clear': {
       S.project.publishedFileId = '';
-      persist(); modalSettings();
+      persistAboutNow(true); modalSettings();
       toast('已清空 PublishedFileId.txt（导出时按模组目录原样）');
       break;
     }
     case 'about-auto': {
       S.project.aboutXml = aboutXML();
-      persist(); modalSettings();
+      persistAboutNow(true); modalSettings();
       toast('已按项目信息生成 About.xml');
       break;
     }
     case 'about-clear': {
       S.project.aboutXml = '';
-      persist(); modalSettings();
+      persistAboutNow(true); modalSettings();
       toast('已清空：导出时会回退到模组目录里的 About.xml');
       break;
     }
@@ -29038,6 +29125,7 @@ document.addEventListener('input', e => {
     S.project[key] = e.target.value;
     if (key === 'name') $('#projName').value = e.target.value;
     persist();
+    scheduleIndexSave();
     return;
   }
   if (f && f.indexOf('g.') === 0) {
@@ -29678,7 +29766,7 @@ if (treeBox) {
 }
 window.addEventListener('resize', () => { renderStatus(); layoutWins(); if (!S.view.userZoom) fitView(); });
 
-$('#projName').addEventListener('input', e => { S.project.name = e.target.value; persist(); });
+$('#projName').addEventListener('input', e => { S.project.name = e.target.value; persist(); scheduleIndexSave(); });
 
 /* modal backdrop close */
 $('#modalRoot').addEventListener('pointerdown', e => {
@@ -30189,12 +30277,12 @@ document.addEventListener('input', e => {
   }
   if (t && t.id === 'aboutPubId') {
     S.project.publishedFileId = String(t.value || '').trim();
-    persist();
+    persistAboutNow(false);
     return;
   }
   if (!t || t.id !== 'aboutTa') return;
   S.project.aboutXml = t.value;
-  persist();
+  persistAboutNow(false);
   clearTimeout(window.__aboutTaT);
   window.__aboutTaT = setTimeout(() => {
     try { if (document.querySelector('.modal')) modalSettings(); } catch (err) { }
@@ -30209,7 +30297,7 @@ $('#fileInput').addEventListener('change', e => {
       const rd = new FileReader();
       rd.onload = () => {
         S.project.publishedFileId = String(rd.result || '').trim();
-        persist();
+        persistAboutNow(true);
         try { modalSettings(); } catch (err) { }
         toast(S.project.publishedFileId
           ? ('PublishedFileId.txt 已载入：' + S.project.publishedFileId)
@@ -30225,7 +30313,7 @@ $('#fileInput').addEventListener('change', e => {
       const rd = new FileReader();
       rd.onload = () => {
         S.project.aboutXml = String(rd.result || '');
-        persist();
+        persistAboutNow(true);
         try { modalSettings(); } catch (err) { }
         const chk = aboutCheck(S.project.aboutXml);
         toast(chk.ok ? 'About.xml 已载入（' + (chk.warns.length ? chk.warns.length + ' 条警告' : '格式正常') + '）'
@@ -31950,6 +32038,10 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
     applyProject(seedProject());
     setSaveStatus('已载入模组默认体型');
   }
+  {
+    const ab = loadAboutStore();
+    if (ab) mergeAboutFrom(ab);
+  }
   loadProjectFile().then(fileProj => {
     if (!fileProj || !Array.isArray(fileProj.canvases) || !fileProj.canvases.length) return;
     const fileAt = Number(fileProj.savedAt) || 0;
@@ -31977,6 +32069,11 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
       const localAt = Number((saved && saved.savedAt) || 0);
       const fileAt = Number((res.payload && res.payload.savedAt) || 0);
       if (saved && localAt > fileAt) {
+        let aboutMerged = false;
+        if (res.payload && res.payload.project && mergeAboutFrom(res.payload.project)) {
+          aboutMerged = true;
+          saveAboutStore();
+        }
         // 只保留浏览器内存版本，不自动 saveAllCanvasFiles，避免把文件里刚同步的部位冲掉。
         // 但磁盘上新增的画布（外部写入 / 新加的模板画布）必须能出现在列表里：
         // 只追加内存里没有的 id，不覆盖任何已有画布，也不写回文件。
@@ -31992,6 +32089,7 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
           renderAll();
           setSaveStatus('已保留浏览器里较新的数据，并追加磁盘上的 ' + extra.length + ' 张画布 · ' + now());
         } else {
+          if (aboutMerged) { try { if (typeof persist === 'function') persist(); } catch (e) { } }
           setSaveStatus('已保留浏览器里较新的画布（未写盘）· ' + now());
         }
         return;
@@ -31999,6 +32097,7 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
       const keepActive = S.active;                 // 进入页面时用户看到的那张
       const prevById = new Map((S.canvases || []).map(x => [x.id, x]));
       applyProject(res.payload);
+      saveAboutStore();
       S.canvases = res.canvases;
       S.canvases.forEach(c => { try { pruneGlowLayers(c); } catch (e) { } try { migrateGlowVariantPathsSync(c); } catch (e) { } });
       // 画布文件可能是旧版本：形态映射/形态列表以项目里较新的数据补齐
@@ -32101,6 +32200,48 @@ function runAutoSync() {
 document.addEventListener('pointerup', () => autoSync(), true);
 document.addEventListener('click', () => autoSync(40), true);
 document.addEventListener('change', () => autoSync(0), true);
+
+let _unloadFlushing = false;
+function flushBeforeUnload() {
+  if (_unloadFlushing) return;
+  _unloadFlushing = true;
+  setTimeout(() => { _unloadFlushing = false; }, 1000);
+  try { saveAboutStore(); } catch (e) { }
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+    try { doPersist(); } catch (e) { }
+  }
+  if (indexDirty || indexSaveTimer) {
+    clearTimeout(indexSaveTimer);
+    indexSaveTimer = null;
+    if (LOCAL_HTTP && !S.preview) {
+      indexDirty = false;
+      try {
+        const body = JSON.stringify(canvasIndexPayload());
+        if (HOST && typeof HOST.SaveCanvasRel === 'function') {
+          HOST.SaveCanvasRel('index.json', body);
+        } else {
+          let sent = false;
+          try {
+            if (navigator && typeof navigator.sendBeacon === 'function') {
+              sent = navigator.sendBeacon('/__canvas-put?rel=index.json', new Blob([body], { type: 'application/json;charset=utf-8' }));
+            }
+          } catch (e) { }
+          if (!sent) {
+            fetch('/__canvas-put?rel=index.json', {
+              method: 'POST', keepalive: true, cache: 'no-store',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              body,
+            }).catch(() => {});
+          }
+        }
+      } catch (e) { }
+    }
+  }
+}
+window.addEventListener('beforeunload', flushBeforeUnload);
+window.addEventListener('pagehide', flushBeforeUnload);
 
 boot();
 
