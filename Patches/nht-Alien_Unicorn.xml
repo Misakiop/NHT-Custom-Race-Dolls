@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-04 08:54
+  由 NHT Anatomy Editor 生成 · 2026-12-04 12:02
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：31 个 · 补丁操作：8 段
@@ -83,8 +83,8 @@
         <doll>Alien_Unicorn</doll>
         <parts>
         <li><part>Alien_Unicorn_Alien_Unicorn_u5c3eu5df4</part><id>0</id><label>尾巴</label></li>
-        <li><part>Alien_Unicorn_Alien_Unicorn_u5de6u8033</part><id>19</id><label>左耳</label></li>
-        <li><part>Alien_Unicorn_Alien_Unicorn_u53f3u8033</part><id>20</id><label>右耳</label></li>
+        <li><part>Alien_Unicorn_AlienUnicornLeftEarEar</part><id>18</id><label>左耳</label></li>
+        <li><part>Alien_Unicorn_AlienUnicornRightEarEar</part><id>19</id><label>右耳</label></li>
         <li><part>Alien_Unicorn_Alien_Unicorn_u7075u89d2</part><id>64</id><label>灵角</label></li>
         </parts>
         </NHT_CustomDolls.DesatPartsDef>
@@ -709,7 +709,7 @@
         </NiceHealthTab.DollEye>
         <!-- 左耳 -->
         <NiceHealthTab.DollBodyPart>
-        <defName>Alien_Unicorn_Alien_Unicorn_u5de6u8033</defName>
+        <defName>Alien_Unicorn_AlienUnicornLeftEarEar</defName>
         <label>左耳</label>
         <imagePath>Custom/Uniponen/Crop_EarsRight_south_872a5bab</imagePath>
         <position>
@@ -718,7 +718,7 @@
         </position>
         <layer>15</layer>
         <dollName>Alien_Unicorn</dollName>
-        <bodyPartId>19</bodyPartId>
+        <bodyPartId>18</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -728,7 +728,7 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_Alien_Unicorn_Alien_Unicorn_u5de6u8033</key>
+        <key>NHTCD_Part_Alien_Unicorn_AlienUnicornLeftEarEar</key>
         <labelCn>左耳</labelCn>
         <labelEn>Left ear</labelEn>
         </li>
@@ -740,16 +740,16 @@
 
         <!-- 左耳（灰） -->
         <NiceHealthTab.DollBodyPart>
-        <defName>Alien_Unicorn_Alien_Unicorn_u5de6u8033_NHTCD_Gray</defName>
+        <defName>Alien_Unicorn_AlienUnicornLeftEarEar_NHTCD_Gray</defName>
         <label>左耳（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Unicorn/Alien_Unicorn_Alien_Unicorn_u5de6u8033</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Unicorn/Alien_Unicorn_AlienUnicornLeftEarEar</imagePath>
         <position>
         <x>35</x>
         <y>-422</y>
         </position>
         <layer>15</layer>
         <dollName>Alien_Unicorn</dollName>
-        <bodyPartId>19</bodyPartId>
+        <bodyPartId>18</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -766,7 +766,7 @@
         </NiceHealthTab.DollBodyPart>
         <!-- 右耳 -->
         <NiceHealthTab.DollBodyPart>
-        <defName>Alien_Unicorn_Alien_Unicorn_u53f3u8033</defName>
+        <defName>Alien_Unicorn_AlienUnicornRightEarEar</defName>
         <label>右耳</label>
         <imagePath>Custom/Uniponen/Crop_EarsRight_south_872a5bab</imagePath>
         <position>
@@ -775,7 +775,7 @@
         </position>
         <layer>15</layer>
         <dollName>Alien_Unicorn</dollName>
-        <bodyPartId>20</bodyPartId>
+        <bodyPartId>19</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
@@ -785,7 +785,7 @@
         <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
-        <key>NHTCD_Part_Alien_Unicorn_Alien_Unicorn_u53f3u8033</key>
+        <key>NHTCD_Part_Alien_Unicorn_AlienUnicornRightEarEar</key>
         <labelCn>右耳</labelCn>
         <labelEn>Right ear</labelEn>
         </li>
@@ -797,16 +797,16 @@
 
         <!-- 右耳（灰） -->
         <NiceHealthTab.DollBodyPart>
-        <defName>Alien_Unicorn_Alien_Unicorn_u53f3u8033_NHTCD_Gray</defName>
+        <defName>Alien_Unicorn_AlienUnicornRightEarEar_NHTCD_Gray</defName>
         <label>右耳（灰）</label>
-        <imagePath>Custom/NHTCD_Gray/Unicorn/Alien_Unicorn_Alien_Unicorn_u53f3u8033</imagePath>
+        <imagePath>Custom/NHTCD_Gray/Unicorn/Alien_Unicorn_AlienUnicornRightEarEar</imagePath>
         <position>
         <x>-35</x>
         <y>-422</y>
         </position>
         <layer>15</layer>
         <dollName>Alien_Unicorn</dollName>
-        <bodyPartId>20</bodyPartId>
+        <bodyPartId>19</bodyPartId>
         <notifyPosition><x>0</x><y>0</y></notifyPosition>
         <showArmorCover>true</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
