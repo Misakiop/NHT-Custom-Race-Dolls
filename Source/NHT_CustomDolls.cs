@@ -1673,20 +1673,23 @@ namespace NHT_CustomDolls
             if (pawn == null || pawn.def == null) return null;
             string race = pawn.def.defName;
             List<HumanlikeDoll> list = null;
+            string xenCached = null;
+            bool xenLooked = false;
             // t116：只做异种的模组（Expie 这类）不改种族，小人仍是 Human；非 Baseliner 异种优先匹配异种娃娃
             if (string.Equals(race, "Human", StringComparison.OrdinalIgnoreCase))
             {
-                string xenFirst = XenotypeOf(pawn);
-                if (!IsBaseXenotype(xenFirst) && !string.Equals(xenFirst, "Baseliner", StringComparison.OrdinalIgnoreCase))
+                xenCached = XenotypeOf(pawn);
+                xenLooked = true;
+                if (!IsBaseXenotype(xenCached) && !string.Equals(xenCached, "Baseliner", StringComparison.OrdinalIgnoreCase))
                 {
-                    List<HumanlikeDoll> xlFirst = ForRace(xenFirst);
-                    if (xlFirst != null && xlFirst.Count > 0) { list = xlFirst; race = xenFirst; }
+                    List<HumanlikeDoll> xlFirst = ForRace(xenCached);
+                    if (xlFirst != null && xlFirst.Count > 0) { list = xlFirst; race = xenCached; }
                 }
             }
             if (list == null || list.Count == 0) list = ForRace(race);
             if (list == null || list.Count == 0)
             {
-                string xen = XenotypeOf(pawn);
+                string xen = xenLooked ? xenCached : XenotypeOf(pawn);
                 if (!string.IsNullOrEmpty(xen))
                 {
                     List<HumanlikeDoll> xl = ForRace(xen);
@@ -1707,6 +1710,21 @@ namespace NHT_CustomDolls
             }
 
             return AutoPickFor(list, race, gender, body, bucket);
+        }
+
+        /// <summary>O(1) 快速判断小人是否拥有自定义娃娃（不做规则字符串拼接与体型筛选，供热路径 UI 调用）。</summary>
+        public static bool HasDollForPawn(Pawn pawn)
+        {
+            if (pawn == null || pawn.def == null) return false;
+            List<HumanlikeDoll> list = ForRace(pawn.def.defName);
+            if (list != null && list.Count > 0) return true;
+            string xen = XenotypeOf(pawn);
+            if (!string.IsNullOrEmpty(xen))
+            {
+                List<HumanlikeDoll> xl = ForRace(xen);
+                if (xl != null && xl.Count > 0) return true;
+            }
+            return false;
         }
 
         /// <summary>该小人是否匹配到了本模组的自定义娃娃（含种族映射 RaceAliasDef 与异种回退）。</summary>
@@ -3334,15 +3352,57 @@ namespace NHT_CustomDolls
                 return t;
             }
 
+            private struct TintPartKey : IEquatable<TintPartKey>
+            {
+                public readonly string race;
+                public readonly string xen;
+                public readonly string doll;
+                public readonly string part;
+
+                public TintPartKey(string race, string xen, string doll, string part)
+                {
+                    this.race = race ?? "";
+                    this.xen = xen ?? "";
+                    this.doll = doll ?? "";
+                    this.part = part ?? "";
+                }
+
+                public bool Equals(TintPartKey other)
+                {
+                    return string.Equals(race, other.race, StringComparison.Ordinal)
+                        && string.Equals(xen, other.xen, StringComparison.Ordinal)
+                        && string.Equals(doll, other.doll, StringComparison.Ordinal)
+                        && string.Equals(part, other.part, StringComparison.Ordinal);
+                }
+
+                public override bool Equals(object obj)
+                {
+                    return obj is TintPartKey && Equals((TintPartKey)obj);
+                }
+
+                public override int GetHashCode()
+                {
+                    unchecked
+                    {
+                        int h = race.GetHashCode();
+                        h = (h * 397) ^ xen.GetHashCode();
+                        h = (h * 397) ^ doll.GetHashCode();
+                        h = (h * 397) ^ part.GetHashCode();
+                        return h;
+                    }
+                }
+            }
+
             private static readonly Dictionary<ThingDef, object> alienSettingsCache = new Dictionary<ThingDef, object>();
             private static readonly Dictionary<ThingDef, bool> raceHasHairAddonCache = new Dictionary<ThingDef, bool>();
-            private static readonly Dictionary<string, bool> hairTintPartCache = new Dictionary<string, bool>();
-            private static readonly Dictionary<string, bool> skinTintPartCache = new Dictionary<string, bool>();
+            private static readonly Dictionary<TintPartKey, bool> hairTintPartCache = new Dictionary<TintPartKey, bool>();
+            private static readonly Dictionary<TintPartKey, bool> skinTintPartCache = new Dictionary<TintPartKey, bool>();
             private static int skinTintDefCountCache = -1; // -1=未初始化, 0=无 SkinTintDef（热路径零分配）, >0=存在
             private static FieldInfo eyeFemaleTexF, eyeVanillaTexF, eyeFemaleVanillaTexF;
             private static bool eyeFieldsLooked;
             private static readonly Dictionary<Doll, bool> dollAlwaysShowEyesCache = new Dictionary<Doll, bool>();
             private static readonly Dictionary<DollEye, bool> eyeTexFallbackDone = new Dictionary<DollEye, bool>();
+            private static readonly Dictionary<Doll, bool> eyeShowLogged = new Dictionary<Doll, bool>();
             private static bool eyeShowOverrideActive;
             private static FieldInfo thingDefCompsField;
             private static bool thingDefCompsLooked;
@@ -3677,6 +3737,7 @@ namespace NHT_CustomDolls
                     skinTintDefCountCache = -1;
                     dollAlwaysShowEyesCache.Clear();
                     eyeTexFallbackDone.Clear();
+                    eyeShowLogged.Clear();
                 }
                 catch (Exception) { }
             }
@@ -5241,31 +5302,27 @@ namespace NHT_CustomDolls
                     bool mechHair = HasMechHair(pawn);
                     bool hasFixedHair = hairLayerDef != null && hairLayerDef.fixedForDoll;
                     bool har = IsHarHairRace(pawn.def) || mechHair || hasFixedHair;
-                    if (!har)
+                    if (!har && !Dolls.HasDollForPawn(pawn))
                     {
-                        HumanlikeDoll pickedDoll = Dolls.Pick(pawn);
-                        if (pickedDoll == null)
+                        if (pawn.story == null)
                         {
-                            if (pawn.story == null)
+                            return;
+                        }
+                        else
+                        {
+                            if (hairFits == null) LoadHairFits();
+                            HairFitDef f0;
+                            if (hairFits == null || !hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out f0) || f0 == null)
                             {
-                                if (Dolls.ForRace(pawn.def.defName) == null) return;
+                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nofit:" + pawn.def.defName))
+                                    Log.Message("[NHT gear] skip no hairFit race=" + pawn.def.defName);
+                                return;
                             }
-                            else
+                            if (pawn.story.hairDef == null)
                             {
-                                if (hairFits == null) LoadHairFits();
-                                HairFitDef f0;
-                                if (hairFits == null || !hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out f0) || f0 == null)
-                                {
-                                    if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nofit:" + pawn.def.defName))
-                                        Log.Message("[NHT gear] skip no hairFit race=" + pawn.def.defName);
-                                    return;
-                                }
-                                if (pawn.story.hairDef == null)
-                                {
-                                    if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nohair:" + pawn.def.defName))
-                                        Log.Message("[NHT gear] skip no hairDef race=" + pawn.def.defName);
-                                    return;
-                                }
+                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nohair:" + pawn.def.defName))
+                                    Log.Message("[NHT gear] skip no hairDef race=" + pawn.def.defName);
+                                return;
                             }
                         }
                     }
@@ -7093,7 +7150,7 @@ namespace NHT_CustomDolls
             private static bool IsHairTintPart(string race, string xenotype, string doll, string part)
             {
                 if (string.IsNullOrEmpty(part)) return false;
-                string key = (race ?? "") + "|" + (xenotype ?? "") + "|" + (doll ?? "") + "|" + part;
+                TintPartKey key = new TintPartKey(race, xenotype, doll, part);
                 bool hit;
                 if (hairTintPartCache.TryGetValue(key, out hit)) return hit;
                 bool found = false;
@@ -7126,7 +7183,7 @@ namespace NHT_CustomDolls
                     catch (Exception) { skinTintDefCountCache = 0; }
                 }
                 if (skinTintDefCountCache == 0) return false;
-                string key = (race ?? "") + "|" + (xenotype ?? "") + "|" + (doll ?? "") + "|" + part;
+                TintPartKey key = new TintPartKey(race, xenotype, doll, part);
                 bool hit;
                 if (skinTintPartCache.TryGetValue(key, out hit)) return hit;
                 bool found = false;
@@ -8173,8 +8230,18 @@ namespace NHT_CustomDolls
 
             private static bool HandleCustomPartPrefix(object[] args, bool deferThis, bool fallbackTint)
             {
-                if (BoneOrganRuntime.HandleAlwaysShowEyePrefix(args, deferThis, fallbackTint)) return true;
-                if (BoneOrganRuntime.HandlePartPrefix(args, deferThis)) return true;
+                DollBodyPartDef dp0 = PartDefOfArgs(args) as DollBodyPartDef;
+                if (dp0 == null) return false;
+                if (dp0 is DollEye)
+                {
+                    Doll d0 = DollOfArgs(args) ?? MissingPartRuntime.CurMainDoll;
+                    if (DollAlwaysShowEyes(d0) && BoneOrganRuntime.HandleAlwaysShowEyePrefix(args, deferThis, fallbackTint))
+                        return true;
+                }
+                else if ((dp0 is DollBone || dp0 is DollOrgan) && BoneOrganRuntime.HandlePartPrefix(args, deferThis))
+                {
+                    return true;
+                }
                 if (DecorPartRuntime.HandlePartPrefix(args, deferThis, fallbackTint)) return true;
                 return false;
             }
@@ -8247,8 +8314,11 @@ namespace NHT_CustomDolls
                 Doll doll = DollOfArgs(args) ?? MissingPartRuntime.CurMainDoll;
                 if (!DollAlwaysShowEyes(doll)) return;
                 eyeShowOverrideActive = true;
-                if (Dolls.DebugOn && Dolls.LogOnce("eye-show:" + (doll != null ? doll.defName : "")))
-                    Log.Message("[NHT eye] alwaysShowEyes active doll=" + (doll != null ? doll.defName : "null") + " part=" + eye.defName);
+                if (Dolls.DebugOn && doll != null && !eyeShowLogged.ContainsKey(doll))
+                {
+                    eyeShowLogged[doll] = true;
+                    Log.Message("[NHT eye] alwaysShowEyes active doll=" + doll.defName + " part=" + eye.defName);
+                }
             }
 
             private static void RestoreEyeShowOverride()
@@ -10324,6 +10394,7 @@ class HairLayerDef : Def
     internal static class BoneOrganRuntime
     {
         private static bool reflLooked;
+        private static readonly Dictionary<DollBodyPartDef, bool> eyeDrawLogged = new Dictionary<DollBodyPartDef, bool>();
         private static Type nhtSettingsType;
         private static FieldInfo prostheticNoMissingField;
         private static FieldInfo showBonesField;
@@ -10741,17 +10812,11 @@ class HairLayerDef : Def
                 DollEye eye = dp as DollEye;
                 if (eye == null) return false;
 
-                HumanlikeDoll hd = doll as HumanlikeDoll;
-                DollScopeExtension ext = hd != null ? hd.GetModExtension<DollScopeExtension>() : null;
-                if (ext == null || !ext.alwaysShowEyes) return false;
-
                 if (ctx != null)
                 {
                     if (ctx.OperationPreviewEnabled && ctx.OperationHighlightActive) return false;
                     if (ctx.ArmorMode) return false;
-                    int fm = 0;
-                    try { fm = Convert.ToInt32(ctx.FilterMode); } catch (Exception) { fm = 0; }
-                    if (fm != 0) return true;
+                    if ((int)ctx.FilterMode != 0) return true;
                 }
 
                 Pawn pawn = ctx != null ? ctx.Pawn : null;
@@ -10827,8 +10892,11 @@ class HairLayerDef : Def
                         dp.PartColor = finalCol;
                         GUI.DrawTextureWithTexCoords(drawRect, tex, uv, true);
                         GUI.color = saved;
-                        if (Dolls.DebugOn && Dolls.LogOnce("eye-draw:" + doll.defName + ":" + dp.defName))
+                        if (Dolls.DebugOn && !eyeDrawLogged.ContainsKey(dp))
+                        {
+                            eyeDrawLogged[dp] = true;
                             Log.Message("[NHT eye] direct draw " + dp.defName + " rect=" + drawRect + " tex=" + tex.width + "x" + tex.height + " col=" + finalCol);
+                        }
                     }
                 }
 
