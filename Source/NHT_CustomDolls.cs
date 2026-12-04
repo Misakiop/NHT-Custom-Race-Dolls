@@ -8219,11 +8219,12 @@ namespace NHT_CustomDolls
                         hairLayerFrontDrawn = false;
                         headDeltaValid = false;
                         cur = new AddonSet();
-                        hairLayerDef = null;
                         UseFit(pawn.def != null ? pawn.def.defName : null);
                         if (IsXray(__instance) && !HairVisibleInXray()) { xrayHideHair = true; return; }
                         if (TryReadMechHair(pawn, out mechHairFront, out mechHairBehind, out mechHairColor))
                         {
+                            hairLayerDef = null;
+                            hairLayerKey = null;
                             if (!string.IsNullOrEmpty(mechHairBehind))
                                 DrawMechHair(pawn, curRect, mechHairBehind, mechHairColor);
                             if (hairFit != null && !hairFit.front && !string.IsNullOrEmpty(mechHairFront))
