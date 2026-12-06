@@ -36,7 +36,7 @@
 |---|---|
 | 模组与 `Source/` 6 层目录拓扑、`LoadFolders.xml` 1.6/1.7 双版本加载、启动与渲染生命周期 | [Source/docs/zh/README.md](Source/docs/zh/README.md) |
 | `Source/Defs/`（13 个 `public` `Def`、9 个 `DefModExtension`）、`Defs/`、`Patches/nht-*.xml` 与 `Languages/` 双语体系 | [Source/docs/zh/01-defs-and-xml-contract.md](Source/docs/zh/01-defs-and-xml-contract.md) |
-| `Source/Core/`、`Patches/`、`Rendering/`（`HairFix` 4 分片 + 10 个独立运行时类）、`Diagnostics/` 与 3 套 Harmony 补丁总表 | [Source/docs/zh/02-runtime-and-harmony.md](Source/docs/zh/02-runtime-and-harmony.md) |
+| `Source/Core/`、`Patches/`、`Rendering/`（`HairFix` 4 分片 + 10 个独立运行时类）、`Diagnostics/` 与 4 套 Harmony 补丁总表 | [Source/docs/zh/02-runtime-and-harmony.md](Source/docs/zh/02-runtime-and-harmony.md) |
 | `Source/UI/`（`DollSettingsUI`/`NhtUi`/`HairAdjustWindow`/`HairWarnWindow`）、`build-1.6.ps1`/`build.ps1` 递归构建与 `/langversion:5` | [Source/docs/zh/03-settings-ui-and-build.md](Source/docs/zh/03-settings-ui-and-build.md) |
 
 > **`Source/` 六层速查（35 个 `.cs`）**：`Core/`(6) · `Defs/`(4) · `Patches/`(5，含 [Bootstrap.cs](Source/Patches/Bootstrap.cs) 与 [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs)) · `Rendering/`(14) · `UI/`(4，含 [DollSettingsUI.cs](Source/UI/DollSettingsUI.cs)) · `Diagnostics/`(2) · [build-1.6.ps1](Source/build-1.6.ps1) / [build.ps1](Source/build.ps1)

@@ -824,43 +824,60 @@ public class HairAdjustWindow : Window
         Rect srect = new Rect(54f, y + 2f, sw, 18f);
         float partBase = isPart ? partBaseScale : 1f;
         float shown = isPart ? scale * partBase : scale;
+        bool scaleEdited = false;
         if (canvasUnits && !isPart)
         {
             // 画布用对数刻度：0.36 大约在滑块 40% 的位置（线性刻度会紧贴最左边）
             float lr = Mathf.Log(scMax / scMin);
             float t = lr > 0.0001f ? Mathf.Log(Mathf.Clamp(scale, scMin, scMax) / scMin) / lr : 0f;
             float t2 = Widgets.HorizontalSlider(srect, t, 0f, 1f);
-            if (Mathf.Abs(t2 - t) > 0.0001f) scale = scMin * Mathf.Pow(scMax / scMin, t2);
-            scale = Mathf.Round(scale * 100f) / 100f;
-            shown = scale;
+            if (Mathf.Abs(t2 - t) > 0.0001f)
+            {
+                scale = Mathf.Round(scMin * Mathf.Pow(scMax / scMin, t2) * 100f) / 100f;
+                shown = scale;
+                scaleEdited = true;
+            }
         }
         else
         {
-            shown = Widgets.HorizontalSlider(srect, shown, scMin, scMax);
-            shown = Mathf.Round(shown * 100f) / 100f;
+            float s2 = Widgets.HorizontalSlider(srect, shown, scMin, scMax);
+            if (Mathf.Abs(s2 - shown) > 1e-5f)
+            {
+                shown = Mathf.Round(s2 * 100f) / 100f;
+                scaleEdited = true;
+            }
         }
-        shown = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", shown, -stepS, scMin, scMax);
-        shown = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", shown, stepS, scMin, scMax);
-        if (isPart) scale = shown / partBase;
-        else scale = shown;
+        float nudgedS = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", shown, -stepS, scMin, scMax);
+        if (Mathf.Abs(nudgedS - shown) > 1e-6f) { shown = Mathf.Round(nudgedS * 100f) / 100f; scaleEdited = true; }
+        nudgedS = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", shown, stepS, scMin, scMax);
+        if (Mathf.Abs(nudgedS - shown) > 1e-6f) { shown = Mathf.Round(nudgedS * 100f) / 100f; scaleEdited = true; }
+        if (scaleEdited)
+        {
+            if (isPart) scale = shown / partBase;
+            else scale = shown;
+        }
         NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), shown.ToString("F2"));
         y += 26f;
 
         Widgets.Label(new Rect(0f, y, 52f, 20f), Translator.Translate("NHTCD_WinX").ToString());
         srect = new Rect(54f, y + 2f, sw, 18f);
-        ox = Widgets.HorizontalSlider(srect, ox, ofMin, ofMax);
-        ox = Mathf.Round(ox * 100f) / 100f;
-        ox = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", ox, -stepO, ofMin, ofMax);
-        ox = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", ox, stepO, ofMin, ofMax);
+        float ox2 = Widgets.HorizontalSlider(srect, ox, ofMin, ofMax);
+        if (Mathf.Abs(ox2 - ox) > 1e-5f) ox = Mathf.Round(ox2 * 100f) / 100f;
+        float oxN = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", ox, -stepO, ofMin, ofMax);
+        if (Mathf.Abs(oxN - ox) > 1e-6f) ox = Mathf.Round(oxN * 100f) / 100f;
+        oxN = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", ox, stepO, ofMin, ofMax);
+        if (Mathf.Abs(oxN - ox) > 1e-6f) ox = Mathf.Round(oxN * 100f) / 100f;
         NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), isPart ? ox.ToString("F1") : (canvasUnits ? ox.ToString("F2") : (ox.ToString("F0") + "px")));
         y += 26f;
 
         Widgets.Label(new Rect(0f, y, 52f, 20f), Translator.Translate("NHTCD_WinY").ToString());
         srect = new Rect(54f, y + 2f, sw, 18f);
-        oy = Widgets.HorizontalSlider(srect, oy, ofMin, ofMax);
-        oy = Mathf.Round(oy * 100f) / 100f;
-        oy = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", oy, -stepO, ofMin, ofMax);
-        oy = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", oy, stepO, ofMin, ofMax);
+        float oy2 = Widgets.HorizontalSlider(srect, oy, ofMin, ofMax);
+        if (Mathf.Abs(oy2 - oy) > 1e-5f) oy = Mathf.Round(oy2 * 100f) / 100f;
+        float oyN = NudgeBtn(new Rect(srect.xMax + 2f, y + 2f, 16f, 18f), "-", oy, -stepO, ofMin, ofMax);
+        if (Mathf.Abs(oyN - oy) > 1e-6f) oy = Mathf.Round(oyN * 100f) / 100f;
+        oyN = NudgeBtn(new Rect(srect.xMax + 20f, y + 2f, 16f, 18f), "+", oy, stepO, ofMin, ofMax);
+        if (Mathf.Abs(oyN - oy) > 1e-6f) oy = Mathf.Round(oyN * 100f) / 100f;
         NhtUi.Value(new Rect(inRect.width - 50f, y, 50f, 20f), isPart ? oy.ToString("F1") : (canvasUnits ? oy.ToString("F2") : (oy.ToString("F0") + "px")));
         y += 26f;
 

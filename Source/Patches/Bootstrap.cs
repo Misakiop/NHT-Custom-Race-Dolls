@@ -328,6 +328,7 @@ namespace NHT_CustomDolls
                             patched++;
                         }
                         DecorPartRuntime.RegisterMissingDecorParts();
+                        DecorPartRuntime.RepairHumanlikeHeadParts();
                     }
                     catch (Exception) { }
 

@@ -586,13 +586,13 @@ namespace NHT_CustomDolls
             private static DollBodyPartDef FindHeadPart(HumanlikeDoll hd)
             {
                 if (hd == null) return null;
-                if (hd.headPart != null) return hd.headPart;
+                if (hd.headPart != null && DecorPartRuntime.IsValidHeadPart(hd.headPart)) return hd.headPart;
                 List<DollBodyPart> parts = hd.Parts;
                 if (parts == null) return null;
                 for (int i = 0; i < parts.Count; i++)
                 {
                     DollBodyPart p = parts[i];
-                    if (p != null && p.bodyPartId == 13) return p;
+                    if (p != null && p.bodyPartId == 13 && DecorPartRuntime.IsValidHeadPart(p)) return p;
                 }
                 return null;
             }

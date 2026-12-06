@@ -2,7 +2,7 @@
 
 > 语言切换：**简体中文** | [English](../en/02-runtime-and-harmony.md) · [返回总览](README.md)
 
-本文件为模组端全部非 UI 运行时模块的直达索引（`Source/Core/`、`Source/Patches/`、`Source/Rendering/`、`Source/Diagnostics/`）以及 3 套 Harmony 补丁总表。修改逻辑时直接打开对应小文件，无需扫描全局。
+本文件为模组端全部非 UI 运行时模块的直达索引（`Source/Core/`、`Source/Patches/`、`Source/Rendering/`、`Source/Diagnostics/`）以及 4 套 Harmony 补丁总表。修改逻辑时直接打开对应小文件，无需扫描全局。
 
 ---
 
@@ -11,7 +11,7 @@
 ### 1.1 `Source/Core/`（6 个文件）
 | 文件 | 行数 | 核心类型 | 职责 |
 |---|---:|---|---|
-| `Source/Core/CustomDollsMod.cs` | 38 | `CustomDollsMod` | `Verse.Mod` 入口；在 `#if !NHT_16` 下于构造函数最早期安装 `ShaderLoadGuard`；委托 `DollSettingsUI.Draw` |
+| `Source/Core/CustomDollsMod.cs` | 41 | `CustomDollsMod` | `Verse.Mod` 入口；构造函数最早期安装 `DecorPartRuntime.InstallHeadPartGuard`（1.6/1.7）与 `#if !NHT_16` `ShaderLoadGuard`；委托 `DollSettingsUI.Draw` |
 | `Source/Core/CustomDollsSettings.cs` | 303 | `CustomDollsSettings` | 全部持久化 `ModSettings` 字段与 `ExposeData()`（`PostLoadInit`/`ResetToDefaults` 联动失效内存索引） |
 | `Source/Core/DollsRegistry.cs` | 932 | `Dolls` (`partial`) | 按种族聚合 `HumanlikeDoll` 索引、单帧 `Pick` 复用、`BodyAlias`/体型规范化缓存、值类型复合键手/脚覆盖查询、`RaceAliasDef` 映射、`LogDebug`/`LogDebugFile` |
 | `Source/Core/HairTuning.cs` | 480 | `HairTuning` | 玩家游戏内发型/部位微调存储（`key|scale|ox|oy`），内置版本号驱动的内存解析索引（热路径 O(1) 零分配） |
@@ -42,7 +42,7 @@
 | `Source/Rendering/HairFix.Hooks.cs` | 546 | `HairFix` (`partial`) | 主 Harmony 绘制编排回调：`Prefix`（帧首 VRAM 清理与悬空栈防护）/`Postfix`（清空 `curWidget` 等强引用）、`PartPrefix`/`PartPostfix`、`HeadOverlayPrefix` |
 | `Source/Rendering/MissingPartRuntime.cs` | 434 | `MissingPartRuntime` | 头部缺失白色轮廓剪影缓存（带 `TrimCachesIfNeeded` VRAM 封顶）、`SafePixels` `isReadable` 快路径与 `PartMissingMeta` 统一缓存 |
 | `Source/Rendering/BoneOrganRuntime.cs` | 569 | `BoneOrganRuntime` | 骨骼/器官反射桥接、视图模式前置早退、`vanillaBoneCache`/`vanillaOrganCache` 缓存与植入骨骼/器官叠加绘制 |
-| `Source/Rendering/DecorPartRuntime.cs` | 307 | `DecorPartRuntime` | 装饰贴纸/虚拟部位注册补救（`AddPartPrefix`）、三视图隔离与自定义 Tooltip（Repaint 消费后释放 `hoverCtx` 强引用） |
+| `Source/Rendering/DecorPartRuntime.cs` | 440 | `DecorPartRuntime` | 装饰贴纸/虚拟部位注册补救（`AddPartPrefix`）、`HumanlikeDoll.headPart` 早期防覆盖守卫（`InstallHeadPartGuard`/`RepairHumanlikeHeadParts`）、三视图隔离与自定义 Tooltip（Repaint 消费后释放 `hoverCtx` 强引用） |
 | `Source/Rendering/PartTuningAndAutoCorrect.cs` | 317 | `PartTuning`, `AutoCorrect` | 单部位微调绘制缓存（监听 `HairTuning.Version`，封顶 512 小人，灰度件继承基础部位参数）与 Follow 部位一次性对齐矫正 |
 
 ### 1.4 `Source/Diagnostics/`（2 个文件）
@@ -53,10 +53,12 @@
 
 ---
 
-## 2. 全部 Harmony 补丁总表（3 个 Harmony 实例）
+## 2. 全部 Harmony 补丁总表（4 个 Harmony 实例）
 
-### 2.1 `ShaderLoadGuard`（仅 1.7，`atian.nht.customdolls.shaderguard`）
-- `CustomDollsMod` 构造函数安装 → Prefix `Verse.ShaderTypeDef.get_Shader`：仅在 `LongEventHandler` 加载期接管，加载后零开销 `return true`。
+### 2.1 `ShaderLoadGuard`（仅 1.7，`atian.nht.customdolls.shaderguard`）与 `HeadPartGuard`（1.6/1.7，`atian.nht.customdolls.headguard`）
+- `CustomDollsMod` 构造函数安装：
+  - `ShaderLoadGuard`（仅 1.7）→ Prefix `Verse.ShaderTypeDef.get_Shader`：仅在 `LongEventHandler` 加载期接管，加载后零开销 `return true`。
+  - `DecorPartRuntime.InstallHeadPartGuard`（1.6/1.7）→ Prefix/Postfix `NiceHealthTab.HumanlikeDoll.AddPart(DollBodyPart)`：早于上游 `Assets` 静态构造执行，保护娃娃合法 `headPart`（含 XML 显式指定）不被 `defName` 恰好含 `"Head"` 的子部位（如龙鳞/耳朵/光环）或 `_NHTCD_Gray` 灰件覆盖。
 
 ### 2.2 `Bootstrap`（主实例，`atian.nht.customdolls`，`[StaticConstructorOnStartup]`）
 

@@ -24,6 +24,139 @@ namespace NHT_CustomDolls
         private static PropertyInfo widgetCtxProp;
         private static FieldInfo widgetCtxField;
 
+        private static bool headGuardInstalled;
+
+        // 防止上游 HumanlikeDoll.AddPart 把 defName 恰好含 "Head" 的子部位（如脸颊龙鳞、
+        // 耳朵、光环装饰或 _NHTCD_Gray 灰件）覆盖掉娃娃原本合法的 headPart。
+        internal static bool IsValidHeadPart(DollBodyPartDef p)
+        {
+            if (p == null) return false;
+            if (p is DollBone || p is DollOrgan || p is DollEye) return false;
+            string dn = p.defName;
+            if (!string.IsNullOrEmpty(dn) && dn.EndsWith("_NHTCD_Gray", StringComparison.OrdinalIgnoreCase))
+                return false;
+            DecorPartExtension dext = p.GetModExtension<DecorPartExtension>();
+            if (dext != null && dext.isDecor) return false;
+            return true;
+        }
+
+        private static bool IsCanonicalHeadName(string defName)
+        {
+            if (string.IsNullOrEmpty(defName)) return false;
+            if (string.Equals(defName, "Head", StringComparison.Ordinal)) return true;
+            if (defName.EndsWith("_Head", StringComparison.Ordinal)) return true;
+            string[] prefixes = new string[] { "FemaleHead", "MaleHead", "ThinHead", "FatHead", "HulkHead", "KidHead", "ChildHead", "BabyHead" };
+            for (int i = 0; i < prefixes.Length; i++)
+            {
+                string pre = prefixes[i];
+                if (string.Equals(defName, pre, StringComparison.Ordinal)
+                    || defName.EndsWith("_" + pre, StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
+        }
+
+        public static void InstallHeadPartGuard()
+        {
+            if (headGuardInstalled) return;
+            headGuardInstalled = true;
+            try
+            {
+                MethodInfo humanAddPart = typeof(HumanlikeDoll).GetMethod("AddPart",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly,
+                    null, new Type[] { typeof(DollBodyPart) }, null);
+                if (humanAddPart == null) return;
+                MethodInfo pre = typeof(DecorPartRuntime).GetMethod("HeadPartAddPrefix", BindingFlags.Static | BindingFlags.NonPublic);
+                MethodInfo post = typeof(DecorPartRuntime).GetMethod("HeadPartAddPostfix", BindingFlags.Static | BindingFlags.NonPublic);
+                if (pre == null || post == null) return;
+                new Harmony("atian.nht.customdolls.headguard").Patch(
+                    humanAddPart,
+                    new HarmonyMethod(pre),
+                    new HarmonyMethod(post),
+                    null, null);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[NHT headPart] early guard install failed: " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        private static void HeadPartAddPrefix(HumanlikeDoll __instance, out DollBodyPart __state)
+        {
+            __state = __instance != null ? __instance.headPart : null;
+        }
+
+        private static void HeadPartAddPostfix(HumanlikeDoll __instance, DollBodyPart part, DollBodyPart __state)
+        {
+            if (__instance == null) return;
+            if (__state != null && IsValidHeadPart(__state))
+            {
+                if (!ReferenceEquals(__instance.headPart, __state))
+                    __instance.headPart = __state;
+                return;
+            }
+            if (__instance.headPart != null && !IsValidHeadPart(__instance.headPart))
+            {
+                __instance.headPart = null;
+            }
+        }
+
+        private static DollBodyPart PickBestHeadPart(HumanlikeDoll hd)
+        {
+            if (hd == null || hd.Parts == null) return null;
+            DollBodyPart canonical = null;
+            DollBodyPart slot13 = null;
+            DollBodyPart namedHead = null;
+            for (int i = 0; i < hd.Parts.Count; i++)
+            {
+                DollBodyPart p = hd.Parts[i];
+                if (!IsValidHeadPart(p)) continue;
+                if (p.bodyPartId == 13 && IsCanonicalHeadName(p.defName))
+                {
+                    if (canonical == null) canonical = p;
+                }
+                else if (p.bodyPartId == 13)
+                {
+                    if (slot13 == null) slot13 = p;
+                }
+                else if (!string.IsNullOrEmpty(p.defName) && p.defName.EndsWith("Head", StringComparison.Ordinal))
+                {
+                    if (namedHead == null) namedHead = p;
+                }
+            }
+            if (canonical != null) return canonical;
+            if (slot13 != null) return slot13;
+            return namedHead;
+        }
+
+        public static void RepairHumanlikeHeadParts()
+        {
+            try
+            {
+                List<HumanlikeDoll> dolls = DefDatabase<HumanlikeDoll>.AllDefsListForReading;
+                if (dolls == null) return;
+                int fixedCount = 0;
+                for (int i = 0; i < dolls.Count; i++)
+                {
+                    HumanlikeDoll hd = dolls[i];
+                    if (hd == null || hd.Parts == null || hd.Parts.Count == 0) continue;
+                    if (IsValidHeadPart(hd.headPart)) continue;
+                    DollBodyPart best = PickBestHeadPart(hd);
+                    if (best != null && !ReferenceEquals(hd.headPart, best))
+                    {
+                        string oldName = hd.headPart != null ? hd.headPart.defName : "null";
+                        hd.headPart = best;
+                        fixedCount++;
+                        if (Dolls.DebugOn)
+                            Log.Message("[NHT headPart] repaired " + hd.defName + ": " + oldName + " -> " + best.defName);
+                    }
+                }
+                if (fixedCount > 0 && Dolls.DebugOn)
+                    Log.Message("[NHT headPart] repaired " + fixedCount + " doll headPart reference(s)");
+            }
+            catch (Exception) { }
+        }
+
         public static void AddPartPrefix(DollBodyPartDef part)
         {
             try

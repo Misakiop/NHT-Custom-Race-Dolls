@@ -103,6 +103,8 @@ namespace NHT_CustomDolls
         public bool showCustomImplantedOrgansOnBody = false;
         // t141：一次性迁移——自动锚定已移除，清掉它当年写进「按小人」的个人发型校准
         public bool hairAnchorCleanupV1;
+        // 一次性迁移——修复 HumanlikeDoll.headPart 被含 "Head" 子部位覆盖后，清空旧 hairAutoFix 缓存重新按真实头部计算
+        public bool headPartAutoFixCleanupV1;
 
         /* t141：自动锚定已整个移除。它当年通过 HairTuning.MarkManual/Set 往 hairManualPawns 和
            hairPawnOverrides（"p<id>|scale|ox|oy"）里写过按小人的校准值；这些残留在重置/换发型后
@@ -172,6 +174,7 @@ namespace NHT_CustomDolls
             colorFixV2 = true;
             hairAnchorCleanupV1 = true;
             partScaleFixV1 = true;
+            headPartAutoFixCleanupV1 = true;
 
             HairTuning.InvalidateIndex();
             Desat.InvalidateOverrides();
@@ -220,7 +223,13 @@ namespace NHT_CustomDolls
             if (Scribe.mode == LoadSaveMode.PostLoadInit && hairSyncPawns == null) hairSyncPawns = new List<string>();
             Scribe_Values.Look(ref autoFixHair, "autoFixHair", true);
             Scribe_Collections.Look(ref hairAutoFix, "hairAutoFix", LookMode.Value);
+            Scribe_Values.Look(ref headPartAutoFixCleanupV1, "headPartAutoFixCleanupV1", false);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && hairAutoFix == null) hairAutoFix = new List<string>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && !headPartAutoFixCleanupV1)
+            {
+                headPartAutoFixCleanupV1 = true;
+                if (hairAutoFix.Count > 0) hairAutoFix.Clear();
+            }
             if (Scribe.mode == LoadSaveMode.PostLoadInit && hairPawnOverrides == null) hairPawnOverrides = new List<string>();
             Scribe_Collections.Look(ref colorOffRaces, "colorOffRaces", LookMode.Value);
             Scribe_Values.Look(ref colorDefaultsV5, "colorDefaultsV5", false);

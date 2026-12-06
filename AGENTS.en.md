@@ -36,7 +36,7 @@ Docs hub: [Source/docs/README.md](Source/docs/README.md) (English Overview: [Sou
 |---|---|
 | Mod & 6-layer `Source/` topology, `LoadFolders.xml` 1.6/1.7 dual-version loading, boot & render lifecycle | [Source/docs/en/README.md](Source/docs/en/README.md) |
 | `Source/Defs/` (13 public `Def`s, 9 `DefModExtension`s), `Defs/`, `Patches/nht-*.xml`, and `Languages/` localization | [Source/docs/en/01-defs-and-xml-contract.md](Source/docs/en/01-defs-and-xml-contract.md) |
-| `Source/Core/`, `Patches/`, `Rendering/` (`HairFix` 4 partials + 10 decoupled runtimes), `Diagnostics/` & all 3 Harmony patch installers | [Source/docs/en/02-runtime-and-harmony.md](Source/docs/en/02-runtime-and-harmony.md) |
+| `Source/Core/`, `Patches/`, `Rendering/` (`HairFix` 4 partials + 10 decoupled runtimes), `Diagnostics/` & all 4 Harmony patch installers | [Source/docs/en/02-runtime-and-harmony.md](Source/docs/en/02-runtime-and-harmony.md) |
 | `Source/UI/` (`DollSettingsUI`/`NhtUi`/`HairAdjustWindow`/`HairWarnWindow`), recursive `build-1.6.ps1`/`build.ps1` & `/langversion:5` | [Source/docs/en/03-settings-ui-and-build.md](Source/docs/en/03-settings-ui-and-build.md) |
 
 > **`Source/` 6-Layer Quick Links (35 `.cs` files)**: `Core/`(6) · `Defs/`(4) · `Patches/`(5, incl. [Bootstrap.cs](Source/Patches/Bootstrap.cs) & [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs)) · `Rendering/`(14) · `UI/`(4, incl. [DollSettingsUI.cs](Source/UI/DollSettingsUI.cs)) · `Diagnostics/`(2) · [build-1.6.ps1](Source/build-1.6.ps1) / [build.ps1](Source/build.ps1)

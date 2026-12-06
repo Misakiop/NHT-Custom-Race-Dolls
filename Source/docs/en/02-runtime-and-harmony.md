@@ -2,7 +2,7 @@
 
 > Language: [简体中文](../zh/02-runtime-and-harmony.md) | **English** · [Overview](README.md)
 
-This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patches/`, `Source/Rendering/`, `Source/Diagnostics/`) and all 3 Harmony patch installers. Jump straight to the exact file instead of scanning `Source/`.
+This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patches/`, `Source/Rendering/`, `Source/Diagnostics/`) and all 4 Harmony patch installers. Jump straight to the exact file instead of scanning `Source/`.
 
 ---
 
@@ -11,7 +11,7 @@ This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patch
 ### 1.1 `Source/Core/` (6 Files)
 | File | Lines | Key Types | Responsibility |
 |---|---:|---|---|
-| `Source/Core/CustomDollsMod.cs` | 38 | `CustomDollsMod` | `Verse.Mod` entry point; installs `ShaderLoadGuard` under `#if !NHT_16` in constructor; delegates `DollSettingsUI.Draw` |
+| `Source/Core/CustomDollsMod.cs` | 41 | `CustomDollsMod` | `Verse.Mod` entry point; installs `DecorPartRuntime.InstallHeadPartGuard` (1.6/1.7) and `#if !NHT_16` `ShaderLoadGuard` in constructor; delegates `DollSettingsUI.Draw` |
 | `Source/Core/CustomDollsSettings.cs` | 303 | `CustomDollsSettings` | All persisted `ModSettings` fields and `ExposeData()` (invalidates in-memory indexes on `PostLoadInit`/`ResetToDefaults`) |
 | `Source/Core/DollsRegistry.cs` | 932 | `Dolls` (`partial`) | Race-indexed `HumanlikeDoll` registry, single-frame `Pick` reuse, cached `BodyAlias`/body normalization, struct-keyed hand/foot overrides, `RaceAliasDef` resolution, `LogDebug`/`LogDebugFile` |
 | `Source/Core/HairTuning.cs` | 480 | `HairTuning` | In-game hair/part tuning persistence (`key|scale|ox|oy`) with version-stamped in-memory parsed indexes (O(1) zero-alloc hot path) |
@@ -42,7 +42,7 @@ This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patch
 | `Source/Rendering/HairFix.Hooks.cs` | 546 | `HairFix` (`partial`) | Primary Harmony draw orchestration: `Prefix` (frame-boundary VRAM trim & stack guard)/`Postfix` (clears `curWidget` strong refs), `PartPrefix`/`PartPostfix`, `HeadOverlayPrefix` |
 | `Source/Rendering/MissingPartRuntime.cs` | 434 | `MissingPartRuntime` | Missing-head silhouette cache (with `TrimCachesIfNeeded` VRAM cap), `SafePixels` `isReadable` fast path & unified `PartMissingMeta` cache |
 | `Source/Rendering/BoneOrganRuntime.cs` | 569 | `BoneOrganRuntime` | Bone/organ reflection bridge, early view-mode filter, `vanillaBoneCache`/`vanillaOrganCache` & implanted bone/organ body-view drawing |
-| `Source/Rendering/DecorPartRuntime.cs` | 307 | `DecorPartRuntime` | Decor sticker / virtual part registration recovery (`AddPartPrefix`), view isolation & custom tooltips (clears `hoverCtx` strong ref after Repaint) |
+| `Source/Rendering/DecorPartRuntime.cs` | 440 | `DecorPartRuntime` | Decor sticker / virtual part registration recovery (`AddPartPrefix`), early `HumanlikeDoll.headPart` overwrite guard (`InstallHeadPartGuard`/`RepairHumanlikeHeadParts`), view isolation & custom tooltips (clears `hoverCtx` strong ref after Repaint) |
 | `Source/Rendering/PartTuningAndAutoCorrect.cs` | 317 | `PartTuning`, `AutoCorrect` | Per-part tuning render cache (invalidated on `HairTuning.Version`, capped at 512 pawns, `_NHTCD_Gray` inherits base params) & one-shot Follow alignment |
 
 ### 1.4 `Source/Diagnostics/` (2 Files)
@@ -53,10 +53,12 @@ This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patch
 
 ---
 
-## 2. Complete Harmony Patch Inventory (3 Harmony Instances)
+## 2. Complete Harmony Patch Inventory (4 Harmony Instances)
 
-### 2.1 `ShaderLoadGuard` (1.7 Only, `atian.nht.customdolls.shaderguard`)
-- Installed in `CustomDollsMod` constructor → Prefix on `Verse.ShaderTypeDef.get_Shader` during `LongEventHandler` load phase only; zero-cost `return true` after load.
+### 2.1 `ShaderLoadGuard` (1.7 Only, `atian.nht.customdolls.shaderguard`) & `HeadPartGuard` (1.6/1.7, `atian.nht.customdolls.headguard`)
+- Installed in `CustomDollsMod` constructor:
+  - `ShaderLoadGuard` (1.7 only) → Prefix on `Verse.ShaderTypeDef.get_Shader` during `LongEventHandler` load phase only; zero-cost `return true` after load.
+  - `DecorPartRuntime.InstallHeadPartGuard` (1.6/1.7) → Prefix/Postfix on `NiceHealthTab.HumanlikeDoll.AddPart(DollBodyPart)` before upstream `Assets` static init, preventing parts whose `defName` contains `"Head"` (cheek scales, ears, halos, or `_NHTCD_Gray` twins) from overwriting a valid `headPart`.
 
 ### 2.2 `Bootstrap` (Primary Instance, `atian.nht.customdolls`, `[StaticConstructorOnStartup]`)
 
