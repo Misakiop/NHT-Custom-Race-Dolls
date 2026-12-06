@@ -140,14 +140,7 @@ namespace NHT_CustomDolls
         private static bool WantGrayHair(Pawn pawn)
         {
             if (pawn == null || pawn.def == null) return false;
-            CustomDollsSettings st = CustomDollsMod.Settings;
-            if (st == null) return false;
-            bool raceOff = HairTuning.ColorOff(pawn, pawn.def.defName);
-            bool colorOn = st.desatColorsOn && !raceOff;
-            int pid = pawn.thingIDNumber;
-            if (pid >= 0 && !HairTuning.SyncPawn(pid))
-                colorOn = HairTuning.GetPawnFlag(st.pawnColor, pid, colorOn);
-            return !colorOn;
+            return !HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
         }
 
         public static void ResetDiag()

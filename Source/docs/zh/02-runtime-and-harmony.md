@@ -14,7 +14,7 @@
 | `Source/Core/CustomDollsMod.cs` | 41 | `CustomDollsMod` | `Verse.Mod` 入口；构造函数最早期安装 `DecorPartRuntime.InstallHeadPartGuard`（1.6/1.7）与 `#if !NHT_16` `ShaderLoadGuard`；委托 `DollSettingsUI.Draw` |
 | `Source/Core/CustomDollsSettings.cs` | 303 | `CustomDollsSettings` | 全部持久化 `ModSettings` 字段与 `ExposeData()`（`PostLoadInit`/`ResetToDefaults` 联动失效内存索引） |
 | `Source/Core/DollsRegistry.cs` | 932 | `Dolls` (`partial`) | 按种族聚合 `HumanlikeDoll` 索引、单帧 `Pick` 复用、`BodyAlias`/体型规范化缓存、值类型复合键手/脚覆盖查询、`RaceAliasDef` 映射、`LogDebug`/`LogDebugFile` |
-| `Source/Core/HairTuning.cs` | 480 | `HairTuning` | 玩家游戏内发型/部位微调存储（`key|scale|ox|oy`），内置版本号驱动的内存解析索引（热路径 O(1) 零分配） |
+| `Source/Core/HairTuning.cs` | 645 | `HairTuning` | 玩家游戏内发型/部位微调与「与全族同步」存储（默认开启同步，独立小人记入 `hairUnsyncPawns`，同步组色彩/总开关独立存于 `raceSyncColor`/`raceSyncCustom` 并由 `EffectiveColorOn`/`EffectiveCustomOn` 统一裁决），内置版本号驱动的内存解析索引（热路径 O(1) 零分配） |
 | `Source/Core/DesatCache.cs` | 278 | `Desat` | 字典索引化部位去色判定（`PartOn` 按版本与 `DesatPartKey` 零分配缓存） |
 | `Source/Core/NhtL10n.cs` | 73 | `NhtL10n` | `DesatPartsDef.parts` 中文部位名 → 英文查表翻译 |
 

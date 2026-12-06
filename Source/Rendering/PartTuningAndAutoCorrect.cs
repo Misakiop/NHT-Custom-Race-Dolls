@@ -117,11 +117,15 @@ namespace NHT_CustomDolls
             if (gray) baseName = baseName.Substring(0, baseName.Length - graySuffix.Length);
             string suffix = "#part:" + baseName;
             bool ok = false;
-            if (pawn.thingIDNumber >= 0 && HairTuning.TryGet("p" + pawn.thingIDNumber + suffix, out scale, out ox, out oy)) ok = true;
-            else
+            bool synced = pid >= 0 && HairTuning.SyncPawn(pid);
+            if (synced)
             {
                 string race = pawn.def != null ? pawn.def.defName : null;
                 ok = !string.IsNullOrEmpty(race) && HairTuning.TryGet(race + suffix, out scale, out ox, out oy);
+            }
+            else if (pid >= 0)
+            {
+                ok = HairTuning.TryGet("p" + pid + suffix, out scale, out ox, out oy);
             }
             if (gray && Dolls.DebugOn)
                 Dolls.LogDebug("part:gray:" + def.defName,

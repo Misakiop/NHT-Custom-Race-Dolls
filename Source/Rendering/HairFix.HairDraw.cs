@@ -49,12 +49,9 @@ namespace NHT_CustomDolls
                     if (hd.defName == "NivarianHair_LongStraightA" && !hairOverrideValid) oyV = -0.23f;
                     float cy = dollRect.y + dollRect.height / 2f + oyV * 1024f * k;
                     Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
-                    bool tint = CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair
-                        && !HairTuning.ColorOff(pawn, pawn.def.defName);
-                    int pid = pawn.thingIDNumber;
-                    if (tint && CustomDollsMod.Settings != null && pid >= 0 && !HairTuning.SyncPawn(pid))
-                        tint = HairTuning.GetPawnFlag(CustomDollsMod.Settings.pawnColor, pid, true);
-                    if (tint && HairTintOffRace(pawn.def.defName)) tint = false;
+                    bool colorOn = HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
+                    bool tint = colorOn && CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair
+                        && !HairTintOffRace(pawn.def.defName);
                     Color old = GUI.color;
                     Texture2D vtex;
                     if (MissingPartRuntime.HeadMissing)
@@ -188,13 +185,9 @@ namespace NHT_CustomDolls
                     catch (Exception) { }
                 }
                 Color old = GUI.color;
-                bool harGlobalColor = CustomDollsMod.Settings == null || CustomDollsMod.Settings.harHairTint;
-                harGlobalColor = harGlobalColor && !HairTuning.ColorOff(pawn, pawn.def.defName);
-                int hpid = pawn.thingIDNumber;
-                bool harColor = (CustomDollsMod.Settings != null && hpid >= 0 && !HairTuning.SyncPawn(hpid))
-                    ? HairTuning.GetPawnFlag(CustomDollsMod.Settings.pawnColor, hpid, harGlobalColor)
-                    : harGlobalColor;
-                if (harColor && HairTintOffRace(pawn.def.defName)) harColor = false;
+                bool colorOn = HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
+                bool harColor = colorOn && (CustomDollsMod.Settings == null || CustomDollsMod.Settings.harHairTint)
+                    && !HairTintOffRace(pawn.def.defName);
                 GUI.color = (harColor && pawn.story != null) ? pawn.story.HairColor : Color.white;
                 Texture2D htex;
                 if (MissingPartRuntime.HeadMissing)
@@ -550,13 +543,18 @@ namespace NHT_CustomDolls
                 CustomDollsSettings st = CustomDollsMod.Settings;
                 if (st == null) return false;
                 int pid = curPawn != null ? curPawn.thingIDNumber : -1;
-                // 和 UseFit 用同一套权限：全局开关 + 未同步时的按小人「自定义坐标」开关
-                bool allowed = st.vanillaHairUseEditor;
-                if (pid >= 0 && !HairTuning.SyncPawn(pid))
-                    allowed = HairTuning.GetPawnFlag(st.pawnCustom, pid, allowed);
+                // 和 UseFit 用同一套权限与同步隔离：同步小人只读种族同步组，未同步小人只读个人覆盖
+                bool synced = pid >= 0 && HairTuning.SyncPawn(pid);
+                bool allowed = HairTuning.EffectiveCustomOn(curPawn, race, false);
                 if (!allowed) return false;
-                if (pid >= 0 && !HairTuning.SyncPawn(pid) && HairTuning.TryGetPawn(pid, out scale, out ox, out oy)) return true;
-                if (HairTuning.TryGet(race, out scale, out ox, out oy)) return true;
+                if (synced)
+                {
+                    if (HairTuning.TryGet(race, out scale, out ox, out oy)) return true;
+                }
+                else if (pid >= 0 && HairTuning.TryGetPawn(pid, out scale, out ox, out oy))
+                {
+                    return true;
+                }
                 if (hairFits == null) LoadHairFits();
                 HairFitDef f;
                 if (hairFits == null || !hairFits.TryGetValue(race ?? "", out f) || f == null) return false;
@@ -600,11 +598,7 @@ namespace NHT_CustomDolls
                         && raceFit != null && !string.IsNullOrEmpty(raceFit.race) && raceFit.race != "*";
                     if (hairLayerDef != null && !hairLayerDef.nativeFront) return true; // 编辑器组合层接管正面
                     // t149：回退全局抑制（t148 导致大量 HAR 种族原生发消失）；只在明确的组合层接管时抑制
-                    if (!st.tintVanillaHair || !st.desatColorsOn) return false;
-                    bool gTint = !HairTuning.ColorOff(pawn, pawn.def.defName);
-                    bool pTint = (pawn.thingIDNumber >= 0 && !HairTuning.SyncPawn(pawn.thingIDNumber))
-                        ? HairTuning.GetPawnFlag(st.pawnColor, pawn.thingIDNumber, gTint) : gTint;
-                    if (!pTint) return false;
+                    if (!st.tintVanillaHair || !HairTuning.EffectiveColorOn(pawn, pawn.def.defName)) return false;
                     return hasRaceFit;
                 }
                 catch (Exception) { return false; }
@@ -648,13 +642,8 @@ namespace NHT_CustomDolls
                     // 非 HAR + 色彩显示：不让 NHT 用平色画头发，改由我们自己用“贴图 × 发色”画（保留贴图自带的阴影/高光）
                     try
                     {
-                        bool globalTint = CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair
-                            && CustomDollsMod.Settings.desatColorsOn
-                            && !HairTuning.ColorOff(pawn, pawn.def.defName);
-                        int tpid = pawn.thingIDNumber;
-                        bool tintNow = (CustomDollsMod.Settings != null && tpid >= 0 && !HairTuning.SyncPawn(tpid))
-                            ? HairTuning.GetPawnFlag(CustomDollsMod.Settings.pawnColor, tpid, globalTint)
-                            : globalTint;
+                        bool tintNow = CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair
+                            && HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
                         if (!RaceHasHairAddon(pawn.def))
                         {
                             UseFit(pawn.def.defName);
@@ -1092,23 +1081,9 @@ namespace NHT_CustomDolls
                             + " outer=" + dollRect.width.ToString("F1") + "x" + dollRect.height.ToString("F1")
                             + " fit=" + curFitK.ToString("F4"));
                     CustomDollsSettings stv = CustomDollsMod.Settings;
-                    bool gv = stv != null && stv.tintVanillaHair && stv.desatColorsOn && !HairTuning.ColorOff(pawn, pawn.def.defName);
-                    bool tv = (stv != null && pawn.thingIDNumber >= 0 && !HairTuning.SyncPawn(pawn.thingIDNumber))
-                        ? HairTuning.GetPawnFlag(stv.pawnColor, pawn.thingIDNumber, gv) : gv;
-                    if (tv && HairTintOffRace(pawn.def.defName)) tv = false;
-                    // 灰度判定：WantGrayHair 在「全局色彩打开」时会一律返回 false（它只在全局关色彩时
-                    // 才去看种族/本人旗标）。而「色彩显示」现在只写 per-race / per-pawn 状态，
-                    // 所以对 Dummy-HAR 种族要额外并入这条判定，否则关色时头发会被画成纯白
-                    bool gray = WantGrayHair(pawn);
-                    if (!gray && dummyHarFit)
-                    {
-                        bool raceOff = HairTuning.ColorOff(pawn, pawn.def.defName);
-                        int gpid = pawn.thingIDNumber;
-                        if (gpid >= 0 && !HairTuning.SyncPawn(gpid))
-                            gray = !HairTuning.GetPawnFlag(stv == null ? null : stv.pawnColor, gpid, !raceOff);
-                        else
-                            gray = raceOff;
-                    }
+                    bool colorOn = HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
+                    bool tv = colorOn && stv != null && stv.tintVanillaHair && !HairTintOffRace(pawn.def.defName);
+                    bool gray = !colorOn;
                     Color old = GUI.color;
                     Texture2D ctex;
                     if (MissingPartRuntime.HeadMissing)
@@ -1388,14 +1363,10 @@ namespace NHT_CustomDolls
                     float cy = dollRect.y + dollRect.height / 2f + oy * 1024f * k;
                     Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
 
-                    bool harGlobalColor = CustomDollsMod.Settings == null || CustomDollsMod.Settings.harHairTint;
-                    harGlobalColor = harGlobalColor && !HairTuning.ColorOff(pawn, pawn.def.defName);
-                    int hpid = pawn.thingIDNumber;
-                    bool useColor = (CustomDollsMod.Settings != null && hpid >= 0 && !HairTuning.SyncPawn(hpid))
-                        ? HairTuning.GetPawnFlag(CustomDollsMod.Settings.pawnColor, hpid, harGlobalColor)
-                        : harGlobalColor;
-                    if (useColor && HairTintOffRace(pawn.def.defName)) useColor = false;
-                    bool gray = WantGrayHair(pawn);
+                    bool colorOn = HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
+                    bool useColor = colorOn && (CustomDollsMod.Settings == null || CustomDollsMod.Settings.harHairTint)
+                        && !HairTintOffRace(pawn.def.defName);
+                    bool gray = !colorOn;
                     Color old = GUI.color;
                     Texture2D mtex;
                     if (MissingPartRuntime.HeadMissing)
@@ -1450,11 +1421,9 @@ namespace NHT_CustomDolls
                     Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
 
                     CustomDollsSettings stv = CustomDollsMod.Settings;
-                    bool gv = stv != null && stv.tintVanillaHair && stv.desatColorsOn && !HairTuning.ColorOff(pawn, pawn.def.defName);
-                    bool tv = (stv != null && pawn.thingIDNumber >= 0 && !HairTuning.SyncPawn(pawn.thingIDNumber))
-                        ? HairTuning.GetPawnFlag(stv.pawnColor, pawn.thingIDNumber, gv) : gv;
-                    if (tv && HairTintOffRace(pawn.def.defName)) tv = false;
-                    bool gray = WantGrayHair(pawn);
+                    bool colorOn = HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
+                    bool tv = colorOn && stv != null && stv.tintVanillaHair && !HairTintOffRace(pawn.def.defName);
+                    bool gray = !colorOn;
                     Color old = GUI.color;
                     Texture2D ctex;
                     if (MissingPartRuntime.HeadMissing)
@@ -1817,22 +1786,8 @@ namespace NHT_CustomDolls
             {
                 try
                 {
-                    if (CustomDollsMod.Settings != null)
-                    {
-                        // 总开关关闭 / 该种族强制关闭色彩：所有有灰件的部位一律走灰度，
-                        bool raceOff = HairTuning.ColorOff(pawn, race);
-                        if (!CustomDollsMod.Settings.desatColorsOn || raceOff)
-                            return true;
-                        if (pawn != null)
-                        {
-                            int pid = pawn.thingIDNumber;
-                            if (pid >= 0 && !HairTuning.SyncPawn(pid))
-                            {
-                                bool cOn = HairTuning.GetPawnFlag(CustomDollsMod.Settings.pawnColor, pid, true);
-                                if (!cOn) return true;
-                            }
-                        }
-                    }
+                    if (CustomDollsMod.Settings != null && !HairTuning.EffectiveColorOn(pawn, race))
+                        return true;
                 }
                 catch (Exception) { }
                 return Desat.GrayNeeded(race, doll, defName, id);

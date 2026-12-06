@@ -164,61 +164,54 @@ namespace NHT_CustomDolls
                         canvasRace = rd != null && CanvasRace(rd);
                     }
                     catch (Exception) { }
-                    bool globalAllowed = canvasRace ? harEd0 : vanEd0;
                     int pid = curPawn != null ? curPawn.thingIDNumber : -1;
-                    bool pawnAllowed = globalAllowed;
-                    if (st != null && pid >= 0 && !HairTuning.SyncPawn(pid))
-                        pawnAllowed = HairTuning.GetPawnFlag(st.pawnCustom, pid, globalAllowed);
-                    bool allowed = pawnAllowed;
+                    bool allowed = HairTuning.EffectiveCustomOn(curPawn, rawRace ?? race, canvasRace);
                     if (allowed)
                     {
                         bool synced = pid >= 0 && HairTuning.SyncPawn(pid);
-                        bool byPawn = !synced && pid >= 0 && HairTuning.TryGetPawn(pid, out os, out oxx, out oyy);
-                        // HAR 的合法范围是 ±1 画布单位、0.1–2.5 倍；超出就丢弃这条残留覆盖。
-                        if (byPawn && canvasRace && !HairTuning.ValidHarValues(os, oxx, oyy))
+                        if (synced)
                         {
-                            HairTuning.Clear("p" + pid);
-                            byPawn = false;
-                            os = 1f; oxx = 0f; oyy = 0f;
-                            if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid pawn override p" + pid);
+                            // 开启「与全族同步」的小人只读种族同步组覆盖（优先原种族 key，再查映射目标种族）
+                            string syncKey = rawRace ?? race;
+                            bool gotSync = !string.IsNullOrEmpty(syncKey) && HairTuning.TryGet(syncKey, out os, out oxx, out oyy);
+                            if (!gotSync && aliasedRace)
+                            {
+                                syncKey = race;
+                                gotSync = HairTuning.TryGet(race, out os, out oxx, out oyy);
+                            }
+                            if (gotSync && canvasRace && !HairTuning.ValidHarValues(os, oxx, oyy))
+                            {
+                                HairTuning.Clear(syncKey);
+                                gotSync = false;
+                                os = 1f; oxx = 0f; oyy = 0f;
+                                if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid race override " + syncKey);
+                            }
+                            hairOverrideValid = gotSync;
                         }
-                        // t80：映射族群历史上被冻结成「默认三元组」的残留，每人每局只迁移一次；
-                        // 之后按目标种族的值正常读写，不再反复扫描/清理
-                        if (aliasedRace && byPawn && pid >= 0 && !aliasCleanedPawns.Contains(pid))
+                        else
                         {
-                            aliasCleanedPawns.Add(pid);
-                            if (LooksLikeLegacyTriple(os, oxx, oyy, hairFit))
+                            // 未开启「与全族同步」的小人只读个人覆盖，绝不读取种族同步组覆盖
+                            bool byPawn = pid >= 0 && HairTuning.TryGetPawn(pid, out os, out oxx, out oyy);
+                            if (byPawn && canvasRace && !HairTuning.ValidHarValues(os, oxx, oyy))
                             {
                                 HairTuning.Clear("p" + pid);
                                 byPawn = false;
                                 os = 1f; oxx = 0f; oyy = 0f;
-                                if (Dolls.DebugOn) Log.Message("[NHT hair] migrated legacy override (alias) p" + pid + " race=" + rawRace);
+                                if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid pawn override p" + pid);
                             }
-                        }
-                        hairOverrideValid = byPawn;
-                        if (!hairOverrideValid) hairOverrideValid = HairTuning.TryGet(race, out os, out oxx, out oyy);
-                        if (hairOverrideValid && canvasRace && !HairTuning.ValidHarValues(os, oxx, oyy))
-                        {
-                            HairTuning.Clear(race);
-                            hairOverrideValid = false;
-                            os = 1f; oxx = 0f; oyy = 0f;
-                            if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid race override " + race);
-                        }
-                        // 没开同步、又还没有自己的值时：把当前看到的值固定成本人值，
-                        // 否则它会一直跟着种族值走（表现为“关了同步还是同步”）
-                        if (!synced && !byPawn && pid >= 0)
-                        {
-                            float fs, fx0, fy0;
-                            // t23-C2：画布种族固定的是 HairFitDef 三元组（HairScale/Off 在无覆盖时就是
-                            if (canvasRace) { fs = HairScale(0.78f); fx0 = HairOffX(0f); fy0 = HairOffY(-0.21f); }
-                            else if (hairFit != null) { fs = hairFit.vanillaScale; fx0 = hairFit.vanillaOffsetX; fy0 = hairFit.vanillaOffsetY; }
-                            else { fs = 1f; fx0 = 0f; fy0 = 0f; }
-                            // 看起来像默认值、需要以后再清理的覆盖。
-                            bool sameAsFit = canvasRace && hairFit != null
-                                && Mathf.Abs(fs - hairFit.scale) < 0.001f
-                                && Mathf.Abs(fx0 - hairFit.offsetX) < 0.001f
-                                && Mathf.Abs(fy0 - hairFit.offsetY) < 0.001f;
-                            if (!sameAsFit) HairTuning.Set("p" + pid, fs, fx0, fy0);
+                            // t80：映射族群历史上被冻结成「默认三元组」的残留，每人每局只迁移一次
+                            if (aliasedRace && byPawn && pid >= 0 && !aliasCleanedPawns.Contains(pid))
+                            {
+                                aliasCleanedPawns.Add(pid);
+                                if (LooksLikeLegacyTriple(os, oxx, oyy, hairFit))
+                                {
+                                    HairTuning.Clear("p" + pid);
+                                    byPawn = false;
+                                    os = 1f; oxx = 0f; oyy = 0f;
+                                    if (Dolls.DebugOn) Log.Message("[NHT hair] migrated legacy override (alias) p" + pid + " race=" + rawRace);
+                                }
+                            }
+                            hairOverrideValid = byPawn;
                         }
                     }
                 }

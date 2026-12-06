@@ -14,7 +14,7 @@ This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patch
 | `Source/Core/CustomDollsMod.cs` | 41 | `CustomDollsMod` | `Verse.Mod` entry point; installs `DecorPartRuntime.InstallHeadPartGuard` (1.6/1.7) and `#if !NHT_16` `ShaderLoadGuard` in constructor; delegates `DollSettingsUI.Draw` |
 | `Source/Core/CustomDollsSettings.cs` | 303 | `CustomDollsSettings` | All persisted `ModSettings` fields and `ExposeData()` (invalidates in-memory indexes on `PostLoadInit`/`ResetToDefaults`) |
 | `Source/Core/DollsRegistry.cs` | 932 | `Dolls` (`partial`) | Race-indexed `HumanlikeDoll` registry, single-frame `Pick` reuse, cached `BodyAlias`/body normalization, struct-keyed hand/foot overrides, `RaceAliasDef` resolution, `LogDebug`/`LogDebugFile` |
-| `Source/Core/HairTuning.cs` | 480 | `HairTuning` | In-game hair/part tuning persistence (`key|scale|ox|oy`) with version-stamped in-memory parsed indexes (O(1) zero-alloc hot path) |
+| `Source/Core/HairTuning.cs` | 645 | `HairTuning` | In-game hair/part tuning & opt-out race-sync persistence (race sync defaults ON, per-pawn opt-outs stored in `hairUnsyncPawns`, sync-group color/custom flags isolated in `raceSyncColor`/`raceSyncCustom` and resolved via `EffectiveColorOn`/`EffectiveCustomOn`) with version-stamped O(1) zero-alloc indexes |
 | `Source/Core/DesatCache.cs` | 278 | `Desat` | Dictionary-indexed per-part desat checks (`PartOn` cached via version-stamped `DesatPartKey` with zero string allocs) |
 | `Source/Core/NhtL10n.cs` | 73 | `NhtL10n` | CN→EN lookup dictionary for `DesatPartsDef.parts` list labels |
 

@@ -200,16 +200,47 @@ public class HairAdjustWindow : Window
         return fallback;
     }
 
+    private static bool HasOtherSyncedPawnOfRace(string targetRace, int excludePawnId)
+    {
+        if (string.IsNullOrEmpty(targetRace)) return false;
+        try
+        {
+            foreach (Pawn p in PawnsFinder.AllMapsWorldAndTemporary_Alive)
+            {
+                if (p == null || p.thingIDNumber == excludePawnId || p.def == null) continue;
+                if (!string.Equals(p.def.defName, targetRace, StringComparison.Ordinal)) continue;
+                if (HairTuning.SyncPawn(p.thingIDNumber)) return true;
+            }
+        }
+        catch (Exception) { }
+        return false;
+    }
+
+    private static bool HasOtherSyncedPawnOfColorKey(string targetColorKey, int excludePawnId)
+    {
+        if (string.IsNullOrEmpty(targetColorKey)) return false;
+        try
+        {
+            foreach (Pawn p in PawnsFinder.AllMapsWorldAndTemporary_Alive)
+            {
+                if (p == null || p.thingIDNumber == excludePawnId || p.def == null) continue;
+                if (!HairTuning.SyncPawn(p.thingIDNumber)) continue;
+                if (string.Equals(HairTuning.ColorKey(p, p.def.defName), targetColorKey, StringComparison.Ordinal))
+                    return true;
+            }
+        }
+        catch (Exception) { }
+        return false;
+    }
+
     private void LoadValues()
     {
         float s0, x0, y0;
         bool isPart = !string.IsNullOrEmpty(partTarget);
         if (isPart)
         {
-            // t164：部位参数沿用同一套 hairOverrides/hairPawnOverrides，key 为 #part:<defName>；默认 1/0/0；不套 ValidHarValues（部位偏移允许到 ±200 画布单位）
+            // 同步与个人严格隔离：未开启「与全族同步」时不回退读取种族同步组覆盖
             bool gotP = HairTuning.TryGet(Key, out s0, out x0, out y0);
-            if (!gotP && !RaceWide && pawnId >= 0)
-                gotP = HairTuning.TryGet(race + "#part:" + partTarget, out s0, out x0, out y0);
             scale = gotP ? s0 : 1f;
             ox = gotP ? x0 : 0f;
             oy = gotP ? y0 : 0f;
@@ -219,23 +250,12 @@ public class HairAdjustWindow : Window
         else
         {
             bool got = HairTuning.TryGet(Key, out s0, out x0, out y0);
-        // t23-C4：画布种族的旧 px 残留（|ox|>2 或 scale 越界）不读进滑块，直接清掉回落 Def 值，
-        // 否则面板会显示 -23.8 而滑块量程只有 ±2（写入后立刻又被判非法）。
+            // t23-C4：画布种族的旧 px 残留（|ox|>2 或 scale 越界）不读进滑块，直接清掉回落 Def 值
             if (got && canvasUnits && !HairTuning.ValidHarValues(s0, x0, y0))
             {
                 HairTuning.Clear(Key);
                 got = false;
                 if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid override " + Key);
-            }
-            if (!got && !RaceWide && pawnId >= 0)
-            {
-                got = HairTuning.TryGet(race, out s0, out x0, out y0);
-                if (got && canvasUnits && !HairTuning.ValidHarValues(s0, x0, y0))
-                {
-                    HairTuning.Clear(race);
-                    got = false;
-                    if (Dolls.DebugOn) Log.Message("[NHT hair] dropped invalid race override " + race);
-                }
             }
             if (got) { scale = s0; ox = x0; oy = y0; }
             else
@@ -256,16 +276,15 @@ public class HairAdjustWindow : Window
             }
             lastScale = scale; lastOx = ox; lastOy = oy;
         }
-        // 设置小窗口每次换小人时同步「色彩显示」勾选状态，而不是只靠 OnGUI 里临时算
+        // 设置小窗口每次换小人时同步「色彩显示」勾选状态，与 HairTuning.EffectiveColorOn 保持完全同源
         try
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
-            bool raceOff = HairTuning.ColorOff(colorKey);
-            // 否则全局关色时这里会显示「开」而实际画面全灰。
-            bool globalColor = (st == null || st.desatColorsOn) && !raceOff;
-            colorOnState = RaceWide
-                ? globalColor
-                : HairTuning.GetPawnFlag(st == null ? null : st.pawnColor, pawnId, globalColor);
+            bool globalDesat = st == null || st.desatColorsOn;
+            bool baseOn = !HairTuning.ColorOff(colorKey);
+            colorOnState = globalDesat && (RaceWide
+                ? HairTuning.GetRaceSyncColor(colorKey, baseOn)
+                : HairTuning.GetPawnFlag(st == null ? null : st.pawnColor, pawnId, baseOn));
         }
         catch (Exception) { }
     }
@@ -336,25 +355,16 @@ public class HairAdjustWindow : Window
     {
         string baseKey = RaceWide || pawnId < 0 ? race : ("p" + pawnId);
         // t195：全部重置 = 发型 + 部位，重置值 = 画布默认值。
-        // 全族同步：清掉种族覆盖，避免回落旧值；本人模式：只给当前小人写默认值，不动种族。
-        HairFitDef rf = FindFit();
+        // 同步模式清种族同步组，本人模式只清本人条目（两者已彻底隔离，不会互串）。
         if (RaceWide || pawnId < 0)
         {
             HairTuning.Clear(race);
             HairTuning.ClearPartPrefix(race);
-            if (pawnId >= 0)
-            {
-                HairTuning.Clear("p" + pawnId);
-                HairTuning.ClearPartPrefix("p" + pawnId);
-            }
         }
         else
         {
-            float ds = canvasUnits ? (rf == null ? 0.78f : rf.scale) : (rf == null ? 1f : rf.vanillaScale);
-            float dx = canvasUnits ? (rf == null ? 0f : rf.offsetX) : (rf == null ? 0f : rf.vanillaOffsetX);
-            float dy = canvasUnits ? HairDefDefaultOy(rf == null ? -0.21f : rf.offsetY) : (rf == null ? 0f : rf.vanillaOffsetY);
-            HairTuning.Set("p" + pawnId, ds, dx, dy);
-            HairTuning.ResetPartsForPawn(race, pawnId);
+            HairTuning.Clear("p" + pawnId);
+            HairTuning.ClearPartPrefix("p" + pawnId);
         }
         if (pawnId >= 0) HairTuning.ClearManual(pawnId);
         ClearAutoFix();
@@ -687,19 +697,10 @@ public class HairAdjustWindow : Window
             }
             else
             {
-                HairFitDef rf = FindFit();
                 if (RaceWide || pawnId < 0)
-                {
                     HairTuning.Clear(race);
-                }
                 else
-                {
-                    // 本人模式：写成“默认值”本身，而不是清空——清空会回落到种族值（旧数据）
-                    float ds = canvasUnits ? (rf == null ? 0.78f : rf.scale) : (rf == null ? 1f : rf.vanillaScale);
-                    float dx = canvasUnits ? (rf == null ? 0f : rf.offsetX) : (rf == null ? 0f : rf.vanillaOffsetX);
-                    float dy = canvasUnits ? HairDefDefaultOy(rf == null ? -0.21f : rf.offsetY) : (rf == null ? 0f : rf.vanillaOffsetY);
-                    HairTuning.Set("p" + pawnId, ds, dx, dy);
-                }
+                    HairTuning.Clear("p" + pawnId);
                 if (pawnId >= 0) HairTuning.ClearManual(pawnId);
                 ClearAutoFix();
                 LoadValues();
@@ -713,18 +714,14 @@ public class HairAdjustWindow : Window
             CustomDollsSettings st0 = CustomDollsMod.Settings;
             bool globalMaster = st0 == null || (canvasUnits ? st0.harHairUseEditor : st0.vanillaHairUseEditor);
             bool master = RaceWide
-                ? globalMaster
+                ? HairTuning.GetRaceSyncCustom(race, globalMaster)
                 : HairTuning.GetPawnFlag(st0 == null ? null : st0.pawnCustom, pawnId, globalMaster);
             bool nm = master;
             nm = NhtUi.Toggle(new Rect(0f, y, inRect.width, 22f), Translator.Translate("NHTCD_WinMaster").ToString(), nm);
             if (nm != master && st0 != null)
             {
-                if (RaceWide)
-                {
-                    if (canvasUnits) st0.harHairUseEditor = nm;
-                    else st0.vanillaHairUseEditor = nm;
-                    st0.Write();
-                }
+                // 同步模式只写本种族同步组 raceSyncCustom，绝不改写全局 harHairUseEditor / vanillaHairUseEditor
+                if (RaceWide) HairTuning.SetRaceSyncCustom(race, nm);
                 else HairTuning.SetPawnFlag(st0.pawnCustom, pawnId, nm);
                 Dolls.Invalidate();
             }
@@ -734,74 +731,105 @@ public class HairAdjustWindow : Window
             rn = NhtUi.Toggle(new Rect(0f, y, inRect.width, 22f), Translator.Translate("NHTCD_WinSync").ToString(), rn);
             if (rn != RaceWide)
             {
-                if (!string.IsNullOrEmpty(partTarget))
+                CustomDollsSettings stS = CustomDollsMod.Settings;
+                if (rn)
                 {
-                    // t164：部位 key 在「本人 / 全族」两条列表间切换，不碰发型 flag
-                    if (rn)
+                    // 独立 -> 加入「与全族同步」：
+                    // 若该种族尚无其他同步成员，则把本人的显式修改（在同步组对应项未设时）平滑提升为同步组值；
+                    // 若已有其他同步成员，则直接加入并采纳同步组当前值，不反客为主覆写同步组。
+                    if (pawnId >= 0)
                     {
-                        if (pawnId >= 0) HairTuning.Clear("p" + pawnId + "#part:" + partTarget);
-                    }
-                    else
-                    {
-                        HairTuning.Set("p" + pawnId + "#part:" + partTarget, scale, ox, oy);
-                    }
-                    HairTuning.SetSyncPawn(pawnId, rn);
-                }
-                else if (rn)
-                {
-                    if (pawnId >= 0) HairTuning.Clear("p" + pawnId);
-                    CustomDollsSettings stS = CustomDollsMod.Settings;
-                    if (stS != null && pawnId >= 0)
-                    {
-                        bool gm = canvasUnits ? stS.harHairUseEditor : stS.vanillaHairUseEditor;
-                        bool cm = HairTuning.GetPawnFlag(stS.pawnCustom, pawnId, gm);
-                        if (canvasUnits) stS.harHairUseEditor = cm; else stS.vanillaHairUseEditor = cm;
-                        // 颜色口径仍用 isHar（HAR 用 harHairTint，非 HAR 用 tintVanillaHair）
-                        bool gc = isHar ? stS.harHairTint : stS.tintVanillaHair;
-                        bool cc = HairTuning.GetPawnFlag(stS.pawnColor, pawnId, gc);
-                        // 现在只把本人状态升级成「本种族」的 ColorOff，全局开关保持不变。
-                        HairTuning.SetColorOff(colorKey, !cc);   // 内部会 st.Write() 落盘
+                        bool otherRaceSynced = HasOtherSyncedPawnOfRace(race, pawnId);
+                        if (!otherRaceSynced)
+                        {
+                            float ps, px, py, rs, rx, ry;
+                            if (!HairTuning.TryGet(race, out rs, out rx, out ry)
+                                && HairTuning.TryGet("p" + pawnId, out ps, out px, out py))
+                            {
+                                HairTuning.Set(race, ps, px, py);
+                            }
+                            HairTuning.CopyPartOverrides("p" + pawnId, race, false);
+                            bool pCustom, rCustom;
+                            if (stS != null && !HairTuning.TryGetRaceSyncCustom(race, out rCustom)
+                                && HairTuning.TryGetPawnFlag(stS.pawnCustom, pawnId, out pCustom))
+                            {
+                                HairTuning.SetRaceSyncCustom(race, pCustom);
+                            }
+                        }
+                        bool otherColorSynced = HasOtherSyncedPawnOfColorKey(colorKey, pawnId);
+                        if (!otherColorSynced)
+                        {
+                            bool pColor, rColor;
+                            if (stS != null && !HairTuning.TryGetRaceSyncColor(colorKey, out rColor)
+                                && HairTuning.TryGetPawnFlag(stS.pawnColor, pawnId, out pColor))
+                            {
+                                HairTuning.SetRaceSyncColor(colorKey, pColor);
+                            }
+                        }
                     }
                     HairTuning.SetSyncPawn(pawnId, true);
                 }
                 else
                 {
-                    HairTuning.Set("p" + pawnId, scale, ox, oy);
+                    // 「与全族同步」 -> 退出同步（独立）：
+                    // 将当前同步组正在显示的状态快照给本人（仅在需要避免跳变时写入），
+                    // 保证脱离瞬间外观零跳变，且此后彻底独立互不干扰。
+                    if (pawnId >= 0)
+                    {
+                        float rs, rx, ry, ps, px, py;
+                        if (HairTuning.TryGet(race, out rs, out rx, out ry))
+                            HairTuning.Set("p" + pawnId, rs, rx, ry);
+                        else if (HairTuning.TryGet("p" + pawnId, out ps, out px, out py))
+                            HairTuning.Clear("p" + pawnId);
+
+                        HairTuning.ClearPartPrefix("p" + pawnId);
+                        HairTuning.CopyPartOverrides(race, "p" + pawnId, true);
+
+                        if (stS != null)
+                        {
+                            bool curCustom = HairTuning.GetRaceSyncCustom(race, globalMaster);
+                            bool oldPCustom;
+                            bool hasPCustom = HairTuning.TryGetPawnFlag(stS.pawnCustom, pawnId, out oldPCustom);
+                            if (hasPCustom ? oldPCustom != curCustom : curCustom != globalMaster)
+                                HairTuning.SetPawnFlag(stS.pawnCustom, pawnId, curCustom);
+
+                            bool baseColor = !HairTuning.ColorOff(colorKey);
+                            bool curColor = HairTuning.GetRaceSyncColor(colorKey, baseColor);
+                            bool oldPColor;
+                            bool hasPColor = HairTuning.TryGetPawnFlag(stS.pawnColor, pawnId, out oldPColor);
+                            if (hasPColor ? oldPColor != curColor : curColor != baseColor)
+                                HairTuning.SetPawnFlag(stS.pawnColor, pawnId, curColor);
+                        }
+                    }
                     HairTuning.SetSyncPawn(pawnId, false);
                 }
                 LoadValues();
+                Dolls.Invalidate();
             }
             y += 26f;
         }
 
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
-            bool raceOff = HairTuning.ColorOff(colorKey);
-            // t10-P9：勾选态与 LoadValues 同源（全局总开关 && 本种族未强制关色），否则会显示「开」却全灰
-            bool globalColor = (st == null || st.desatColorsOn) && !raceOff;
-            bool colorOn = RaceWide
-                ? globalColor
-                : HairTuning.GetPawnFlag(st == null ? null : st.pawnColor, pawnId, globalColor);
+            bool globalDesat = st == null || st.desatColorsOn;
+            bool baseOn = !HairTuning.ColorOff(colorKey);
+            bool colorOn = globalDesat && (RaceWide
+                ? HairTuning.GetRaceSyncColor(colorKey, baseOn)
+                : HairTuning.GetPawnFlag(st == null ? null : st.pawnColor, pawnId, baseOn));
             bool nc = colorOn;
             this.colorOnState = colorOn;
             nc = NhtUi.Toggle(new Rect(0f, y, inRect.width, 22f), Translator.Translate("NHTCD_WinColor").ToString(), nc);
             if (nc != colorOn && st != null)
             {
                 this.colorOnState = nc;
-                if (RaceWide)
-                {
-                    // 只改本种族的 ColorOff；不再覆盖全局 desatColorsOn / tintVanillaHair（旧版会因此
-                    // 关掉 Mincho 等种族的整个发层）。SetColorOff 内部会 st.Write()。
-                    HairTuning.SetColorOff(colorKey, !nc);
-                    // t10-P9 单向语义：打开色彩时把全局总开关一并点亮（旧版把它写成 false 后没有任何
-                    // 去关别人的颜色
-                    if (nc && !st.desatColorsOn)
-                    {
-                        st.desatColorsOn = true;
-                        st.Write();
-                    }
-                }
+                // 同步模式只写 raceSyncColor（仅影响开启了与全族同步的小人），绝不改写 colorOffRaces 影响未同步小人
+                if (RaceWide) HairTuning.SetRaceSyncColor(colorKey, nc);
                 else HairTuning.SetPawnFlag(st.pawnColor, pawnId, nc);
+                if (nc && !st.desatColorsOn)
+                {
+                    st.desatColorsOn = true;
+                    st.Write();
+                }
                 Dolls.Invalidate();
             }
             y += 26f;

@@ -38,13 +38,20 @@ namespace NHT_CustomDolls
         public bool autoFixHair = true;
         // 自动校正缓存： "race|shiftFrac"
         public List<string> hairAutoFix = new List<string>();
-        // 开启了「与全族同步」的小人（thingID
+        // 旧版白名单（已废弃，仅保留用于一次性迁移到 hairUnsyncPawns）
         public List<string> hairSyncPawns = new List<string>();
+        // 关闭了「与全族同步」的独立小人（thingID）；不在列表内的小人默认开启与全族同步
+        public List<string> hairUnsyncPawns = new List<string>();
+        // 一次性迁移——「与全族同步」改为默认开启时，将已有个人覆盖且原未勾选同步的老小人记入 hairUnsyncPawns
+        public bool syncDefaultOnV1;
         // 手动拖动过滑条的小人（自动校正用更宽的阈值）
         public List<string> hairManualPawns = new List<string>();
         // 按小人的开关状态： "id:0/1"（1=开）
         public List<string> pawnCustom = new List<string>();
         public List<string> pawnColor = new List<string>();
+        // 按种族「与全族同步」组的开关状态： "key:0/1"（仅影响开启了与全族同步的小人，不污染全局/未同步小人）
+        public List<string> raceSyncCustom = new List<string>();
+        public List<string> raceSyncColor = new List<string>();
         // 按小人保存的坐标调整： "pawnID|scale|ox|oy"
         public List<string> hairPawnOverrides = new List<string>();
         // 按种族强制关闭「色彩显示」（默认空；需要灰显的种族由玩家在设置页手动添加）
@@ -131,9 +138,12 @@ namespace NHT_CustomDolls
             rules = new Dictionary<string, string>();
             hairAutoFix = new List<string>();
             hairSyncPawns = new List<string>();
+            hairUnsyncPawns = new List<string>();
             hairManualPawns = new List<string>();
             pawnCustom = new List<string>();
             pawnColor = new List<string>();
+            raceSyncCustom = new List<string>();
+            raceSyncColor = new List<string>();
             hairPawnOverrides = new List<string>();
             colorOffRaces = new List<string>();
             colorDefaultOnDone = new List<string>();
@@ -175,11 +185,76 @@ namespace NHT_CustomDolls
             hairAnchorCleanupV1 = true;
             partScaleFixV1 = true;
             headPartAutoFixCleanupV1 = true;
+            syncDefaultOnV1 = true;
 
             HairTuning.InvalidateIndex();
             Desat.InvalidateOverrides();
             Dolls.InvalidateBodyCaches();
             Write();
+        }
+
+        private void MigrateUnsyncPawnsV1()
+        {
+            try
+            {
+                Dictionary<string, bool> oldSynced = new Dictionary<string, bool>(StringComparer.Ordinal);
+                if (hairSyncPawns != null)
+                {
+                    for (int i = 0; i < hairSyncPawns.Count; i++)
+                    {
+                        string s = hairSyncPawns[i];
+                        if (!string.IsNullOrEmpty(s)) oldSynced[s] = true;
+                    }
+                }
+                Dictionary<string, bool> unsynced = new Dictionary<string, bool>(StringComparer.Ordinal);
+                if (hairUnsyncPawns == null) hairUnsyncPawns = new List<string>();
+                for (int i = 0; i < hairUnsyncPawns.Count; i++)
+                {
+                    string s = hairUnsyncPawns[i];
+                    if (!string.IsNullOrEmpty(s)) unsynced[s] = true;
+                }
+                CollectFlagPawnIdsForUnsync(pawnColor, oldSynced, unsynced);
+                CollectFlagPawnIdsForUnsync(pawnCustom, oldSynced, unsynced);
+                if (hairPawnOverrides != null)
+                {
+                    for (int i = 0; i < hairPawnOverrides.Count; i++)
+                    {
+                        string e = hairPawnOverrides[i];
+                        if (string.IsNullOrEmpty(e) || e.Length < 2 || e[0] != 'p') continue;
+                        int end = e.IndexOf('#');
+                        int bar = e.IndexOf('|');
+                        if (end < 0 || (bar >= 0 && bar < end)) end = bar;
+                        if (end <= 1) continue;
+                        string idStr = e.Substring(1, end - 1);
+                        int id;
+                        if (int.TryParse(idStr, out id) && !oldSynced.ContainsKey(idStr) && !unsynced.ContainsKey(idStr))
+                        {
+                            unsynced[idStr] = true;
+                            hairUnsyncPawns.Add(idStr);
+                        }
+                    }
+                }
+            }
+            catch (Exception) { }
+        }
+
+        private void CollectFlagPawnIdsForUnsync(List<string> list, Dictionary<string, bool> oldSynced, Dictionary<string, bool> unsynced)
+        {
+            if (list == null) return;
+            for (int i = 0; i < list.Count; i++)
+            {
+                string e = list[i];
+                if (string.IsNullOrEmpty(e)) continue;
+                int colon = e.IndexOf(':');
+                if (colon <= 0) continue;
+                string idStr = e.Substring(0, colon);
+                int id;
+                if (int.TryParse(idStr, out id) && !oldSynced.ContainsKey(idStr) && !unsynced.ContainsKey(idStr))
+                {
+                    unsynced[idStr] = true;
+                    hairUnsyncPawns.Add(idStr);
+                }
+            }
         }
 
         public override void ExposeData()
@@ -212,15 +287,27 @@ namespace NHT_CustomDolls
             Scribe_Values.Look(ref harHairUseEditor, "harHairUseEditor", true);
             Scribe_Values.Look(ref harHairTint, "harHairTint", true);
             Scribe_Collections.Look(ref hairSyncPawns, "hairSyncPawns", LookMode.Value);
+            Scribe_Collections.Look(ref hairUnsyncPawns, "hairUnsyncPawns", LookMode.Value);
+            Scribe_Values.Look(ref syncDefaultOnV1, "syncDefaultOnV1", false);
             Scribe_Collections.Look(ref hairManualPawns, "hairManualPawns", LookMode.Value);
             Scribe_Collections.Look(ref pawnCustom, "pawnCustom", LookMode.Value);
             Scribe_Collections.Look(ref pawnColor, "pawnColor", LookMode.Value);
+            Scribe_Collections.Look(ref raceSyncCustom, "raceSyncCustom", LookMode.Value);
+            Scribe_Collections.Look(ref raceSyncColor, "raceSyncColor", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && pawnCustom == null) pawnCustom = new List<string>();
             if (Scribe.mode == LoadSaveMode.PostLoadInit && pawnColor == null) pawnColor = new List<string>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && raceSyncCustom == null) raceSyncCustom = new List<string>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && raceSyncColor == null) raceSyncColor = new List<string>();
             if (Scribe.mode == LoadSaveMode.PostLoadInit && hairManualPawns == null) hairManualPawns = new List<string>();
             if (Scribe.mode == LoadSaveMode.PostLoadInit && hairSyncPawns == null) hairSyncPawns = new List<string>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && hairUnsyncPawns == null) hairUnsyncPawns = new List<string>();
             Scribe_Collections.Look(ref hairPawnOverrides, "hairPawnOverrides", LookMode.Value);
-            if (Scribe.mode == LoadSaveMode.PostLoadInit && hairSyncPawns == null) hairSyncPawns = new List<string>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && hairPawnOverrides == null) hairPawnOverrides = new List<string>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && !syncDefaultOnV1)
+            {
+                syncDefaultOnV1 = true;
+                MigrateUnsyncPawnsV1();
+            }
             Scribe_Values.Look(ref autoFixHair, "autoFixHair", true);
             Scribe_Collections.Look(ref hairAutoFix, "hairAutoFix", LookMode.Value);
             Scribe_Values.Look(ref headPartAutoFixCleanupV1, "headPartAutoFixCleanupV1", false);
@@ -230,7 +317,6 @@ namespace NHT_CustomDolls
                 headPartAutoFixCleanupV1 = true;
                 if (hairAutoFix.Count > 0) hairAutoFix.Clear();
             }
-            if (Scribe.mode == LoadSaveMode.PostLoadInit && hairPawnOverrides == null) hairPawnOverrides = new List<string>();
             Scribe_Collections.Look(ref colorOffRaces, "colorOffRaces", LookMode.Value);
             Scribe_Values.Look(ref colorDefaultsV5, "colorDefaultsV5", false);
             Scribe_Collections.Look(ref colorDefaultOnDone, "colorDefaultOnDone", LookMode.Value);
