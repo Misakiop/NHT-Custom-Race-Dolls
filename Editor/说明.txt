@@ -149,9 +149,13 @@ NHT 解剖编辑器 · 操作手册
 
 十、文件与目录
 --------------
-anatomy-editor.html   编辑器本体（单文件，贴图内嵌）
+anatomy-editor.html   编辑器页面入口（纯 HTML 骨架，约 310 行）
+css\                  模块化样式表（01-tokens.css 至 08-overlays.css）
+js\                   编辑器逻辑源码（原生 ES Modules：core / domain / services / ui / events / main.js）
+data\                 内置原版静态数据（nht-meta.json、nht-imgs.json、favicon.png）
+docs\                 编辑器中英双语架构与各部分结构文档（zh\ 与 en\）
 nht-project.js        项目数据（画布 / 部位 / 发型参数 / 分组 / 设置 …）
-ui\                   可自行编辑的文本：guides.js / notice.html / tips.html
+ui\                   可自行编辑的文本：guides.js / notice.html / tips.html / file-notes.html
 assets\               素材贴图 + 清单 nht-art.js
 serve.ps1             本地服务（含写盘接口）
 stop-server.ps1       单独停止服务（一般不用，关窗口即可）

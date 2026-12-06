@@ -71,8 +71,10 @@ $Mime = @{
     '.html' = 'text/html; charset=utf-8'
     '.htm'  = 'text/html; charset=utf-8'
     '.js'   = 'application/javascript; charset=utf-8'
+    '.mjs'  = 'application/javascript; charset=utf-8'
     '.css'  = 'text/css; charset=utf-8'
     '.json' = 'application/json; charset=utf-8'
+    '.md'   = 'text/markdown; charset=utf-8'
     '.png'  = 'image/png'
     '.jpg'  = 'image/jpeg'
     '.jpeg' = 'image/jpeg'
@@ -170,11 +172,42 @@ function Send-Bytes($stream, [string]$status, [string]$ctype, [byte[]]$body) {
             'Content-Type: ' + $ctype + $crlf +
             'Content-Length: ' + $body.Length + $crlf +
             'Cache-Control: no-store' + $crlf +
-            'Clear-Site-Data: "cache"' + $crlf +
             'Connection: close' + $crlf + $crlf
     $hb = [System.Text.Encoding]::ASCII.GetBytes($head)
     $stream.Write($hb, 0, $hb.Length)
     if ($body.Length -gt 0) { $stream.Write($body, 0, $body.Length) }
+    $stream.Flush()
+}
+
+function Send-StaticFile($stream, $req, [string]$full, [string]$ctype, [bool]$headOnly) {
+    $crlf = [string][char]13 + [string][char]10
+    $fi = [System.IO.FileInfo]::new($full)
+    $etag = '"' + $fi.Length.ToString('x') + '-' + $fi.LastWriteTimeUtc.Ticks.ToString('x') + '"'
+    $inm = ''
+    if ($req -and $req.headers -and $req.headers.ContainsKey('if-none-match')) {
+        $inm = [string]$req.headers['if-none-match']
+    }
+    if ($inm -and ($inm.Trim() -eq $etag -or $inm.Trim() -eq ('W/' + $etag))) {
+        $head = 'HTTP/1.1 304 Not Modified' + $crlf +
+                'ETag: ' + $etag + $crlf +
+                'Cache-Control: no-cache' + $crlf +
+                'Connection: close' + $crlf + $crlf
+        $hb = [System.Text.Encoding]::ASCII.GetBytes($head)
+        $stream.Write($hb, 0, $hb.Length)
+        $stream.Flush()
+        return
+    }
+    $bytes = if ($headOnly) { [byte[]]@() } else { [System.IO.File]::ReadAllBytes($full) }
+    $len = if ($headOnly) { $fi.Length } else { $bytes.Length }
+    $head = 'HTTP/1.1 200 OK' + $crlf +
+            'Content-Type: ' + $ctype + $crlf +
+            'Content-Length: ' + $len + $crlf +
+            'ETag: ' + $etag + $crlf +
+            'Cache-Control: no-cache' + $crlf +
+            'Connection: close' + $crlf + $crlf
+    $hb = [System.Text.Encoding]::ASCII.GetBytes($head)
+    $stream.Write($hb, 0, $hb.Length)
+    if (-not $headOnly -and $bytes.Length -gt 0) { $stream.Write($bytes, 0, $bytes.Length) }
     $stream.Flush()
 }
 
@@ -1586,8 +1619,7 @@ while ($true) {
                 $ext = [System.IO.Path]::GetExtension($full).ToLower()
                 $ctype = 'application/octet-stream'
                 if ($Mime.ContainsKey($ext)) { $ctype = $Mime[$ext] }
-                $bytes = [System.IO.File]::ReadAllBytes($full)
-                Send-Bytes $stream '200 OK' $ctype $bytes
+                Send-StaticFile $stream $req $full $ctype ($method -eq 'HEAD')
             }
             else { Send-Text $stream '404 Not Found' ('404 ' + $rel) }
         }

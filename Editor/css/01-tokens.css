@@ -1,0 +1,57 @@
+/* ==========================================================================
+   01-tokens.css — Design Tokens, Base Reset & Native Controls
+   ========================================================================== */
+
+
+/* ============ tokens ============ */
+:root{
+  --bg:#0a0c0d;
+  --panel:#111416;
+  --panel-2:#15191b;
+  --raise:#1b2023;
+  --raise-2:#232a2e;
+  --line:#252b2f;
+  --line-2:#333c41;
+  --paper:#f3f0ea;
+  --text:#dcd9d3;
+  --muted:#8d9499;
+  --dim:#5d6569;
+  --accent:#ff9541;
+  --accent-2:#ffb26b;
+  --on-accent:#1c1105;
+  --danger:#e2564a;
+  --warn:#e3b558;
+  --ok:#7fbd8e;
+  --prosth:#8fb6d2;
+  --font-ui:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --font-disp:"Bahnschrift SemiCondensed","Bahnschrift","DIN Condensed","Arial Narrow",var(--font-ui);
+  --font-mono:"Cascadia Mono","Consolas","SF Mono","Roboto Mono",monospace;
+  --r:3px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:12px/1.5 var(--font-ui);
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+img{-webkit-user-drag:none;user-select:none}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card .ico svg{width:20px;height:20px}
+.tray__head svg{width:12px;height:12px}
+.selhead__badge svg{width:15px;height:15px}
+.mini svg{width:100%;height:100%}
+.raceinfo__head svg{width:13px;height:13px}
+.help-list svg{width:12px;height:12px}
+.help-p svg{width:12px;height:12px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid #0d1011;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:#2d363b;border-radius:2px}
+::selection{background:rgba(255,149,65,.3)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2b3237;border:2px solid transparent;background-clip:padding-box;border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:#3b444a;background-clip:padding-box;border:2px solid transparent}
