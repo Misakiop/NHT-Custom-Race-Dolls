@@ -11,6 +11,7 @@ using NiceHealthTab;
 
 namespace NHT_CustomDolls
 {
+[StaticConstructorOnStartup]
 internal static class NhtUi
 {
     public static readonly Color Accent = new Color(1f, 0.62f, 0.14f);

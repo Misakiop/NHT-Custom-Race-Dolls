@@ -56,6 +56,43 @@ namespace NHT_CustomDolls
             }
         }
 
+        private struct AddonFollowKey : IEquatable<AddonFollowKey>
+        {
+            public readonly string race;
+            public readonly string doll;
+            public readonly string part;
+
+            public AddonFollowKey(string race, string doll, string part)
+            {
+                this.race = race ?? "";
+                this.doll = doll ?? "";
+                this.part = part ?? "";
+            }
+
+            public bool Equals(AddonFollowKey other)
+            {
+                return string.Equals(race, other.race, StringComparison.Ordinal)
+                    && string.Equals(doll, other.doll, StringComparison.Ordinal)
+                    && string.Equals(part, other.part, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object obj)
+            {
+                return obj is AddonFollowKey && Equals((AddonFollowKey)obj);
+            }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int h = race.GetHashCode();
+                    h = (h * 397) ^ doll.GetHashCode();
+                    h = (h * 397) ^ part.GetHashCode();
+                    return h;
+                }
+            }
+        }
+
         private struct HaloMatchKey : IEquatable<HaloMatchKey>
         {
             public readonly int PawnId;
@@ -116,7 +153,8 @@ namespace NHT_CustomDolls
         private static FieldInfo alienAddonGraphicsField;
         private static bool alienAddonGraphicsLooked;
         private static readonly Dictionary<HaloMatchKey, HaloMatchCache> haloMatchCache = new Dictionary<HaloMatchKey, HaloMatchCache>();
-        private static readonly Dictionary<string, AddonFollowPart> addonFollowPartCache = new Dictionary<string, AddonFollowPart>();
+        private static readonly Dictionary<AddonFollowKey, AddonFollowPart> addonFollowPartCache = new Dictionary<AddonFollowKey, AddonFollowPart>();
+        private static int addonFollowDefCountCache = -1;
 
         // ---- 静态 AddonFollow 灰化 ----
         internal static bool AddonFollowWantGray;
@@ -140,6 +178,9 @@ namespace NHT_CustomDolls
             hairTintPartCache.Clear();
             skinTintPartCache.Clear();
             skinTintDefCountCache = -1;
+            addonFollowPartCache.Clear();
+            addonFollowDefCountCache = -1;
+            haloMatchCache.Clear();
         }
 
         private static bool TintRaceMatches(string defRace, string race, string xenotype)
@@ -187,8 +228,10 @@ namespace NHT_CustomDolls
             race = Dolls.AliasRace(race);   // t70b：跟随发色的部位数据也随种籍映射
             try
             {
-                foreach (HairTintDef d in DefDatabase<HairTintDef>.AllDefs)
+                List<HairTintDef> defs = DefDatabase<HairTintDef>.AllDefsListForReading;
+                for (int i = 0; defs != null && i < defs.Count; i++)
                 {
+                    HairTintDef d = defs[i];
                     if (d == null) continue;
                     if (!TintRaceMatches(d.race, race, xenotype)) continue;
                     if (!string.IsNullOrEmpty(d.doll) && d.doll != "*" && !string.IsNullOrEmpty(doll) && !string.Equals(d.doll, doll, StringComparison.OrdinalIgnoreCase)) continue;
@@ -220,8 +263,10 @@ namespace NHT_CustomDolls
             race = Dolls.AliasRace(race);
             try
             {
-                foreach (SkinTintDef d in DefDatabase<SkinTintDef>.AllDefs)
+                List<SkinTintDef> defs = DefDatabase<SkinTintDef>.AllDefsListForReading;
+                for (int i = 0; defs != null && i < defs.Count; i++)
                 {
+                    SkinTintDef d = defs[i];
                     if (d == null) continue;
                     if (!TintRaceMatches(d.race, race, xenotype)) continue;
                     if (!string.IsNullOrEmpty(d.doll) && d.doll != "*" && !string.IsNullOrEmpty(doll) && !string.Equals(d.doll, doll, StringComparison.OrdinalIgnoreCase)) continue;
@@ -241,15 +286,23 @@ namespace NHT_CustomDolls
         {
             if (string.IsNullOrEmpty(part)) return null;
             if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableAddonFollow) return null;
-            string key = (race ?? "") + "|" + (doll ?? "") + "|" + part;
+            if (addonFollowDefCountCache < 0)
+            {
+                try { addonFollowDefCountCache = DefDatabase<AddonFollowDef>.DefCount; }
+                catch (Exception) { addonFollowDefCountCache = 0; }
+            }
+            if (addonFollowDefCountCache == 0) return null;
+            AddonFollowKey key = new AddonFollowKey(race, doll, part);
             AddonFollowPart cached;
             if (addonFollowPartCache.TryGetValue(key, out cached)) return cached;
             AddonFollowPart found = null;
             race = Dolls.AliasRace(race);   // t70b：附加层跟随也随种籍映射
             try
             {
-                foreach (AddonFollowDef d in DefDatabase<AddonFollowDef>.AllDefs)
+                List<AddonFollowDef> defs = DefDatabase<AddonFollowDef>.AllDefsListForReading;
+                for (int di = 0; defs != null && di < defs.Count; di++)
                 {
+                    AddonFollowDef d = defs[di];
                     if (d == null || d.parts == null) continue;
                     bool raceOk = string.IsNullOrEmpty(d.race) || d.race == "*" || string.Equals(d.race, race, StringComparison.OrdinalIgnoreCase);
                     if (!raceOk && !string.IsNullOrEmpty(race) && !string.IsNullOrEmpty(d.race))
@@ -684,7 +737,7 @@ namespace NHT_CustomDolls
                 bool matchSkin = !matchHair && IsSkinTintPart(race, xen, doll, part);
                 bool match = matchHair || matchSkin;
                 bool gray = HairFix.WantGrayNow(curPawn, race, doll, part, 0);
-                if (!haloDiagLogged && part.IndexOf("u5149u73af", StringComparison.Ordinal) >= 0)
+                if (Dolls.DebugOn && !haloDiagLogged && part.IndexOf("u5149u73af", StringComparison.Ordinal) >= 0)
                 {
                     haloDiagLogged = true;
                     HaloDiag(race, doll, part);

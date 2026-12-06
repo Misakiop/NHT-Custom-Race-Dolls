@@ -72,6 +72,29 @@ namespace NHT_CustomDolls
         private static readonly Dictionary<string, Texture2D> addonDirCache = new Dictionary<string, Texture2D>();
         private static readonly Dictionary<string, Texture2D> texLookupCache = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
 
+        private static void ClearDestroyTextures<TKey>(Dictionary<TKey, Texture2D> dict)
+        {
+            foreach (KeyValuePair<TKey, Texture2D> kv in dict)
+            {
+                if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
+            }
+            dict.Clear();
+        }
+
+        // 仅在 HairFix.Prefix 帧首（尚未向 IMGUI 提交当帧绘制前）调用，安全释放长档累积的运行时 Texture2D 显存
+        internal static void TrimCachesIfNeeded()
+        {
+            if (tintTexCache.Count > 512) ClearDestroyTextures(tintTexCache);
+            if (grayHairCache.Count > 256) ClearDestroyTextures(grayHairCache);
+            if (rotCache.Count > 256) ClearDestroyTextures(rotCache);
+            if (addonCropCache.Count > 256) ClearDestroyTextures(addonCropCache);
+            if (alphaBoxCache.Count > 2048) alphaBoxCache.Clear();
+            if (addonMaskCache.Count > 2048) addonMaskCache.Clear();
+            if (addonMaskMiss.Count > 2048) addonMaskMiss.Clear();
+            if (addonPixelCache.Count > 2048) addonPixelCache.Clear();
+            if (addonDirCache.Count > 2048) addonDirCache.Clear();
+        }
+
         internal static Texture2D CachedTex(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
@@ -158,7 +181,7 @@ namespace NHT_CustomDolls
             if (src == null) return null;
             TintTexKey key = new TintTexKey(src.GetInstanceID(), mask == null ? 0 : mask.GetInstanceID(), c);
             Texture2D hit;
-            if (tintTexCache.TryGetValue(key, out hit)) return hit;
+            if (tintTexCache.TryGetValue(key, out hit) && hit != null) return hit;
             try
             {
                 Color[] px = SafePixels(src);
@@ -197,7 +220,7 @@ namespace NHT_CustomDolls
             if (Mathf.Abs(deg) < 0.05f) return src;
             RotTexKey key = new RotTexKey(src.GetInstanceID(), deg);
             Texture2D hit;
-            if (rotCache.TryGetValue(key, out hit)) return hit;
+            if (rotCache.TryGetValue(key, out hit) && hit != null) return hit;
             try
             {
                 int w = src.width, h = src.height;

@@ -19,10 +19,32 @@ namespace NHT_CustomDolls
         internal static DollRenderContext CurCtx;
         internal static Doll CurMainDoll;
 
+        private struct PartMissingMeta
+        {
+            public PartMissingExtension mext;
+            public DecorPartExtension dext;
+            // -2=显式关闭, +2=显式开启, -1=骨骼/器官或非头部词, +1=头饰词, 0=按 Y 坐标动态判定
+            public sbyte headTag;
+        }
+
         private static readonly Dictionary<int, Texture2D> silOutlineCache = new Dictionary<int, Texture2D>();
+        private static readonly Dictionary<DollBodyPartDef, PartMissingMeta> partMetaCache =
+            new Dictionary<DollBodyPartDef, PartMissingMeta>();
         private static Type ctxOwnerType;
         private static PropertyInfo ctxOwnerProp;
         private static FieldInfo ctxOwnerField;
+
+        internal static void TrimCachesIfNeeded()
+        {
+            if (silOutlineCache.Count > 256)
+            {
+                foreach (KeyValuePair<int, Texture2D> kv in silOutlineCache)
+                {
+                    if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
+                }
+                silOutlineCache.Clear();
+            }
+        }
 
         private static readonly string[] NON_HEAD_KW = new string[] {
             "neck", "颈", "torso", "躯干", "wing", "翼", "翅", "shoulder", "肩",
@@ -64,12 +86,15 @@ namespace NHT_CustomDolls
         internal static Color[] SafePixels(Texture2D t)
         {
             if (t == null) return null;
-            try
+            if (t.isReadable)
             {
-                Color[] p = t.GetPixels();
-                if (p != null && p.Length == t.width * t.height) return p;
+                try
+                {
+                    Color[] p = t.GetPixels();
+                    if (p != null && p.Length == t.width * t.height) return p;
+                }
+                catch (Exception) { }
             }
-            catch (Exception) { }
             RenderTexture rt = null;
             Texture2D copy = null;
             RenderTexture prev = RenderTexture.active;
@@ -233,26 +258,59 @@ namespace NHT_CustomDolls
             catch (Exception) { }
         }
 
+        private static PartMissingMeta GetPartMeta(DollBodyPartDef dp)
+        {
+            PartMissingMeta meta;
+            if (partMetaCache.TryGetValue(dp, out meta)) return meta;
+            PartMissingExtension mext = dp.GetModExtension<PartMissingExtension>();
+            DecorPartExtension dext = dp.GetModExtension<DecorPartExtension>();
+            meta.mext = mext;
+            meta.dext = dext;
+            if (mext != null && mext.followHeadMissing < 0)
+            {
+                meta.headTag = -2;
+            }
+            else if (mext != null && mext.followHeadMissing > 0)
+            {
+                meta.headTag = 2;
+            }
+            else if (dp is DollBone || dp is DollOrgan)
+            {
+                meta.headTag = -1;
+            }
+            else
+            {
+                string text = (dp.defName ?? "") + " " + (dp.label ?? "");
+                PartNameExtension pne = dp.GetModExtension<PartNameExtension>();
+                if (pne != null)
+                    text += " " + (pne.labelCn ?? "") + " " + (pne.labelEn ?? "");
+                string low = text.ToLowerInvariant();
+                sbyte tag = 0;
+                for (int i = 0; i < NON_HEAD_KW.Length; i++)
+                {
+                    if (low.IndexOf(NON_HEAD_KW[i], StringComparison.Ordinal) >= 0) { tag = -1; break; }
+                }
+                if (tag == 0)
+                {
+                    for (int i = 0; i < HEAD_ACC_KW.Length; i++)
+                    {
+                        if (low.IndexOf(HEAD_ACC_KW[i], StringComparison.Ordinal) >= 0) { tag = 1; break; }
+                    }
+                }
+                meta.headTag = tag;
+            }
+            partMetaCache[dp] = meta;
+            return meta;
+        }
+
         internal static bool IsAutoHeadRegionPart(DollBodyPartDef dp, Doll doll)
         {
             if (dp == null || dp is DollBone || dp is DollOrgan) return false;
             HumanlikeDoll hd = doll as HumanlikeDoll;
             if (hd != null && hd.headPart == dp) return false;
-
-            string text = (dp.defName ?? "") + " " + (dp.label ?? "");
-            PartNameExtension pne = dp.GetModExtension<PartNameExtension>();
-            if (pne != null)
-                text += " " + (pne.labelCn ?? "") + " " + (pne.labelEn ?? "");
-            string low = text.ToLowerInvariant();
-
-            for (int i = 0; i < NON_HEAD_KW.Length; i++)
-            {
-                if (low.IndexOf(NON_HEAD_KW[i], StringComparison.Ordinal) >= 0) return false;
-            }
-            for (int i = 0; i < HEAD_ACC_KW.Length; i++)
-            {
-                if (low.IndexOf(HEAD_ACC_KW[i], StringComparison.Ordinal) >= 0) return true;
-            }
+            PartMissingMeta meta = GetPartMeta(dp);
+            if (meta.headTag == -1) return false;
+            if (meta.headTag == 1) return true;
             if (HeadYValid && dp.position.y <= HeadY + 35f && dp.bodyPartId != 12) return true;
             return false;
         }
@@ -260,13 +318,14 @@ namespace NHT_CustomDolls
         internal static bool PartFollowsHeadMissing(DollBodyPartDef dp, Doll doll)
         {
             if (dp == null) return false;
-            PartMissingExtension mext = dp.GetModExtension<PartMissingExtension>();
-            if (mext != null)
-            {
-                if (mext.followHeadMissing < 0) return false;
-                if (mext.followHeadMissing > 0) return true;
-            }
-            return IsAutoHeadRegionPart(dp, doll);
+            PartMissingMeta meta = GetPartMeta(dp);
+            if (meta.headTag == -2) return false;
+            if (meta.headTag == 2) return true;
+            if (meta.headTag == -1) return false;
+            HumanlikeDoll hd = doll as HumanlikeDoll;
+            if (hd != null && hd.headPart == dp) return false;
+            if (meta.headTag == 1) return true;
+            return HeadYValid && dp.position.y <= HeadY + 35f && dp.bodyPartId != 12;
         }
 
         internal static bool IsSlotMissingForHide(Pawn pawn, DollRenderContext ctx, int slotId)
@@ -299,17 +358,17 @@ namespace NHT_CustomDolls
                     return true;
                 }
             }
-            PartMissingExtension mext = dp.GetModExtension<PartMissingExtension>();
-            DecorPartExtension dext = dp.GetModExtension<DecorPartExtension>();
+            PartMissingMeta meta = GetPartMeta(dp);
+            PartMissingExtension mext = meta.mext;
             if (mext != null && mext.hideWhenTargetMissing)
             {
                 if (mext.hideTargetPartId >= 0)
                 {
                     if (IsSlotMissingForHide(pawn, ctx, mext.hideTargetPartId)) return true;
                 }
-                else if (dext != null && dext.isDecor && dext.followDamage && dext.followPartId >= 0)
+                else if (meta.dext != null && meta.dext.isDecor && meta.dext.followDamage && meta.dext.followPartId >= 0)
                 {
-                    if (IsSlotMissingForHide(pawn, ctx, dext.followPartId)) return true;
+                    if (IsSlotMissingForHide(pawn, ctx, meta.dext.followPartId)) return true;
                 }
                 else if (HeadMissing)
                 {
@@ -338,18 +397,13 @@ namespace NHT_CustomDolls
                 Pawn effPawn = pawn ?? (ctx != null ? ctx.Pawn : null);
                 if (effPawn == null || effPawn.health == null || effPawn.health.hediffSet == null) return;
 
-                if (ctx != null)
-                {
-                    int fm = 0;
-                    try { fm = Convert.ToInt32(ctx.FilterMode); } catch (Exception) { fm = 0; }
-                    if (fm != 0 || ctx.ArmorMode) return;
-                }
+                if (ctx != null && ((int)ctx.FilterMode != 0 || ctx.ArmorMode)) return;
 
                 if (dp is DollBone || dp is DollOrgan || dp is DollEye) return;
                 HumanlikeDoll hd = doll as HumanlikeDoll;
                 if (hd != null && hd.headPart == dp) return;
-                DecorPartExtension dext = dp.GetModExtension<DecorPartExtension>();
-                if (dext != null && dext.isDecor) return;
+                PartMissingMeta meta = GetPartMeta(dp);
+                if (meta.dext != null && meta.dext.isDecor) return;
                 if (!PartFollowsHeadMissing(dp, doll)) return;
                 if (dp.bodyPartId < 0) return;
 

@@ -12,7 +12,7 @@ namespace NHT_CustomDolls
     /// </summary>
     internal static class HandOverrideRuntime
     {
-        private sealed class HandOvBackup
+        private struct HandOvBackup
         {
             public string imagePath;
             public Texture2D tex;
@@ -92,13 +92,55 @@ namespace NHT_CustomDolls
                 NhtHandPartOverride ov = Dolls.HandOverrideFor(pawn.def.defName, doll, name);
                 if (ov == null)
                 {
-                    if (Dolls.HasHandOverrideForRacePart(pawn.def.defName, name))
+                    if (Dolls.DebugOn && Dolls.HasHandOverrideForRacePart(pawn.def.defName, name))
                         HandLog("miss", pawn.def.defName + " doll=" + doll + " part=" + name);
                     return;
                 }
-                HandLog("apply", pawn.def.defName + " doll=" + doll + " part=" + name +
-                    " img=" + (ov.imagePath ?? "") +
-                    " x=" + ov.x + " y=" + ov.y + " w=" + ov.width + " h=" + ov.height);
+                if (Dolls.DebugOn)
+                    HandLog("apply", pawn.def.defName + " doll=" + doll + " part=" + name +
+                        " img=" + (ov.imagePath ?? "") +
+                        " x=" + ov.x + " y=" + ov.y + " w=" + ov.width + " h=" + ov.height);
+                DollBodyPartDef dpPart = part as DollBodyPartDef;
+                if (dpPart != null)
+                {
+                    HandOvBackup bk;
+                    bk.imagePath = dpPart.imagePath;
+                    bk.tex = dpPart.tex;
+                    bk.atlasPath = dpPart.atlasPath;
+                    bk.atlasTex = dpPart.atlasTex;
+                    bk.pos = dpPart.position;
+                    bk.width = dpPart.width;
+                    bk.height = dpPart.height;
+                    bk.bodyPartId = dpPart.bodyPartId;
+                    handOvSaved[part] = bk;
+                    if (!string.IsNullOrEmpty(ov.imagePath))
+                    {
+                        Texture2D t = TextureEffects.CachedTex(ov.imagePath);
+                        if (t != null)
+                        {
+                            dpPart.imagePath = ov.imagePath;
+                            dpPart.tex = t;
+                            dpPart.atlasPath = null;
+                            dpPart.atlasTex = null;
+                        }
+                    }
+                    dpPart.position = new Vector2(float.IsNaN(ov.x) ? bk.pos.x : ov.x,
+                                                  float.IsNaN(ov.y) ? bk.pos.y : ov.y);
+                    if (!float.IsNaN(ov.width)) dpPart.width = ov.width;
+                    if (!float.IsNaN(ov.height)) dpPart.height = ov.height;
+                    if (ov.isDecor)
+                    {
+                        if (ov.followDamage && ov.followPartId >= 0) dpPart.bodyPartId = ov.followPartId;
+                        else if (bk.bodyPartId < 0) dpPart.bodyPartId = 0;
+                    }
+                    else if (ov.bodyPartId >= 0)
+                    {
+                        dpPart.bodyPartId = ov.bodyPartId;
+                    }
+                    MissingPartRuntime.ActiveHandOverridePart = part;
+                    MissingPartRuntime.ActiveHandOverride = ov;
+                    return;
+                }
                 DollPartReflection.EnsureDpFields();
                 FieldInfo imgF = DollPartReflection.ImgF;
                 FieldInfo texF = DollPartReflection.TexF;
@@ -109,16 +151,16 @@ namespace NHT_CustomDolls
                 FieldInfo hF = DollPartReflection.HF;
                 FieldInfo bidF = DollPartReflection.BidF;
                 if (posF == null || wF == null) return;
-                HandOvBackup bk = new HandOvBackup();
-                bk.imagePath = imgF == null ? null : (string)imgF.GetValue(part);
-                bk.tex = texF == null ? null : (Texture2D)texF.GetValue(part);
-                bk.atlasPath = atlasPathF == null ? null : (string)atlasPathF.GetValue(part);
-                bk.atlasTex = atlasTexF == null ? null : (Texture2D)atlasTexF.GetValue(part);
-                bk.pos = (Vector2)posF.GetValue(part);
-                bk.width = (float)wF.GetValue(part);
-                bk.height = hF == null ? 1f : (float)hF.GetValue(part);
-                bk.bodyPartId = bidF == null ? -1 : (int)bidF.GetValue(part);
-                handOvSaved[part] = bk;
+                HandOvBackup bkR = new HandOvBackup();
+                bkR.imagePath = imgF == null ? null : (string)imgF.GetValue(part);
+                bkR.tex = texF == null ? null : (Texture2D)texF.GetValue(part);
+                bkR.atlasPath = atlasPathF == null ? null : (string)atlasPathF.GetValue(part);
+                bkR.atlasTex = atlasTexF == null ? null : (Texture2D)atlasTexF.GetValue(part);
+                bkR.pos = (Vector2)posF.GetValue(part);
+                bkR.width = (float)wF.GetValue(part);
+                bkR.height = hF == null ? 1f : (float)hF.GetValue(part);
+                bkR.bodyPartId = bidF == null ? -1 : (int)bidF.GetValue(part);
+                handOvSaved[part] = bkR;
                 if (!string.IsNullOrEmpty(ov.imagePath) && imgF != null)
                 {
                     Texture2D t = TextureEffects.CachedTex(ov.imagePath);
@@ -130,8 +172,8 @@ namespace NHT_CustomDolls
                         if (atlasTexF != null) atlasTexF.SetValue(part, null);
                     }
                 }
-                posF.SetValue(part, new Vector2(float.IsNaN(ov.x) ? bk.pos.x : ov.x,
-                                               float.IsNaN(ov.y) ? bk.pos.y : ov.y));
+                posF.SetValue(part, new Vector2(float.IsNaN(ov.x) ? bkR.pos.x : ov.x,
+                                               float.IsNaN(ov.y) ? bkR.pos.y : ov.y));
                 if (!float.IsNaN(ov.width)) wF.SetValue(part, ov.width);
                 if (hF != null && !float.IsNaN(ov.height)) hF.SetValue(part, ov.height);
                 if (bidF != null)
@@ -139,7 +181,7 @@ namespace NHT_CustomDolls
                     if (ov.isDecor)
                     {
                         if (ov.followDamage && ov.followPartId >= 0) bidF.SetValue(part, ov.followPartId);
-                        else if (bk.bodyPartId < 0) bidF.SetValue(part, 0);
+                        else if (bkR.bodyPartId < 0) bidF.SetValue(part, 0);
                     }
                     else if (ov.bodyPartId >= 0)
                     {
@@ -156,6 +198,7 @@ namespace NHT_CustomDolls
         {
             try
             {
+                if (handOvSaved.Count == 0 && MissingPartRuntime.ActiveHandOverridePart == null) return;
                 object part = DollPartReflection.PartDefOfArgs(args);
                 if (ReferenceEquals(part, MissingPartRuntime.ActiveHandOverridePart))
                 {
@@ -163,8 +206,21 @@ namespace NHT_CustomDolls
                     MissingPartRuntime.ActiveHandOverride = null;
                 }
                 HandOvBackup old;
-                if (part == null || !handOvSaved.TryGetValue(part, out old) || old == null) return;
+                if (part == null || !handOvSaved.TryGetValue(part, out old)) return;
                 handOvSaved.Remove(part);
+                DollBodyPartDef dpPart = part as DollBodyPartDef;
+                if (dpPart != null)
+                {
+                    if (old.imagePath != null) dpPart.imagePath = old.imagePath;
+                    dpPart.tex = old.tex;
+                    dpPart.atlasPath = old.atlasPath;
+                    dpPart.atlasTex = old.atlasTex;
+                    dpPart.position = old.pos;
+                    dpPart.width = old.width;
+                    dpPart.height = old.height;
+                    dpPart.bodyPartId = old.bodyPartId;
+                    return;
+                }
                 DollPartReflection.EnsureDpFields();
                 FieldInfo imgF = DollPartReflection.ImgF;
                 FieldInfo texF = DollPartReflection.TexF;

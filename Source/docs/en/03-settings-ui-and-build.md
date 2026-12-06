@@ -10,8 +10,8 @@ This document covers all 4 UI modules in `Source/UI/` and the dual-version RimWo
 
 | File | Lines | Key Types | Responsibility |
 |---|---:|---|---|
-| `Source/UI/DollSettingsUI.cs` | 1,088 | `DollSettingsUI` | Mod Settings window (t95 card layout: `ToggleCard`, `FoldSection`, `DrawDesatList`; detects `zoc2k.nicehealthtab.rjwgenitalia`) |
-| `Source/UI/NhtUi.cs` | 102 | `NhtUi` | Lightweight IMGUI helpers (cached rounded `Texture2D`, `Header`/`Section`/`Toggle`/`Value`) |
+| `Source/UI/DollSettingsUI.cs` | 1,083 | `DollSettingsUI` | Mod Settings window (t95 card layout: `ToggleCard`, `FoldSection`, `DrawDesatList`; detects `zoc2k.nicehealthtab.rjwgenitalia`) |
+| `Source/UI/NhtUi.cs` | 103 | `NhtUi` (`[StaticConstructorOnStartup]`) | Lightweight IMGUI helpers (cached rounded `Texture2D`, `Header`/`Section`/`Toggle`/`Value`) |
 | `Source/UI/HairAdjustWindow.cs` | 886 | `HairAdjustWindow` | In-game real-time hair & single-part adjustment window (decoupled `canvasUnits` vs `isHar`, integrates `AutoCorrect`) |
 | `Source/UI/HairWarnWindow.cs` | 98 | `HairWarnWindow` | In-game warning popup for missing textures / debug alerts |
 
@@ -40,7 +40,7 @@ This mod has **no `.csproj`**. Both build scripts recursively scan `Source/**/*.
 | **RimWorld 1.7 (Waylith)** | `powershell -ExecutionPolicy Bypass -File Source\build.ps1` | `/nostdlib+ /langversion:5 /optimize+`; compiles all 35 `.cs` files; references 1.7 `Assembly-CSharp.dll`, `UnityStubs.dll`, .NET 10 `System.Private.CoreLib`, 1.7 NHT/Harmony | `1.7\Assemblies\NHT_CustomDolls.dll` |
 
 ### 2.1 Mandatory Build & Verification Red Lines
-1. **Strictly C# 5 syntax**: Because of `/langversion:5`, never use `?.`, `??=`, `$""` interpolation, `nameof()`, expression-bodied members `=>`, `out var`, pattern matching, tuples, or `ref`-returning `AccessTools.FieldRef<T, V>` (`CS0648`). `partial class` / `partial static class` are fully supported.
+1. **Strictly C# 5 syntax & avoid `HashSet<T>` on 1.7**: Because of `/langversion:5`, never use `?.`, `??=`, `$""` interpolation, `nameof()`, expression-bodied members `=>`, `out var`, pattern matching, tuples, or `ref`-returning `AccessTools.FieldRef<T, V>` (`CS0648`). Under 1.7 Waylith (`build.ps1`), `System.Core.dll` and .NET 10 `System.Private.CoreLib.dll` are both referenced, so **never use `HashSet<T>`** (causes `CS0433` ambiguity); use `Dictionary<T, bool>` instead. `partial class` / `partial static class` are fully supported.
 2. **Both scripts must pass with 0 errors and 0 warnings**: After any `Source/**/*.cs` edit, verify both `build-1.6.ps1` and `build.ps1` pass cleanly (harmless `CS1685` warnings are filtered by the scripts).
 3. **Avoid DLL file locks while RimWorld is open**: Pass `-OutDir <temp>` to verify compilation while the game holds a lock on the DLL, then write to the final directory after closing the game (or install via `Editor/安装新DLL.bat`).
 4. **In-game probe & `.NET SDK` path**: On this workstation, the `.NET SDK` (used by `rimworld-probe` `probe.mjs build` and third-party `.csproj` `dotnet build`) is installed at `C:\Users\atian\.dotnet` — prepend it to `PATH` and set `DOTNET_ROOT=C:\Users\atian\.dotnet`.

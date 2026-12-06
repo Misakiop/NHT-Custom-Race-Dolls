@@ -308,6 +308,9 @@ namespace NHT_CustomDolls
                 if (failed || __instance == null) return;
                 try
                 {
+                    TextureEffects.TrimCachesIfNeeded();
+                    MissingPartRuntime.TrimCachesIfNeeded();
+                    HitboxOffsetContext.ClearIfDangling();
                     DecorPartRuntime.ResetFrame(__instance);
                     EyeDisplayRuntime.ResetFrame();
                     mechHairFront = null; mechHairBehind = null; mechHairColor = Color.white;
@@ -331,14 +334,15 @@ namespace NHT_CustomDolls
                         Dolls.ArmorDrawn.Clear();
                         vanillaMidDrawn = false;
                         hairLayerFrontDrawn = false;
+                        headDeltaChecked = false;
                         headDeltaValid = false;
-                        cur = new AddonSet();
+                        cur = EmptyAddonSet;
                         UseFit(pawn.def != null ? pawn.def.defName : null);
                         if (IsXray(__instance) && !HairVisibleInXray()) { xrayHideHair = true; return; }
                         if (TryReadMechHair(pawn, out mechHairFront, out mechHairBehind, out mechHairColor))
                         {
                             hairLayerDef = null;
-                            hairLayerKey = null;
+                            lastLayerValid = false;
                             if (!string.IsNullOrEmpty(mechHairBehind))
                                 DrawMechHair(pawn, curRect, mechHairBehind, mechHairColor);
                             if (hairFit != null && !hairFit.front && !string.IsNullOrEmpty(mechHairFront))
@@ -379,6 +383,7 @@ namespace NHT_CustomDolls
                     Dolls.ArmorDrawn.Clear();          // t52b：每帧重置「绘制时快照」
                     vanillaMidDrawn = false;
                     hairLayerFrontDrawn = false;
+                    headDeltaChecked = false;
                     headDeltaValid = false;
                     if (IsXray(__instance))
                     {
@@ -388,7 +393,7 @@ namespace NHT_CustomDolls
                     }
                     InitAddons(pawn.def, pawn); 
                     LoadHairLayerDef(pawn);
-                    if (hairLayerDef != null) cur = new AddonSet();   // t152：卡片覆盖自动 addon，卡片层单独画
+                    if (hairLayerDef != null) cur = EmptyAddonSet;   // t152：卡片覆盖自动 addon，卡片层单独画
                     DumpDollParts(pawn.def.defName);   // t64 诊断
                     UseFit(pawn.def.defName);
                     if (hairLayerDef != null && hairLayerDef.fixedForDoll && !string.IsNullOrEmpty(hairLayerDef.doll)
@@ -532,7 +537,9 @@ namespace NHT_CustomDolls
                 mechHairFront = null; mechHairBehind = null;
                 xrayHideHair = false;
                 MissingPartRuntime.ResetFrame();
+                HitboxOffsetContext.ClearIfDangling();
                 curAlienComp = null;
+                curWidget = null;
                 curPawn = null;
             }
     }

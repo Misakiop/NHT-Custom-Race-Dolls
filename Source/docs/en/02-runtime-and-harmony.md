@@ -12,38 +12,38 @@ This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patch
 | File | Lines | Key Types | Responsibility |
 |---|---:|---|---|
 | `Source/Core/CustomDollsMod.cs` | 38 | `CustomDollsMod` | `Verse.Mod` entry point; installs `ShaderLoadGuard` under `#if !NHT_16` in constructor; delegates `DollSettingsUI.Draw` |
-| `Source/Core/CustomDollsSettings.cs` | 293 | `CustomDollsSettings` | All persisted `ModSettings` fields and `ExposeData()` |
-| `Source/Core/DollsRegistry.cs` | 712 | `Dolls` (`partial`) | Race-indexed `HumanlikeDoll` registry, doll selection rules, `ApplyHairColorModeDefaults`, `RaceAliasDef` resolution, `LogDebug`/`LogDebugFile` |
-| `Source/Core/HairTuning.cs` | 326 | `HairTuning` | In-game hair/part tuning persistence (`key|scale|ox|oy`) with monotonic `Version` counter |
-| `Source/Core/DesatCache.cs` | 184 | `Desat` | Runtime texture grayscaling and per-part desat state checks |
-| `Source/Core/NhtL10n.cs` | 75 | `NhtL10n` | CN→EN lookup dictionary for `DesatPartsDef.parts` list labels |
+| `Source/Core/CustomDollsSettings.cs` | 303 | `CustomDollsSettings` | All persisted `ModSettings` fields and `ExposeData()` (invalidates in-memory indexes on `PostLoadInit`/`ResetToDefaults`) |
+| `Source/Core/DollsRegistry.cs` | 932 | `Dolls` (`partial`) | Race-indexed `HumanlikeDoll` registry, single-frame `Pick` reuse, cached `BodyAlias`/body normalization, struct-keyed hand/foot overrides, `RaceAliasDef` resolution, `LogDebug`/`LogDebugFile` |
+| `Source/Core/HairTuning.cs` | 480 | `HairTuning` | In-game hair/part tuning persistence (`key|scale|ox|oy`) with version-stamped in-memory parsed indexes (O(1) zero-alloc hot path) |
+| `Source/Core/DesatCache.cs` | 278 | `Desat` | Dictionary-indexed per-part desat checks (`PartOn` cached via version-stamped `DesatPartKey` with zero string allocs) |
+| `Source/Core/NhtL10n.cs` | 73 | `NhtL10n` | CN→EN lookup dictionary for `DesatPartsDef.parts` list labels |
 
 ### 1.2 `Source/Patches/` (5 Files)
 | File | Lines | Key Types | Responsibility |
 |---|---:|---|---|
-| `Source/Patches/Bootstrap.cs` | 675 | `Bootstrap` (`partial`, `[StaticConstructorOnStartup]`) | Primary Harmony installer, startup banner, doll/alias/xeno/non-humanlike/apparel-null/outline/tooltip patches & settings reset helpers |
-| `Source/Patches/BodyPartRemapPatch.cs` | 636 | `Bootstrap` (`partial`) | `SolvePostfix`, `BuildRemap`, `BuildEditorExactRemap`, `NHT_SLOT_*` slot table & `PartKey` |
-| `Source/Patches/ShaderLoadGuard.cs` | 106 | `ShaderLoadGuard` | **1.7 only**: guards `ShaderTypeDef.get_Shader` during `LongEventHandler` load window to prevent upstream NHT `Assets` premature init |
-| `Source/Patches/HitboxOffsetPatch.cs` | 287 | `HitboxOffsetBootstrap`, `HitboxOffsetPatch`, `HitboxOffsetContext`, `PartDrawState` | Second `[StaticConstructorOnStartup]`; applies `HitboxRectExtension`/`HitboxOffsetExtension` and transient `PartTuning` overrides |
-| `Source/Patches/ArmorIconOffsetPatch.cs` | 211 | `ArmorIconOffsetPatch` | Offsets `ArmorCoverToDraw` icons using `notifyPosition` (auto-skips if host natively reads `notifyPosition`) |
+| `Source/Patches/Bootstrap.cs` | 690 | `Bootstrap` (`partial`, `[StaticConstructorOnStartup]`) | Primary Harmony installer (patches both `Doll.AddPart` & `HumanlikeDoll.AddPart`), startup banner, doll/alias/xeno/non-humanlike/apparel-null/outline/tooltip patches & reset helpers |
+| `Source/Patches/BodyPartRemapPatch.cs` | 695 | `Bootstrap` (`partial`) | `SolvePostfix` (caches stable `BodyPartIndexesRemap` per `(BodyDef, HumanlikeDoll, orig)` to eliminate per-frame rebuilds), `ClearRemapCache`, `BuildRemap`, `BuildEditorExactRemap`, `NHT_SLOT_*` slot table & `PartKey` |
+| `Source/Patches/ShaderLoadGuard.cs` | 96 | `ShaderLoadGuard` | **1.7 only**: guards `ShaderTypeDef.get_Shader` during `LongEventHandler` load window to prevent upstream NHT `Assets` premature init |
+| `Source/Patches/HitboxOffsetPatch.cs` | 326 | `HitboxOffsetBootstrap`, `HitboxOffsetPatch`, `HitboxOffsetContext`, `PartDrawState` | Second `[StaticConstructorOnStartup]`; Harmony `Finalizer` + `ClearIfDangling` protect global `GenUI.ContractedBy` stack safety, cached `HitboxMeta` & direct `PartTuning` apply/restore |
+| `Source/Patches/ArmorIconOffsetPatch.cs` | 210 | `ArmorIconOffsetPatch` | Offsets `ArmorCoverToDraw` icons using `notifyPosition` (caches `IsResolveDefault` per `DollBodyPartDef`, zero hot-path reflection) |
 
 ### 1.3 `Source/Rendering/` (14 Files)
 | File | Lines | Key Types | Responsibility |
 |---|---:|---|---|
-| `Source/Rendering/DollPartReflection.cs` | 201 | `DollPartReflection` | Shared cached `DollBodyPartDef` reflection handles & arg helpers (`TexFieldOf`/`DefNameOf`/`PartDefOfArgs`/`DollOfArgs`/`LayerOfArg`) |
-| `Source/Rendering/TextureEffects.cs` | 392 | `TextureEffects` | Unified texture cache & pixel ops (`CachedTex`, `GrayHairTex`, `TintedTexture`, `RotateTexture`, `AlphaBBox`, `CropToAlphaBBox`, `AddonMaskOf`, `AddonDirectionFallback`) |
-| `Source/Rendering/EyeDisplayRuntime.cs` | 112 | `EyeDisplayRuntime` | `DollScopeExtension.alwaysShowEyes` (`ShowEyesPostfix`) and `DollEye` missing-texture fallback |
-| `Source/Rendering/HandOverrideRuntime.cs` | 250 | `HandOverrideRuntime` | `NhtHandPartOverride` hand/foot doll overrides and `DrawDollPrefix`/`DrawDollPostfix` hooks |
-| `Source/Rendering/ColorVariantRuntime.cs` | 444 | `ColorVariantRuntime` | `ColorVariantDef` / `VariantOnlyExtension` condition matching, texture/rect swaps & HAR tail mirroring |
-| `Source/Rendering/PartTintAndFollowRuntime.cs` | 816 | `PartTintAndFollowRuntime` | `HairTintDef`/`SkinTintDef` tinting, `AddonFollowDef` (Halo) live tracking & static desat swap |
-| `Source/Rendering/HairFix.State.cs` | 158 | `HairFix` (`partial`) | Frame draw context (`CurPawn`/`CurWidget`/`CurRect`), `AddonSet`/`AddonMeta`, `HairTintOff*`, `WantGrayHair`, `ResetDiag` |
-| `Source/Rendering/HairFix.HarAddons.cs` | 1,119 | `HairFix` (`partial`) | `HairFitDef` loading, HAR `AlienSettings`/`InitAddons`/`FindAlienComp`/`AddonVariantsOf`, auto-shift & reference head |
-| `Source/Rendering/HairFix.HairDraw.cs` | 1,822 | `HairFix` (`partial`) | HAR/vanilla/mech hair rendering, `HairLayerDef`, `HairDrawPrefix`, `RedrawAboveHair`, `DrawHairGear`, `ComputeFit`/`WantGrayNow`/`SkipPart` |
-| `Source/Rendering/HairFix.Hooks.cs` | 539 | `HairFix` (`partial`) | Primary Harmony draw orchestration: `Prefix`/`Postfix`, `PartPrefix`/`PartPostfix`, `HeadOverlayPrefix`, missing-head silhouettes & custom part dispatch |
-| `Source/Rendering/MissingPartRuntime.cs` | 380 | `MissingPartRuntime` | White silhouette outline texture cache (`silOutlineCache`) & `PartMissingExtension` hide logic |
-| `Source/Rendering/BoneOrganRuntime.cs` | 553 | `BoneOrganRuntime` | Bone/organ reflection bridge & rendering of vanilla/custom implanted bones and organs on body view |
-| `Source/Rendering/DecorPartRuntime.cs` | 301 | `DecorPartRuntime` | Decor sticker / virtual part registration recovery (`AddPartPrefix`), view isolation & custom tooltips (`DrawTooltipsPrefix`) |
-| `Source/Rendering/PartTuningAndAutoCorrect.cs` | 308 | `PartTuning`, `AutoCorrect` | Per-part tuning render cache (invalidated on `HairTuning.Version`, `_NHTCD_Gray` inherits base params) & one-shot Follow alignment |
+| `Source/Rendering/DollPartReflection.cs` | 200 | `DollPartReflection` | Shared cached `DollBodyPartDef` reflection handles & arg helpers (`TexFieldOf`/`DefNameOf`/`PartDefOfArgs`/`DollOfArgs`/`LayerOfArg`) |
+| `Source/Rendering/TextureEffects.cs` | 412 | `TextureEffects` | Unified texture cache & pixel ops (`CachedTex`, `GrayHairTex`, `TintedTexture`, `RotateTexture`, `AlphaBBox`, `CropToAlphaBBox`, `AddonMaskOf`, `AddonDirectionFallback`) + frame-boundary VRAM cap (`TrimCachesIfNeeded`) |
+| `Source/Rendering/EyeDisplayRuntime.cs` | 111 | `EyeDisplayRuntime` | `DollScopeExtension.alwaysShowEyes` (`ShowEyesPostfix`) and `DollEye` missing-texture fallback |
+| `Source/Rendering/HandOverrideRuntime.cs` | 303 | `HandOverrideRuntime` | `NhtHandPartOverride` hand/foot doll overrides (value-type `HandOvBackup` + direct `DollBodyPartDef` access) and `DrawDollPrefix`/`DrawDollPostfix` |
+| `Source/Rendering/ColorVariantRuntime.cs` | 486 | `ColorVariantRuntime` | `ColorVariantDef` / `VariantOnlyExtension` matching, value-type `ColorVariantBackup` swaps & zero-reflection HAR tail mirroring via `HairFix.AddonVariantsOf` |
+| `Source/Rendering/PartTintAndFollowRuntime.cs` | 857 | `PartTintAndFollowRuntime` | `HairTintDef`/`SkinTintDef` tinting, `AddonFollowDef` (Halo, struct-keyed `AddonFollowKey`) live tracking & static desat swap |
+| `Source/Rendering/HairFix.State.cs` | 158 | `HairFix` (`partial`) | Frame draw context (`CurPawn`/`CurWidget`/`CurRect`), shared read-only `EmptyAddonSet`, `HairTintOff*`, `WantGrayHair`, `ResetDiag` |
+| `Source/Rendering/HairFix.HarAddons.cs` | 1,315 | `HairFix` (`partial`) | `HairFitDef` loading, frame-cached `UseFit`, HAR `AlienSettings`/`InitAddons`/`FindAlienComp`/`AddonVariantsOf`, cached `ResolveAddonPath` / `AutoFixShift`, typed `DollBodyPartDef` head-top/head-center refs |
+| `Source/Rendering/HairFix.HairDraw.cs` | 1,882 | `HairFix` (`partial`) | HAR/vanilla/mech hair rendering, zero-alloc 5-field `LoadHairLayerDef`, cached `TopPartLookup` + O(1) `GetGrayTwin` in `RedrawAboveHair`/`DeferTopPart`, lazy-debug `DrawHairGear`, `ComputeFit`/`WantGrayNow`/`SkipPart` |
+| `Source/Rendering/HairFix.Hooks.cs` | 546 | `HairFix` (`partial`) | Primary Harmony draw orchestration: `Prefix` (frame-boundary VRAM trim & stack guard)/`Postfix` (clears `curWidget` strong refs), `PartPrefix`/`PartPostfix`, `HeadOverlayPrefix` |
+| `Source/Rendering/MissingPartRuntime.cs` | 434 | `MissingPartRuntime` | Missing-head silhouette cache (with `TrimCachesIfNeeded` VRAM cap), `SafePixels` `isReadable` fast path & unified `PartMissingMeta` cache |
+| `Source/Rendering/BoneOrganRuntime.cs` | 569 | `BoneOrganRuntime` | Bone/organ reflection bridge, early view-mode filter, `vanillaBoneCache`/`vanillaOrganCache` & implanted bone/organ body-view drawing |
+| `Source/Rendering/DecorPartRuntime.cs` | 307 | `DecorPartRuntime` | Decor sticker / virtual part registration recovery (`AddPartPrefix`), view isolation & custom tooltips (clears `hoverCtx` strong ref after Repaint) |
+| `Source/Rendering/PartTuningAndAutoCorrect.cs` | 317 | `PartTuning`, `AutoCorrect` | Per-part tuning render cache (invalidated on `HairTuning.Version`, capped at 512 pawns, `_NHTCD_Gray` inherits base params) & one-shot Follow alignment |
 
 ### 1.4 `Source/Diagnostics/` (2 Files)
 | File | Lines | Key Types | Responsibility |
@@ -76,10 +76,10 @@ This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patch
 | All `get_ShowEyes` in NHT assembly | `EyeDisplayRuntime.ShowEyesPostfix` | Enforces `alwaysShowEyes` |
 | All NHT methods containing `Draw` & `Hair` | `HairFix.HairDrawPrefix` | Suppresses vanilla white hair when enabled |
 | `DollPartRenderer.DrawHeadOverlay` | `HairFix.HeadOverlayPrefix` | Prevents head overlay conflicts with missing-head silhouettes |
-| `DollWidget.DrawTooltips` & `Doll.AddPart` | `DecorPartRuntime.DrawTooltipsPrefix` / `AddPartPrefix` | Virtual-part tooltips & decor registration recovery (`DebugOn` adds `Bootstrap.Tooltip*Diag*`) |
+| `DollWidget.DrawTooltips`, `Doll.AddPart(DollBodyPart)` & `HumanlikeDoll.AddPart(DollBodyPart)` | `DecorPartRuntime.DrawTooltipsPrefix` / `AddPartPrefix` | Virtual-part tooltips & decor registration recovery (`DebugOn` adds `Bootstrap.Tooltip*Diag*`) |
 
 ### 2.3 `HitboxOffsetBootstrap` (`NHT_CustomDolls.HitboxOffset`, `[StaticConstructorOnStartup]`)
-- `HitboxOffsetPatch.Prefix`/`Postfix` (all `DollDrawer`/`DollPartRenderer.DrawPart` overloads, `HigherThanNormal`) + `HitboxOffsetPatch.ContractedPostfix` (`Verse.GenUI.ContractedBy`).
+- `HitboxOffsetPatch.Prefix`/`Finalizer` (all `DollDrawer`/`DollPartRenderer.DrawPart` overloads, `HigherThanNormal`; guarantees stack pop & field restore even on exceptions so global `GenUI.ContractedBy` is never corrupted) + `HitboxOffsetPatch.ContractedPostfix` (`Verse.GenUI.ContractedBy`).
 - `ArmorIconOffsetPatch.PrefixRenderer`/`PostfixRenderer` & `PrefixDrawer`/`PostfixDrawer` (auto-skipped if host reads `notifyPosition`).
 
 ---
@@ -87,6 +87,6 @@ This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patch
 ## 3. Hot-Path Caching & Performance Design
 
 Health Tab hooks run at **60–144+ Hz** (Layout + Repaint per frame):
-- **Zero hot-path reflection**: `DollPartReflection`, `ShaderLoadGuard`, `BoneOrganRuntime`, `DecorPartRuntime`, `PartTuning`, `AutoCorrect`, `HitboxOffsetPatch`, and `NHTCD_Diag` cache all reflection handles statically.
-- **Value-type composite keys**: `TextureEffects` (`TintTexKey`/`RotTexKey`) and `PartTintAndFollowRuntime` (`TintPartKey`/`HaloMatchKey`) use `IEquatable<T>` structs to avoid boxing and string allocations.
-- **Version-stamped invalidation**: `PartTuning` tracks `HairTuning.Version`; `DbgFile` and `NHTCD_Diag` short-circuit immediately when `!Dolls.DebugOn`.
+- **Zero hot-path reflection & zero `AllDefs` enumerators**: Hot rendering paths access typed `DollBodyPartDef`/`HumanlikeDoll` fields directly or via statically cached reflection handles, and all Def scans use indexed `DefDatabase<T>.AllDefsListForReading` loops.
+- **Value-type composite keys & reusable buffers**: `TextureEffects` (`TintTexKey`/`RotTexKey`), `PartTintAndFollowRuntime` (`TintPartKey`/`AddonFollowKey`/`HaloMatchKey`), `Dolls` (`HandOverrideKey`/`RacePartKey`/`RaceBodyKey`), `Desat` (`DesatPartKey`), and backups (`ColorVariantBackup`/`HandOvBackup`) use `struct`s to avoid boxing and string allocations; shared read-only `EmptyAddonSet` and reusable `aboveQueue`/`singleRectBuf`.
+- **Version-stamped invalidation & frame-boundary VRAM caps**: `HairTuning`, `Desat`, `PartTuning` (capped at 512 pawns), `Dolls.Pick`, and `HairFix.UseFit` invalidate cleanly by frame/version; `TextureEffects.TrimCachesIfNeeded()` and `MissingPartRuntime.TrimCachesIfNeeded()` safely `Destroy` excess runtime `Texture2D` entries only at `HairFix.Prefix` frame boundaries (`tintTexCache` 512, `grayHairCache`/`rotCache`/`addonCropCache`/`silOutlineCache` 256).

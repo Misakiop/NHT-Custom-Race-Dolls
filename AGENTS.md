@@ -85,6 +85,7 @@
 1. **`/langversion:5` 语法红线（极高频踩坑！）**：
    - 本模组 `Source/build.ps1` 与 `Source/build-1.6.ps1` 均使用 `csc.exe /langversion:5`。
    - **严禁使用 C# 6+ 语法**：禁用 `?.`、`??=`、`$""` 字符串插值、`nameof()`、表达式体成员 `=>`、`out var`、模式匹配、`tuple`、以及返回 `ref` 的 `AccessTools.FieldRef<T, V>`（会触发 `CS0648`）。
+   - **1.7 严禁使用 `HashSet<T>`**：`build.ps1` 同时引用 `System.Core.dll` 与 .NET 10 `System.Private.CoreLib.dll`，使用 `HashSet<T>` 会触发 `CS0433` 冲突，请统一用 `Dictionary<T, bool>` 替代。
 2. **1.6 + 1.7 双版本必须同步构建**：
    - 修改 `Source/**/*.cs` 后，**必须同时跑通两个脚本**（两脚本均自动递归扫描 `Source/` 并排除 `bin`/`obj`/`build*`/`docs`）：
      - 1.6（Mono，定义 `NHT_16` 并自动排除 `ShaderLoadGuard.cs`）：`powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` → 输出 `1.6\Assemblies\NHT_CustomDolls.dll`

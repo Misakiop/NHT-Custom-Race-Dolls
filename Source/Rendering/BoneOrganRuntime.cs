@@ -79,13 +79,22 @@ namespace NHT_CustomDolls
             return false;
         }
 
+        private static readonly Dictionary<BodyPartDef, bool> vanillaBoneCache = new Dictionary<BodyPartDef, bool>();
+        private static readonly Dictionary<BodyPartDef, bool> vanillaOrganCache = new Dictionary<BodyPartDef, bool>();
+
         internal static bool IsVanillaNhtBone(DollBodyPartDef dp, BodyPartRecord rec)
         {
-            string key = (rec != null && rec.def != null && !string.IsNullOrEmpty(rec.def.defName))
-                ? Bootstrap.PartKey(rec.def.defName) : "";
-            if (key == "spine" || key == "ribcage" || key == "sternum" || key == "pelvis")
-                return true;
-            if (key.Length == 0 && dp != null)
+            BodyPartDef bpd = rec != null ? rec.def : null;
+            if (bpd != null && !string.IsNullOrEmpty(bpd.defName))
+            {
+                bool hit;
+                if (vanillaBoneCache.TryGetValue(bpd, out hit)) return hit;
+                string key = Bootstrap.PartKey(bpd.defName);
+                hit = key == "spine" || key == "ribcage" || key == "sternum" || key == "pelvis";
+                vanillaBoneCache[bpd] = hit;
+                return hit;
+            }
+            if (dp != null)
             {
                 int id = dp.bodyPartId;
                 if (id == 1 || id == 2 || id == 3 || id == 4) return true;
@@ -95,12 +104,18 @@ namespace NHT_CustomDolls
 
         internal static bool IsVanillaNhtOrgan(DollBodyPartDef dp, BodyPartRecord rec)
         {
-            string key = (rec != null && rec.def != null && !string.IsNullOrEmpty(rec.def.defName))
-                ? Bootstrap.PartKey(rec.def.defName) : "";
-            if (key == "stomach" || key == "heart" || key == "lung" || key == "kidney"
-                || key == "liver" || key == "brain" || key == "nose")
-                return true;
-            if (key.Length == 0 && dp != null)
+            BodyPartDef bpd = rec != null ? rec.def : null;
+            if (bpd != null && !string.IsNullOrEmpty(bpd.defName))
+            {
+                bool hit;
+                if (vanillaOrganCache.TryGetValue(bpd, out hit)) return hit;
+                string key = Bootstrap.PartKey(bpd.defName);
+                hit = key == "stomach" || key == "heart" || key == "lung" || key == "kidney"
+                    || key == "liver" || key == "brain" || key == "nose";
+                vanillaOrganCache[bpd] = hit;
+                return hit;
+            }
+            if (dp != null)
             {
                 int id = dp.bodyPartId;
                 if ((id >= 5 && id <= 11) || id == 15 || id == 20) return true;
@@ -309,14 +324,15 @@ namespace NHT_CustomDolls
                 if (ctx.OperationPreviewEnabled && ctx.OperationHighlightActive) return false;
                 if (ctx.ArmorMode) return false;
 
+                int fm = (int)ctx.FilterMode;
+                if (isBone && fm == 2) return false;
+                if (!isBone && fm == 1) return false;
+
                 Pawn pawn = ctx.Pawn;
                 if (pawn == null || pawn.health == null || pawn.health.hediffSet == null) return false;
 
                 BodyPartRecord rec = MissingPartRuntime.ResolvePartRecordBySlot(pawn, ctx, dp.bodyPartId);
                 if (rec == null) return false;
-
-                int fm = 0;
-                try { fm = Convert.ToInt32(ctx.FilterMode); } catch (Exception) { fm = 0; }
 
                 bool partMissing = pawn.health.hediffSet.PartIsMissing(rec);
                 bool prostheticNoMissing = ReadNhtBool(prostheticNoMissingField, true);

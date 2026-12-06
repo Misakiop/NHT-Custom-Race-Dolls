@@ -28,8 +28,8 @@ namespace NHT_CustomDolls
         {
             get
             {
-                if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableHitboxOffset) return null;
                 if (stack.Count == 0) return null;
+                if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableHitboxOffset) return null;
                 return stack[stack.Count - 1].def;
             }
         }
@@ -60,6 +60,27 @@ namespace NHT_CustomDolls
             return p;
         }
 
+        // 帧边界安全清理：防异常遗留的 PartDrawState 跨帧污染全局 GenUI.ContractedBy
+        public static void ClearIfDangling()
+        {
+            if (stack.Count == 0) return;
+            for (int i = stack.Count - 1; i >= 0; i--)
+            {
+                PartDrawState st = stack[i];
+                if (st.tuned && st.def != null)
+                {
+                    try
+                    {
+                        st.def.position = st.pos;
+                        st.def.width = st.w;
+                        st.def.height = st.h;
+                    }
+                    catch (Exception) { }
+                }
+            }
+            stack.Clear();
+        }
+
         public static Vector2? Current
         {
             get
@@ -75,18 +96,30 @@ namespace NHT_CustomDolls
 
     internal static class HitboxOffsetPatch
     {
+        private struct HitboxMeta
+        {
+            public HitboxRectExtension rectExt;
+            public HitboxOffsetExtension offExt;
+            public bool hasRect;
+            public bool hasOff;
+        }
+
+        private static readonly Dictionary<DollBodyPartDef, HitboxMeta> hitboxMetaCache =
+            new Dictionary<DollBodyPartDef, HitboxMeta>();
+
         public static void Install(Harmony harmony)
         {
             Assembly asm = typeof(HumanlikeDoll).Assembly;
             MethodInfo prefix = typeof(HitboxOffsetPatch).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic);
-            MethodInfo postfix = typeof(HitboxOffsetPatch).GetMethod("Postfix", BindingFlags.Static | BindingFlags.NonPublic);
+            MethodInfo finalizer = typeof(HitboxOffsetPatch).GetMethod("Finalizer", BindingFlags.Static | BindingFlags.NonPublic);
             string[] types = { "NiceHealthTab.DollDrawer", "NiceHealthTab.DollPartRenderer" };
             for (int i = 0; i < types.Length; i++)
             {
                 Type t = asm.GetType(types[i]);
                 if (t == null)
                 {
-                    Dolls.LogDebug("part:install:miss:" + types[i], "[NHTCD part] type not found: " + types[i] + " asm=" + asm.GetName().Name);
+                    if (Dolls.DebugOn)
+                        Dolls.LogDebug("part:install:miss:" + types[i], "[NHTCD part] type not found: " + types[i] + " asm=" + asm.GetName().Name);
                     continue;
                 }
                 // t166：DrawPart 有多个重载，AccessTools.Method 按名字取会歧义/取空；这里逐个重载都挂上，前缀用 object[] __args 自适应参数表；t168：两个 DrawPart 都是 static（ECMA-335 签名 calling convention 无 HASTHIS），
@@ -99,10 +132,11 @@ namespace NHT_CustomDolls
                     if (m.Name != "DrawPart" || m.IsAbstract) continue;
                     HarmonyMethod hmPre = new HarmonyMethod(prefix);
                     hmPre.priority = Priority.HigherThanNormal;
-                    harmony.Patch(m, hmPre, new HarmonyMethod(postfix));
+                    harmony.Patch(m, hmPre, null, null, new HarmonyMethod(finalizer));
                     patched++;
                 }
-                Dolls.LogDebug("part:install:" + t.Name, "[NHTCD part] patched DrawPart x" + patched + " on " + t.Name);
+                if (Dolls.DebugOn)
+                    Dolls.LogDebug("part:install:" + t.Name, "[NHTCD part] patched DrawPart x" + patched + " on " + t.Name);
             }
             MethodInfo contracted = AccessTools.Method(typeof(GenUI), "ContractedBy", new Type[] { typeof(Rect), typeof(float), typeof(float) });
             if (contracted != null)
@@ -116,16 +150,18 @@ namespace NHT_CustomDolls
         private static readonly Dictionary<Type, FieldInfo> pawnFields = new Dictionary<Type, FieldInfo>();
 
         // t169：DollRenderContext.Pawn 在宿主里是「字段」不是属性（IL: ldfld DollRenderContext::Pawn），
-        // 所以先找属性、再找字段；DrawPart 也可能直接收 Pawn
+        // 所以先直接匹配 DollRenderContext / Pawn，再兜底反射属性与字段
         private static Pawn FindPawn(object[] args)
         {
             if (args == null) return null;
             for (int i = 0; i < args.Length; i++)
             {
-                Pawn direct = args[i] as Pawn;
-                if (direct != null) return direct;
                 object a = args[i];
                 if (a == null) continue;
+                Pawn direct = a as Pawn;
+                if (direct != null) return direct;
+                DollRenderContext drc = a as DollRenderContext;
+                if (drc != null) return drc.Pawn;
                 Type t = a.GetType();
                 PropertyInfo pi;
                 if (!pawnProps.TryGetValue(t, out pi))
@@ -162,11 +198,11 @@ namespace NHT_CustomDolls
             DollBodyPartDef def = FindDef(__args);
             st.def = def;
             st.scale = 1f;
-            PartTuning.Ensure();
             Pawn pawn = FindPawn(__args);
-            if (partPrefixLogged < 20)
+            if (Dolls.DebugOn && partPrefixLogged < 20)
             {
                 partPrefixLogged++;
+                PartTuning.Ensure();
                 Dolls.LogDebug("part:pfx:" + partPrefixLogged,
                     "[NHTCD part] prefix def=" + (def != null ? def.defName : "null")
                     + " pawn=" + (pawn != null ? pawn.thingIDNumber.ToString() : "null")
@@ -179,21 +215,17 @@ namespace NHT_CustomDolls
                     && PartTuning.TryGet(pawn, def, out ts, out tox, out toy);
                 if (def != null && tuned)
                 {
-                    PartTuning.Ensure();
-                    if (PartTuning.HasPos && PartTuning.Wf != null && PartTuning.Hf != null)
-                    {
-                        st.pos = PartTuning.GetPos(def);
-                        st.w = (float)PartTuning.Wf.GetValue(def);
-                        st.h = (float)PartTuning.Hf.GetValue(def);
-                        PartTuning.SetPos(def, new Vector2(st.pos.x + tox, st.pos.y + toy));
-                        PartTuning.Wf.SetValue(def, st.w * ts);
-                        PartTuning.Hf.SetValue(def, st.h * ts);
-                        st.tuned = true;
-                        st.scale = ts;
-                        if (Dolls.DebugOn)
-                            Dolls.LogDebug("part:apply:" + def.defName + ":" + ts.ToString("F2") + ":" + tox.ToString("F1") + ":" + toy.ToString("F1"),
-                                "[NHTCD part] apply def=" + def.defName + " s=" + ts.ToString("F2") + " x=" + tox.ToString("F1") + " y=" + toy.ToString("F1"));
-                    }
+                    st.pos = def.position;
+                    st.w = def.width;
+                    st.h = def.height;
+                    def.position = new Vector2(st.pos.x + tox, st.pos.y + toy);
+                    def.width = st.w * ts;
+                    def.height = st.h * ts;
+                    st.tuned = true;
+                    st.scale = ts;
+                    if (Dolls.DebugOn)
+                        Dolls.LogDebug("part:apply:" + def.defName + ":" + ts.ToString("F2") + ":" + tox.ToString("F1") + ":" + toy.ToString("F1"),
+                            "[NHTCD part] apply def=" + def.defName + " s=" + ts.ToString("F2") + " x=" + tox.ToString("F1") + " y=" + toy.ToString("F1"));
                 }
             }
             catch (Exception) { }
@@ -211,40 +243,48 @@ namespace NHT_CustomDolls
             return null;
         }
 
-        private static void Postfix()
+        private static Exception Finalizer(Exception __exception)
         {
             PartDrawState st = HitboxOffsetContext.Pop();
-            if (!st.tuned || st.def == null) return;            try
+            if (st.tuned && st.def != null)
             {
-                PartTuning.SetPos(st.def, st.pos);
-                PartTuning.Wf.SetValue(st.def, st.w);
-                PartTuning.Hf.SetValue(st.def, st.h);
+                try
+                {
+                    st.def.position = st.pos;
+                    st.def.width = st.w;
+                    st.def.height = st.h;
+                }
+                catch (Exception) { }
             }
-            catch (Exception) { }
+            return __exception;
         }
 
-        private static FieldInfo defTexField, defWidthField, defHeightField;
-
-        private static void EnsureDefFields()
+        private static HitboxMeta GetHitboxMeta(DollBodyPartDef def)
         {
-            if (defTexField != null) return;
-            defTexField = typeof(DollBodyPartDef).GetField("tex", BindingFlags.Instance | BindingFlags.Public);
-            defWidthField = typeof(DollBodyPartDef).GetField("width", BindingFlags.Instance | BindingFlags.Public);
-            defHeightField = typeof(DollBodyPartDef).GetField("height", BindingFlags.Instance | BindingFlags.Public);
+            HitboxMeta meta;
+            if (hitboxMetaCache.TryGetValue(def, out meta)) return meta;
+            HitboxRectExtension re = def.GetModExtension<HitboxRectExtension>();
+            HitboxOffsetExtension oe = def.GetModExtension<HitboxOffsetExtension>();
+            meta.rectExt = re;
+            meta.offExt = oe;
+            meta.hasRect = re != null && re.w > 0f && re.h > 0f;
+            meta.hasOff = oe != null && (oe.x != 0f || oe.y != 0f);
+            hitboxMetaCache[def] = meta;
+            return meta;
         }
 
         private static void ContractedPostfix(Rect rect, ref Rect __result)
         {
             DollBodyPartDef def = HitboxOffsetContext.CurrentDef;
             if (def == null) return;
-            EnsureDefFields();
-            HitboxRectExtension rectExt = def.GetModExtension<HitboxRectExtension>();
-            if (rectExt != null && rectExt.w > 0f && rectExt.h > 0f && defTexField != null)
+            HitboxMeta meta = GetHitboxMeta(def);
+            if (meta.hasRect)
             {
+                HitboxRectExtension rectExt = meta.rectExt;
                 // t114：编辑器直出「画布单位」的判定框，只按屏上框宽/画布框宽的比值 k 换算。
-                Texture2D tex = defTexField.GetValue(def) as Texture2D;
-                float dw = defWidthField != null ? Mathf.Abs((float)defWidthField.GetValue(def)) : 1f;
-                float dh = defHeightField != null ? Mathf.Abs((float)defHeightField.GetValue(def)) : 1f;
+                Texture2D tex = def.tex;
+                float dw = Mathf.Abs(def.width);
+                float dh = Mathf.Abs(def.height);
                 float boxW = tex != null ? dw * tex.width : 0f;
                 float boxH = tex != null ? dh * tex.height : 0f;
                 float kx = boxW > 0f ? rect.width / boxW : 1f;
@@ -256,13 +296,12 @@ namespace NHT_CustomDolls
                 __result = new Rect(c.x + rectExt.dx * kx * ps - w * 0.5f, c.y + rectExt.dy * ky * ps - h * 0.5f, w, h);
                 return;
             }
-            Vector2? off = HitboxOffsetContext.Current;
-            if (!off.HasValue) return;
+            if (!meta.hasOff) return;
             // 旧路径：偏移是「相对命中框宽/高的比例」（dx / hbox.w），__result 才是收缩后的命中框。
             float bw = __result.width != 0f ? __result.width : rect.width;
             float bh = __result.height != 0f ? __result.height : rect.height;
-            __result.x += bw * off.Value.x;
-            __result.y += bh * off.Value.y;
+            __result.x += bw * meta.offExt.x;
+            __result.y += bh * meta.offExt.y;
         }
     }
 

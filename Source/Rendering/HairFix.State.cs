@@ -58,7 +58,8 @@ namespace NHT_CustomDolls
         }
 
         private static readonly Dictionary<string, AddonSet> addonSets = new Dictionary<string, AddonSet>();
-        private static AddonSet cur = new AddonSet();
+        private static readonly AddonSet EmptyAddonSet = new AddonSet();
+        private static AddonSet cur = EmptyAddonSet;
         private static Pawn lastInitPawn;
         private static HairDef lastInitHairDef;
         private static int lastInitVarHash;
@@ -76,7 +77,8 @@ namespace NHT_CustomDolls
         private static Dictionary<string, bool> hairTintOffDefRaces;
         // t148：编辑器「发型组合」覆盖（按种族 + 当前 HairDef 匹配）
         private static HairLayerDef hairLayerDef;
-        private static string hairLayerKey;
+        private static string lastLayerRace, lastLayerDoll, lastLayerHd, lastLayerMain, lastLayerBg;
+        private static bool lastLayerValid;
 
         // ---- HAR 反射缓存与后发贴图缓存 ----
         private static readonly Dictionary<string, Texture2D> vanillaHairBackCache = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
@@ -108,8 +110,10 @@ namespace NHT_CustomDolls
                 Dictionary<string, bool> set = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
                 try
                 {
-                    foreach (HairColorModeDef def in DefDatabase<HairColorModeDef>.AllDefs)
+                    List<HairColorModeDef> defs = DefDatabase<HairColorModeDef>.AllDefsListForReading;
+                    for (int i = 0; defs != null && i < defs.Count; i++)
                     {
+                        HairColorModeDef def = defs[i];
                         if (def == null || !def.tintOff || string.IsNullOrEmpty(def.race)) continue;
                         set[def.race.Trim()] = true;
                     }

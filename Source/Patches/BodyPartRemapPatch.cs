@@ -22,6 +22,50 @@ namespace NHT_CustomDolls
         // bodies whose saved remap was thrown away and rebuilt (t129)
         private static readonly List<string> repairedBodies = new List<string>();
 
+        private struct RemapCacheKey : IEquatable<RemapCacheKey>
+        {
+            public readonly BodyDef body;
+            public readonly HumanlikeDoll doll;
+            public readonly BodyPartIndexesRemap orig;
+
+            public RemapCacheKey(BodyDef body, HumanlikeDoll doll, BodyPartIndexesRemap orig)
+            {
+                this.body = body;
+                this.doll = doll;
+                this.orig = orig;
+            }
+
+            public bool Equals(RemapCacheKey other)
+            {
+                return ReferenceEquals(body, other.body)
+                    && ReferenceEquals(doll, other.doll)
+                    && ReferenceEquals(orig, other.orig);
+            }
+
+            public override bool Equals(object obj) { return obj is RemapCacheKey && Equals((RemapCacheKey)obj); }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int h = body != null ? body.GetHashCode() : 0;
+                    h = (h * 397) ^ (doll != null ? doll.GetHashCode() : 0);
+                    h = (h * 397) ^ (orig != null ? orig.GetHashCode() : 0);
+                    return h;
+                }
+            }
+        }
+
+        // DollRenderContext.Prepare 每帧都会调用 BodyPartIndexesRemap.Solve(pawn)（每帧 2 次），
+        // 按 (BodyDef, HumanlikeDoll, origResult) 缓存稳定实例，同时让宿主 UpdateIndexValidation 的引用比对命中。
+        private static readonly Dictionary<RemapCacheKey, BodyPartIndexesRemap> solvedRemapCache =
+            new Dictionary<RemapCacheKey, BodyPartIndexesRemap>();
+
+        internal static void ClearRemapCache()
+        {
+            solvedRemapCache.Clear();
+        }
+
         private static void SolvePostfix(Pawn pawn, ref BodyPartIndexesRemap __result)
         {
             try
@@ -33,6 +77,15 @@ namespace NHT_CustomDolls
                 // t108：不再跳过 Human —— Miho 这类「原版 Human 身体 + 64+ 自定义部位」
                 if (body == null) return;
 
+                HumanlikeDoll pickDoll = Dolls.Pick(pawn);
+                RemapCacheKey cacheKey = new RemapCacheKey(body, pickDoll, __result);
+                BodyPartIndexesRemap cachedRemap;
+                if (solvedRemapCache.TryGetValue(cacheKey, out cachedRemap))
+                {
+                    if (cachedRemap != null) __result = cachedRemap;
+                    return;
+                }
+
                 // NHT keeps the real mapping in its settings dictionary; the renderer however
                 // works off the pair list, which the settings UI leaves empty. Publish the pairs
                 // from NHT's own numbers (never rebuild them by hand) and only fill the spare
@@ -42,7 +95,12 @@ namespace NHT_CustomDolls
                 {
                     // "*" 默认实例，写进去会污染之后所有身体（1.6 下半身消失的根因）。
                     existing = BuildRemap(body);
-                    if (existing.Count == 0) return;
+                    if (existing.Count == 0)
+                    {
+                        if (solvedRemapCache.Count > 256) solvedRemapCache.Clear();
+                        solvedRemapCache[cacheKey] = null;
+                        return;
+                    }
                 }
 
                 // t125/t126：NHT 给的对照表可能是按“身体下标”直译出来的，遇到身体里
@@ -106,7 +164,6 @@ namespace NHT_CustomDolls
                 // 把 64+ 槽位整体同步为与编辑器完全一致的 BuildEditorExactRemap 编号。
                 try
                 {
-                    HumanlikeDoll pickDoll = Dolls.Pick(pawn);
                     bool usesExtra = false;
                     if (pickDoll != null && pickDoll.Parts != null)
                     {
@@ -264,6 +321,8 @@ namespace NHT_CustomDolls
                 remap.bodyDefName = body.defName;
                 remap.parts = pairs;
                 remap.Initialize();
+                if (solvedRemapCache.Count > 256) solvedRemapCache.Clear();
+                solvedRemapCache[cacheKey] = remap;
                 __result = remap;
 
                 if (!loggedBodies.Contains(body.defName))

@@ -85,6 +85,7 @@ When the Health tab is open, render hooks run at **60–144+ Hz** (twice per fra
 1. **`/langversion:5` Syntax Hard Limit (Common Pitfall!)**:
    - Both `Source/build.ps1` and `Source/build-1.6.ps1` compile with `csc.exe /langversion:5`.
    - **Never use C# 6+ syntax**: No `?.`, `??=`, `$""` interpolation, `nameof()`, expression-bodied members `=>`, `out var`, pattern matching, tuples, or `ref`-returning `AccessTools.FieldRef<T, V>` (fails with `CS0648`).
+   - **Never use `HashSet<T>` on 1.7**: `build.ps1` references both `System.Core.dll` and .NET 10 `System.Private.CoreLib.dll`, causing `CS0433` ambiguity on `HashSet<T>`; always use `Dictionary<T, bool>` instead.
 2. **Always Build Both 1.6 and 1.7**:
    - After any `Source/**/*.cs` change, **both scripts must pass with 0 errors** (both recursively scan `Source/` while excluding `bin`/`obj`/`build*`/`docs`):
      - 1.6 (Mono, defines `NHT_16`, excludes `ShaderLoadGuard.cs`): `powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` → `1.6\Assemblies\NHT_CustomDolls.dll`

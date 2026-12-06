@@ -15,15 +15,93 @@ namespace NHT_CustomDolls
     {
         private class Entry
         {
-            public readonly List<string> names = new List<string>();
-            public readonly List<int> ids = new List<int>();
-            public readonly List<string> defaultOffNames = new List<string>();
-            public readonly List<int> defaultOffIds = new List<int>();
+            public readonly Dictionary<string, bool> names = new Dictionary<string, bool>(StringComparer.Ordinal);
+            public readonly Dictionary<int, bool> ids = new Dictionary<int, bool>();
+            public readonly Dictionary<string, bool> defaultOffNames = new Dictionary<string, bool>(StringComparer.Ordinal);
+            public readonly Dictionary<int, bool> defaultOffIds = new Dictionary<int, bool>();
         }
+
+        private struct DesatPartKey : IEquatable<DesatPartKey>
+        {
+            public readonly string race;
+            public readonly string doll;
+            public readonly string part;
+            public readonly int id;
+
+            public DesatPartKey(string race, string doll, string part, int id)
+            {
+                this.race = race ?? "";
+                this.doll = doll ?? "";
+                this.part = part ?? "";
+                this.id = id;
+            }
+
+            public bool Equals(DesatPartKey other)
+            {
+                return id == other.id
+                    && string.Equals(race, other.race, StringComparison.Ordinal)
+                    && string.Equals(doll, other.doll, StringComparison.Ordinal)
+                    && string.Equals(part, other.part, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object obj) { return obj is DesatPartKey && Equals((DesatPartKey)obj); }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int h = id;
+                    h = (h * 397) ^ race.GetHashCode();
+                    h = (h * 397) ^ doll.GetHashCode();
+                    h = (h * 397) ^ part.GetHashCode();
+                    return h;
+                }
+            }
+        }
+
         private static Dictionary<string, Entry> byRace;
         private static Dictionary<string, Entry> byDoll;
         private static bool loaded;
         private static bool anyDefaultOff;
+
+        private static int setsEpoch = -1;
+        private static int setsMutEpoch;
+        private static CustomDollsSettings setsSettings;
+        private static readonly Dictionary<string, bool> offKeySet = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, bool> onKeySet = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private static readonly Dictionary<DesatPartKey, bool> partOnCache = new Dictionary<DesatPartKey, bool>();
+
+        public static void InvalidateOverrides()
+        {
+            setsMutEpoch++;
+        }
+
+        private static void EnsureOverrideSets(CustomDollsSettings st)
+        {
+            if (st == null) return;
+            if (setsEpoch == setsMutEpoch && ReferenceEquals(setsSettings, st)) return;
+            setsSettings = st;
+            setsEpoch = setsMutEpoch;
+            offKeySet.Clear();
+            onKeySet.Clear();
+            partOnCache.Clear();
+            if (st.desatOff != null)
+            {
+                for (int i = 0; i < st.desatOff.Count; i++)
+                {
+                    string s = st.desatOff[i];
+                    if (!string.IsNullOrEmpty(s)) offKeySet[s] = true;
+                }
+            }
+            if (st.desatOn != null)
+            {
+                for (int i = 0; i < st.desatOn.Count; i++)
+                {
+                    string s = st.desatOn[i];
+                    if (!string.IsNullOrEmpty(s)) onKeySet[s] = true;
+                }
+            }
+        }
 
         public static void Ensure()
         {
@@ -34,8 +112,10 @@ namespace NHT_CustomDolls
             byDoll = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                foreach (DesatPartsDef d in DefDatabase<DesatPartsDef>.AllDefs)
+                List<DesatPartsDef> defs = DefDatabase<DesatPartsDef>.AllDefsListForReading;
+                for (int i = 0; defs != null && i < defs.Count; i++)
                 {
+                    DesatPartsDef d = defs[i];
                     if (d == null || d.parts == null || d.parts.Count == 0) continue;
                     if (!string.IsNullOrEmpty(d.race) && d.race != "*") Add(byRace, d.race, d.parts);
                     if (!string.IsNullOrEmpty(d.doll) && d.doll != "*") Add(byDoll, d.doll, d.parts);
@@ -63,20 +143,20 @@ namespace NHT_CustomDolls
                 if (p == null) continue;
                 if (!string.IsNullOrEmpty(p.part))
                 {
-                    if (!e.names.Contains(p.part)) e.names.Add(p.part);
+                    e.names[p.part] = true;
                     if (p.defaultOff)
                     {
                         anyDefaultOff = true;
-                        if (!e.defaultOffNames.Contains(p.part)) e.defaultOffNames.Add(p.part);
+                        e.defaultOffNames[p.part] = true;
                     }
                 }
                 else
                 {
-                    if (!e.ids.Contains(p.id)) e.ids.Add(p.id);   // 旧数据没有 defName 时才按 id 兜底
+                    e.ids[p.id] = true;   // 旧数据没有 defName 时才按 id 兜底
                     if (p.defaultOff)
                     {
                         anyDefaultOff = true;
-                        if (!e.defaultOffIds.Contains(p.id)) e.defaultOffIds.Add(p.id);
+                        e.defaultOffIds[p.id] = true;
                     }
                 }
             }
@@ -88,20 +168,22 @@ namespace NHT_CustomDolls
             anyDefaultOff = false;
             byRace = null;
             byDoll = null;
+            setsMutEpoch++;
+            partOnCache.Clear();
         }
 
         private static bool Hit(Entry e, string part, int id)
         {
             if (e == null) return false;
-            if (!string.IsNullOrEmpty(part) && e.names.Contains(part)) return true;
-            return id >= 0 && e.ids.Contains(id);
+            if (!string.IsNullOrEmpty(part) && e.names.ContainsKey(part)) return true;
+            return id >= 0 && e.ids.ContainsKey(id);
         }
 
         private static bool HitDefaultOff(Entry e, string part, int id)
         {
             if (e == null) return false;
-            if (!string.IsNullOrEmpty(part) && e.defaultOffNames.Contains(part)) return true;
-            return id >= 0 && e.defaultOffIds.Contains(id);
+            if (!string.IsNullOrEmpty(part) && e.defaultOffNames.ContainsKey(part)) return true;
+            return id >= 0 && e.defaultOffIds.ContainsKey(id);
         }
 
         public static bool Controlled(string race, string doll, string part, int id)
@@ -138,18 +220,29 @@ namespace NHT_CustomDolls
             CustomDollsSettings st = CustomDollsMod.Settings;
             bool hasOff = st != null && st.desatOff != null && st.desatOff.Count > 0;
             bool hasOn = st != null && st.desatOn != null && st.desatOn.Count > 0;
-            if (hasOff || hasOn)
-            {
-                string arace = !string.IsNullOrEmpty(race) ? Dolls.AliasRace(race) : race;
-                string k = Key(arace, doll, part, id);
-                string kDoll = (!string.IsNullOrEmpty(doll) && !string.Equals(doll, arace, StringComparison.OrdinalIgnoreCase))
-                    ? Key(doll, doll, part, id) : null;
-                if (hasOff && (st.desatOff.Contains(k) || (kDoll != null && st.desatOff.Contains(kDoll))))
-                    return false;
-                if (hasOn && (st.desatOn.Contains(k) || (kDoll != null && st.desatOn.Contains(kDoll))))
-                    return true;
-            }
-            return !IsDefaultOff(race, doll, part, id);
+            if (!hasOff && !hasOn)
+                return !IsDefaultOff(race, doll, part, id);
+
+            EnsureOverrideSets(st);
+            DesatPartKey cacheKey = new DesatPartKey(race, doll, part, id);
+            bool cached;
+            if (partOnCache.TryGetValue(cacheKey, out cached)) return cached;
+
+            string arace = !string.IsNullOrEmpty(race) ? Dolls.AliasRace(race) : race;
+            string k = Key(arace, doll, part, id);
+            string kDoll = (!string.IsNullOrEmpty(doll) && !string.Equals(doll, arace, StringComparison.OrdinalIgnoreCase))
+                ? Key(doll, doll, part, id) : null;
+            bool res;
+            if (hasOff && (offKeySet.ContainsKey(k) || (kDoll != null && offKeySet.ContainsKey(kDoll))))
+                res = false;
+            else if (hasOn && (onKeySet.ContainsKey(k) || (kDoll != null && onKeySet.ContainsKey(kDoll))))
+                res = true;
+            else
+                res = !IsDefaultOff(race, doll, part, id);
+
+            if (partOnCache.Count > 2048) partOnCache.Clear();
+            partOnCache[cacheKey] = res;
+            return res;
         }
 
         public static void SetPartOn(string race, string doll, string part, int id, bool on)
@@ -168,6 +261,7 @@ namespace NHT_CustomDolls
                 if (!on) st.desatOff.Add(k);
                 else st.desatOn.Add(k);
             }
+            setsMutEpoch++;
             st.Write();
         }
 

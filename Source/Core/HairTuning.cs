@@ -13,9 +13,134 @@ namespace NHT_CustomDolls
 {
     public static class HairTuning
     {
+        private struct TuningTriple
+        {
+            public float s, ox, oy;
+        }
+
+        // 版本号驱动的内存解析索引（保持 CustomDollsSettings 的 List<string> 序列化格式 100% 不变，热路径 O(1) 零分配）
+        private static int indexEpoch = -1;
+        private static int mutEpoch;
+        private static CustomDollsSettings indexedSettings;
+        private static readonly Dictionary<int, bool> syncSet = new Dictionary<int, bool>();
+        private static readonly Dictionary<int, bool> manualSet = new Dictionary<int, bool>();
+        private static readonly Dictionary<int, bool> pawnColorMap = new Dictionary<int, bool>();
+        private static readonly Dictionary<int, bool> pawnCustomMap = new Dictionary<int, bool>();
+        private static readonly Dictionary<string, bool> colorOffSet = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, bool> vanillaOffSet = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, TuningTriple> raceOverrideMap = new Dictionary<string, TuningTriple>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, TuningTriple> pawnOverrideMap = new Dictionary<string, TuningTriple>(StringComparer.Ordinal);
+        private static readonly Dictionary<int, TuningTriple> pawnDirectOverrideMap = new Dictionary<int, TuningTriple>();
+
+        public static void InvalidateIndex()
+        {
+            mutEpoch++;
+        }
+
+        private static void ParseIntSet(List<string> src, Dictionary<int, bool> dst)
+        {
+            dst.Clear();
+            if (src == null) return;
+            for (int i = 0; i < src.Count; i++)
+            {
+                string s = src[i];
+                int id;
+                if (!string.IsNullOrEmpty(s) && int.TryParse(s, out id)) dst[id] = true;
+            }
+        }
+
+        private static void ParsePawnFlagMap(List<string> src, Dictionary<int, bool> dst)
+        {
+            dst.Clear();
+            if (src == null) return;
+            // 原线性查找返回首条命中，这里仅在未含该 key 时写入，语义 100% 一致
+            for (int i = 0; i < src.Count; i++)
+            {
+                string e = src[i];
+                if (string.IsNullOrEmpty(e)) continue;
+                int colon = e.IndexOf(':');
+                if (colon <= 0) continue;
+                int id;
+                if (int.TryParse(e.Substring(0, colon), out id) && !dst.ContainsKey(id))
+                    dst[id] = e.EndsWith("1", StringComparison.Ordinal);
+            }
+        }
+
+        private static void ParseStringSet(List<string> src, Dictionary<string, bool> dst)
+        {
+            dst.Clear();
+            if (src == null) return;
+            for (int i = 0; i < src.Count; i++)
+            {
+                string s = src[i];
+                if (!string.IsNullOrEmpty(s)) dst[s] = true;
+            }
+        }
+
+        private static void ParseOverrideMap(List<string> src, Dictionary<string, TuningTriple> dst, Dictionary<int, TuningTriple> directPawn)
+        {
+            dst.Clear();
+            if (directPawn != null) directPawn.Clear();
+            if (src == null) return;
+            for (int i = 0; i < src.Count; i++)
+            {
+                string entry = src[i];
+                if (string.IsNullOrEmpty(entry)) continue;
+                string[] parts = entry.Split('|');
+                if (parts.Length != 4) continue;
+                string key = parts[0];
+                if (string.IsNullOrEmpty(key) || dst.ContainsKey(key)) continue;
+                TuningTriple t;
+                t.s = 1f; t.ox = 0f; t.oy = 0f;
+                float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out t.s);
+                float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out t.ox);
+                float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out t.oy);
+                dst[key] = t;
+                if (directPawn != null && key.Length > 1 && key[0] == 'p' && key.IndexOf('#') < 0)
+                {
+                    int pid;
+                    if (int.TryParse(key.Substring(1), out pid) && !directPawn.ContainsKey(pid))
+                        directPawn[pid] = t;
+                }
+            }
+        }
+
+        private static void EnsureIndex(CustomDollsSettings st)
+        {
+            if (st == null) return;
+            if (indexEpoch == mutEpoch && ReferenceEquals(indexedSettings, st)) return;
+            indexedSettings = st;
+            indexEpoch = mutEpoch;
+            ParseIntSet(st.hairSyncPawns, syncSet);
+            ParseIntSet(st.hairManualPawns, manualSet);
+            ParsePawnFlagMap(st.pawnColor, pawnColorMap);
+            ParsePawnFlagMap(st.pawnCustom, pawnCustomMap);
+            ParseStringSet(st.colorOffRaces, colorOffSet);
+            ParseStringSet(st.vanillaHairOff, vanillaOffSet);
+            ParseOverrideMap(st.hairOverrides, raceOverrideMap, null);
+            ParseOverrideMap(st.hairPawnOverrides, pawnOverrideMap, pawnDirectOverrideMap);
+        }
+
         public static bool GetPawnFlag(List<string> list, int pawnId, bool dflt)
         {
             if (list == null || pawnId < 0) return dflt;
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st != null)
+            {
+                if (ReferenceEquals(list, st.pawnColor))
+                {
+                    EnsureIndex(st);
+                    bool v;
+                    return pawnColorMap.TryGetValue(pawnId, out v) ? v : dflt;
+                }
+                if (ReferenceEquals(list, st.pawnCustom))
+                {
+                    EnsureIndex(st);
+                    bool v;
+                    return pawnCustomMap.TryGetValue(pawnId, out v) ? v : dflt;
+                }
+            }
+            if (list.Count == 0) return dflt;
             string k = pawnId + ":";
             for (int i = 0; i < list.Count; i++)
             {
@@ -30,20 +155,23 @@ namespace NHT_CustomDolls
             CustomDollsSettings st = CustomDollsMod.Settings;
             if (st == null || pawnId < 0) return;
             if (list == null) return;
+            string prefix = pawnId + ":";
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 string e = list[i] ?? "";
-                if (e.StartsWith(pawnId + ":")) list.RemoveAt(i);
+                if (e.StartsWith(prefix)) list.RemoveAt(i);
             }
-            list.Add(pawnId + ":" + (val ? "1" : "0"));
+            list.Add(prefix + (val ? "1" : "0"));
+            mutEpoch++;
             st.Write();
         }
 
         public static bool ManualPawn(int pawnId)
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
-            if (st == null || st.hairManualPawns == null || pawnId < 0) return false;
-            return st.hairManualPawns.Contains(pawnId.ToString());
+            if (st == null || st.hairManualPawns == null || st.hairManualPawns.Count == 0 || pawnId < 0) return false;
+            EnsureIndex(st);
+            return manualSet.ContainsKey(pawnId);
         }
 
         public static void MarkManual(int pawnId)
@@ -52,21 +180,22 @@ namespace NHT_CustomDolls
             if (st == null || pawnId < 0) return;
             if (st.hairManualPawns == null) st.hairManualPawns = new List<string>();
             string k = pawnId.ToString();
-            if (!st.hairManualPawns.Contains(k)) { st.hairManualPawns.Add(k); st.Write(); }
+            if (!st.hairManualPawns.Contains(k)) { st.hairManualPawns.Add(k); mutEpoch++; st.Write(); }
         }
 
         public static void ClearManual(int pawnId)
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
             if (st == null || st.hairManualPawns == null || pawnId < 0) return;
-            if (st.hairManualPawns.Remove(pawnId.ToString())) st.Write();
+            if (st.hairManualPawns.Remove(pawnId.ToString())) { mutEpoch++; st.Write(); }
         }
 
         public static bool SyncPawn(int pawnId)
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
-            if (st == null || st.hairSyncPawns == null || pawnId < 0) return false;
-            return st.hairSyncPawns.Contains(pawnId.ToString());
+            if (st == null || st.hairSyncPawns == null || st.hairSyncPawns.Count == 0 || pawnId < 0) return false;
+            EnsureIndex(st);
+            return syncSet.ContainsKey(pawnId);
         }
 
         public static void SetSyncPawn(int pawnId, bool on)
@@ -77,6 +206,7 @@ namespace NHT_CustomDolls
             string key = pawnId.ToString();
             st.hairSyncPawns.Remove(key);
             if (on) st.hairSyncPawns.Add(key);
+            mutEpoch++;
             st.Write();
         }
 
@@ -97,8 +227,9 @@ namespace NHT_CustomDolls
         public static bool ColorOff(string race)
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
-            if (st == null || st.colorOffRaces == null || string.IsNullOrEmpty(race)) return false;
-            return st.colorOffRaces.Contains(race);
+            if (st == null || st.colorOffRaces == null || st.colorOffRaces.Count == 0 || string.IsNullOrEmpty(race)) return false;
+            EnsureIndex(st);
+            return colorOffSet.ContainsKey(race);
         }
 
         public static bool ColorOff(Pawn pawn, string fallbackRace)
@@ -106,7 +237,9 @@ namespace NHT_CustomDolls
             CustomDollsSettings st = CustomDollsMod.Settings;
             if (st == null || st.colorOffRaces == null || st.colorOffRaces.Count == 0) return false;
             string k = ColorKey(pawn, fallbackRace);
-            return !string.IsNullOrEmpty(k) && st.colorOffRaces.Contains(k);
+            if (string.IsNullOrEmpty(k)) return false;
+            EnsureIndex(st);
+            return colorOffSet.ContainsKey(k);
         }
 
         public static void SetColorOff(string race, bool off)
@@ -116,6 +249,7 @@ namespace NHT_CustomDolls
             if (st.colorOffRaces == null) st.colorOffRaces = new List<string>();
             st.colorOffRaces.Remove(race);
             if (off) st.colorOffRaces.Add(race);
+            mutEpoch++;
             st.Write();
         }
 
@@ -132,21 +266,37 @@ namespace NHT_CustomDolls
             return scale >= 0.05f && scale <= 3f && Math.Abs(ox) <= 2f && Math.Abs(oy) <= 2f;
         }
 
+        internal static bool TryGetPawn(int pawnId, out float scale, out float ox, out float oy)
+        {
+            scale = 1f; ox = 0f; oy = 0f;
+            if (pawnId < 0) return false;
+            CustomDollsSettings st = CustomDollsMod.Settings;
+            if (st == null || st.hairPawnOverrides == null || st.hairPawnOverrides.Count == 0) return false;
+            EnsureIndex(st);
+            TuningTriple t;
+            if (pawnDirectOverrideMap.TryGetValue(pawnId, out t))
+            {
+                scale = t.s; ox = t.ox; oy = t.oy;
+                return true;
+            }
+            return false;
+        }
+
         public static bool TryGet(string race, out float scale, out float ox, out float oy)
         {
             scale = 1f; ox = 0f; oy = 0f;
             if (string.IsNullOrEmpty(race)) return false;
             CustomDollsSettings st = CustomDollsMod.Settings;
             if (st == null) return false;
-            List<string> src = race.StartsWith("p") ? st.hairPawnOverrides : st.hairOverrides;
-            if (src == null) return false;
-            for (int i = 0; i < src.Count; i++)
+            bool isPawn = race[0] == 'p';
+            List<string> src = isPawn ? st.hairPawnOverrides : st.hairOverrides;
+            if (src == null || src.Count == 0) return false;
+            EnsureIndex(st);
+            Dictionary<string, TuningTriple> map = isPawn ? pawnOverrideMap : raceOverrideMap;
+            TuningTriple t;
+            if (map.TryGetValue(race, out t))
             {
-                string[] parts = (src[i] ?? "").Split('|');
-                if (parts.Length != 4 || parts[0] != race) continue;
-                float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out scale);
-                float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out ox);
-                float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out oy);
+                scale = t.s; ox = t.ox; oy = t.oy;
                 return true;
             }
             return false;
@@ -165,18 +315,19 @@ namespace NHT_CustomDolls
                 if (parts.Length == 4 && parts[0] == race)
                 {
                     if (dst[i] == val) return;
-                    dst[i] = val; Version++; st.Write(); return;
+                    dst[i] = val; Version++; mutEpoch++; st.Write(); return;
                 }
             }
             dst.Add(val);
             Version++;
+            mutEpoch++;
             st.Write();
         }
 
         public static void Clear(string race)
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
-            if (st == null) return;
+            if (st == null || string.IsNullOrEmpty(race)) return;
             List<string> dst = race.StartsWith("p") ? st.hairPawnOverrides : st.hairOverrides;
             if (dst == null) return;
             for (int i = dst.Count - 1; i >= 0; i--)
@@ -185,6 +336,7 @@ namespace NHT_CustomDolls
                 if (parts.Length == 4 && parts[0] == race) dst.RemoveAt(i);
             }
             Version++;
+            mutEpoch++;
             st.Write();
         }
 
@@ -201,13 +353,13 @@ namespace NHT_CustomDolls
                 string[] parts = (dst[i] ?? "").Split('|');
                 if (parts.Length != 4 || parts[0] != race) continue;
                 float sc;
-                if (!float.TryParse(parts[1], out sc)) sc = 1f;
+                if (!float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sc)) sc = 1f;
                 string nv = race + "|" + Fmt(sc) + "|" + Fmt(ox) + "|" + Fmt(oy);
                 if (dst[i] == nv) return;
-                dst[i] = nv; Version++; st.Write(); return;
+                dst[i] = nv; Version++; mutEpoch++; st.Write(); return;
             }
             dst.Add(race + "|" + Fmt(1f) + "|" + Fmt(ox) + "|" + Fmt(oy));
-            Version++; st.Write();
+            Version++; mutEpoch++; st.Write();
         }
 
         // t189：一次修复——旧版矫正把发型 scale 写进了 #part: 条目（Yuran 右耳 0.78 把耳朵拉长/缩小）。
@@ -217,7 +369,7 @@ namespace NHT_CustomDolls
             CustomDollsSettings st = CustomDollsMod.Settings;
             if (st == null) return;
             int n = FixPartScalesList(st.hairOverrides) + FixPartScalesList(st.hairPawnOverrides);
-            if (n > 0) { Version++; st.Write(); }
+            if (n > 0) { Version++; mutEpoch++; st.Write(); }
         }
 
         private static int FixPartScalesList(List<string> list)
@@ -244,7 +396,7 @@ namespace NHT_CustomDolls
             int removed = 0;
             removed += RemovePartPrefix(st.hairOverrides, prefix);
             removed += RemovePartPrefix(st.hairPawnOverrides, prefix);
-            if (removed > 0) { Version++; st.Write(); }
+            if (removed > 0) { Version++; mutEpoch++; st.Write(); }
             return removed;
         }
 
@@ -275,7 +427,7 @@ namespace NHT_CustomDolls
                 }
                 else { st.hairPawnOverrides.Add(val); changed++; }
             }
-            if (changed > 0) { Version++; st.Write(); }
+            if (changed > 0) { Version++; mutEpoch++; st.Write(); }
             return changed;
         }
 
@@ -309,8 +461,9 @@ namespace NHT_CustomDolls
         public static bool VanillaRaceOff(string race)
         {
             CustomDollsSettings st = CustomDollsMod.Settings;
-            if (st == null || st.vanillaHairOff == null || string.IsNullOrEmpty(race)) return false;
-            return st.vanillaHairOff.Contains(race);
+            if (st == null || st.vanillaHairOff == null || st.vanillaHairOff.Count == 0 || string.IsNullOrEmpty(race)) return false;
+            EnsureIndex(st);
+            return vanillaOffSet.ContainsKey(race);
         }
 
         public static void SetVanillaRaceOff(string race, bool off)
@@ -320,6 +473,7 @@ namespace NHT_CustomDolls
             if (st.vanillaHairOff == null) st.vanillaHairOff = new List<string>();
             st.vanillaHairOff.Remove(race);
             if (off) st.vanillaHairOff.Add(race);
+            mutEpoch++;
             st.Write();
         }
     }

@@ -103,7 +103,12 @@ namespace NHT_CustomDolls
             if (cacheVer != HairTuning.Version) { cache.Clear(); cacheVer = HairTuning.Version; }
             int pid = pawn.thingIDNumber;
             Dictionary<DollBodyPartDef, Tune> map;
-            if (!cache.TryGetValue(pid, out map)) { map = new Dictionary<DollBodyPartDef, Tune>(); cache[pid] = map; }
+            if (!cache.TryGetValue(pid, out map))
+            {
+                if (cache.Count >= 512) cache.Clear();
+                map = new Dictionary<DollBodyPartDef, Tune>();
+                cache[pid] = map;
+            }
             Tune hit;
             if (map.TryGetValue(def, out hit)) { scale = hit.s; ox = hit.x; oy = hit.y; return hit.ok; }
             const string graySuffix = "_NHTCD_Gray";
@@ -118,7 +123,7 @@ namespace NHT_CustomDolls
                 string race = pawn.def != null ? pawn.def.defName : null;
                 ok = !string.IsNullOrEmpty(race) && HairTuning.TryGet(race + suffix, out scale, out ox, out oy);
             }
-            if (gray)
+            if (gray && Dolls.DebugOn)
                 Dolls.LogDebug("part:gray:" + def.defName,
                     "[NHTCD part] gray follow " + def.defName + " -> " + baseName + " ok=" + ok);
             if (!ok) { scale = 1f; ox = 0f; oy = 0f; }
@@ -150,8 +155,10 @@ namespace NHT_CustomDolls
                 part = part.Substring(0, part.Length - gray.Length);
             try
             {
-                foreach (AddonFollowDef d in DefDatabase<AddonFollowDef>.AllDefs)
+                List<AddonFollowDef> defs = DefDatabase<AddonFollowDef>.AllDefsListForReading;
+                for (int di = 0; defs != null && di < defs.Count; di++)
                 {
+                    AddonFollowDef d = defs[di];
                     if (d == null || d.parts == null) continue;
                     for (int i = 0; i < d.parts.Count; i++)
                     {
@@ -211,8 +218,10 @@ namespace NHT_CustomDolls
             string found = null;
             try
             {
-                foreach (AddonFollowDef d in DefDatabase<AddonFollowDef>.AllDefs)
+                List<AddonFollowDef> defs = DefDatabase<AddonFollowDef>.AllDefsListForReading;
+                for (int di = 0; defs != null && di < defs.Count; di++)
                 {
+                    AddonFollowDef d = defs[di];
                     if (d == null || d.parts == null) continue;
                     bool raceOk = string.IsNullOrEmpty(d.race) || d.race == "*" || string.Equals(d.race, race, StringComparison.OrdinalIgnoreCase);
                     if (!raceOk && !string.IsNullOrEmpty(race) && !string.IsNullOrEmpty(d.race))

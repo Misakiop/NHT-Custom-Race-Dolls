@@ -14,8 +14,17 @@ namespace NHT_CustomDolls
     /// </summary>
     internal static class ColorVariantRuntime
     {
-        private static readonly Dictionary<object, Tuple<string, Texture2D, Vector2, float, float>> colorVariantSaved =
-            new Dictionary<object, Tuple<string, Texture2D, Vector2, float, float>>();
+        private struct ColorVariantBackup
+        {
+            public string imagePath;
+            public Texture2D tex;
+            public Vector2 pos;
+            public float width;
+            public float height;
+        }
+
+        private static readonly Dictionary<object, ColorVariantBackup> colorVariantSaved =
+            new Dictionary<object, ColorVariantBackup>();
         private static readonly Dictionary<string, int> tailAddonIndexCache = new Dictionary<string, int>();
         private static Dictionary<string, List<ColorVariantDef>> cvByRace;
         private static List<ColorVariantDef> cvWildcard;
@@ -185,18 +194,9 @@ namespace NHT_CustomDolls
             {
                 int idx = TailAddonIndex(pawn);
                 if (idx < 0) return false;
-                object comp = null;
-                List<ThingComp> comps = pawn.AllComps;
-                for (int i = 0; i < comps.Count; i++)
-                {
-                    ThingComp c = comps[i];
-                    if (c != null && c.GetType().Name == "AlienComp" && c.GetType().Namespace == "AlienRace") { comp = c; break; }
-                }
-                if (comp == null) return false;
-                IList variants = DollPartReflection.GetMember(comp, "addonVariants") as IList;
+                List<int> variants = HairFix.AddonVariantsOf(pawn);
                 if (variants == null || idx >= variants.Count) return false;
-                int v = Convert.ToInt32(variants[idx]);
-                return v % 2 == 1;   // Moyo: 0 = 左（MoyoTail），1 = 右（MoyoTail1）
+                return variants[idx] % 2 == 1;   // Moyo: 0 = 左（MoyoTail），1 = 右（MoyoTail1）
             }
             catch (Exception) { return false; }
         }
@@ -369,6 +369,43 @@ namespace NHT_CustomDolls
                         return;
                     }
                 }
+                DollBodyPartDef dpPart = part as DollBodyPartDef;
+                if (dpPart != null)
+                {
+                    ColorVariantBackup bak;
+                    bak.imagePath = dpPart.imagePath;
+                    bak.tex = dpPart.tex;
+                    bak.pos = dpPart.position;
+                    bak.width = dpPart.width;
+                    bak.height = dpPart.height;
+                    NHTCD_Diag.LogDraw(dpPart, curPawn, baseName, isGray, hitDef, usePath, tex, bak.imagePath, bak.width, bak.height,
+                        hit != null && !float.IsNaN(hit.width) ? hit.width : bak.width,
+                        hit != null && !float.IsNaN(hit.height) ? hit.height : bak.height,
+                        tailRight ? "applied-tailRight" : "applied");
+                    colorVariantSaved[part] = bak;
+                    if (hit != null)
+                    {
+                        dpPart.imagePath = usePath;
+                        dpPart.tex = tex;
+                        if (!float.IsNaN(hit.x) || !float.IsNaN(hit.y))
+                        {
+                            dpPart.position = new Vector2(float.IsNaN(hit.x) ? bak.pos.x : hit.x,
+                                                          float.IsNaN(hit.y) ? bak.pos.y : hit.y);
+                        }
+                        if (!float.IsNaN(hit.width)) dpPart.width = hit.width;
+                        if (!float.IsNaN(hit.height)) dpPart.height = hit.height;
+                    }
+                    if (tailRight)
+                    {
+                        // 尾巴南向的 variant 1 是 variant 0 的镜像：X 取反、Y 不变、width 取负
+                        Vector2 cp = dpPart.position;
+                        dpPart.position = new Vector2(-cp.x, cp.y);
+                        dpPart.width = -Math.Abs(dpPart.width);
+                        // t52：把「这个部位本帧被镜像」记给护甲图标补丁（同一 bodyPartId 的彩件与灰件都要翻）
+                        Dolls.ArmorMirrorBodyPart = dpPart.bodyPartId;
+                    }
+                    return;
+                }
                 DollPartReflection.EnsureDpFields();
                 FieldInfo imgF = DollPartReflection.ImgF;
                 FieldInfo texF = DollPartReflection.TexF;
@@ -377,36 +414,35 @@ namespace NHT_CustomDolls
                 FieldInfo hF = DollPartReflection.HF;
                 if (hit != null && (imgF == null || texF == null)) return;
                 if (posF == null || wF == null) return;
-                string oldPath = imgF != null ? (string)imgF.GetValue(part) : "";
-                Texture2D oldTex = texF != null ? (Texture2D)texF.GetValue(part) : null;
-                Vector2 oldPos = (Vector2)posF.GetValue(part);
-                float oldW = (float)wF.GetValue(part);
-                float oldH = hF != null ? (float)hF.GetValue(part) : 0f;
-                NHTCD_Diag.LogDraw(part as DollBodyPartDef, curPawn, baseName, isGray, hitDef, usePath, tex, oldPath, oldW, oldH,
-                    hit != null && !float.IsNaN(hit.width) ? hit.width : oldW,
-                    hit != null && !float.IsNaN(hit.height) ? hit.height : oldH,
+                ColorVariantBackup bakR;
+                bakR.imagePath = imgF != null ? (string)imgF.GetValue(part) : "";
+                bakR.tex = texF != null ? (Texture2D)texF.GetValue(part) : null;
+                bakR.pos = (Vector2)posF.GetValue(part);
+                bakR.width = (float)wF.GetValue(part);
+                bakR.height = hF != null ? (float)hF.GetValue(part) : 0f;
+                NHTCD_Diag.LogDraw(null, curPawn, baseName, isGray, hitDef, usePath, tex, bakR.imagePath, bakR.width, bakR.height,
+                    hit != null && !float.IsNaN(hit.width) ? hit.width : bakR.width,
+                    hit != null && !float.IsNaN(hit.height) ? hit.height : bakR.height,
                     tailRight ? "applied-tailRight" : "applied");
-                colorVariantSaved[part] = Tuple.Create(oldPath, oldTex, oldPos, oldW, oldH);
+                colorVariantSaved[part] = bakR;
                 if (hit != null)
                 {
                     imgF.SetValue(part, usePath);
                     texF.SetValue(part, tex);
                     if (!float.IsNaN(hit.x) || !float.IsNaN(hit.y))
                     {
-                        posF.SetValue(part, new Vector2(float.IsNaN(hit.x) ? oldPos.x : hit.x,
-                                                       float.IsNaN(hit.y) ? oldPos.y : hit.y));
+                        posF.SetValue(part, new Vector2(float.IsNaN(hit.x) ? bakR.pos.x : hit.x,
+                                                       float.IsNaN(hit.y) ? bakR.pos.y : hit.y));
                     }
                     if (!float.IsNaN(hit.width)) wF.SetValue(part, hit.width);
                     if (hF != null && !float.IsNaN(hit.height)) hF.SetValue(part, hit.height);
                 }
                 if (tailRight)
                 {
-                    // 尾巴南向的 variant 1 是 variant 0 的镜像：X 取反、Y 不变、width 取负
                     Vector2 cp = (Vector2)posF.GetValue(part);
                     posF.SetValue(part, new Vector2(-cp.x, cp.y));
                     float cw = (float)wF.GetValue(part);
                     wF.SetValue(part, -Math.Abs(cw));
-                    // t52：把「这个部位本帧被镜像」记给护甲图标补丁（同一 bodyPartId 的彩件与灰件都要翻）
                     try
                     {
                         FieldInfo bpF = DollPartReflection.BidF;
@@ -422,21 +458,32 @@ namespace NHT_CustomDolls
         {
             try
             {
+                if (colorVariantSaved.Count == 0) return;
                 object part = DollPartReflection.PartDefOfArgs(args);
-                if (part == null || !colorVariantSaved.ContainsKey(part)) return;
-                Tuple<string, Texture2D, Vector2, float, float> old = colorVariantSaved[part];
+                ColorVariantBackup old;
+                if (part == null || !colorVariantSaved.TryGetValue(part, out old)) return;
                 colorVariantSaved.Remove(part);
+                DollBodyPartDef dpPart = part as DollBodyPartDef;
+                if (dpPart != null)
+                {
+                    dpPart.imagePath = old.imagePath;
+                    dpPart.tex = old.tex;
+                    dpPart.position = old.pos;
+                    dpPart.width = old.width;
+                    dpPart.height = old.height;
+                    return;
+                }
                 DollPartReflection.EnsureDpFields();
                 FieldInfo imgF = DollPartReflection.ImgF;
                 FieldInfo texF = DollPartReflection.TexF;
                 FieldInfo posF = DollPartReflection.PosF;
                 FieldInfo wF = DollPartReflection.WF;
                 FieldInfo hF = DollPartReflection.HF;
-                if (imgF != null) imgF.SetValue(part, old.Item1);
-                if (texF != null) texF.SetValue(part, old.Item2);
-                if (posF != null) posF.SetValue(part, old.Item3);
-                if (wF != null) wF.SetValue(part, old.Item4);
-                if (hF != null) hF.SetValue(part, old.Item5);
+                if (imgF != null) imgF.SetValue(part, old.imagePath);
+                if (texF != null) texF.SetValue(part, old.tex);
+                if (posF != null) posF.SetValue(part, old.pos);
+                if (wF != null) wF.SetValue(part, old.width);
+                if (hF != null) hF.SetValue(part, old.height);
             }
             catch (Exception) { }
         }

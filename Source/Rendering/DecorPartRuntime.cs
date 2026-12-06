@@ -134,20 +134,20 @@ namespace NHT_CustomDolls
         {
             if (dp == null) return false;
             if (doll is HandDoll || doll is FeetDoll) return dp.visibleByDefault;
-            string tn = dp.GetType().Name;
+            bool isOrgan = dp is DollOrgan;
+            bool isBone = !isOrgan && (dp is DollBone);
             if (ctx != null)
             {
-                int fm = 0;
-                try { fm = Convert.ToInt32(ctx.FilterMode); } catch (Exception) { fm = 0; }
+                int fm = (int)ctx.FilterMode;
                 // DollFilterMode: 0 = None (外形), 1 = Bones (骨骼), 2 = Organs (器官)
-                if (tn == "DollOrgan") return fm == 2;
-                if (tn == "DollBone") return fm == 1;
+                if (isOrgan) return fm == 2;
+                if (isBone) return fm == 1;
                 return fm == 0 && dp.visibleByDefault;
             }
             bool showOrgan = ReadLegacyFlag(true);
             bool showBones = ReadLegacyFlag(false);
-            if (tn == "DollOrgan") return showOrgan;
-            if (tn == "DollBone") return showBones;
+            if (isOrgan) return showOrgan;
+            if (isBone) return showBones;
             return !showOrgan && !showBones && dp.visibleByDefault;
         }
 
@@ -292,10 +292,16 @@ namespace NHT_CustomDolls
                 if (!hoverActive || string.IsNullOrEmpty(hoverLabel)) return;
                 if (hoverCtx != null && ctx != null && !object.ReferenceEquals(hoverCtx, ctx)) return;
                 // 若有更高图层的真实部位命中了鼠标，ctx.HoveredPart 非空 → 优先显示真实部位提示
-                if (ctx != null && ctx.HoveredPart != null) return;
-                TooltipHandler.TipRegion(hoverRect, hoverLabel);
+                if (ctx == null || ctx.HoveredPart == null)
+                    TooltipHandler.TipRegion(hoverRect, hoverLabel);
             }
             catch (Exception) { }
+            finally
+            {
+                // Repaint 阶段消费完后释放强引用，防止已关闭面板的 DollRenderContext / Pawn 滞留内存
+                if (Event.current != null && Event.current.type == EventType.Repaint)
+                    ResetFrame(null);
+            }
         }
     }
 }

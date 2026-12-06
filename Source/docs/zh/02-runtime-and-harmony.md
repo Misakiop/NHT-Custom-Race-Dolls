@@ -12,38 +12,38 @@
 | 文件 | 行数 | 核心类型 | 职责 |
 |---|---:|---|---|
 | `Source/Core/CustomDollsMod.cs` | 38 | `CustomDollsMod` | `Verse.Mod` 入口；在 `#if !NHT_16` 下于构造函数最早期安装 `ShaderLoadGuard`；委托 `DollSettingsUI.Draw` |
-| `Source/Core/CustomDollsSettings.cs` | 293 | `CustomDollsSettings` | 全部持久化 `ModSettings` 字段与 `ExposeData()` |
-| `Source/Core/DollsRegistry.cs` | 712 | `Dolls` (`partial`) | 按种族聚合 `HumanlikeDoll` 索引、选娃规则求值、`ApplyHairColorModeDefaults`、`RaceAliasDef` 映射、`LogDebug`/`LogDebugFile` 入口 |
-| `Source/Core/HairTuning.cs` | 326 | `HairTuning` | 玩家游戏内发型/部位微调存储（`key|scale|ox|oy`），带递增 `Version` 供绘制缓存失效 |
-| `Source/Core/DesatCache.cs` | 184 | `Desat` | 运行期贴图灰度化与部位色彩控制判定 |
-| `Source/Core/NhtL10n.cs` | 75 | `NhtL10n` | `DesatPartsDef.parts` 中文部位名 → 英文查表翻译 |
+| `Source/Core/CustomDollsSettings.cs` | 303 | `CustomDollsSettings` | 全部持久化 `ModSettings` 字段与 `ExposeData()`（`PostLoadInit`/`ResetToDefaults` 联动失效内存索引） |
+| `Source/Core/DollsRegistry.cs` | 932 | `Dolls` (`partial`) | 按种族聚合 `HumanlikeDoll` 索引、单帧 `Pick` 复用、`BodyAlias`/体型规范化缓存、值类型复合键手/脚覆盖查询、`RaceAliasDef` 映射、`LogDebug`/`LogDebugFile` |
+| `Source/Core/HairTuning.cs` | 480 | `HairTuning` | 玩家游戏内发型/部位微调存储（`key|scale|ox|oy`），内置版本号驱动的内存解析索引（热路径 O(1) 零分配） |
+| `Source/Core/DesatCache.cs` | 278 | `Desat` | 字典索引化部位去色判定（`PartOn` 按版本与 `DesatPartKey` 零分配缓存） |
+| `Source/Core/NhtL10n.cs` | 73 | `NhtL10n` | `DesatPartsDef.parts` 中文部位名 → 英文查表翻译 |
 
 ### 1.2 `Source/Patches/`（5 个文件）
 | 文件 | 行数 | 核心类型 | 职责 |
 |---|---:|---|---|
-| `Source/Patches/Bootstrap.cs` | 675 | `Bootstrap` (`partial`, `[StaticConstructorOnStartup]`) | 主 Harmony 补丁装配器、版本横幅日志、选娃/体型别名/异种/非类人放行/护甲空保护/轮廓偏移/Tooltip 诊断及设置重置入口 |
-| `Source/Patches/BodyPartRemapPatch.cs` | 636 | `Bootstrap` (`partial`) | `SolvePostfix`、`BuildRemap`、`BuildEditorExactRemap`、`NHT_SLOT_*` 槽位映射与 `PartKey` |
-| `Source/Patches/ShaderLoadGuard.cs` | 106 | `ShaderLoadGuard` | **仅 1.7**：`Mod` 构造期接管加载窗口内的 `ShaderTypeDef.get_Shader`，防上游 NHT `Assets` 在 `PostLoad` 抢跑 |
-| `Source/Patches/HitboxOffsetPatch.cs` | 287 | `HitboxOffsetBootstrap`, `HitboxOffsetPatch`, `HitboxOffsetContext`, `PartDrawState` | 第二套 `[StaticConstructorOnStartup]`；应用 `HitboxRectExtension`/`HitboxOffsetExtension` 与 `PartTuning` 瞬时写入/还原 |
-| `Source/Patches/ArmorIconOffsetPatch.cs` | 211 | `ArmorIconOffsetPatch` | 按 `notifyPosition` 偏移 `ArmorCoverToDraw` 护甲图标（检测到宿主已原生读取则自动跳过） |
+| `Source/Patches/Bootstrap.cs` | 690 | `Bootstrap` (`partial`, `[StaticConstructorOnStartup]`) | 主 Harmony 补丁装配器（含 `Doll.AddPart` 与 `HumanlikeDoll.AddPart` 双钩子）、版本横幅日志、选娃/体型别名/异种/非类人放行/护甲空保护/轮廓偏移/Tooltip 诊断及设置重置入口 |
+| `Source/Patches/BodyPartRemapPatch.cs` | 695 | `Bootstrap` (`partial`) | `SolvePostfix`（按 `(BodyDef, HumanlikeDoll, orig)` 缓存稳定 `BodyPartIndexesRemap` 实例防每帧重建）、`ClearRemapCache`、`BuildRemap`、`BuildEditorExactRemap`、`NHT_SLOT_*` 槽位映射与 `PartKey` |
+| `Source/Patches/ShaderLoadGuard.cs` | 96 | `ShaderLoadGuard` | **仅 1.7**：`Mod` 构造期接管加载窗口内的 `ShaderTypeDef.get_Shader`，防上游 NHT `Assets` 在 `PostLoad` 抢跑 |
+| `Source/Patches/HitboxOffsetPatch.cs` | 326 | `HitboxOffsetBootstrap`, `HitboxOffsetPatch`, `HitboxOffsetContext`, `PartDrawState` | 第二套 `[StaticConstructorOnStartup]`；用 Harmony `Finalizer` + `ClearIfDangling` 保护 `GenUI.ContractedBy` 全局栈安全，按 `HitboxMeta` 缓存应用命中框与 `PartTuning` |
+| `Source/Patches/ArmorIconOffsetPatch.cs` | 210 | `ArmorIconOffsetPatch` | 按 `notifyPosition` 偏移 `ArmorCoverToDraw` 护甲图标（按 `DollBodyPartDef` 缓存 `IsResolveDefault`，零热路径反射） |
 
 ### 1.3 `Source/Rendering/`（14 个文件）
 | 文件 | 行数 | 核心类型 | 职责 |
 |---|---:|---|---|
-| `Source/Rendering/DollPartReflection.cs` | 201 | `DollPartReflection` | 共享的 `DollBodyPartDef` 反射字段缓存与通用参数解析（`TexFieldOf`/`DefNameOf`/`PartDefOfArgs`/`DollOfArgs`/`LayerOfArg`） |
-| `Source/Rendering/TextureEffects.cs` | 392 | `TextureEffects` | 统一贴图缓存与像素管线（`CachedTex`、`GrayHairTex`、`TintedTexture`、`RotateTexture`、`AlphaBBox`、`CropToAlphaBBox`、`AddonMaskOf`、`AddonDirectionFallback`） |
-| `Source/Rendering/EyeDisplayRuntime.cs` | 112 | `EyeDisplayRuntime` | `DollScopeExtension.alwaysShowEyes` 控制（`ShowEyesPostfix`）与 `DollEye` 缺贴图兜底 |
-| `Source/Rendering/HandOverrideRuntime.cs` | 250 | `HandOverrideRuntime` | `NhtHandPartOverride` 手/脚局部娃娃覆盖及 `DrawDollPrefix`/`DrawDollPostfix` 钩子 |
-| `Source/Rendering/ColorVariantRuntime.cs` | 444 | `ColorVariantRuntime` | `ColorVariantDef` / `VariantOnlyExtension` 条件匹配、贴图/坐标替换与 HAR 尾巴左右镜像 |
-| `Source/Rendering/PartTintAndFollowRuntime.cs` | 816 | `PartTintAndFollowRuntime` | `HairTintDef`/`SkinTintDef` 动态染色、`AddonFollowDef`（Halo）活体跟随与静态灰化 |
-| `Source/Rendering/HairFix.State.cs` | 158 | `HairFix` (`partial`) | 主绘制帧上下文（`CurPawn`/`CurWidget`/`CurRect`）、`AddonSet`/`AddonMeta`、`HairTintOff*`、`WantGrayHair`、`ResetDiag` |
-| `Source/Rendering/HairFix.HarAddons.cs` | 1,119 | `HairFix` (`partial`) | `HairFitDef` 加载、HAR `AlienSettings`/`InitAddons`/`FindAlienComp`/`AddonVariantsOf`、自动位置修正与头顶参考点 |
-| `Source/Rendering/HairFix.HairDraw.cs` | 1,822 | `HairFix` (`partial`) | HAR/原版/机械体发型绘制、`HairLayerDef`、`HairDrawPrefix`、`RedrawAboveHair`、`DrawHairGear`、`ComputeFit`/`WantGrayNow`/`SkipPart` |
-| `Source/Rendering/HairFix.Hooks.cs` | 539 | `HairFix` (`partial`) | 主 Harmony 绘制编排回调：`Prefix`/`Postfix`、`PartPrefix`/`PartPostfix`、`HeadOverlayPrefix`、头部缺失剪影与自定义部位分发 |
-| `Source/Rendering/MissingPartRuntime.cs` | 380 | `MissingPartRuntime` | 头部缺失白色轮廓剪影缓存（`silOutlineCache`）与 `PartMissingExtension` 隐藏联动 |
-| `Source/Rendering/BoneOrganRuntime.cs` | 553 | `BoneOrganRuntime` | 骨骼/器官反射桥接与原版/自定义植入骨骼/器官在身体视图的叠加绘制 |
-| `Source/Rendering/DecorPartRuntime.cs` | 301 | `DecorPartRuntime` | 装饰贴纸/虚拟部位注册补救（`AddPartPrefix`）、三视图隔离与自定义 Tooltip（`DrawTooltipsPrefix`） |
-| `Source/Rendering/PartTuningAndAutoCorrect.cs` | 308 | `PartTuning`, `AutoCorrect` | 单部位微调绘制缓存（监听 `HairTuning.Version`，灰度件继承基础部位参数）与 Follow 部位一次性对齐矫正 |
+| `Source/Rendering/DollPartReflection.cs` | 200 | `DollPartReflection` | 共享的 `DollBodyPartDef` 反射字段缓存与通用参数解析（`TexFieldOf`/`DefNameOf`/`PartDefOfArgs`/`DollOfArgs`/`LayerOfArg`） |
+| `Source/Rendering/TextureEffects.cs` | 412 | `TextureEffects` | 统一贴图缓存与像素管线（`CachedTex`、`GrayHairTex`、`TintedTexture`、`RotateTexture`、`AlphaBBox`、`CropToAlphaBBox`、`AddonMaskOf`、`AddonDirectionFallback`）及帧首 VRAM 上限安全回收（`TrimCachesIfNeeded`） |
+| `Source/Rendering/EyeDisplayRuntime.cs` | 111 | `EyeDisplayRuntime` | `DollScopeExtension.alwaysShowEyes` 控制（`ShowEyesPostfix`）与 `DollEye` 缺贴图兜底 |
+| `Source/Rendering/HandOverrideRuntime.cs` | 303 | `HandOverrideRuntime` | `NhtHandPartOverride` 手/脚局部娃娃覆盖（值类型 `HandOvBackup` + `DollBodyPartDef` 直访）及 `DrawDollPrefix`/`DrawDollPostfix` |
+| `Source/Rendering/ColorVariantRuntime.cs` | 486 | `ColorVariantRuntime` | `ColorVariantDef` / `VariantOnlyExtension` 条件匹配、值类型 `ColorVariantBackup` 替换与零反射 HAR 尾巴左右镜像（复用 `HairFix.AddonVariantsOf`） |
+| `Source/Rendering/PartTintAndFollowRuntime.cs` | 857 | `PartTintAndFollowRuntime` | `HairTintDef`/`SkinTintDef` 动态染色、`AddonFollowDef`（Halo，值类型 `AddonFollowKey` 缓存）活体跟随与静态灰化 |
+| `Source/Rendering/HairFix.State.cs` | 158 | `HairFix` (`partial`) | 主绘制帧上下文（`CurPawn`/`CurWidget`/`CurRect`）、只读 `EmptyAddonSet`、`HairTintOff*`、`WantGrayHair`、`ResetDiag` |
+| `Source/Rendering/HairFix.HarAddons.cs` | 1,315 | `HairFix` (`partial`) | `HairFitDef` 加载、帧级 `UseFit` 缓存、HAR `AlienSettings`/`InitAddons`/`FindAlienComp`/`AddonVariantsOf`、带内存缓存的 `ResolveAddonPath` / `AutoFixShift` 与 `DollBodyPartDef` 强类型头顶/头心参考点 |
+| `Source/Rendering/HairFix.HairDraw.cs` | 1,882 | `HairFix` (`partial`) | HAR/原版/机械体发型绘制、零分配 5 字段 `LoadHairLayerDef`、缓存 `TopPartLookup` 与 O(1) `GetGrayTwin` 的 `RedrawAboveHair`/`DeferTopPart`、按需诊断 `DrawHairGear`、`ComputeFit`/`WantGrayNow`/`SkipPart` |
+| `Source/Rendering/HairFix.Hooks.cs` | 546 | `HairFix` (`partial`) | 主 Harmony 绘制编排回调：`Prefix`（帧首 VRAM 清理与悬空栈防护）/`Postfix`（清空 `curWidget` 等强引用）、`PartPrefix`/`PartPostfix`、`HeadOverlayPrefix` |
+| `Source/Rendering/MissingPartRuntime.cs` | 434 | `MissingPartRuntime` | 头部缺失白色轮廓剪影缓存（带 `TrimCachesIfNeeded` VRAM 封顶）、`SafePixels` `isReadable` 快路径与 `PartMissingMeta` 统一缓存 |
+| `Source/Rendering/BoneOrganRuntime.cs` | 569 | `BoneOrganRuntime` | 骨骼/器官反射桥接、视图模式前置早退、`vanillaBoneCache`/`vanillaOrganCache` 缓存与植入骨骼/器官叠加绘制 |
+| `Source/Rendering/DecorPartRuntime.cs` | 307 | `DecorPartRuntime` | 装饰贴纸/虚拟部位注册补救（`AddPartPrefix`）、三视图隔离与自定义 Tooltip（Repaint 消费后释放 `hoverCtx` 强引用） |
+| `Source/Rendering/PartTuningAndAutoCorrect.cs` | 317 | `PartTuning`, `AutoCorrect` | 单部位微调绘制缓存（监听 `HairTuning.Version`，封顶 512 小人，灰度件继承基础部位参数）与 Follow 部位一次性对齐矫正 |
 
 ### 1.4 `Source/Diagnostics/`（2 个文件）
 | 文件 | 行数 | 核心类型 | 职责 |
@@ -76,10 +76,10 @@
 | NHT 汇编内所有 `get_ShowEyes` | `EyeDisplayRuntime.ShowEyesPostfix` | 强制显示眼睛支持 |
 | NHT 汇编内所有含 `Draw` + `Hair` 的方法 | `HairFix.HairDrawPrefix` | 按开关拦截原版白发避免重叠 |
 | `DollPartRenderer.DrawHeadOverlay` | `HairFix.HeadOverlayPrefix` | 拦截头部缺失剪影与头饰冲突 |
-| `DollWidget.DrawTooltips` & `Doll.AddPart` | `DecorPartRuntime.DrawTooltipsPrefix` / `AddPartPrefix` | 装饰部位悬停提示与注册补救（`DebugOn` 时额外挂接 `Bootstrap.Tooltip*Diag*`） |
+| `DollWidget.DrawTooltips`、`Doll.AddPart(DollBodyPart)` & `HumanlikeDoll.AddPart(DollBodyPart)` | `DecorPartRuntime.DrawTooltipsPrefix` / `AddPartPrefix` | 装饰部位悬停提示与注册补救（`DebugOn` 时额外挂接 `Bootstrap.Tooltip*Diag*`） |
 
 ### 2.3 `HitboxOffsetBootstrap`（`NHT_CustomDolls.HitboxOffset`，`[StaticConstructorOnStartup]`）
-- `HitboxOffsetPatch.Prefix`/`Postfix`（挂接 `DollDrawer`/`DollPartRenderer.DrawPart` 全重载，`HigherThanNormal`）+ `HitboxOffsetPatch.ContractedPostfix`（`Verse.GenUI.ContractedBy`）。
+- `HitboxOffsetPatch.Prefix`/`Finalizer`（挂接 `DollDrawer`/`DollPartRenderer.DrawPart` 全重载，`HigherThanNormal`，异常时亦保证出栈还原防全局 `GenUI.ContractedBy` 污染）+ `HitboxOffsetPatch.ContractedPostfix`（`Verse.GenUI.ContractedBy`）。
 - `ArmorIconOffsetPatch.PrefixRenderer`/`PostfixRenderer` & `PrefixDrawer`/`PostfixDrawer`（检测宿主原生未读 `notifyPosition` 时启用）。
 
 ---
@@ -87,6 +87,6 @@
 ## 3. 热路径缓存与性能设计要点
 
 健康面板打开期间绘制函数以 **60–144+ Hz** 触发（每帧 Layout + Repaint）：
-- **零热路径反射**：`DollPartReflection`、`ShaderLoadGuard`、`BoneOrganRuntime`、`DecorPartRuntime`、`PartTuning`、`AutoCorrect`、`HitboxOffsetPatch`、`NHTCD_Diag` 全部静态缓存反射句柄。
-- **值类型复合键**：`TextureEffects`（`TintTexKey`/`RotTexKey`）与 `PartTintAndFollowRuntime`（`TintPartKey`/`HaloMatchKey`）均使用实现 `IEquatable<T>` 的 `struct` 避免装箱与字符串分配。
-- **版本号驱动失效**：`PartTuning` 监听 `HairTuning.Version`；关闭 `Dolls.DebugOn` 时 `DbgFile` 与 `NHTCD_Diag` 零开销早退。
+- **零热路径反射与零 `AllDefs` 迭代器**：全部热路径直访 `DollBodyPartDef`/`HumanlikeDoll` 强类型字段或使用静态缓存反射句柄，全库统一改用 `DefDatabase<T>.AllDefsListForReading` 索引循环。
+- **值类型复合键与零分配容器**：`TextureEffects`（`TintTexKey`/`RotTexKey`）、`PartTintAndFollowRuntime`（`TintPartKey`/`AddonFollowKey`/`HaloMatchKey`）、`Dolls`（`HandOverrideKey`/`RacePartKey`/`RaceBodyKey`）、`Desat`（`DesatPartKey`）及备份结构（`ColorVariantBackup`/`HandOvBackup`）均使用 `struct` 避免装箱与字符串分配；共享只读 `EmptyAddonSet` 与静态 `aboveQueue`/`singleRectBuf`。
+- **版本号驱动失效与帧边界显存回收**：`HairTuning`、`Desat`、`PartTuning`（封顶 512 小人）、`Dolls.Pick` 与 `HairFix.UseFit` 均按帧/版本号失效；`TextureEffects.TrimCachesIfNeeded()` 与 `MissingPartRuntime.TrimCachesIfNeeded()` 仅在 `HairFix.Prefix` 帧首安全 `Destroy` 超限运行时 `Texture2D`（`tintTexCache` 512、`grayHairCache`/`rotCache`/`addonCropCache`/`silOutlineCache` 256）。

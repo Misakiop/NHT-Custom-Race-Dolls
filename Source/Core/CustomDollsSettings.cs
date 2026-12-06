@@ -118,6 +118,7 @@ namespace NHT_CustomDolls
                 if (hairManualPawns != null) hairManualPawns.Clear();
             }
             catch (Exception) { }
+            HairTuning.InvalidateIndex();
             Write();
             Log.Message("[NHT Custom Dolls] cleared " + removed + " per-pawn hair calibration(s) left by the removed auto-anchor.");
         }
@@ -172,6 +173,9 @@ namespace NHT_CustomDolls
             hairAnchorCleanupV1 = true;
             partScaleFixV1 = true;
 
+            HairTuning.InvalidateIndex();
+            Desat.InvalidateOverrides();
+            Dolls.InvalidateBodyCaches();
             Write();
         }
 
@@ -280,6 +284,12 @@ namespace NHT_CustomDolls
             if (Scribe.mode == LoadSaveMode.PostLoadInit && desatOn == null)
             {
                 desatOn = new List<string>();
+            }
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                HairTuning.InvalidateIndex();
+                Desat.InvalidateOverrides();
+                Dolls.InvalidateBodyCaches();
             }
             // t43：读档/存档是低频事件，顺手把调试日志缓冲落盘（不依赖 0.5s 节流，
             if ((Scribe.mode == LoadSaveMode.PostLoadInit || Scribe.mode == LoadSaveMode.Saving)

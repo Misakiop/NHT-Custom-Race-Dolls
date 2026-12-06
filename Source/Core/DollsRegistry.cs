@@ -46,7 +46,11 @@ namespace NHT_CustomDolls
                 st.colorOffRaces.Remove(race);
                 changed = true;
             }
-            if (changed) st.Write();
+            if (changed)
+            {
+                HairTuning.InvalidateIndex();
+                st.Write();
+            }
         }
 
         /// <summary>调试模式：只影响日志，不影响任何绘制行为</summary>
@@ -131,8 +135,94 @@ namespace NHT_CustomDolls
             if (LogOnce(key)) Log.Message(msg);
         }
 
-        private static Dictionary<string, NhtHandPartOverride> handOverrideCache;
-        private static Dictionary<string, List<NhtHandPartOverride>> handOverrideByRacePart;
+        private struct HandOverrideKey : IEquatable<HandOverrideKey>
+        {
+            public readonly string race;
+            public readonly string doll;
+            public readonly string part;
+
+            public HandOverrideKey(string race, string doll, string part)
+            {
+                this.race = race ?? "";
+                this.doll = doll ?? "";
+                this.part = part ?? "";
+            }
+
+            public bool Equals(HandOverrideKey other)
+            {
+                return string.Equals(race, other.race, StringComparison.Ordinal)
+                    && string.Equals(doll, other.doll, StringComparison.Ordinal)
+                    && string.Equals(part, other.part, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object obj) { return obj is HandOverrideKey && Equals((HandOverrideKey)obj); }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int h = race.GetHashCode();
+                    h = (h * 397) ^ doll.GetHashCode();
+                    h = (h * 397) ^ part.GetHashCode();
+                    return h;
+                }
+            }
+        }
+
+        private struct RacePartKey : IEquatable<RacePartKey>
+        {
+            public readonly string race;
+            public readonly string part;
+
+            public RacePartKey(string race, string part)
+            {
+                this.race = race ?? "";
+                this.part = part ?? "";
+            }
+
+            public bool Equals(RacePartKey other)
+            {
+                return string.Equals(race, other.race, StringComparison.Ordinal)
+                    && string.Equals(part, other.part, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object obj) { return obj is RacePartKey && Equals((RacePartKey)obj); }
+
+            public override int GetHashCode()
+            {
+                unchecked { return (race.GetHashCode() * 397) ^ part.GetHashCode(); }
+            }
+        }
+
+        private struct RaceBodyKey : IEquatable<RaceBodyKey>
+        {
+            public readonly string race;
+            public readonly string body;
+
+            public RaceBodyKey(string race, string body)
+            {
+                this.race = race ?? "";
+                this.body = body ?? "";
+            }
+
+            public bool Equals(RaceBodyKey other)
+            {
+                return string.Equals(race, other.race, StringComparison.Ordinal)
+                    && string.Equals(body, other.body, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object obj) { return obj is RaceBodyKey && Equals((RaceBodyKey)obj); }
+
+            public override int GetHashCode()
+            {
+                unchecked { return (race.GetHashCode() * 397) ^ body.GetHashCode(); }
+            }
+        }
+
+        internal static int CacheEpoch;
+
+        private static Dictionary<HandOverrideKey, NhtHandPartOverride> handOverrideCache;
+        private static Dictionary<RacePartKey, List<NhtHandPartOverride>> handOverrideByRacePart;
 
         // t128：没有导出任何 NhtHandPartOverride 时，两只手/脚钩子必须完全不介入。
         private static int handOverrideCount = -1;
@@ -153,16 +243,17 @@ namespace NHT_CustomDolls
             race = AliasRace(race);
             if (handOverrideCache == null)
             {
-                handOverrideCache = new Dictionary<string, NhtHandPartOverride>();
-                handOverrideByRacePart = new Dictionary<string, List<NhtHandPartOverride>>();
+                handOverrideCache = new Dictionary<HandOverrideKey, NhtHandPartOverride>();
+                handOverrideByRacePart = new Dictionary<RacePartKey, List<NhtHandPartOverride>>();
                 try
                 {
-                    foreach (NhtHandPartOverride d in DefDatabase<NhtHandPartOverride>.AllDefs)
+                    List<NhtHandPartOverride> defs = DefDatabase<NhtHandPartOverride>.AllDefsListForReading;
+                    for (int i = 0; defs != null && i < defs.Count; i++)
                     {
+                        NhtHandPartOverride d = defs[i];
                         if (d == null || string.IsNullOrEmpty(d.race) || string.IsNullOrEmpty(d.part)) continue;
-                        string key = d.race + "|" + d.doll + "|" + d.part;
-                        handOverrideCache[key] = d;
-                        string rp = d.race + "|" + d.part;
+                        handOverrideCache[new HandOverrideKey(d.race, d.doll, d.part)] = d;
+                        RacePartKey rp = new RacePartKey(d.race, d.part);
                         List<NhtHandPartOverride> list;
                         if (!handOverrideByRacePart.TryGetValue(rp, out list))
                         {
@@ -175,10 +266,10 @@ namespace NHT_CustomDolls
                 catch (Exception) { }
             }
             NhtHandPartOverride v;
-            if (handOverrideCache.TryGetValue(race + "|" + doll + "|" + part, out v)) return v;
+            if (handOverrideCache.TryGetValue(new HandOverrideKey(race, doll, part), out v)) return v;
             // t128：导出的 doll 名与运行时娃娃名可能不一致（HandDoll / HandsDoll 等）。
             List<NhtHandPartOverride> cands;
-            if (handOverrideByRacePart != null && handOverrideByRacePart.TryGetValue(race + "|" + part, out cands) && cands != null && cands.Count == 1)
+            if (handOverrideByRacePart != null && handOverrideByRacePart.TryGetValue(new RacePartKey(race, part), out cands) && cands != null && cands.Count == 1)
                 return cands[0];
             return null;
         }
@@ -186,36 +277,69 @@ namespace NHT_CustomDolls
         public static bool HasHandOverrideForRacePart(string race, string part)
         {
             if (string.IsNullOrEmpty(race) || string.IsNullOrEmpty(part)) return false;
+            race = AliasRace(race);
             if (handOverrideCache == null) HandOverrideFor(race, "HandDoll", part); // 触发懒建
             List<NhtHandPartOverride> cands;
             return handOverrideByRacePart != null
-                && handOverrideByRacePart.TryGetValue(race + "|" + part, out cands)
+                && handOverrideByRacePart.TryGetValue(new RacePartKey(race, part), out cands)
                 && cands != null && cands.Count > 0;
+        }
+
+        internal static void InvalidateBodyCaches()
+        {
+            bodyAliasList = null;
+            normBodyNameCache = null;
+            normBodyByRaceCache = null;
+            stripBodyForDollCache = null;
+            CacheEpoch++;
+            ClearPickCache();
+        }
+
+        internal static void ClearPickCache()
+        {
+            lastPickFrame = -1;
+            lastPickPawn = null;
+            lastPickResult = null;
         }
 
         public static void Invalidate()
         {
             all = null;
             byRace = null;
+            knownDollBodyTypes = null;
+            knownDollBodyTypesIgnoreCase = null;
             raceAliasCache = null;
             handOverrideCache = null;
+            handOverrideByRacePart = null;
             handOverrideCount = -1;
             vanillaCache = null;
+            InvalidateBodyCaches();
+            Bootstrap.ClearRemapCache();
             // 同时让 UseFit 重新读取开关/按小人保存的覆盖值，
             // 否则关同步、开自定义坐标后滑块写入的新值不会生效（非 HAR 尤其明显）
             Bootstrap.ResetFitCache();
         }
 
+        private static Dictionary<string, bool> knownDollBodyTypes;
+        private static Dictionary<string, bool> knownDollBodyTypesIgnoreCase;
+
         private static void Build()
         {
             all = new List<HumanlikeDoll>();
             byRace = new Dictionary<string, List<HumanlikeDoll>>();
+            knownDollBodyTypes = new Dictionary<string, bool>(StringComparer.Ordinal);
+            knownDollBodyTypesIgnoreCase = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
             List<HumanlikeDoll> defs = DefDatabase<HumanlikeDoll>.AllDefsListForReading;
             for (int i = 0; i < defs.Count; i++)
             {
                 HumanlikeDoll d = defs[i];
                 if (d == null) continue;
                 all.Add(d);
+                if (!string.IsNullOrEmpty(d.bodytype))
+                {
+                    knownDollBodyTypes[d.bodytype] = true;
+                    knownDollBodyTypesIgnoreCase[d.bodytype] = true;
+                }
                 string key = string.IsNullOrEmpty(d.xenotype) ? "*" : d.xenotype;
                 if (key == "*") continue;
                 List<HumanlikeDoll> list;
@@ -314,8 +438,10 @@ namespace NHT_CustomDolls
                 dollScaleCache = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
                 try
                 {
-                    foreach (DollScaleDef d in DefDatabase<DollScaleDef>.AllDefs)
+                    List<DollScaleDef> defs = DefDatabase<DollScaleDef>.AllDefsListForReading;
+                    for (int i = 0; defs != null && i < defs.Count; i++)
                     {
+                        DollScaleDef d = defs[i];
                         if (d == null || string.IsNullOrEmpty(d.race) || d.race == "*") continue;
                         float s = d.scale <= 0f ? 1f : d.scale;
                         if (s < 0.1f) s = 0.1f;
@@ -340,8 +466,10 @@ namespace NHT_CustomDolls
                 raceAliasCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 try
                 {
-                    foreach (RaceAliasDef a in DefDatabase<RaceAliasDef>.AllDefs)
+                    List<RaceAliasDef> defs = DefDatabase<RaceAliasDef>.AllDefsListForReading;
+                    for (int i = 0; defs != null && i < defs.Count; i++)
                     {
+                        RaceAliasDef a = defs[i];
                         if (a == null || string.IsNullOrEmpty(a.from) || string.IsNullOrEmpty(a.to)) continue;
                         if (byRace != null && byRace.ContainsKey(a.from)) continue;
                         if (!raceAliasCache.ContainsKey(a.from)) raceAliasCache[a.from] = a.to;
@@ -372,12 +500,31 @@ namespace NHT_CustomDolls
             return "*";
         }
 
+        private static List<BodyAliasDef> bodyAliasList;
+        private static Dictionary<string, string> normBodyNameCache;
+        private static Dictionary<RaceBodyKey, string> normBodyByRaceCache;
+        private static Dictionary<RaceBodyKey, string> stripBodyForDollCache;
+
+        private static List<BodyAliasDef> GetBodyAliases()
+        {
+            if (bodyAliasList == null)
+            {
+                try { bodyAliasList = DefDatabase<BodyAliasDef>.AllDefsListForReading; }
+                catch (Exception) { bodyAliasList = new List<BodyAliasDef>(); }
+            }
+            return bodyAliasList;
+        }
+
         public static BodyAliasDef FindAlias(string race, string body)
         {
+            if (string.IsNullOrEmpty(body)) return null;
             try
             {
-                foreach (BodyAliasDef a in DefDatabase<BodyAliasDef>.AllDefs)
+                List<BodyAliasDef> aliases = GetBodyAliases();
+                if (aliases == null || aliases.Count == 0) return null;
+                for (int i = 0; i < aliases.Count; i++)
                 {
+                    BodyAliasDef a = aliases[i];
                     if (a == null || string.IsNullOrEmpty(a.fromBody) || a.fromBody != body) continue;
                     if (string.IsNullOrEmpty(a.toBody)) continue;
                     if (!string.IsNullOrEmpty(race) && !string.IsNullOrEmpty(a.race) && a.race != "*" && a.race != race) continue;
@@ -390,62 +537,103 @@ namespace NHT_CustomDolls
 
         public static string NormalizeBodyName(string body)
         {
+            if (string.IsNullOrEmpty(body) || body == "*") return body;
+            if (normBodyNameCache == null) normBodyNameCache = new Dictionary<string, string>(StringComparer.Ordinal);
+            string cached;
+            if (normBodyNameCache.TryGetValue(body, out cached)) return cached;
+            string res = body;
             try
             {
-                if (string.IsNullOrEmpty(body) || body == "*") return body;
                 BodyAliasDef alias = FindAlias(null, body);
-                if (alias != null) return alias.toBody;
-                // 已有精确形态的 Doll 时不走别名（允许以后为附加形态单独建画布
-                foreach (HumanlikeDoll d0 in DefDatabase<HumanlikeDoll>.AllDefs)
+                if (alias != null)
                 {
-                    if (d0 != null && d0.bodytype == body) return body;
+                    res = alias.toBody;
                 }
-                List<string> suffixes = (Settings != null && Settings.bodyAliasSuffixes != null)
-                    ? Settings.bodyAliasSuffixes : null;
-                if (suffixes == null || suffixes.Count == 0) return body;
-                for (int i = 0; i < suffixes.Count; i++)
+                else
                 {
-                    string suf = suffixes[i];
-                    if (string.IsNullOrEmpty(suf) || !body.EndsWith(suf, StringComparison.OrdinalIgnoreCase)) continue;
-                    string cand = body.Substring(0, body.Length - suf.Length);
-                    if (string.IsNullOrEmpty(cand)) continue;
-                    foreach (HumanlikeDoll d in DefDatabase<HumanlikeDoll>.AllDefs)
+                    Ensure();
+                    // 已有精确形态的 Doll 时不走别名（允许以后为附加形态单独建画布）
+                    if (knownDollBodyTypes != null && knownDollBodyTypes.ContainsKey(body))
                     {
-                        if (d != null && d.bodytype == cand) return cand;
+                        res = body;
+                    }
+                    else
+                    {
+                        List<string> suffixes = (Settings != null && Settings.bodyAliasSuffixes != null)
+                            ? Settings.bodyAliasSuffixes : null;
+                        if (suffixes != null && suffixes.Count > 0)
+                        {
+                            for (int i = 0; i < suffixes.Count; i++)
+                            {
+                                string suf = suffixes[i];
+                                if (string.IsNullOrEmpty(suf) || !body.EndsWith(suf, StringComparison.OrdinalIgnoreCase)) continue;
+                                string cand = body.Substring(0, body.Length - suf.Length);
+                                if (string.IsNullOrEmpty(cand)) continue;
+                                if (knownDollBodyTypes != null && knownDollBodyTypes.ContainsKey(cand))
+                                {
+                                    res = cand;
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
             }
-            catch (Exception) { }
-            return body;
+            catch (Exception) { res = body; }
+            if (normBodyNameCache.Count > 512) normBodyNameCache.Clear();
+            normBodyNameCache[body] = res;
+            return res;
         }
 
         public static string NormalizeBody(string race, string body)
         {
-            BodyAliasDef alias = FindAlias(race, body);
-            if (alias != null) return alias.toBody;
-            string norm = NormalizeBodyName(body);
-            if (norm != body) return norm;
+            if (string.IsNullOrEmpty(body) || body == "*") return body;
+            if (normBodyByRaceCache == null) normBodyByRaceCache = new Dictionary<RaceBodyKey, string>();
+            RaceBodyKey rk = new RaceBodyKey(race, body);
+            string cached;
+            if (normBodyByRaceCache.TryGetValue(rk, out cached)) return cached;
+            string res = body;
             try
             {
-                List<HumanlikeDoll> list = ForRace(race);
-                if (list == null || list.Count == 0) return body;
-                List<string> suffixes = (Settings != null && Settings.bodyAliasSuffixes != null) ? Settings.bodyAliasSuffixes : null;
-                if (suffixes == null) return body;
-                for (int i = 0; i < suffixes.Count; i++)
+                BodyAliasDef alias = FindAlias(race, body);
+                if (alias != null)
                 {
-                    string suf = suffixes[i];
-                    if (string.IsNullOrEmpty(suf) || !body.EndsWith(suf, StringComparison.OrdinalIgnoreCase)) continue;
-                    string cand = body.Substring(0, body.Length - suf.Length);
-                    for (int k = 0; k < list.Count; k++)
+                    res = alias.toBody;
+                }
+                else
+                {
+                    string norm = NormalizeBodyName(body);
+                    if (norm != body)
                     {
-                        HumanlikeDoll d = list[k];
-                        string db = string.IsNullOrEmpty(d.bodytype) ? "*" : d.bodytype;
-                        if (db == cand) return cand;
+                        res = norm;
+                    }
+                    else
+                    {
+                        List<HumanlikeDoll> list = ForRace(race);
+                        List<string> suffixes = (Settings != null && Settings.bodyAliasSuffixes != null) ? Settings.bodyAliasSuffixes : null;
+                        if (list != null && list.Count > 0 && suffixes != null && suffixes.Count > 0)
+                        {
+                            for (int i = 0; i < suffixes.Count; i++)
+                            {
+                                string suf = suffixes[i];
+                                if (string.IsNullOrEmpty(suf) || !body.EndsWith(suf, StringComparison.OrdinalIgnoreCase)) continue;
+                                string cand = body.Substring(0, body.Length - suf.Length);
+                                for (int k = 0; k < list.Count; k++)
+                                {
+                                    HumanlikeDoll d = list[k];
+                                    string db = string.IsNullOrEmpty(d.bodytype) ? "*" : d.bodytype;
+                                    if (db == cand) { res = cand; break; }
+                                }
+                                if (res != body) break;
+                            }
+                        }
                     }
                 }
             }
-            catch (Exception) { }
-            return body;
+            catch (Exception) { res = body; }
+            if (normBodyByRaceCache.Count > 512) normBodyByRaceCache.Clear();
+            normBodyByRaceCache[rk] = res;
+            return res;
         }
 
         public static readonly string[] NhtBodyScopes = new string[] { "Male", "Female", "Fat", "Hulk", "Kid" };
@@ -486,7 +674,7 @@ namespace NHT_CustomDolls
 
         public static string GetRule(string race, string gender, string body)
         {
-            if (Settings == null || Settings.rules == null) return null;
+            if (Settings == null || Settings.rules == null || Settings.rules.Count == 0) return null;
             string v;
             if (Settings.rules.TryGetValue(Key(race, gender, body), out v) && !string.IsNullOrEmpty(v)) return v;
             if (Settings.rules.TryGetValue(Key(race, gender, "*"), out v) && !string.IsNullOrEmpty(v)) return v;
@@ -497,7 +685,7 @@ namespace NHT_CustomDolls
 
         public static string GetExactRule(string race, string gender, string body)
         {
-            if (Settings == null || Settings.rules == null) return null;
+            if (Settings == null || Settings.rules == null || Settings.rules.Count == 0) return null;
             string v;
             if (Settings.rules.TryGetValue(Key(race, gender, body), out v) && !string.IsNullOrEmpty(v)) return v;
             return null;
@@ -505,7 +693,7 @@ namespace NHT_CustomDolls
 
         public static string GetRuleForBucket(string race, string gender, string body, string bucket)
         {
-            if (Settings == null || Settings.rules == null) return null;
+            if (Settings == null || Settings.rules == null || Settings.rules.Count == 0) return null;
             string v;
             if (!string.IsNullOrEmpty(body) && body != "*")
             {
@@ -529,6 +717,8 @@ namespace NHT_CustomDolls
             string k = Key(race, gender, body);
             if (string.IsNullOrEmpty(dollDefName)) Settings.rules.Remove(k);
             else Settings.rules[k] = dollDefName;
+            CacheEpoch++;
+            ClearPickCache();
         }
 
         /// <summary>the doll this pawn should use, or null to leave NHT alone</summary>
@@ -572,29 +762,41 @@ namespace NHT_CustomDolls
         private static string StripBodyAliasForDoll(string race, string body)
         {
             if (string.IsNullOrEmpty(body) || body == "*") return body;
+            if (stripBodyForDollCache == null) stripBodyForDollCache = new Dictionary<RaceBodyKey, string>();
+            RaceBodyKey rk = new RaceBodyKey(race, body);
+            string cached;
+            if (stripBodyForDollCache.TryGetValue(rk, out cached)) return cached;
+            string res = null;
             BodyAliasDef alias = FindAlias(race, body);
-            if (alias != null) return alias.toBody;
-            List<string> suffixes = (Settings != null && Settings.bodyAliasSuffixes != null) ? Settings.bodyAliasSuffixes : null;
-            if (suffixes != null)
+            if (alias != null)
             {
-                for (int i = 0; i < suffixes.Count; i++)
+                res = alias.toBody;
+            }
+            else
+            {
+                List<string> suffixes = (Settings != null && Settings.bodyAliasSuffixes != null) ? Settings.bodyAliasSuffixes : null;
+                if (suffixes != null && suffixes.Count > 0)
                 {
-                    string suf = suffixes[i];
-                    if (string.IsNullOrEmpty(suf) || !body.EndsWith(suf, StringComparison.OrdinalIgnoreCase)) continue;
-                    string cand = body.Substring(0, body.Length - suf.Length);
-                    if (string.IsNullOrEmpty(cand)) continue;
-                    if (IsNhtVanillaScopeName(cand)) return cand;
-                    try
+                    Ensure();
+                    for (int i = 0; i < suffixes.Count; i++)
                     {
-                        foreach (HumanlikeDoll d in DefDatabase<HumanlikeDoll>.AllDefs)
+                        string suf = suffixes[i];
+                        if (string.IsNullOrEmpty(suf) || !body.EndsWith(suf, StringComparison.OrdinalIgnoreCase)) continue;
+                        string cand = body.Substring(0, body.Length - suf.Length);
+                        if (string.IsNullOrEmpty(cand)) continue;
+                        if (IsNhtVanillaScopeName(cand) || (knownDollBodyTypesIgnoreCase != null && knownDollBodyTypesIgnoreCase.ContainsKey(cand)))
                         {
-                            if (d != null && string.Equals(d.bodytype, cand, StringComparison.OrdinalIgnoreCase)) return cand;
+                            res = cand;
+                            break;
                         }
                     }
-                    catch (Exception) { }
                 }
+                if (res == null)
+                    res = string.IsNullOrEmpty(race) ? NormalizeBodyName(body) : NormalizeBody(race, body);
             }
-            return string.IsNullOrEmpty(race) ? NormalizeBodyName(body) : NormalizeBody(race, body);
+            if (stripBodyForDollCache.Count > 512) stripBodyForDollCache.Clear();
+            stripBodyForDollCache[rk] = res;
+            return res;
         }
 
         public static HumanlikeDoll AutoPickFor(List<HumanlikeDoll> list, string race, string gender, string body, string bucket)
@@ -644,9 +846,28 @@ namespace NHT_CustomDolls
             return best;
         }
 
+        // 单帧同小人轻量复用（单帧内 WindowWidthFor / ShouldHideDoll / GetMainDoll / EvaluateHeadState / UseFit 等会重复调用 4–7 次）
+        private static int lastPickFrame = -1;
+        private static int lastPickEpoch = -1;
+        private static Pawn lastPickPawn;
+        private static HumanlikeDoll lastPickResult;
+
         public static HumanlikeDoll Pick(Pawn pawn)
         {
             if (pawn == null || pawn.def == null) return null;
+            int frame = Time.frameCount;
+            if (lastPickFrame == frame && lastPickEpoch == CacheEpoch && ReferenceEquals(lastPickPawn, pawn))
+                return lastPickResult;
+            HumanlikeDoll picked = PickUncached(pawn);
+            lastPickFrame = frame;
+            lastPickEpoch = CacheEpoch;
+            lastPickPawn = pawn;
+            lastPickResult = picked;
+            return picked;
+        }
+
+        private static HumanlikeDoll PickUncached(Pawn pawn)
+        {
             string race = pawn.def.defName;
             List<HumanlikeDoll> list = null;
             string xenCached = null;

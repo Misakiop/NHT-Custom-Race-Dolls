@@ -176,13 +176,13 @@ namespace NHT_CustomDolls
                         + " size=" + w.ToString("F1") + "x" + h.ToString("F1")
                         + " outer=" + dollRect.width.ToString("F1") + "x" + dollRect.height.ToString("F1")
                         + " fit=" + curFitK.ToString("F4"));
-                if (cur == null || cur.main >= 0)
+                if ((cur == null || cur.main >= 0) && CustomDollsMod.Settings != null && CustomDollsMod.Settings.autoFixHair)
                 {
                     try
                     {
-                        Rect[] pend = new Rect[] { r };
+                        singleRectBuf[0] = r;
                         float smul;
-                        float fix = AutoFixShift(pawn.def.defName, tex, pend, dollRect, k, pawn, out smul);
+                        float fix = AutoFixShift(pawn.def.defName, tex, singleRectBuf, dollRect, k, pawn, out smul);
                         if (fix != 0f) r.y += fix;
                     }
                     catch (Exception) { }
@@ -227,112 +227,146 @@ namespace NHT_CustomDolls
             /* called from the DrawPart hook: draw the hair just before the first part that sits
                above the hair layer, so the authored layer actually orders hair against parts */
 
+            private static readonly Rect[] singleRectBuf = new Rect[1];
+
+            private struct TopPartEntry
+            {
+                public int level;
+                public bool vanillaOnly;
+            }
+
+            private sealed class TopPartLookup
+            {
+                public Dictionary<string, TopPartEntry> byPart;
+                public bool hasAny;
+            }
+
+            private static readonly Dictionary<HairFitDef, TopPartLookup> topPartLookupCache =
+                new Dictionary<HairFitDef, TopPartLookup>();
+            private static readonly List<KeyValuePair<int, DollBodyPartDef>> aboveQueue =
+                new List<KeyValuePair<int, DollBodyPartDef>>();
+            private static readonly Comparison<KeyValuePair<int, DollBodyPartDef>> aboveQueueCmp =
+                delegate (KeyValuePair<int, DollBodyPartDef> a, KeyValuePair<int, DollBodyPartDef> b)
+                {
+                    return a.Key.CompareTo(b.Key);
+                };
+
+            private static TopPartLookup GetTopPartLookup(HairFitDef fit)
+            {
+                if (fit == null) return null;
+                TopPartLookup lk;
+                if (topPartLookupCache.TryGetValue(fit, out lk)) return lk;
+                lk = new TopPartLookup();
+                bool hasTop = fit.topParts != null && fit.topParts.Count > 0;
+                bool hasAbove = fit.aboveParts != null && fit.aboveParts.Count > 0;
+                if (hasTop || hasAbove)
+                {
+                    Dictionary<string, TopPartEntry> map = new Dictionary<string, TopPartEntry>(StringComparer.OrdinalIgnoreCase);
+                    if (hasTop)
+                    {
+                        for (int q = 0; q < fit.topParts.Count; q++)
+                        {
+                            TopPartRef tp = fit.topParts[q];
+                            if (tp == null || string.IsNullOrEmpty(tp.part)) continue;
+                            TopPartEntry e;
+                            e.level = tp.level;
+                            e.vanillaOnly = tp.vanilla;
+                            map[tp.part] = e;
+                        }
+                    }
+                    if (hasAbove)
+                    {
+                        for (int q = 0; q < fit.aboveParts.Count; q++)
+                        {
+                            string ap = fit.aboveParts[q];
+                            if (string.IsNullOrEmpty(ap) || map.ContainsKey(ap)) continue;
+                            TopPartEntry e;
+                            e.level = 29;
+                            e.vanillaOnly = false;
+                            map[ap] = e;
+                        }
+                    }
+                    if (map.Count > 0)
+                    {
+                        lk.byPart = map;
+                        lk.hasAny = true;
+                    }
+                }
+                topPartLookupCache[fit] = lk;
+                return lk;
+            }
+
             /* 头发画完后，把层级高于头发的部位（光环等）补画一遍，保证它们在最上面 */
-            // 反射字段名用 DumpIl 实测确认过；取不到时返回 int.MinValue（保守处理：不跳过，照旧重画）。
-            private static readonly Dictionary<Type, FieldInfo> partLayerFields = new Dictionary<Type, FieldInfo>();
             private static void RedrawAboveHair(object widget, Pawn pawn, Rect dollRect)
             {
                 try
                 {
+                    if (hairFit == null || widget == null) return;
+                    TopPartLookup lookup = GetTopPartLookup(hairFit);
+                    if (lookup == null || !lookup.hasAny) return;
                     if (IsXray(widget)) return;
-                    if (widget == null) return;
-                    PropertyInfo ctxP = widget.GetType().GetProperty("Ctx", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    object ctx = ctxP == null ? null : ctxP.GetValue(widget);
-                    if (ctx == null) return;
-                    FieldInfo mainF = AccessTools.Field(ctx.GetType(), "MainDoll");
-                    object doll = mainF == null ? null : mainF.GetValue(ctx);
-                    if (doll == null) return;
-                    FieldInfo partsF = AccessTools.Field(doll.GetType(), "Parts");
-                    System.Collections.IList parts = partsF == null ? null : partsF.GetValue(doll) as System.Collections.IList;
-                    if (parts == null) return;
+                    HumanlikeDoll mainDoll = MainDollOf(widget);
+                    if (mainDoll == null || mainDoll.Parts == null || mainDoll.Parts.Count == 0) return;
+
+                    List<DollBodyPart> parts = mainDoll.Parts;
                     float k = HairK(dollRect);
                     float cx0 = dollRect.x + dollRect.width / 2f, cy0 = dollRect.y + dollRect.height / 2f;
-                    int hairLayer = hairFit == null ? 25 : (int)hairFit.layer;
+                    int hairLayer = (int)hairFit.layer;
                     int drawn = 0;
-                    // 收集「置顶重画 + 联动置顶」，按置顶层级升序画（越大越靠上）
-                    Dictionary<string, int> topLevel = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                    Dictionary<string, bool> topVanilla = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-                    if (hairFit != null)
-                    {
-                        if (hairFit.topParts != null)
-                        {
-                            for (int q = 0; q < hairFit.topParts.Count; q++)
-                            {
-                                TopPartRef tp = hairFit.topParts[q];
-                                if (tp == null || string.IsNullOrEmpty(tp.part)) continue;
-                                topLevel[tp.part] = tp.level;
-                                topVanilla[tp.part] = tp.vanilla;
-                            }
-                        }
-                        if (hairFit.aboveParts != null)
-                        {
-                            for (int q = 0; q < hairFit.aboveParts.Count; q++)
-                            {
-                                string ap = hairFit.aboveParts[q];
-                                if (string.IsNullOrEmpty(ap) || topLevel.ContainsKey(ap)) continue;
-                                topLevel[ap] = 29;
-                                topVanilla[ap] = false;
-                            }
-                        }
-                    }
                     bool tintOn = CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair;
                     bool raceHasHarHair = pawn != null && pawn.def != null && RaceHasHairAddon(pawn.def);
-                    List<KeyValuePair<int, object>> queue = new List<KeyValuePair<int, object>>();
-                    foreach (object pt in parts)
+
+                    aboveQueue.Clear();
+                    Dictionary<string, TopPartEntry> byPart = lookup.byPart;
+                    for (int pi = 0; pi < parts.Count; pi++)
                     {
-                        if (pt == null) continue;
-                        FieldInfo imf0 = AccessTools.Field(pt.GetType(), "imagePath");
-                        string img0 = imf0 == null ? null : (imf0.GetValue(pt) as string);
-                        if (string.IsNullOrEmpty(img0)) continue;
-                        FieldInfo dnF = AccessTools.Field(pt.GetType(), "defName");
-                        string defName0 = dnF == null ? null : (dnF.GetValue(pt) as string);
-                        if (string.IsNullOrEmpty(defName0) || !topLevel.ContainsKey(defName0)) continue;
-                        bool vanillaOnly;
-                        topVanilla.TryGetValue(defName0, out vanillaOnly);
-                        if (vanillaOnly && (!tintOn || raceHasHarHair)) continue;   // 联动置顶只在非 HAR 上色开启时生效
+                        DollBodyPart pt = parts[pi];
+                        if (pt == null || string.IsNullOrEmpty(pt.imagePath) || string.IsNullOrEmpty(pt.defName)) continue;
+                        TopPartEntry te;
+                        if (!byPart.TryGetValue(pt.defName, out te)) continue;
+                        if (te.vanillaOnly && (!tintOn || raceHasHarHair)) continue;   // 联动置顶只在非 HAR 上色开启时生效
                         // t63b：**不做去重** —— 用户的置顶重画/联动是给非 HAR 上色用的：重画后头发会压住
-                        queue.Add(new KeyValuePair<int, object>(topLevel[defName0], pt));
+                        aboveQueue.Add(new KeyValuePair<int, DollBodyPartDef>(te.level, pt));
                     }
-                    queue.Sort(delegate (KeyValuePair<int, object> a, KeyValuePair<int, object> b) { return a.Key.CompareTo(b.Key); });
-                    foreach (KeyValuePair<int, object> item in queue)
+                    if (aboveQueue.Count == 0) return;
+                    if (aboveQueue.Count > 1) aboveQueue.Sort(aboveQueueCmp);
+
+                    string raceNow = pawn != null && pawn.def != null ? pawn.def.defName : null;
+                    string dollNameNow = mainDoll.defName;
+                    string bodyV = pawn != null && pawn.story != null && pawn.story.bodyType != null ? pawn.story.bodyType.defName : "";
+                    string xenT = null;
+                    bool xenResolved = false;
+
+                    for (int qi = 0; qi < aboveQueue.Count; qi++)
                     {
-                        object pt = item.Value;
-                        DollBodyPartDef ptDp = pt as DollBodyPartDef;
-                        if (ptDp != null && (!ColorVariantRuntime.VariantOnlyMatches(ptDp, pawn) || ColorVariantRuntime.IsColorVariantHidden(ptDp, pawn)))
+                        DollBodyPartDef ptDp = aboveQueue[qi].Value;
+                        if (ptDp == null) continue;
+                        if (!ColorVariantRuntime.VariantOnlyMatches(ptDp, pawn) || ColorVariantRuntime.IsColorVariantHidden(ptDp, pawn))
                             continue;
-                        if (ptDp != null && MissingPartRuntime.ShouldHidePartForMissing(pawn, MissingPartRuntime.CurCtx, MissingPartRuntime.CurMainDoll, ptDp))
+                        if (MissingPartRuntime.ShouldHidePartForMissing(pawn, MissingPartRuntime.CurCtx, mainDoll, ptDp))
                             continue;
                         bool ownParentMiss = false;
-                        bool ownMiss = ptDp != null && ptDp.bodyPartId >= 0
+                        bool ownMiss = ptDp.bodyPartId >= 0
                             && MissingPartRuntime.IsSlotMissing(pawn, MissingPartRuntime.CurCtx, ptDp.bodyPartId, out ownParentMiss);
                         if ((ptDp is DollOrgan || ptDp is DollBone) && ownParentMiss) continue;
-                        bool drawSil = ownMiss || (MissingPartRuntime.HeadMissing && ptDp != null
-                            && MissingPartRuntime.PartFollowsHeadMissing(ptDp, MissingPartRuntime.CurMainDoll));
+                        bool drawSil = ownMiss || (MissingPartRuntime.HeadMissing
+                            && MissingPartRuntime.PartFollowsHeadMissing(ptDp, mainDoll));
                         if (drawSil && !MissingPartRuntime.ShowMissingOutline) continue;
 
-                        FieldInfo imf = AccessTools.Field(pt.GetType(), "imagePath");
-                        string img = imf == null ? null : (imf.GetValue(pt) as string);
+                        string img = ptDp.imagePath;
                         if (string.IsNullOrEmpty(img)) continue;
-                        string defName = AccessTools.Field(pt.GetType(), "defName") == null ? null
-                            : (AccessTools.Field(pt.GetType(), "defName").GetValue(pt) as string);
-                        // 去色：这一格如果该画灰色，就改用 _NHTCD_Gray 那件的贴图/位置
-                        object srcPt = pt;
+                        string defName = ptDp.defName;
+
+                        // 去色：这一格如果该画灰色，就改用 _NHTCD_Gray 那件的贴图/位置（O(1) 查 grayTwinByDoll）
+                        DollBodyPartDef srcPt = ptDp;
                         bool wantGrayAbove = false;
                         try
                         {
-                            string raceNow = pawn != null && pawn.def != null ? pawn.def.defName : null;
-                            wantGrayAbove = WantGrayNow(pawn, raceNow, DollNameOf(widget), defName, -1);
+                            wantGrayAbove = WantGrayNow(pawn, raceNow, dollNameNow, defName, -1);
                             if (wantGrayAbove)
                             {
-                                object grayPt = null;
-                                foreach (object gp in parts)
-                                {
-                                    if (gp == null) continue;
-                                    object gdn = AccessTools.Field(gp.GetType(), "defName") == null ? null
-                                        : AccessTools.Field(gp.GetType(), "defName").GetValue(gp);
-                                    if (gdn is string && (string)gdn == defName + DollPartReflection.GraySuffix) { grayPt = gp; break; }
-                                }
-                                // t10-P10：想要灰件却没有灰件时回退彩色（宁可颜色不对，也不能整块消失），
+                                DollBodyPartDef grayPt = GetGrayTwin(mainDoll, defName) as DollBodyPartDef;
+                                // t10-P10：想要灰件却没有灰件时回退彩色（宁可颜色不对，也不能整块消失）
                                 if (grayPt == null)
                                 {
                                     // t47-F1：每帧每部位路径，debug 关闭时不拼串
@@ -345,31 +379,24 @@ namespace NHT_CustomDolls
                         }
                         catch (Exception) { }
 
-                        FieldInfo pf = AccessTools.Field(srcPt.GetType(), "position");
-                        Vector2 pos = pf != null && pf.GetValue(srcPt) is Vector2 ? (Vector2)pf.GetValue(srcPt) : Vector2.zero;
-                        FieldInfo wf = AccessTools.Field(srcPt.GetType(), "width");
-                        FieldInfo hf = AccessTools.Field(srcPt.GetType(), "height");
-                        float w = wf == null ? 1f : Convert.ToSingle(wf.GetValue(srcPt));
-                        float h = hf == null ? 1f : Convert.ToSingle(hf.GetValue(srcPt));
-
-                        FieldInfo imf2 = AccessTools.Field(srcPt.GetType(), "imagePath");
-                        string img2 = imf2 == null ? img : (imf2.GetValue(srcPt) as string);
+                        Vector2 pos = srcPt.position;
+                        float w = srcPt.width;
+                        float h = srcPt.height;
+                        string img2 = string.IsNullOrEmpty(srcPt.imagePath) ? img : srcPt.imagePath;
                         if (string.IsNullOrEmpty(img2)) continue;
                         Texture2D t = TextureEffects.CachedTex(img2 + "_south") ?? TextureEffects.CachedTex(img2);
                         if (t == null) continue;
                         // 否则异种形态下会画出「基础外形 + 基础配色」的重影（变体只改运行时字段，def 仍是基础值）。
                         try
                         {
-                            string raceV = pawn != null && pawn.def != null ? pawn.def.defName : null;
-                            string bodyV = pawn != null && pawn.story != null && pawn.story.bodyType != null ? pawn.story.bodyType.defName : "";
-                            bool wantGrayHere = wantGrayAbove || !ReferenceEquals(srcPt, pt);
+                            bool wantGrayHere = wantGrayAbove || !ReferenceEquals(srcPt, ptDp);
                             string vPath = null;
                             string vDef = null;
                             ColorVariantPart vHit = null;
                             if (!string.IsNullOrEmpty(defName))
                             {
-                                vHit = ColorVariantRuntime.FindColorVariant(pawn, defName, raceV, bodyV, wantGrayHere, out vPath, out vDef);
-                                if (vHit == null && wantGrayHere) vHit = ColorVariantRuntime.FindColorVariant(pawn, defName, raceV, bodyV, false, out vPath, out vDef);
+                                vHit = ColorVariantRuntime.FindColorVariant(pawn, defName, raceNow, bodyV, wantGrayHere, out vPath, out vDef);
+                                if (vHit == null && wantGrayHere) vHit = ColorVariantRuntime.FindColorVariant(pawn, defName, raceNow, bodyV, false, out vPath, out vDef);
                             }
                             if (vHit != null && !string.IsNullOrEmpty(vPath))
                             {
@@ -385,21 +412,19 @@ namespace NHT_CustomDolls
                                     if (ColorVariantRuntime.IsTailPart(defName) && ColorVariantRuntime.HarTailRight(pawn)) { pos.x = -pos.x; w = -Math.Abs(w); }
                                     if (Dolls.DebugOn && Dolls.LogOnce("above-variant:" + defName + ":" + vDef))
                                         Dolls.LogDebug("above-variant:" + defName + ":" + vDef,
-                                            "[NHT hair] redraw above uses color variant race=" + raceV + " part=" + defName + " hit=" + vDef);
+                                            "[NHT hair] redraw above uses color variant race=" + raceNow + " part=" + defName + " hit=" + vDef);
                                 }
                             }
                         }
                         catch (Exception) { }
                         Color tintAbove = Color.white;
-                        if (!drawSil && !wantGrayAbove && ReferenceEquals(srcPt, pt) && pawn != null && pawn.story != null && !string.IsNullOrEmpty(defName))
+                        if (!drawSil && !wantGrayAbove && ReferenceEquals(srcPt, ptDp) && pawn != null && pawn.story != null && !string.IsNullOrEmpty(defName))
                         {
                             try
                             {
-                                string raceT = pawn.def != null ? pawn.def.defName : null;
-                                string xenT = Dolls.XenotypeOf(pawn);
-                                string dollT = DollNameOf(widget);
-                                bool mh = PartTintAndFollowRuntime.IsHairTintPart(raceT, xenT, dollT, defName);
-                                bool ms = !mh && PartTintAndFollowRuntime.IsSkinTintPart(raceT, xenT, dollT, defName);
+                                if (!xenResolved) { xenT = Dolls.XenotypeOf(pawn); xenResolved = true; }
+                                bool mh = PartTintAndFollowRuntime.IsHairTintPart(raceNow, xenT, dollNameNow, defName);
+                                bool ms = !mh && PartTintAndFollowRuntime.IsSkinTintPart(raceNow, xenT, dollNameNow, defName);
                                 if (mh || ms)
                                 {
                                     Color tc = mh ? pawn.story.HairColor : pawn.story.SkinColor;
@@ -428,6 +453,7 @@ namespace NHT_CustomDolls
                         GUI.matrix = oldM;
                         drawn++;
                     }
+                    aboveQueue.Clear();
                     if (!aboveLogged && drawn > 0)
                     {
                         aboveLogged = true;
@@ -436,6 +462,7 @@ namespace NHT_CustomDolls
                 }
                 catch (Exception e)
                 {
+                    aboveQueue.Clear();
                     if (!aboveLogged) { aboveLogged = true; Log.Warning("[NHT hair] redraw failed: " + e.Message); }
                 }
             }
@@ -448,39 +475,23 @@ namespace NHT_CustomDolls
                 try
                 {
                     if (hairFit == null) return false;
+                    TopPartLookup lookup = GetTopPartLookup(hairFit);
+                    if (lookup == null || !lookup.hasAny) return false;
                     if (IsXray(curWidget)) return false;
                     object part = DollPartReflection.PartDefOfArgs(args);
                     if (part == null) return false;
-                    string name = DollPartReflection.DefNameOf(part);
+                    DollBodyPartDef dp = part as DollBodyPartDef;
+                    string name = dp != null ? dp.defName : DollPartReflection.DefNameOf(part);
                     if (string.IsNullOrEmpty(name)) return false;
-                    FieldInfo imf0 = AccessTools.Field(part.GetType(), "imagePath");
-                    string img0 = imf0 == null ? null : (imf0.GetValue(part) as string);
+                    TopPartEntry te;
+                    if (!lookup.byPart.TryGetValue(name, out te)) return false;
+                    string img0 = dp != null ? dp.imagePath : DollPartReflection.ImagePathOf(part);
                     if (string.IsNullOrEmpty(img0)) return false;
-                    bool found = false, vanillaOnly = false;
-                    if (hairFit.topParts != null)
-                    {
-                        for (int q = 0; q < hairFit.topParts.Count; q++)
-                        {
-                            TopPartRef tp = hairFit.topParts[q];
-                            if (tp == null || string.IsNullOrEmpty(tp.part)) continue;
-                            if (!string.Equals(tp.part, name, StringComparison.OrdinalIgnoreCase)) continue;
-                            found = true; vanillaOnly = tp.vanilla; break;
-                        }
-                    }
-                    if (!found && hairFit.aboveParts != null)
-                    {
-                        for (int q = 0; q < hairFit.aboveParts.Count; q++)
-                        {
-                            if (!string.Equals(hairFit.aboveParts[q], name, StringComparison.OrdinalIgnoreCase)) continue;
-                            found = true; break;
-                        }
-                    }
-                    if (!found) return false;
                     // 与 RedrawAboveHair 一致：联动置顶只在「非 HAR + 上色开启」时才会被重画，
                     // 其余情况重画阶段会跳过它，这里也就不能摘（否则部位直接消失）
                     bool tintOn = CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair;
                     bool raceHasHarHair = curPawn != null && curPawn.def != null && RaceHasHairAddon(curPawn.def);
-                    if (vanillaOnly && (!tintOn || raceHasHarHair)) return false;
+                    if (te.vanillaOnly && (!tintOn || raceHasHarHair)) return false;
                     if (Dolls.DebugOn && Dolls.LogOnce("defer:" + name))
                     {
                         string rn = curPawn != null && curPawn.def != null ? curPawn.def.defName : "?";
@@ -509,25 +520,14 @@ namespace NHT_CustomDolls
                 {
                     StringBuilder sb = new StringBuilder("[NHT parts] race=" + race);
                     int n = 0;
-                    foreach (DollBodyPartDef d in DefDatabase<DollBodyPartDef>.AllDefs)
+                    List<DollBodyPartDef> allParts = DefDatabase<DollBodyPartDef>.AllDefsListForReading;
+                    for (int di = 0; allParts != null && di < allParts.Count; di++)
                     {
+                        DollBodyPartDef d = allParts[di];
                         if (d == null || d.defName == null) continue;
                         if (d.defName.IndexOf(race, StringComparison.OrdinalIgnoreCase) < 0) continue;
                         n++;
-                        object id = null, vis = null;
-                        try
-                        {
-                            FieldInfo f = typeof(DollBodyPartDef).GetField("bodyPartId", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                            if (f != null) id = f.GetValue(d);
-                        }
-                        catch (Exception) { }
-                        try
-                        {
-                            FieldInfo f = typeof(DollBodyPartDef).GetField("visibleByDefault", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                            if (f != null) vis = f.GetValue(d);
-                        }
-                        catch (Exception) { }
-                        sb.Append("\n  ").Append(d.defName).Append(" id=").Append(id).Append(" vis=").Append(vis)
+                        sb.Append("\n  ").Append(d.defName).Append(" id=").Append(d.bodyPartId).Append(" vis=").Append(d.visibleByDefault)
                           .Append(" img=").Append(d.imagePath);
                     }
                     sb.Append("\n  total=").Append(n);
@@ -555,7 +555,7 @@ namespace NHT_CustomDolls
                 if (pid >= 0 && !HairTuning.SyncPawn(pid))
                     allowed = HairTuning.GetPawnFlag(st.pawnCustom, pid, allowed);
                 if (!allowed) return false;
-                if (pid >= 0 && !HairTuning.SyncPawn(pid) && HairTuning.TryGet("p" + pid, out scale, out ox, out oy)) return true;
+                if (pid >= 0 && !HairTuning.SyncPawn(pid) && HairTuning.TryGetPawn(pid, out scale, out ox, out oy)) return true;
                 if (HairTuning.TryGet(race, out scale, out ox, out oy)) return true;
                 if (hairFits == null) LoadHairFits();
                 HairFitDef f;
@@ -679,24 +679,26 @@ namespace NHT_CustomDolls
                                 if (IsXray(curWidget)) { return false; }
                                 if (MissingPartRuntime.HeadMissing && !MissingPartRuntime.ShowMissingOutline) return false;
                                 // 就地重画：层级与 NHT 原本调用位置一致，置顶重画/联动置顶仍然在后
-                                try
+                                if (CustomDollsMod.Settings != null && CustomDollsMod.Settings.autoFixHair)
                                 {
-                                    float kk = HairK(curRect);
-                                    Rect rr0 = hairLastRect;
-                                    Rect[] pend2 = new Rect[] { rr0 };
-                                    float smul2;
-                                    float fix2 = AutoFixShift(pawn.def.defName, hairLastTex, pend2, curRect, kk, pawn, out smul2);
-                                    if (fix2 != 0f) hairLastRect.y += fix2;
-                                    if (smul2 != 1f && smul2 > 0f)
+                                    try
                                     {
-                                        Rect rr = hairLastRect;
-                                        float ccx = rr.center.x, ccy = rr.center.y;
-                                        rr.width *= smul2; rr.height *= smul2;
-                                        rr.x = ccx - rr.width / 2f; rr.y = ccy - rr.height / 2f;
-                                        hairLastRect = rr;
+                                        float kk = HairK(curRect);
+                                        singleRectBuf[0] = hairLastRect;
+                                        float smul2;
+                                        float fix2 = AutoFixShift(pawn.def.defName, hairLastTex, singleRectBuf, curRect, kk, pawn, out smul2);
+                                        if (fix2 != 0f) hairLastRect.y += fix2;
+                                        if (smul2 != 1f && smul2 > 0f)
+                                        {
+                                            Rect rr = hairLastRect;
+                                            float ccx = rr.center.x, ccy = rr.center.y;
+                                            rr.width *= smul2; rr.height *= smul2;
+                                            rr.x = ccx - rr.width / 2f; rr.y = ccy - rr.height / 2f;
+                                            hairLastRect = rr;
+                                        }
                                     }
+                                    catch (Exception) { }
                                 }
-                                catch (Exception) { }
                                 Color oldC = GUI.color;
                                 Texture2D ptex;
                                 if (MissingPartRuntime.HeadMissing)
@@ -815,40 +817,6 @@ namespace NHT_CustomDolls
                     // t87：镜像宿主自己的手/脚按钮行 —— 齿轮到右边距 == 图标行到左边距，纵向与图标行居中
                     float gy = bandY + 10f;   // t98：栏底 +10
                     float gx = dollRect.xMax - 6f - gsz;
-                    Rect hostHands = new Rect(0f, 0f, 0f, 0f);
-                    Rect hostFeet = new Rect(0f, 0f, 0f, 0f);
-                    try
-                    {
-                        if (curWidget != null)
-                        {
-                            Rect band = new Rect(dollRect.x, bandY, dollRect.width, bandH);
-                            object ctxObj = null;
-                            FieldInfo fiCtx = curWidget.GetType().GetField("ctx",
-                                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                            if (fiCtx != null) ctxObj = fiCtx.GetValue(curWidget);
-                            object handD = null, feetD = null;
-                            if (ctxObj != null)
-                            {
-                                FieldInfo fh = ctxObj.GetType().GetField("HandDoll",
-                                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                                FieldInfo ff = ctxObj.GetType().GetField("FeetDoll",
-                                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                                if (fh != null) handD = fh.GetValue(ctxObj);
-                                if (ff != null) feetD = ff.GetValue(ctxObj);
-                            }
-                            MethodInfo mBR = curWidget.GetType().GetMethod("GetButtonRects",
-                                BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                            if (mBR != null)
-                            {
-                                object[] aBR = new object[] { band, handD, feetD, null, null };
-                                mBR.Invoke(mBR.IsStatic ? null : curWidget, aBR);
-                                hostHands = (Rect)aBR[3];
-                                hostFeet = (Rect)aBR[4];
-                                // t89：按用户要求 —— 齿轮不再镜像，保持原位置，仅整体下移 5px（宿主矩形仅记日志）
-                            }
-                        }
-                    }
-                    catch (Exception) { }
                     Rect btn = new Rect(gx, gy, gsz, gsz);
                     // t88：记录镜像前的齿轮位置，作为小窗口的锚点
                     Rect legacyBtn = new Rect(dollRect.xMax - 6f - gsz, dollRect.yMax + 4f, gsz, gsz);
@@ -860,19 +828,50 @@ namespace NHT_CustomDolls
                     }
                     catch (Exception) { }
                     if (Dolls.DebugOn && Dolls.LogOnce("gear:rects:" + pawn.def.defName))
+                    {
+                        Rect hostHands = Rect.zero;
+                        Rect hostFeet = Rect.zero;
+                        try
+                        {
+                            if (curWidget != null)
+                            {
+                                Rect band = new Rect(dollRect.x, bandY, dollRect.width, bandH);
+                                object ctxObj = GetCtxCached(curWidget);
+                                object handD = null, feetD = null;
+                                DollRenderContext drc = ctxObj as DollRenderContext;
+                                if (drc != null)
+                                {
+                                    handD = drc.HandDoll;
+                                    feetD = drc.FeetDoll;
+                                }
+                                MethodInfo mBR = curWidget.GetType().GetMethod("GetButtonRects",
+                                    BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                                if (mBR != null)
+                                {
+                                    object[] aBR = new object[] { band, handD, feetD, null, null };
+                                    mBR.Invoke(mBR.IsStatic ? null : curWidget, aBR);
+                                    hostHands = (Rect)aBR[3];
+                                    hostFeet = (Rect)aBR[4];
+                                }
+                            }
+                        }
+                        catch (Exception) { }
                         Log.Message("[NHT gear] host buttons hands=" + hostHands + " feet=" + hostFeet + " gear=" + btn + " dollRect=" + dollRect);
+                    }
                     Bootstrap.HairGearRect = btn;
                     // t82：动态换算到屏幕 UI 坐标（不依赖任何面板 windowRect
                     try
                     {
                         Vector2 gsp = UI.GUIToScreenPoint(new Vector2(btn.x, btn.y));
-                        Vector2 off = Event.current.mousePosition - new Vector2(btn.x, btn.y);
-                        Vector2 mpUI = UI.MousePositionOnUI;
-                        Vector2 alt = new Vector2(mpUI.x - off.x, mpUI.y - off.y);
                         Bootstrap.HairGearScreenUI = new Rect(gsp.x, gsp.y, btn.width, btn.height);
                         if (Dolls.DebugOn && Dolls.LogOnce("gear:anchor:" + pawn.def.defName))
+                        {
+                            Vector2 off = Event.current.mousePosition - new Vector2(btn.x, btn.y);
+                            Vector2 mpUI = UI.MousePositionOnUI;
+                            Vector2 alt = new Vector2(mpUI.x - off.x, mpUI.y - off.y);
                             Log.Message("[NHT gear] anchor guiPoint=" + gsp + " mouseUI=" + mpUI + " altFromMouse=" + alt
                                 + " local=" + btn + " uiScale=" + (UI.screenWidth > 0 ? (float)Screen.width / (float)UI.screenWidth : 0f));
+                        }
                     }
                     catch (Exception) { }
                     if (Dolls.DebugOn && Dolls.LogOnce("gear:draw:" + pawn.def.defName))
@@ -893,9 +892,10 @@ namespace NHT_CustomDolls
                     bool gearOpen = false;
                     try
                     {
-                        foreach (Window w0 in Find.WindowStack.Windows)
+                        IList<Window> wins = Find.WindowStack != null ? Find.WindowStack.Windows : null;
+                        for (int wi = 0; wins != null && wi < wins.Count; wi++)
                         {
-                            HairAdjustWindow hw0 = w0 as HairAdjustWindow;
+                            HairAdjustWindow hw0 = wins[wi] as HairAdjustWindow;
                             if (hw0 != null && hw0.Race == pawn.def.defName) { gearOpen = true; break; }
                         }
                     }
@@ -918,9 +918,10 @@ namespace NHT_CustomDolls
                     {
                         try { Event.current.Use(); } catch (Exception) { }
                         HairAdjustWindow open = null;
-                        foreach (Window w in Find.WindowStack.Windows)
+                        IList<Window> wins2 = Find.WindowStack != null ? Find.WindowStack.Windows : null;
+                        for (int wi = 0; wins2 != null && wi < wins2.Count; wi++)
                         {
-                            HairAdjustWindow hw = w as HairAdjustWindow;
+                            HairAdjustWindow hw = wins2[wi] as HairAdjustWindow;
                             if (hw != null && hw.Race == pawn.def.defName) { open = hw; break; }
                         }
                         if (open != null)
@@ -928,20 +929,20 @@ namespace NHT_CustomDolls
                             Bootstrap.gearCloseFrame = Time.frameCount;   // 主动关闭也标记本帧，避免同帧二次触发
                             Bootstrap.gearCloseInGear = false;
                             open.Close();
-                            if (Dolls.LogOnce("gear:toggle:" + pawn.def.defName)) Log.Message("[NHT hair] gear toggle close race=" + pawn.def.defName);
+                            if (Dolls.DebugOn && Dolls.LogOnce("gear:toggle:" + pawn.def.defName)) Log.Message("[NHT hair] gear toggle close race=" + pawn.def.defName);
                         }
                         else
                         {
                             // t86：同一帧里若刚从齿轮关掉窗口，本次绘制不得再开（面板可能被画两次）
                             if (Bootstrap.gearCloseFrame == Time.frameCount) { return; }
-                            foreach (Window w in Find.WindowStack.Windows)
+                            for (int wi = 0; wins2 != null && wi < wins2.Count; wi++)
                             {
-                                if (w is HairAdjustWindow) { w.Close(); break; }
+                                if (wins2[wi] is HairAdjustWindow) { wins2[wi].Close(); break; }
                             }
                             Bootstrap.gearCloseFrame = Time.frameCount;
                             Bootstrap.gearCloseInGear = false;
                             Find.WindowStack.Add(new HairAdjustWindow(pawn.def.defName, har, pawn.thingIDNumber));
-                            if (Dolls.LogOnce("gear:toggle:" + pawn.def.defName)) Log.Message("[NHT hair] gear toggle open race=" + pawn.def.defName + " har=" + har);
+                            if (Dolls.DebugOn && Dolls.LogOnce("gear:toggle:" + pawn.def.defName)) Log.Message("[NHT hair] gear toggle open race=" + pawn.def.defName + " har=" + har);
                         }
                     }
                 }
@@ -1145,6 +1146,9 @@ namespace NHT_CustomDolls
                 // t160：缓存命中时必须保留上一帧的 hairLayerDef，否则卡片判定变成“没有卡片”，
                 // HairDrawPrefix 也拦不到宿主发。只在真正重新扫描前才清空。
                 if (pawn == null || pawn.def == null) { hairLayerDef = null; return; }
+                List<HairLayerDef> allLayers = DefDatabase<HairLayerDef>.AllDefsListForReading;
+                if (allLayers == null || allLayers.Count == 0) { hairLayerDef = null; return; }
+
                 string race = pawn.def.defName ?? "";
                 HumanlikeDoll pickDoll = MissingPartRuntime.CurMainDoll as HumanlikeDoll;
                 if (pickDoll == null)
@@ -1153,18 +1157,32 @@ namespace NHT_CustomDolls
                 }
                 string dollName = (pickDoll == null || string.IsNullOrEmpty(pickDoll.defName)) ? "" : pickDoll.defName;
                 string hd = (pawn.story == null || pawn.story.hairDef == null) ? "" : (pawn.story.hairDef.defName ?? "");
-                string act = (cur == null ? "" : (cur.mainPath ?? "") + "|" + (cur.bgPath ?? ""));
-                string key = race + "|" + dollName + "|" + hd + "|" + act;
-                if (hairLayerKey == key) return;
-                hairLayerKey = key;
+                string curMain = cur == null ? "" : (cur.mainPath ?? "");
+                string curBg = cur == null ? "" : (cur.bgPath ?? "");
+                if (lastLayerValid
+                    && string.Equals(lastLayerRace, race, StringComparison.Ordinal)
+                    && string.Equals(lastLayerDoll, dollName, StringComparison.Ordinal)
+                    && string.Equals(lastLayerHd, hd, StringComparison.Ordinal)
+                    && string.Equals(lastLayerMain, curMain, StringComparison.Ordinal)
+                    && string.Equals(lastLayerBg, curBg, StringComparison.Ordinal))
+                {
+                    return;
+                }
+                lastLayerValid = true;
+                lastLayerRace = race;
+                lastLayerDoll = dollName;
+                lastLayerHd = hd;
+                lastLayerMain = curMain;
+                lastLayerBg = curBg;
                 hairLayerDef = null;
                 try
                 {
                     List<string> active = ActiveAddonPathsOf(pawn);
                     HairLayerDef pick = null;
                     int best = -1;
-                    foreach (HairLayerDef d in DefDatabase<HairLayerDef>.AllDefs)
+                    for (int li = 0; li < allLayers.Count; li++)
                     {
+                        HairLayerDef d = allLayers[li];
                         if (d == null) continue;
                         int score = -1;
                         if (d.fixedForDoll)
@@ -1207,7 +1225,7 @@ namespace NHT_CustomDolls
                         if (score > best) { best = score; pick = d; }
                     }
                     hairLayerDef = pick;
-                    if (Dolls.DebugOn) Log.Message("[NHT hair] layer pick count=" + DefDatabase<HairLayerDef>.AllDefsListForReading.Count + " race=" + race + " doll=" + dollName + " hd=" + hd + " act=" + act + " pick=" + (pick == null ? "null" : pick.defName));
+                    if (Dolls.DebugOn) Log.Message("[NHT hair] layer pick count=" + allLayers.Count + " race=" + race + " doll=" + dollName + " hd=" + hd + " act=" + curMain + "|" + curBg + " pick=" + (pick == null ? "null" : pick.defName));
                 }
                 catch (Exception) { }
             }
@@ -1480,14 +1498,46 @@ namespace NHT_CustomDolls
 
             private static bool xrayLogged;
 
+            private struct MemberLookupKey : IEquatable<MemberLookupKey>
+            {
+                public Type type;
+                public string name;
+                public MemberLookupKey(Type t, string n) { type = t; name = n; }
+                public bool Equals(MemberLookupKey other)
+                {
+                    return type == other.type && string.Equals(name, other.name, StringComparison.Ordinal);
+                }
+                public override bool Equals(object obj) { return obj is MemberLookupKey && Equals((MemberLookupKey)obj); }
+                public override int GetHashCode()
+                {
+                    unchecked { return ((type != null ? type.GetHashCode() : 0) * 397) ^ (name != null ? name.GetHashCode() : 0); }
+                }
+            }
+
+            private struct CachedMemberPair
+            {
+                public PropertyInfo prop;
+                public FieldInfo field;
+            }
+
+            private static readonly Dictionary<MemberLookupKey, CachedMemberPair> enumMemberCache =
+                new Dictionary<MemberLookupKey, CachedMemberPair>();
+
             private static object ReadEnumLike(object host, string nm)
             {
-                if (host == null) return null;
+                if (host == null || string.IsNullOrEmpty(nm)) return null;
                 Type t = host.GetType();
-                PropertyInfo pi = t.GetProperty(nm, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (pi != null) { try { return pi.GetValue(host); } catch (Exception) { } }
-                FieldInfo fi = t.GetField(nm, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (fi != null) { try { return fi.GetValue(host); } catch (Exception) { } }
+                MemberLookupKey mk = new MemberLookupKey(t, nm);
+                CachedMemberPair pair;
+                if (!enumMemberCache.TryGetValue(mk, out pair))
+                {
+                    BindingFlags bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                    pair.prop = t.GetProperty(nm, bf);
+                    pair.field = pair.prop == null ? t.GetField(nm, bf) : null;
+                    enumMemberCache[mk] = pair;
+                }
+                if (pair.prop != null) { try { return pair.prop.GetValue(host, null); } catch (Exception) { } }
+                if (pair.field != null) { try { return pair.field.GetValue(host); } catch (Exception) { } }
                 return null;
             }
 
@@ -1543,12 +1593,20 @@ namespace NHT_CustomDolls
                         }
                     }
                     if (mode == null) return false;
-                    string name = mode.ToString();
-                    bool on = !string.Equals(name, "None", StringComparison.OrdinalIgnoreCase);
+                    bool on;
+                    if (mode is DollFilterMode)
+                    {
+                        on = ((DollFilterMode)mode) != DollFilterMode.None;
+                    }
+                    else
+                    {
+                        string name = mode.ToString();
+                        on = !string.Equals(name, "None", StringComparison.OrdinalIgnoreCase);
+                    }
                     if (on && !xrayLogged)
                     {
                         xrayLogged = true;
-                        if (Dolls.DebugOn) Log.Message("[NHT hair] filter mode = " + name + " -> hair hidden");
+                        if (Dolls.DebugOn) Log.Message("[NHT hair] filter mode = " + mode.ToString() + " -> hair hidden");
                     }
                     return on;
                 }
@@ -1606,7 +1664,6 @@ namespace NHT_CustomDolls
                缩放并居中。改版 UI（如 [LFS] UI Rethemed）给出的矩形宽高比与 BoundingBox
                不同时，娃娃实际只占矩形的一部分，而头发仍按矩形宽度换算（k = width/512）
                就会偏大、偏移也偏大。这里复刻 Fit 的缩放比，供头发换算使用。 */
-            private static FieldInfo fitBbField, fitScaleField;
             internal static float curFitK = -1f;
             internal static float curFitBbW = 0f, curFitBbH = 0f;
             private static readonly List<string> uiMismatchLogged = new List<string>();
@@ -1616,16 +1673,10 @@ namespace NHT_CustomDolls
                 try
                 {
                     if (widget == null || outer.width <= 0f || outer.height <= 0f) return;
-                    object ctx = GetCtxCached(widget);
-                    if (ctx == null) return;
-                    FieldInfo mainF = DollPartReflection.CachedField(mainDollFieldByType, ctx.GetType(), "MainDoll");
-                    object doll = mainF == null ? null : mainF.GetValue(ctx);
+                    Doll doll = MissingPartRuntime.CurMainDoll ?? (Doll)MainDollOf(widget);
                     if (doll == null) return;
-                    if (fitBbField == null) fitBbField = AccessTools.Field(doll.GetType(), "BoundingBox");
-                    if (fitScaleField == null) fitScaleField = AccessTools.Field(doll.GetType(), "scale");
-                    if (fitBbField == null) return;
-                    Rect bb = (Rect)fitBbField.GetValue(doll);
-                    float ds = fitScaleField == null ? 1f : Convert.ToSingle(fitScaleField.GetValue(doll));
+                    Rect bb = doll.BoundingBox;
+                    float ds = doll.scale;
                     if (bb.width <= 0.01f || bb.height <= 0.01f || ds <= 0f) return;
                     float fit = Math.Min(outer.width / bb.width, outer.height / bb.height) * ds;
                     if (float.IsNaN(fit) || float.IsInfinity(fit) || fit <= 0f) return;
@@ -1717,25 +1768,23 @@ namespace NHT_CustomDolls
                 return d == null ? null : d.defName;
             }
 
-            private static bool HasGrayTwin(object widget, string baseName)
+            private static object GetGrayTwin(HumanlikeDoll main, string baseName)
             {
-                if (widget == null || string.IsNullOrEmpty(baseName)) return false;
-                HumanlikeDoll main = MainDollOf(widget);
-                if (main == null) return false;
+                if (main == null || string.IsNullOrEmpty(baseName)) return null;
                 Dictionary<string, object> map;
                 if (!grayTwinByDoll.TryGetValue(main, out map))
                 {
-                    map = new Dictionary<string, object>();
+                    map = new Dictionary<string, object>(StringComparer.Ordinal);
                     try
                     {
-                        System.Collections.IList parts = main.Parts;
+                        List<DollBodyPart> parts = main.Parts;
                         if (parts != null)
                         {
                             for (int i = 0; i < parts.Count; i++)
                             {
-                                object gp = parts[i];
-                                string gdn = DollPartReflection.DefNameOf(gp);
-                                if (string.IsNullOrEmpty(gdn)) continue;
+                                DollBodyPart gp = parts[i];
+                                if (gp == null || string.IsNullOrEmpty(gp.defName)) continue;
+                                string gdn = gp.defName;
                                 if (!gdn.EndsWith(DollPartReflection.GraySuffix, StringComparison.OrdinalIgnoreCase)) continue;
                                 string bn = gdn.Substring(0, gdn.Length - DollPartReflection.GraySuffix.Length);
                                 map[bn] = gp;
@@ -1746,7 +1795,18 @@ namespace NHT_CustomDolls
                     grayTwinByDoll[main] = map;
                 }
                 object grayPart;
-                if (!map.TryGetValue(baseName, out grayPart) || grayPart == null) return false;
+                return map.TryGetValue(baseName, out grayPart) ? grayPart : null;
+            }
+
+            private static bool HasGrayTwin(object widget, string baseName)
+            {
+                if (widget == null || string.IsNullOrEmpty(baseName)) return false;
+                HumanlikeDoll main = MainDollOf(widget);
+                if (main == null) return false;
+                object grayPart = GetGrayTwin(main, baseName);
+                if (grayPart == null) return false;
+                DollBodyPartDef gdp = grayPart as DollBodyPartDef;
+                if (gdp != null) return gdp.tex != null;
                 FieldInfo tf = DollPartReflection.TexFieldOf(grayPart);
                 Texture2D gtex = tf == null ? null : (tf.GetValue(grayPart) as Texture2D);
                 return gtex != null;
@@ -1796,7 +1856,7 @@ namespace NHT_CustomDolls
                 if (PartTintAndFollowRuntime.HasAddonFollow(race, doll, baseName))
                 {
                     PartTintAndFollowRuntime.AddonFollowWantGray = WantGrayNow(curPawn, race, doll, baseName, id);
-                    if (Dolls.LogOnce("addonfollow:" + race + ":" + baseName))
+                    if (Dolls.DebugOn && Dolls.LogOnce("addonfollow:" + race + ":" + baseName))
                         Log.Message("[NHT desat] addon follow race=" + race + " part=" + baseName
                             + " gray=" + PartTintAndFollowRuntime.AddonFollowWantGray);
                     return isGray;

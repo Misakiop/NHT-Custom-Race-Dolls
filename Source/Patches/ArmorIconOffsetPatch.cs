@@ -23,7 +23,8 @@ namespace NHT_CustomDolls
     internal static class ArmorIconOffsetPatch
     {
         private static bool enabled;
-        private static MethodInfo getSourcePixelSize;
+        private static readonly Dictionary<DollBodyPartDef, bool> resolveDefaultCache =
+            new Dictionary<DollBodyPartDef, bool>();
 
         public static void Install(Harmony harmony)
         {
@@ -40,7 +41,6 @@ namespace NHT_CustomDolls
                 return;
             }
 
-            getSourcePixelSize = AccessTools.Method(typeof(DollBodyPartDef), "GetSourcePixelSize");
             enabled = true;
             if (mr != null)
             {
@@ -94,10 +94,10 @@ namespace NHT_CustomDolls
                 if (n.x == 0f && n.y == 0f) return;
                 if (IsResolveDefault(part, n)) return;   // R1：PrepareBodyPart 用默认值填过 NaN，不能当作者偏移
                 // t52c：灰色副本（_NHTCD_Gray）与彩件共用同一个 ArmorCover 槽位，宿主对彩件的 Postfix 已经
-                string graySuffixName = "_NHTCD_Gray";
-                if (part.defName != null && part.defName.EndsWith(graySuffixName, StringComparison.OrdinalIgnoreCase))
+                if (Dolls.ArmorDrawn.Count > 0 && part.defName != null
+                    && part.defName.EndsWith(DollPartReflection.GraySuffix, StringComparison.OrdinalIgnoreCase))
                 {
-                    string baseDefName = part.defName.Substring(0, part.defName.Length - graySuffixName.Length);
+                    string baseDefName = part.defName.Substring(0, part.defName.Length - DollPartReflection.GraySuffix.Length);
                     if (Dolls.ArmorDrawn.ContainsKey(baseDefName)) return;
                 }
 
@@ -155,31 +155,30 @@ namespace NHT_CustomDolls
             catch (Exception) { }
         }
 
-        private static FieldInfo bodyPartIdField;
-
         private static int PartBodyPartId(DollBodyPartDef p)
         {
-            try
-            {
-                if (bodyPartIdField == null)
-                    bodyPartIdField = typeof(DollBodyPartDef).GetField("bodyPartId", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                return bodyPartIdField == null || p == null ? -1 : Convert.ToInt32(bodyPartIdField.GetValue(p));
-            }
-            catch (Exception) { return -1; }
+            return p == null ? -1 : p.bodyPartId;
         }
 
         // 不排除的话，所有没写 notifyPosition 的老部位都会整体被推偏（本补丁最大事故点）。
+        // notifyPosition / width / sourcePixelSize 启动后不变，结果按 DollBodyPartDef 静态缓存（零每帧反射/装箱）。
         private static bool IsResolveDefault(DollBodyPartDef p, Vector2 n)
         {
+            bool cached;
+            if (resolveDefaultCache.TryGetValue(p, out cached)) return cached;
+            bool isDefault = false;
             try
             {
-                if (getSourcePixelSize == null) return false;
-                Vector2 sz = (Vector2)getSourcePixelSize.Invoke(p, null);
-                if (sz.x <= 0f) return false;
-                float dx = (p.width > 0f ? sz.x : -sz.x) * 0.7f * Mathf.Abs(p.width);
-                return Mathf.Abs(n.x - dx) < 0.05f && Mathf.Abs(n.y) < 0.05f;
+                Vector2 sz = p.GetSourcePixelSize();
+                if (sz.x > 0f)
+                {
+                    float dx = (p.width > 0f ? sz.x : -sz.x) * 0.7f * Mathf.Abs(p.width);
+                    isDefault = Mathf.Abs(n.x - dx) < 0.05f && Mathf.Abs(n.y) < 0.05f;
+                }
             }
-            catch (Exception) { return false; }
+            catch (Exception) { isDefault = false; }
+            resolveDefaultCache[p] = isDefault;
+            return isDefault;
         }
 
         // R6 版本探测：在方法 IL 里找 ldfld/ldflda DollBodyPartDef::notifyPosition

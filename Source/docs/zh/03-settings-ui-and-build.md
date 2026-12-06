@@ -10,8 +10,8 @@
 
 | 文件 | 行数 | 核心类型 | 职责 |
 |---|---:|---|---|
-| `Source/UI/DollSettingsUI.cs` | 1,088 | `DollSettingsUI` | Mod 设置窗口（t95 卡片式布局：`ToggleCard`、`FoldSection`、`DrawDesatList`；自动检测 `zoc2k.nicehealthtab.rjwgenitalia`） |
-| `Source/UI/NhtUi.cs` | 102 | `NhtUi` | 游戏内自绘轻量 UI 控件（缓存圆角贴图 `Round`、`Header`/`Section`/`Toggle`/`Value`） |
+| `Source/UI/DollSettingsUI.cs` | 1,083 | `DollSettingsUI` | Mod 设置窗口（t95 卡片式布局：`ToggleCard`、`FoldSection`、`DrawDesatList`；自动检测 `zoc2k.nicehealthtab.rjwgenitalia`） |
+| `Source/UI/NhtUi.cs` | 103 | `NhtUi` (`[StaticConstructorOnStartup]`) | 游戏内自绘轻量 UI 控件（缓存圆角贴图 `Round`、`Header`/`Section`/`Toggle`/`Value`） |
 | `Source/UI/HairAdjustWindow.cs` | 886 | `HairAdjustWindow` | 游戏内发型与单部位实时微调窗（解耦 `canvasUnits` 与 `isHar`，集成 `AutoCorrect` 一键矫正） |
 | `Source/UI/HairWarnWindow.cs` | 98 | `HairWarnWindow` | 调试或缺失贴图时的游戏内提示弹窗 |
 
@@ -40,7 +40,7 @@
 | **RimWorld 1.7 (Waylith)** | `powershell -ExecutionPolicy Bypass -File Source\build.ps1` | `/nostdlib+ /langversion:5 /optimize+`；编译全部 35 个 `.cs` 文件；引用 1.7 `Assembly-CSharp.dll`、`UnityStubs.dll`、.NET 10 `System.Private.CoreLib` + 1.7 NHT/Harmony | `1.7\Assemblies\NHT_CustomDolls.dll` |
 
 ### 2.1 必须遵守的编译与验证红线
-1. **严格 C# 5 语法**：因 `/langversion:5`，严禁使用 `?.`、`??=`、`$""`、`nameof()`、表达式体 `=>`、`out var`、模式匹配、元组以及 `ref` 返回的 `AccessTools.FieldRef<T, V>`（报 `CS0648`）；`partial class` / `partial static class` 完全兼容。
+1. **严格 C# 5 语法与 1.7 `HashSet<T>` 规避**：因 `/langversion:5`，严禁使用 `?.`、`??=`、`$""`、`nameof()`、表达式体 `=>`、`out var`、模式匹配、元组以及 `ref` 返回的 `AccessTools.FieldRef<T, V>`（报 `CS0648`）；另因 1.7 Waylith `build.ps1` 同时引用 `System.Core.dll` 与 .NET 10 `System.Private.CoreLib.dll`，**禁止使用 `HashSet<T>`**（会触发 `CS0433` 类型冲突），请统一用 `Dictionary<T, bool>` 替代；`partial class` / `partial static class` 完全兼容。
 2. **双脚本同步 0 错误 0 警告通过**：每次修改 `Source/**/*.cs` 后，**`build-1.6.ps1` 与 `build.ps1` 必须同时通过**（脚本自动过滤无害的 `CS1685`）。
 3. **游戏运行期 DLL 锁定规避**：若 RimWorld 正在运行，可传 `-OutDir <临时目录>` 先验证编译，待关闭游戏后再写入正式目录（或用 `Editor/安装新DLL.bat` 安装）。
 4. **实机验证工具链**：本机 .NET SDK 位于 `C:\Users\atian\.dotnet`；运行 `rimworld-probe`（`probe.mjs build`）或构建第三方 `.csproj` Mod 时，将该路径加入 `PATH` 并设置 `DOTNET_ROOT=C:\Users\atian\.dotnet`。

@@ -34,8 +34,10 @@ namespace NHT_CustomDolls
                 {
                     StringBuilder sb = new StringBuilder();
                     int n = 0;
-                    foreach (RaceAliasDef a in DefDatabase<RaceAliasDef>.AllDefs)
+                    List<RaceAliasDef> aliases = DefDatabase<RaceAliasDef>.AllDefsListForReading;
+                    for (int ai = 0; aliases != null && ai < aliases.Count; ai++)
                     {
+                        RaceAliasDef a = aliases[ai];
                         if (a == null) continue;
                         if (n > 0) sb.Append(", ");
                         sb.Append(a.from).Append("->").Append(a.to);
@@ -309,12 +311,20 @@ namespace NHT_CustomDolls
                                 new HarmonyMethod(typeof(DecorPartRuntime).GetMethod("DrawTooltipsPrefix", BindingFlags.Static | BindingFlags.NonPublic)),
                                 null, null, null);
                         }
-                        MethodInfo addPart = AccessTools.Method(typeof(Doll), "AddPart", new Type[] { typeof(DollBodyPartDef) });
-                        if (addPart != null)
+                        MethodInfo addPartPrefix = typeof(DecorPartRuntime).GetMethod("AddPartPrefix", BindingFlags.Static | BindingFlags.Public);
+                        MethodInfo addPart = AccessTools.Method(typeof(Doll), "AddPart", new Type[] { typeof(DollBodyPart) })
+                            ?? AccessTools.Method(typeof(Doll), "AddPart", new Type[] { typeof(DollBodyPartDef) });
+                        if (addPart != null && addPartPrefix != null)
                         {
-                            harmony.Patch(addPart,
-                                new HarmonyMethod(typeof(DecorPartRuntime).GetMethod("AddPartPrefix", BindingFlags.Static | BindingFlags.Public)),
-                                null, null, null);
+                            harmony.Patch(addPart, new HarmonyMethod(addPartPrefix), null, null, null);
+                            patched++;
+                        }
+                        MethodInfo humanAddPart = typeof(HumanlikeDoll).GetMethod("AddPart",
+                            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly,
+                            null, new Type[] { typeof(DollBodyPart) }, null);
+                        if (humanAddPart != null && humanAddPart != addPart && addPartPrefix != null)
+                        {
+                            harmony.Patch(humanAddPart, new HarmonyMethod(addPartPrefix), null, null, null);
                             patched++;
                         }
                         DecorPartRuntime.RegisterMissingDecorParts();
@@ -578,6 +588,11 @@ namespace NHT_CustomDolls
         private static int hoverDiagFrame = -1000;
         private static DollRenderContext lastHoverCtx;
         private static int dotipDiagFrame = -1000;
+
+        internal static void ClearHoverDiag()
+        {
+            lastHoverCtx = null;
+        }
 
         /* t112（临时诊断）：TooltipHandler.DoTooltipGUI 在整帧最后执行，
            如果此时 ctx 里的文本已经没了，说明提示虽然登记了、取文本时却是空。 */
