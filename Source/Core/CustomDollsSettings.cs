@@ -94,8 +94,10 @@ namespace NHT_CustomDolls
         public bool enableColorVariants = true;
         // 非HAR发型阴影：开（默认）= 关色彩时由本模组按灰度画（保留贴图明暗）；
         public bool nonHarHairShadow = true;
-        // 并让 LFS 等自绘列也能应用部位状态（默认关闭；开关在设置页「内置补丁」栏）。
+        // 并让 LFS 等自绘列也能应用部位状态（同时检测到 LFS InspectorTabs + RJW Genitalia 时首次自动开启）。
         public bool rjwLayoutAdapt = false;
+        // 一次性标记：已自动开启过或用户手动切换过 rjwLayoutAdapt，避免覆盖玩家手动选择。
+        public bool rjwLayoutAutoOnDone = false;
         // 内置补丁：RJW 的胸部/乳头画在头发层之下，让长发盖住它们（关闭 = RJW 原样，胸盖头发）。
         public bool rjwHairOverChest = true;
         // 缺失部位显示白色轮廓剪影（默认开；关闭后断头等部位缺失时不显示白色轮廓剪影，直接隐藏）
@@ -130,6 +132,38 @@ namespace NHT_CustomDolls
             HairTuning.InvalidateIndex();
             Write();
             Log.Message("[NHT Custom Dolls] cleared " + removed + " per-pawn hair calibration(s) left by the removed auto-anchor.");
+        }
+
+        private static bool IsPackageActive(string packageId)
+        {
+            if (string.IsNullOrEmpty(packageId)) return false;
+            try
+            {
+                List<ModContentPack> mods = LoadedModManager.RunningModsListForReading;
+                for (int i = 0; mods != null && i < mods.Count; i++)
+                {
+                    if (mods[i] != null && string.Equals(mods[i].PackageId, packageId, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+            catch (Exception) { }
+            try { return ModsConfig.IsActive(packageId); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>同时检测到 [LFS] UI Rethemed - Inspector Tabs 与 Nice Health Tab - RJW Genitalia 时自动开启一次布局适配，且不覆盖玩家后续手动关闭。</summary>
+        public void AutoEnableRjwLayoutIfNeeded()
+        {
+            if (rjwLayoutAutoOnDone) return;
+            if (!IsPackageActive("zoc2k.nicehealthtab.rjwgenitalia")) return;
+            if (!IsPackageActive("LazyFridayStudio.UIRethemed.InspectorTabs")) return;
+            rjwLayoutAutoOnDone = true;
+            if (!rjwLayoutAdapt)
+            {
+                rjwLayoutAdapt = true;
+                Log.Message("[NHT Custom Dolls] auto-enabled rjwLayoutAdapt ([LFS] UI Rethemed - Inspector Tabs + Nice Health Tab - RJW Genitalia detected).");
+            }
+            Write();
         }
 
         /// <summary>将全部模组开关恢复默认值，并清空所有覆盖/缓存列表后落盘。</summary>
@@ -172,6 +206,7 @@ namespace NHT_CustomDolls
             enableColorVariants = true;
             nonHarHairShadow = true;
             rjwLayoutAdapt = false;
+            rjwLayoutAutoOnDone = false;
             rjwHairOverChest = true;
             showMissingOutline = true;
             showVanillaImplantedBonesOnBody = true;
@@ -191,6 +226,7 @@ namespace NHT_CustomDolls
             Desat.InvalidateOverrides();
             Dolls.InvalidateBodyCaches();
             Write();
+            AutoEnableRjwLayoutIfNeeded();
         }
 
         private void MigrateUnsyncPawnsV1()
@@ -276,6 +312,7 @@ namespace NHT_CustomDolls
             Scribe_Values.Look(ref enableColorVariants, "enableColorVariants", true);
             Scribe_Values.Look(ref nonHarHairShadow, "nonHarHairShadow", true);
             Scribe_Values.Look(ref rjwLayoutAdapt, "rjwLayoutAdapt", false);
+            Scribe_Values.Look(ref rjwLayoutAutoOnDone, "rjwLayoutAutoOnDone", false);
             Scribe_Values.Look(ref rjwHairOverChest, "rjwHairOverChest", true);
             Scribe_Values.Look(ref showMissingOutline, "showMissingOutline", true);
             Scribe_Values.Look(ref showVanillaImplantedBonesOnBody, "showVanillaImplantedBonesOnBody", true);

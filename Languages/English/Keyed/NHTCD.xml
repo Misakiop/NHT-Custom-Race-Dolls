@@ -23,9 +23,9 @@
 
   <!-- ===== built-in patches ===== -->
   <NHTCD_SecBuiltinPatches>Built-in patches</NHTCD_SecBuiltinPatches>
-  <NHTCD_SecBuiltinPatchesSub>Optional fixes bundled with this mod. Off by default; enabling takes effect immediately.</NHTCD_SecBuiltinPatchesSub>
+  <NHTCD_SecBuiltinPatchesSub>Optional fixes bundled with this mod. Layout adaptation auto-enables when LFS Inspector Tabs and NHT RJW Genitalia are both active; toggling takes effect immediately.</NHTCD_SecBuiltinPatchesSub>
   <NHTCD_RjwLayoutAdapt>RJW genitalia panel follows the doll column</NHTCD_RjwLayoutAdapt>
-  <NHTCD_RjwLayoutAdaptHint>Positions the Nice Health Tab - RJW Genitalia panel, button and anus window against the actual doll column size, and restores per-pawn part state in custom-drawn columns such as LFS UI (missing chest texture, missing anus window, empty genital slots). Requires that RJW addon; disabling it restores the original mod behaviour.</NHTCD_RjwLayoutAdaptHint>
+  <NHTCD_RjwLayoutAdaptHint>Positions the Nice Health Tab - RJW Genitalia panel, button and anus window against the actual doll column size, and restores per-pawn part state in custom-drawn columns such as LFS UI (missing chest texture, missing anus window, empty genital slots). Auto-enables when both [LFS] UI Rethemed - Inspector Tabs and Nice Health Tab - RJW Genitalia are active; disabling it restores the original mod behaviour.</NHTCD_RjwLayoutAdaptHint>
   <NHTCD_RjwAddonPresent>Active: Nice Health Tab - RJW Genitalia</NHTCD_RjwAddonPresent>
   <NHTCD_RjwAddonAbsent>Nice Health Tab - RJW Genitalia not detected; these switches have no effect</NHTCD_RjwAddonAbsent>
 

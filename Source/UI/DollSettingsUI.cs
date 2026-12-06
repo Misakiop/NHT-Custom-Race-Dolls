@@ -797,7 +797,7 @@ namespace NHT_CustomDolls
                 bool rjwAddon = ModActive(RjwAddonPackageId);
                 ToggleRowGated(view, ref y, "NHTCD_RjwLayoutAdapt", st != null && st.rjwLayoutAdapt, delegate (bool v)
                 {
-                    if (st != null) { st.rjwLayoutAdapt = v; st.Write(); }
+                    if (st != null) { st.rjwLayoutAdapt = v; st.rjwLayoutAutoOnDone = true; st.Write(); }
                 }, rjwAddon, "NHTCD_RjwAddonPresent", "NHTCD_RjwAddonAbsent");
                 Note(view, ref y, "NHTCD_RjwLayoutAdaptHint");
                 ToggleRowGated(view, ref y, "NHTCD_RjwHairOverChest", st != null && st.rjwHairOverChest, delegate (bool v)

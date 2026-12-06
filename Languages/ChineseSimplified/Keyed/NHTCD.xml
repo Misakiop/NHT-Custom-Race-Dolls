@@ -23,9 +23,9 @@
 
   <!-- ===== built-in patches ===== -->
   <NHTCD_SecBuiltinPatches>内置补丁</NHTCD_SecBuiltinPatches>
-  <NHTCD_SecBuiltinPatchesSub>本模组自带的可选修正；默认关闭，打开后立即生效（无需重启）。</NHTCD_SecBuiltinPatchesSub>
+  <NHTCD_SecBuiltinPatchesSub>本模组自带的可选修正；检测到 LFS 与 RJW 生殖器模组时自动开启布局适配，手动切换立即生效（无需重启）。</NHTCD_SecBuiltinPatchesSub>
   <NHTCD_RjwLayoutAdapt>RJW 生殖器面板随窗口自适应</NHTCD_RjwLayoutAdapt>
-  <NHTCD_RjwLayoutAdaptHint>让 Nice Health Tab - RJW Genitalia 的面板、按钮和肛门窗口按娃娃列的实际尺寸定位；同时修复 LFS 等自绘列下部位状态不生效的问题（胸部无贴图、肛门窗口消失、下体窗口空白）。需要安装该 RJW 模组；关闭时完全恢复原模组行为。</NHTCD_RjwLayoutAdaptHint>
+  <NHTCD_RjwLayoutAdaptHint>让 Nice Health Tab - RJW Genitalia 的面板、按钮和肛门窗口按娃娃列的实际尺寸定位；同时修复 LFS 等自绘列下部位状态不生效的问题（胸部无贴图、肛门窗口消失、下体窗口空白）。同时检测到 [LFS] UI Rethemed - Inspector Tabs 与 Nice Health Tab - RJW Genitalia 时自动开启；关闭时完全恢复原模组行为。</NHTCD_RjwLayoutAdaptHint>
   <NHTCD_RjwAddonPresent>已启用：Nice Health Tab - RJW Genitalia</NHTCD_RjwAddonPresent>
   <NHTCD_RjwAddonAbsent>未检测到 Nice Health Tab - RJW Genitalia，本栏开关不生效</NHTCD_RjwAddonAbsent>
 

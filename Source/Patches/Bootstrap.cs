@@ -48,6 +48,12 @@ namespace NHT_CustomDolls
                 }
                 catch (Exception e) { Log.Message("[NHT build] alias dump failed: " + e.GetType().Name); }
 
+                try
+                {
+                    if (CustomDollsMod.Settings != null) CustomDollsMod.Settings.AutoEnableRjwLayoutIfNeeded();
+                }
+                catch (Exception) { }
+
                 Harmony harmony = new Harmony(Dolls.Prefix);
                 int patched = 0;
 
