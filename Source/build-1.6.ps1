@@ -36,7 +36,14 @@ $refs = @(
   $harmony
 )
 
-$srcs = Get-ChildItem (Join-Path $mod "Source") -Filter *.cs | ForEach-Object { $_.FullName }
+$srcRoot = Join-Path $mod "Source"
+$srcs = Get-ChildItem $srcRoot -Filter *.cs -Recurse -File |
+  Where-Object {
+    $rel = $_.FullName.Substring($srcRoot.Length).TrimStart('\', '/')
+    $rel -notmatch '^(bin|obj|build\w*|docs)[\\/]'
+  } |
+  Sort-Object FullName |
+  ForEach-Object { $_.FullName }
 $srcs = $srcs | Where-Object { $_ -notmatch 'ShaderLoadGuard' }
 
 $a = @('/nologo', '/noconfig', '/nostdlib+', '/target:library', '/langversion:5', '/optimize+', '/define:NHT_16', "/out:$out\NHT_CustomDolls.dll")

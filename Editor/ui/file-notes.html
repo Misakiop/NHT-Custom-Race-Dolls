@@ -30,7 +30,13 @@
 <div data-path="Textures" data-note="贴图总目录；本机注入的素材在 Custom/ 下"></div>
 <div data-path="Textures/Custom" data-note="本机导入 / 绘制的部位贴图（注入时自动写到这里）"></div>
 <div data-path="Assemblies" data-note="编译好的 DLL：发型与部位绘制的 Harmony 补丁"></div>
-<div data-path="Source" data-note="C# 源码与编译脚本（参考用，不参与游戏加载）"></div>
+<div data-path="Source" data-note="C# 模块化源码（6 层目录 35 个文件）与双版本编译脚本（参考用，不参与游戏加载）"></div>
+<div data-path="Source/Core" data-note="模组核心层：Mod 入口、持久化设置、种族娃娃注册表、微调存储、灰度缓存与中英部位名查表"></div>
+<div data-path="Source/Defs" data-note="XML 契约层：全部 13 个 public 自定义 Def 与 9 个 DefModExtension 定义"></div>
+<div data-path="Source/Patches" data-note="Harmony 补丁层：主装配器 Bootstrap、部位索引重映射、1.7 ShaderLoadGuard、判定框与护甲图标偏移补丁"></div>
+<div data-path="Source/Rendering" data-note="渲染运行时层：HairFix 4 分片及反射/贴图/眼睛/手部/颜色变体/染色与跟随/缺失/骨骼器官/装饰/部位微调 10 个独立运行时"></div>
+<div data-path="Source/UI" data-note="游戏内界面层：DollSettingsUI 设置面板、NhtUi 控件库、HairAdjustWindow 与 HairWarnWindow 弹窗"></div>
+<div data-path="Source/Diagnostics" data-note="诊断日志层：独立调试日志文件 DbgFile 与启动诊断 Diag（Debug 关闭时零开销）"></div>
 <div data-path="Source/docs" data-note="模组侧中英双语结构文档（zh / en：Def/Patch 契约、Harmony 补丁地图、设置与双版本构建，不打包进模组）"></div>
 <div data-path="Source/build" data-note="编译输出目录，安装新 DLL 从这里取文件"></div>
 <div data-path="Source/bin" data-note="编译中间产物（可忽略）"></div>

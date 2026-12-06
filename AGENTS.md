@@ -8,7 +8,7 @@
 
 ## 1. 零浪费阅读铁律与受控兜底遍历
 
-为避免无意义地消耗 Token，**严禁一上来就对仓库、`Editor/js/`（52 个模块）、`Patches/`、`Textures/` 或 `Editor/canvases/` 执行盲目递归遍历**；**禁止**从头到尾通读 12,044 行的 `Source/NHT_CustomDolls.cs` 或 3.31 MB 的 `Editor/data/nht-imgs.json`。
+为避免无意义地消耗 Token，**严禁一上来就对仓库、`Editor/js/`（52 个模块）、`Source/`（35 个模块）、`Patches/`、`Textures/` 或 `Editor/canvases/` 执行盲目递归遍历**；**禁止**通读 3.31 MB 的 `Editor/data/nht-imgs.json` 或逐个打开无关模块。
 
 **标准代码定位顺序（三步升级）：**
 1. **先查结构文档路由**：优先查下表 `1.1 编辑器结构文档`（`Editor/docs/`）或 `1.2 模组侧结构文档`（`Source/docs/`）定位目标文件、导出符号与行号区间；
@@ -32,14 +32,14 @@
 
 模组侧总入口：[Source/docs/README.md](Source/docs/README.md)（中文总览：[Source/docs/zh/README.md](Source/docs/zh/README.md) ｜ English：[Source/docs/en/README.md](Source/docs/en/README.md)）
 
-| 任务涉及领域 | 先读结构文档（定位到具体类、行号段或 XML 契约后再读源码） |
+| 任务涉及领域 | 先读结构文档（定位到具体子目录、文件、类或 XML 契约后再读源码） |
 |---|---|
-| 模组目录拓扑、`LoadFolders.xml` 1.6/1.7 双版本加载机制、启动与渲染生命周期 | [Source/docs/zh/README.md](Source/docs/zh/README.md) |
-| 13 个自定义 `Def`、9 个 `DefModExtension`、`Defs/`、`Patches/nht-*.xml` 与 `Languages/` 双语体系（含 `NhtL10n.cs`） | [Source/docs/zh/01-defs-and-xml-contract.md](Source/docs/zh/01-defs-and-xml-contract.md) |
-| `Source/NHT_CustomDolls.cs`（12,044 行）精确行号地图、3 套 Harmony 补丁总表、热路径缓存、`ShaderLoadGuard.cs`、`Diag.cs` | [Source/docs/zh/02-runtime-and-harmony.md](Source/docs/zh/02-runtime-and-harmony.md) |
-| `CustomDollsSettings`、`DollSettingsUI.cs`、游戏内微调窗（`HairAdjustWindow`/`HairWarnWindow`）、`build-1.6.ps1`/`build.ps1` 与 `/langversion:5` | [Source/docs/zh/03-settings-ui-and-build.md](Source/docs/zh/03-settings-ui-and-build.md) |
+| 模组与 `Source/` 6 层目录拓扑、`LoadFolders.xml` 1.6/1.7 双版本加载、启动与渲染生命周期 | [Source/docs/zh/README.md](Source/docs/zh/README.md) |
+| `Source/Defs/`（13 个 `public` `Def`、9 个 `DefModExtension`）、`Defs/`、`Patches/nht-*.xml` 与 `Languages/` 双语体系 | [Source/docs/zh/01-defs-and-xml-contract.md](Source/docs/zh/01-defs-and-xml-contract.md) |
+| `Source/Core/`、`Patches/`、`Rendering/`（`HairFix` 4 分片 + 10 个独立运行时类）、`Diagnostics/` 与 3 套 Harmony 补丁总表 | [Source/docs/zh/02-runtime-and-harmony.md](Source/docs/zh/02-runtime-and-harmony.md) |
+| `Source/UI/`（`DollSettingsUI`/`NhtUi`/`HairAdjustWindow`/`HairWarnWindow`）、`build-1.6.ps1`/`build.ps1` 递归构建与 `/langversion:5` | [Source/docs/zh/03-settings-ui-and-build.md](Source/docs/zh/03-settings-ui-and-build.md) |
 
-> **C# 源码文件速查**：[Source/NHT_CustomDolls.cs](Source/NHT_CustomDolls.cs)（12,044 行）· [Source/DollSettingsUI.cs](Source/DollSettingsUI.cs)（1,088 行）· [Source/Diag.cs](Source/Diag.cs)（203 行）· [Source/ShaderLoadGuard.cs](Source/ShaderLoadGuard.cs)（106 行，仅 1.7）· [Source/NhtL10n.cs](Source/NhtL10n.cs)（75 行）· [Source/build-1.6.ps1](Source/build-1.6.ps1) / [Source/build.ps1](Source/build.ps1)
+> **`Source/` 六层速查（35 个 `.cs`）**：`Core/`(6) · `Defs/`(4) · `Patches/`(5，含 [Bootstrap.cs](Source/Patches/Bootstrap.cs) 与 [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs)) · `Rendering/`(14) · `UI/`(4，含 [DollSettingsUI.cs](Source/UI/DollSettingsUI.cs)) · `Diagnostics/`(2) · [build-1.6.ps1](Source/build-1.6.ps1) / [build.ps1](Source/build.ps1)
 
 ---
 
@@ -51,7 +51,7 @@
 1. **游戏侧问题优先走 `rimarcho` MCP**：涉及 `Player.log` 分析、报错归因、Def/Patch 冲突、Harmony 补丁链、反编译原版/上游 Mod 源码、Mod 列表检查或游戏试运行时，**优先使用 `rimarcho` MCP 工具**，不得手翻万行原始日志或凭空猜测。
 2. **先 `status`、查错先 `diagnose`**：首次处理游戏侧问题先调 `rimarcho:status`；分析报错/崩溃前先读 `rimarcho:guide(topic="diagnose")`，随后 `analyze_log` → `analyze_log(cluster="E<n>")`。无源码/文件实证时，**严禁将 `patcher`、`mentioned` 或基础框架（Harmony/HugsLib/VEF）判为元凶**。
 3. **防止 24 KB 截断**：`rimarcho` 工具单次输出上限 24 KB，查询必须传 `mod=`、`target=`、`cluster=`、`pattern=` 窄化范围，禁止盲传 `all=true`；具体工具参数用 `rimarcho:guide(topic="<tool>")` 现查。
-4. **实机复现与验收使用 `rimworld-probe` Skill**：当静态读码与日志无法定案，或需要真实进入游戏验证视觉/行为修复时，加载工作区技能 [`.agents/skills/rimworld-probe/SKILL.md`](.agents/skills/rimworld-probe/SKILL.md)（按其流程在游戏和模组目录**之外**建沙盒、先跑 smoke test、读 `[Probe]` 日志与截图、清理**只能**用 `node scripts/probe.mjs clean`）。
+4. **实机复现与验收使用 `rimworld-probe` Skill**：当静态读码与日志无法定案，或需要真实进入游戏验证视觉/行为修复时，加载工作区技能 [`.agents/skills/rimworld-probe/SKILL.md`](.agents/skills/rimworld-probe/SKILL.md)（按其流程在游戏和模组目录**之外**建沙盒、先跑 smoke test、读 `[Probe]` 日志与截图、清理**只能**用 `node scripts/probe.mjs clean`；本机 `.NET SDK` 位于 `C:\Users\atian\.dotnet`，执行 `probe.mjs build` 前将其加入 `PATH` 并设 `DOTNET_ROOT`）。
 5. **严禁直接改动 Steam 工坊目录**：如需修改或测试第三方工坊 Mod，必须先 `pin_mod` 生成锁定副本，改副本后用 `test_run` 验证。
 6. **破坏性 MCP 工具先预览再获批**：调用 `save_loadout`、`launch_game`、`manage_plans`、`manage_packs`、`manage_saves`、`manage_library`、`manage_subscriptions`、`manage_textures`、`manage_looks`、`manage_hidden`、`resolve_identity`、`repair_links`、`maintenance`、`publish_mod`、`set_mod_settings`、`set_player_data` 前，**必须先展示 dry-run（若有）并取得用户明确同意**。
 
@@ -66,7 +66,7 @@
 - **贴图与查询必须缓存**：贴图统一走 `CachedTex` / 缓存字典，禁止每帧调 `ContentFinder.Get`、`GetPixels`、`EncodeToPNG` 或磁盘 IO；按 `Pawn`/`BodyPartRecord` 的热点查询使用字典或 `ConditionalWeakTable` 缓存并做好防泄漏。
 - **低成本早退优先**：先判定最便宜的布尔开关与 `null` 检查，再进入复杂分支。
 - **调试日志零开销**：所有 `Diag` / `DbgFile` 日志必须先判断调试开关再构造消息字符串。
-- **加载期安全**：不得在 `ThingDef.PostLoad` 期间提前触发 `ContentFinder` 或上游 NHT `Assets` 静态构造（保持 [ShaderLoadGuard.cs](Source/ShaderLoadGuard.cs) 语义）。
+- **加载期安全**：不得在 `ThingDef.PostLoad` 期间提前触发 `ContentFinder` 或上游 NHT `Assets` 静态构造（保持 [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs) 语义）。
 
 ### 3.2 编辑器前端（`Editor/js/` & `Editor/serve.ps1`）
 - **高频交互禁止全量重建**：`pointermove`、`wheel`、`input` 期间只允许就地更新 DOM/transform（`paintPart`、`syncNums`、`syncHairSwitches`），严禁触发 `renderAll()` 或重建整棵部位树/属性面板。
@@ -86,10 +86,10 @@
    - 本模组 `Source/build.ps1` 与 `Source/build-1.6.ps1` 均使用 `csc.exe /langversion:5`。
    - **严禁使用 C# 6+ 语法**：禁用 `?.`、`??=`、`$""` 字符串插值、`nameof()`、表达式体成员 `=>`、`out var`、模式匹配、`tuple`、以及返回 `ref` 的 `AccessTools.FieldRef<T, V>`（会触发 `CS0648`）。
 2. **1.6 + 1.7 双版本必须同步构建**：
-   - 修改 `Source/*.cs` 后，**必须同时跑通两个脚本**：
+   - 修改 `Source/**/*.cs` 后，**必须同时跑通两个脚本**（两脚本均自动递归扫描 `Source/` 并排除 `bin`/`obj`/`build*`/`docs`）：
      - 1.6（Mono，定义 `NHT_16` 并自动排除 `ShaderLoadGuard.cs`）：`powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` → 输出 `1.6\Assemblies\NHT_CustomDolls.dll`
      - 1.7（Waylith）：`powershell -ExecutionPolicy Bypass -File Source\build.ps1` → 输出 `1.7\Assemblies\NHT_CustomDolls.dll`
-   - **与第三方 Mod 区分**：本模组无 `.csproj`，用上述两脚本构建；若重编**第三方带 `.csproj` 的 Mod**，遵循 RimArcho `guide(topic="rebuild")` 仅使用 `dotnet build`。
+   - **与第三方 Mod 区分**：本模组无 `.csproj`，用上述两脚本构建；若重编**第三方带 `.csproj` 的 Mod**，遵循 RimArcho `guide(topic="rebuild")` 使用 `C:\Users\atian\.dotnet\dotnet.exe build`。
    - **DLL 占用保护**：游戏运行时 `1.7/Assemblies/NHT_CustomDolls.dll` 被进程锁定，可先传 `-OutDir <临时目录>` 验证编译，待用户关闭游戏后再写入正式目录。
 3. **中英双语本地化 100% 同步**：
    - 凡在 `DollSettingsUI.cs` 或 C# 中增删改 `NHTCD_*` 键，必须同步修改 [Languages/ChineseSimplified/Keyed/NHTCD.xml](Languages/ChineseSimplified/Keyed/NHTCD.xml) 与 [Languages/English/Keyed/NHTCD.xml](Languages/English/Keyed/NHTCD.xml)，并校验 XML 合法性与双语键集合完全一致。

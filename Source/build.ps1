@@ -1,4 +1,4 @@
-param([string]$OutDir = '')
+﻿param([string]$OutDir = '')
 # Build NHT_CustomDolls.dll (Harmony + mod settings) against RimWorld 1.7 / NHT.
 $ErrorActionPreference = 'Stop'
 
@@ -28,7 +28,14 @@ $refs = @(
   (Join-Path $net "System.Private.CoreLib.dll")
 )
 
-$srcs = Get-ChildItem (Join-Path $mod "Source") -Filter *.cs | ForEach-Object { $_.FullName }
+$srcRoot = Join-Path $mod "Source"
+$srcs = Get-ChildItem $srcRoot -Filter *.cs -Recurse -File |
+  Where-Object {
+    $rel = $_.FullName.Substring($srcRoot.Length).TrimStart('\', '/')
+    $rel -notmatch '^(bin|obj|build\w*|docs)[\\/]'
+  } |
+  Sort-Object FullName |
+  ForEach-Object { $_.FullName }
 
 $args = @('/nologo', '/nostdlib+', '/target:library', '/langversion:5', '/optimize+',
           "/out:$out\NHT_CustomDolls.dll")

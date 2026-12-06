@@ -8,7 +8,7 @@
 
 ## 1. Zero-Waste Reading Rule & Bounded Traversal Fallback
 
-To avoid wasting context tokens, **NEVER** start with blind recursive traversals over the repository, `Editor/js/` (52 modules), `Patches/`, `Textures/`, or `Editor/canvases/`; **NEVER** read the entire 12,044-line `Source/NHT_CustomDolls.cs` or the 3.31 MB `Editor/data/nht-imgs.json` sequentially.
+To avoid wasting context tokens, **NEVER** start with blind recursive traversals over the repository, `Editor/js/` (52 modules), `Source/` (35 modules), `Patches/`, `Textures/`, or `Editor/canvases/`; **NEVER** read the 3.31 MB `Editor/data/nht-imgs.json` or unrelated modules sequentially.
 
 **Standard 3-Step Code Lookup Escalation:**
 1. **Consult structural docs first**: Use `1.1 Anatomy Editor Structural Docs` (`Editor/docs/`) or `1.2 Mod-Side Structural Docs` (`Source/docs/`) below to locate the exact file, symbol, and line range.
@@ -32,14 +32,14 @@ Docs hub: [Editor/docs/README.md](Editor/docs/README.md) (English Overview: [Edi
 
 Docs hub: [Source/docs/README.md](Source/docs/README.md) (English Overview: [Source/docs/en/README.md](Source/docs/en/README.md) ｜ 中文总览: [Source/docs/zh/README.md](Source/docs/zh/README.md))
 
-| Task Domain | Read This Structural Doc First (Locate Exact Class, Line Range, or XML Contract Before Reading Source) |
+| Task Domain | Read This Structural Doc First (Locate Exact Layer, File, Class, or XML Contract Before Reading Source) |
 |---|---|
-| Mod directory topology, `LoadFolders.xml` 1.6/1.7 dual-version loading, boot & render lifecycle | [Source/docs/en/README.md](Source/docs/en/README.md) |
-| All 13 custom `Def`s, 9 `DefModExtension`s, `Defs/`, `Patches/nht-*.xml`, and `Languages/` localization (incl. `NhtL10n.cs`) | [Source/docs/en/01-defs-and-xml-contract.md](Source/docs/en/01-defs-and-xml-contract.md) |
-| `Source/NHT_CustomDolls.cs` (12,044 lines) line-range map, all 3 Harmony patch installers, hot-path caches, `ShaderLoadGuard.cs`, `Diag.cs` | [Source/docs/en/02-runtime-and-harmony.md](Source/docs/en/02-runtime-and-harmony.md) |
-| `CustomDollsSettings`, `DollSettingsUI.cs`, in-game adjusters (`HairAdjustWindow`/`HairWarnWindow`), `build-1.6.ps1`/`build.ps1` & `/langversion:5` | [Source/docs/en/03-settings-ui-and-build.md](Source/docs/en/03-settings-ui-and-build.md) |
+| Mod & 6-layer `Source/` topology, `LoadFolders.xml` 1.6/1.7 dual-version loading, boot & render lifecycle | [Source/docs/en/README.md](Source/docs/en/README.md) |
+| `Source/Defs/` (13 public `Def`s, 9 `DefModExtension`s), `Defs/`, `Patches/nht-*.xml`, and `Languages/` localization | [Source/docs/en/01-defs-and-xml-contract.md](Source/docs/en/01-defs-and-xml-contract.md) |
+| `Source/Core/`, `Patches/`, `Rendering/` (`HairFix` 4 partials + 10 decoupled runtimes), `Diagnostics/` & all 3 Harmony patch installers | [Source/docs/en/02-runtime-and-harmony.md](Source/docs/en/02-runtime-and-harmony.md) |
+| `Source/UI/` (`DollSettingsUI`/`NhtUi`/`HairAdjustWindow`/`HairWarnWindow`), recursive `build-1.6.ps1`/`build.ps1` & `/langversion:5` | [Source/docs/en/03-settings-ui-and-build.md](Source/docs/en/03-settings-ui-and-build.md) |
 
-> **C# Source Quick Links**: [Source/NHT_CustomDolls.cs](Source/NHT_CustomDolls.cs) (12,044 lines) · [Source/DollSettingsUI.cs](Source/DollSettingsUI.cs) (1,088 lines) · [Source/Diag.cs](Source/Diag.cs) (203 lines) · [Source/ShaderLoadGuard.cs](Source/ShaderLoadGuard.cs) (106 lines, 1.7 only) · [Source/NhtL10n.cs](Source/NhtL10n.cs) (75 lines) · [Source/build-1.6.ps1](Source/build-1.6.ps1) / [Source/build.ps1](Source/build.ps1)
+> **`Source/` 6-Layer Quick Links (35 `.cs` files)**: `Core/`(6) · `Defs/`(4) · `Patches/`(5, incl. [Bootstrap.cs](Source/Patches/Bootstrap.cs) & [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs)) · `Rendering/`(14) · `UI/`(4, incl. [DollSettingsUI.cs](Source/UI/DollSettingsUI.cs)) · `Diagnostics/`(2) · [build-1.6.ps1](Source/build-1.6.ps1) / [build.ps1](Source/build.ps1)
 
 ---
 
@@ -51,7 +51,7 @@ RimArcho is installed locally (`C:\Misaki\Game\RimArcho`, running `archo.exe mcp
 1. **Prefer `rimarcho` MCP for all game-side work**: Use `rimarcho` MCP tools for `Player.log` analysis, error attribution, Def/Patch conflict checks, Harmony patch inspection, decompiling vanilla/mod assemblies, mod list inspection, or test runs — never guess or manually grep 10,000-line raw logs.
 2. **Start with `status`, diagnose with `guide(topic="diagnose")`**: Call `rimarcho:status` first on game tasks. For errors/crashes, read `rimarcho:guide(topic="diagnose")`, then call `analyze_log` → `analyze_log(cluster="E<n>")`. **Never blame a `patcher`, `mentioned` mod, or framework (Harmony/HugsLib/VEF)** without direct source/file evidence.
 3. **Avoid 24 KB truncation**: Every `rimarcho` response caps at 24 KB. Always narrow with `mod=`, `target=`, `cluster=`, or `pattern=` instead of `all=true`; query exact tool parameters via `rimarcho:guide(topic="<tool>")`.
-4. **Use `rimworld-probe` Skill for in-game confirmation**: Whenever static code/log reading cannot settle a cause or a fix requires live in-game behavioral/visual confirmation, activate [`.agents/skills/rimworld-probe/SKILL.md`](.agents/skills/rimworld-probe/SKILL.md) (create sandbox **outside** game & mod folders, run smoke test first, read `[Probe]` logs + screenshots, clean up **only** with `node scripts/probe.mjs clean`).
+4. **Use `rimworld-probe` Skill for in-game confirmation**: Whenever static code/log reading cannot settle a cause or a fix requires live in-game behavioral/visual confirmation, activate [`.agents/skills/rimworld-probe/SKILL.md`](.agents/skills/rimworld-probe/SKILL.md) (create sandbox **outside** game & mod folders, run smoke test first, read `[Probe]` logs + screenshots, clean up **only** with `node scripts/probe.mjs clean`; local `.NET SDK` lives at `C:\Users\atian\.dotnet` — prepend it to `PATH` and set `DOTNET_ROOT` before running `probe.mjs build`).
 5. **Never edit Steam Workshop folders in place**: To modify or test a third-party Workshop mod, always `pin_mod` first, edit the locked copy, and verify with `test_run`.
 6. **Confirm before destructive MCP tools**: Before invoking `save_loadout`, `launch_game`, `manage_plans`, `manage_packs`, `manage_saves`, `manage_library`, `manage_subscriptions`, `manage_textures`, `manage_looks`, `manage_hidden`, `resolve_identity`, `repair_links`, `maintenance`, `publish_mod`, `set_mod_settings`, or `set_player_data`, **present the dry-run (where available) and obtain explicit user approval**.
 
@@ -66,7 +66,7 @@ When the Health tab is open, render hooks run at **60–144+ Hz** (twice per fra
 - **Cache textures and lookups**: Load textures strictly via `CachedTex`/caches; never call `ContentFinder.Get`, `GetPixels`, `EncodeToPNG`, or disk IO per frame. Cache `Pawn`/`BodyPartRecord` lookups safely (`Dictionary`/`ConditionalWeakTable`) without leaking references.
 - **Cheap early-outs first**: Evaluate simple booleans and `null` checks before complex branches.
 - **Zero-cost debug logging when disabled**: Always guard `Diag`/`DbgFile` message construction behind the debug toggle.
-- **Load-phase safety**: Never trigger `ContentFinder` or upstream NHT `Assets` static constructors prematurely during `ThingDef.PostLoad` (preserve [ShaderLoadGuard.cs](Source/ShaderLoadGuard.cs) semantics).
+- **Load-phase safety**: Never trigger `ContentFinder` or upstream NHT `Assets` static constructors prematurely during `ThingDef.PostLoad` (preserve [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs) semantics).
 
 ### 3.2 Editor Frontend (`Editor/js/` & `Editor/serve.ps1`)
 - **No full DOM rebuilds on high-frequency input**: During `pointermove`, `wheel`, and `input`, use in-place DOM/transform updates (`paintPart`, `syncNums`, `syncHairSwitches`); never call `renderAll()` or rebuild the part tree/inspector per move.
@@ -86,10 +86,10 @@ When the Health tab is open, render hooks run at **60–144+ Hz** (twice per fra
    - Both `Source/build.ps1` and `Source/build-1.6.ps1` compile with `csc.exe /langversion:5`.
    - **Never use C# 6+ syntax**: No `?.`, `??=`, `$""` interpolation, `nameof()`, expression-bodied members `=>`, `out var`, pattern matching, tuples, or `ref`-returning `AccessTools.FieldRef<T, V>` (fails with `CS0648`).
 2. **Always Build Both 1.6 and 1.7**:
-   - After any `Source/*.cs` change, **both scripts must pass with 0 errors**:
+   - After any `Source/**/*.cs` change, **both scripts must pass with 0 errors** (both recursively scan `Source/` while excluding `bin`/`obj`/`build*`/`docs`):
      - 1.6 (Mono, defines `NHT_16`, excludes `ShaderLoadGuard.cs`): `powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` → `1.6\Assemblies\NHT_CustomDolls.dll`
      - 1.7 (Waylith): `powershell -ExecutionPolicy Bypass -File Source\build.ps1` → `1.7\Assemblies\NHT_CustomDolls.dll`
-   - **Distinction vs third-party mods**: This mod has no `.csproj` and builds via the two scripts above; when rebuilding a **third-party `.csproj` mod**, follow RimArcho `guide(topic="rebuild")` and use `dotnet build` only.
+   - **Distinction vs third-party mods**: This mod has no `.csproj` and builds via the two scripts above; when rebuilding a **third-party `.csproj` mod**, follow RimArcho `guide(topic="rebuild")` using `C:\Users\atian\.dotnet\dotnet.exe build`.
    - **DLL lock protection**: While RimWorld is running, `1.7/Assemblies/NHT_CustomDolls.dll` is locked; pass `-OutDir <temp>` to verify compilation, then write the final DLL after the game closes.
 3. **100% Bilingual Localization Parity**:
    - Any added, renamed, or removed `NHTCD_*` key in `DollSettingsUI.cs` or C# must be mirrored identically in [Languages/ChineseSimplified/Keyed/NHTCD.xml](Languages/ChineseSimplified/Keyed/NHTCD.xml) and [Languages/English/Keyed/NHTCD.xml](Languages/English/Keyed/NHTCD.xml), with XML validity and 100% key parity verified.
