@@ -1414,6 +1414,7 @@ while ($true) {
 
                 function Copy-ModFile([string]$full, [string]$rel) {
                     if ($rel -match '^\.git(ignore|attributes|modules|keep)$') { return }
+                    if ($rel -match '^(AGENTS|CLAUDE|GEMINI)(\.[A-Za-z-]+)?\.md$') { return }
                     if ($rel -match '\.(bak|bak[0-9]+|premap|tmp|orig|psd|xcf|kra|log)$' -or $rel -like '*.old-*') { return }
                     if ($rel -match '(^|\\)nht-project[^\\]*\.js$' -or $rel -match '(^|\\)_probe') { return }
                     $segs = $rel -split '\\'
