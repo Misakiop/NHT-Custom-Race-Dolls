@@ -6,11 +6,14 @@
 
 ---
 
-## 1. Zero-Waste Reading Rule (No Blind Repo Scans)
+## 1. Zero-Waste Reading Rule & Bounded Traversal Fallback
 
-To prevent wasting context tokens, **NEVER** run untargeted recursive traversals over this repository, `Editor/js/` (52 modules), `Patches/`, `Textures/`, or `Editor/canvases/`; **NEVER** read the entire 12,044-line `Source/NHT_CustomDolls.cs` or the 3.31 MB `Editor/data/nht-imgs.json` sequentially.
+To avoid wasting context tokens, **NEVER** start with blind recursive traversals over the repository, `Editor/js/` (52 modules), `Patches/`, `Textures/`, or `Editor/canvases/`; **NEVER** read the entire 12,044-line `Source/NHT_CustomDolls.cs` or the 3.31 MB `Editor/data/nht-imgs.json` sequentially.
 
-**Always consult the routing tables below first, then read only the targeted doc and module:**
+**Standard 3-Step Code Lookup Escalation:**
+1. **Consult structural docs first**: Use `1.1 Anatomy Editor Structural Docs` (`Editor/docs/`) or `1.2 Mod-Side Structural Docs` (`Source/docs/`) below to locate the exact file, symbol, and line range.
+2. **Run targeted searches next**: If a symbol is not listed explicitly, narrow down via targeted keyword/symbol/localization-key/Def searches (`Select-String`, `rimarcho:search_files`, `rimarcho:read_source`).
+3. **Bounded traversal as a last-resort fallback**: **Only after structural docs and multiple targeted search strategies fail to locate the target code may you fall back to directory traversal.** Scope the traversal to relevant source directories and **always exclude bulk personal/asset directories** (`Editor/canvases/`, `Editor/assets/`, `Editor/history/`, `Textures/`, and skip `Editor/data/nht-imgs.json`). If traversal uncovers undocumented entry points or structures, backfill the structural docs per Section 4.4.
 
 ### 1.1 Anatomy Editor Structural Docs Routing (Read Before Touching `Editor/`)
 
@@ -25,16 +28,18 @@ Docs hub: [Editor/docs/README.md](Editor/docs/README.md) (English Overview: [Edi
 | Panel rendering, stage, detail windows, alpha pixel hit-test, pointer/keyboard interaction, 384 `[data-act]` action registry | [Editor/docs/en/05-ui-and-events.md](Editor/docs/en/05-ui-and-events.md) |
 | `NHT-Anatomy-Editor.exe` WebView2 host bridge (`HostApi.cs`) & all 41 `serve.ps1` HTTP routes | [Editor/docs/en/06-host-and-server.md](Editor/docs/en/06-host-and-server.md) |
 
-### 1.2 In-Game C# (`Source/`) Quick Index
+### 1.2 Mod-Side Structural Docs Routing (Read Before Touching `Source/`, `Defs/`, `Patches/`, `Languages/`)
 
-| File | Lines | Responsibility & Key Class Anchors (Use `Select-String` or Line Ranges) |
-|---|---:|---|
-| [Source/NHT_CustomDolls.cs](Source/NHT_CustomDolls.cs) | 12,044 | `BodyAliasDef`/`ColorVariantDef`/`CustomDollsSettings` (L15–372) · `CustomDollsMod` (L373) · `Desat` grayscale (L399) · `HairTuning` (L571) · `Dolls` / `DbgFile` (L885–1738) · `Bootstrap` & Harmony patches (L1739–8769) · `HairAdjustWindow`/`HairWarnWindow` (L8887–9845) · `Doll*Extension`/`Hitbox*Extension` (L9846–10026) · `MissingPartRuntime` (L10027) · `BoneOrganRuntime` (L10394) · `DecorPartRuntime` (L10934) · `HitboxOffsetPatch` (L11284) · `PartTuning`/`AutoCorrect` (L11479–11780) · `ArmorIconOffsetPatch` (L11781) |
-| [Source/DollSettingsUI.cs](Source/DollSettingsUI.cs) | 1,083 | Mod Settings window (`ToggleCard`, `FoldSection`, all sections & `NHTCD_*` localization keys) |
-| [Source/ShaderLoadGuard.cs](Source/ShaderLoadGuard.cs) | 96 | 1.7-only load-phase `ShaderTypeDef.get_Shader` guard (prevents upstream NHT `Assets` premature init during `PostLoad`) |
-| [Source/Diag.cs](Source/Diag.cs) | 203 | Diagnostic log flags and throttled writer |
-| [Source/NhtL10n.cs](Source/NhtL10n.cs) | 73 | Keyed localization helper wrapper |
-| [Source/build-1.6.ps1](Source/build-1.6.ps1) / [Source/build.ps1](Source/build.ps1) | 47 / 41 | Dual-version build scripts for RimWorld 1.6 (Mono) and 1.7 (Waylith) |
+Docs hub: [Source/docs/README.md](Source/docs/README.md) (English Overview: [Source/docs/en/README.md](Source/docs/en/README.md) ｜ 中文总览: [Source/docs/zh/README.md](Source/docs/zh/README.md))
+
+| Task Domain | Read This Structural Doc First (Locate Exact Class, Line Range, or XML Contract Before Reading Source) |
+|---|---|
+| Mod directory topology, `LoadFolders.xml` 1.6/1.7 dual-version loading, boot & render lifecycle | [Source/docs/en/README.md](Source/docs/en/README.md) |
+| All 13 custom `Def`s, 9 `DefModExtension`s, `Defs/`, `Patches/nht-*.xml`, and `Languages/` localization (incl. `NhtL10n.cs`) | [Source/docs/en/01-defs-and-xml-contract.md](Source/docs/en/01-defs-and-xml-contract.md) |
+| `Source/NHT_CustomDolls.cs` (12,044 lines) line-range map, all 3 Harmony patch installers, hot-path caches, `ShaderLoadGuard.cs`, `Diag.cs` | [Source/docs/en/02-runtime-and-harmony.md](Source/docs/en/02-runtime-and-harmony.md) |
+| `CustomDollsSettings`, `DollSettingsUI.cs`, in-game adjusters (`HairAdjustWindow`/`HairWarnWindow`), `build-1.6.ps1`/`build.ps1` & `/langversion:5` | [Source/docs/en/03-settings-ui-and-build.md](Source/docs/en/03-settings-ui-and-build.md) |
+
+> **C# Source Quick Links**: [Source/NHT_CustomDolls.cs](Source/NHT_CustomDolls.cs) (12,044 lines) · [Source/DollSettingsUI.cs](Source/DollSettingsUI.cs) (1,088 lines) · [Source/Diag.cs](Source/Diag.cs) (203 lines) · [Source/ShaderLoadGuard.cs](Source/ShaderLoadGuard.cs) (106 lines, 1.7 only) · [Source/NhtL10n.cs](Source/NhtL10n.cs) (75 lines) · [Source/build-1.6.ps1](Source/build-1.6.ps1) / [Source/build.ps1](Source/build.ps1)
 
 ---
 
@@ -88,8 +93,11 @@ When the Health tab is open, render hooks run at **60–144+ Hz** (twice per fra
    - **DLL lock protection**: While RimWorld is running, `1.7/Assemblies/NHT_CustomDolls.dll` is locked; pass `-OutDir <temp>` to verify compilation, then write the final DLL after the game closes.
 3. **100% Bilingual Localization Parity**:
    - Any added, renamed, or removed `NHTCD_*` key in `DollSettingsUI.cs` or C# must be mirrored identically in [Languages/ChineseSimplified/Keyed/NHTCD.xml](Languages/ChineseSimplified/Keyed/NHTCD.xml) and [Languages/English/Keyed/NHTCD.xml](Languages/English/Keyed/NHTCD.xml), with XML validity and 100% key parity verified.
-4. **Keep Docs & File Notes in Sync**:
-   - When changing `Editor/` module layout, directories, or `serve.ps1` routes, update `Editor/docs/zh/`, `Editor/docs/en/`, and [Editor/ui/file-notes.html](Editor/ui/file-notes.html).
+4. **Mandatory Structural Doc & AI Guideline Backfill**:
+   - Whenever a change adds or restructures **new directories, files/modules, top-level C# classes or runtime subsystems, Harmony patch installers, custom `Def`/`DefModExtension` types, `serve.ps1`/`HostApi` endpoints, settings sections, or build/performance/safety constraints**, you **must backfill the corresponding docs before handoff** (never leave docs out of sync with code):
+     - Mod-side structural changes → update both `Source/docs/zh/` and `Source/docs/en/`;
+     - Editor-side structural changes → update both `Editor/docs/zh/` and `Editor/docs/en/`;
+     - Directory topology, routing tables, build/runtime red lines, or AI workflow rules → update [AGENTS.md](AGENTS.md), [AGENTS.en.md](AGENTS.en.md), and [Editor/ui/file-notes.html](Editor/ui/file-notes.html).
 
 ---
 
@@ -97,9 +105,10 @@ When the Health tab is open, render hooks run at **60–144+ Hz** (twice per fra
 
 ### Data Safety Red Lines
 - Never modify or commit personal runtime/canvas data unless explicitly requested: `Editor/canvases/*.json`, `Editor/nht-project.js`, `Editor/assets/`, `Editor/history/`, `Editor/meta/`, `Textures/Custom/`. Always revert any transient canvas/baseline changes produced during automated browser tests.
-- Never package dev/AI files (`AGENTS*.md`, `CLAUDE.md`, `.agents/`) into player release ZIPs (guarded in `Editor/serve.ps1` `/__modzip` and `HostApi.cs`).
+- Never package dev/AI files (`AGENTS*.md`, `CLAUDE.md`, `.agents/`, `Source/`) into player release ZIPs (guarded in `Editor/serve.ps1` `/__modzip` and `HostApi.cs`).
 
 ### Tiered Verification Before Handoff
 - **C# changes**: `build-1.6.ps1` + `build.ps1` both 0 errors + hot-path zero-GC review + (when needed) `rimarcho:test_run` or `rimworld-probe`.
 - **Editor JS / CSS changes**: `node --check --input-type=module` on all touched modules + import/export & unbound-identifier audit + live `serve.ps1` browser check (0 Console Errors, 0 4xx/5xx, revert test side-effects).
 - **XML / Localization changes**: XML parse check 0 errors + bilingual `NHTCD_*` 100% key match + `rimarcho:get_patches(failed=true)` static verification when applicable.
+- **Structural additions / refactors**: Backfilled `Source/docs/` or `Editor/docs/` (bilingual), `AGENTS.md`/`AGENTS.en.md`, and `Editor/ui/file-notes.html` per Section 4.4, with 0 broken relative links.

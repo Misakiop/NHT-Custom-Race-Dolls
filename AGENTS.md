@@ -6,11 +6,14 @@
 
 ---
 
-## 1. 零浪费阅读铁律（严禁全仓盲目遍历）
+## 1. 零浪费阅读铁律与受控兜底遍历
 
-为避免无意义地消耗 Token，**禁止**对本仓库、`Editor/js/`（52 个模块）、`Patches/`、`Textures/` 或 `Editor/canvases/` 执行无目标递归遍历；**禁止**从头到尾通读 12,044 行的 `Source/NHT_CustomDolls.cs` 或 3.31 MB 的 `Editor/data/nht-imgs.json`。
+为避免无意义地消耗 Token，**严禁一上来就对仓库、`Editor/js/`（52 个模块）、`Patches/`、`Textures/` 或 `Editor/canvases/` 执行盲目递归遍历**；**禁止**从头到尾通读 12,044 行的 `Source/NHT_CustomDolls.cs` 或 3.31 MB 的 `Editor/data/nht-imgs.json`。
 
-**所有任务必须先查下表，再只读取目标文档与目标模块：**
+**标准代码定位顺序（三步升级）：**
+1. **先查结构文档路由**：优先查下表 `1.1 编辑器结构文档`（`Editor/docs/`）或 `1.2 模组侧结构文档`（`Source/docs/`）定位目标文件、导出符号与行号区间；
+2. **再做定向检索**：若文档未直接列出具体符号，优先用关键字/符号/本地化键/Def 名做定向搜索（如 `Select-String`、`rimarcho:search_files`、`rimarcho:read_source`）；
+3. **穷尽定向查找后的受控遍历兜底**：**仅当依次尝试结构文档定位与多种定向检索后仍未找到目标代码时，允许回退到目录遍历**。兜底遍历须限定到相关代码子目录，且**始终排除大体积个人/素材目录**（`Editor/canvases/`、`Editor/assets/`、`Editor/history/`、`Textures/`，并跳过 `Editor/data/nht-imgs.json`）；若因此发现文档遗漏的新入口或结构，须按第 4.4 条及时回填文档。
 
 ### 1.1 编辑器结构文档直达路由（修改 `Editor/` 前必读对应单份文档）
 
@@ -25,16 +28,18 @@
 | 面板渲染、舞台、细节小窗、Alpha 穿透命中、拖拽/快捷键、384 个 `[data-act]` 动作注册表 | [Editor/docs/zh/05-ui-and-events.md](Editor/docs/zh/05-ui-and-events.md) |
 | `NHT-Anatomy-Editor.exe` WebView2 宿主桥（`HostApi.cs`）与 `serve.ps1` 全部 41 个 HTTP 接口 | [Editor/docs/zh/06-host-and-server.md](Editor/docs/zh/06-host-and-server.md) |
 
-### 1.2 游戏端 C#（`Source/`）快速定位索引
+### 1.2 模组侧结构文档直达路由（修改 `Source/`、`Defs/`、`Patches/`、`Languages/` 前必读）
 
-| 文件 | 行数 | 职责与核心类定位（请用 `Select-String` 或按行号段精准读取） |
-|---|---:|---|
-| [Source/NHT_CustomDolls.cs](Source/NHT_CustomDolls.cs) | 12,044 | `BodyAliasDef`/`ColorVariantDef`/`CustomDollsSettings` (L15–372) · `CustomDollsMod` (L373) · `Desat` 灰度 (L399) · `HairTuning` (L571) · `Dolls` / `DbgFile` (L885–1738) · `Bootstrap` 与全部 Harmony 补丁 (L1739–8769) · `HairAdjustWindow`/`HairWarnWindow` (L8887–9845) · `Doll*Extension`/`Hitbox*Extension` (L9846–10026) · `MissingPartRuntime` (L10027) · `BoneOrganRuntime` (L10394) · `DecorPartRuntime` (L10934) · `HitboxOffsetPatch` (L11284) · `PartTuning`/`AutoCorrect` (L11479–11780) · `ArmorIconOffsetPatch` (L11781) |
-| [Source/DollSettingsUI.cs](Source/DollSettingsUI.cs) | 1,083 | Mod 设置窗口绘制（`ToggleCard`、`FoldSection`、全部分组与 `NHTCD_*` 本地化键） |
-| [Source/ShaderLoadGuard.cs](Source/ShaderLoadGuard.cs) | 96 | 仅 1.7 加载期 `ShaderTypeDef.get_Shader` 守卫（防上游 NHT 在 `PostLoad` 抢跑） |
-| [Source/Diag.cs](Source/Diag.cs) | 203 | 诊断日志开关与节流写出工具 |
-| [Source/NhtL10n.cs](Source/NhtL10n.cs) | 73 | Keyed 本地化辅助封装 |
-| [Source/build-1.6.ps1](Source/build-1.6.ps1) / [Source/build.ps1](Source/build.ps1) | 47 / 41 | 1.6（Mono）与 1.7（Waylith）双版本编译脚本 |
+模组侧总入口：[Source/docs/README.md](Source/docs/README.md)（中文总览：[Source/docs/zh/README.md](Source/docs/zh/README.md) ｜ English：[Source/docs/en/README.md](Source/docs/en/README.md)）
+
+| 任务涉及领域 | 先读结构文档（定位到具体类、行号段或 XML 契约后再读源码） |
+|---|---|
+| 模组目录拓扑、`LoadFolders.xml` 1.6/1.7 双版本加载机制、启动与渲染生命周期 | [Source/docs/zh/README.md](Source/docs/zh/README.md) |
+| 13 个自定义 `Def`、9 个 `DefModExtension`、`Defs/`、`Patches/nht-*.xml` 与 `Languages/` 双语体系（含 `NhtL10n.cs`） | [Source/docs/zh/01-defs-and-xml-contract.md](Source/docs/zh/01-defs-and-xml-contract.md) |
+| `Source/NHT_CustomDolls.cs`（12,044 行）精确行号地图、3 套 Harmony 补丁总表、热路径缓存、`ShaderLoadGuard.cs`、`Diag.cs` | [Source/docs/zh/02-runtime-and-harmony.md](Source/docs/zh/02-runtime-and-harmony.md) |
+| `CustomDollsSettings`、`DollSettingsUI.cs`、游戏内微调窗（`HairAdjustWindow`/`HairWarnWindow`）、`build-1.6.ps1`/`build.ps1` 与 `/langversion:5` | [Source/docs/zh/03-settings-ui-and-build.md](Source/docs/zh/03-settings-ui-and-build.md) |
+
+> **C# 源码文件速查**：[Source/NHT_CustomDolls.cs](Source/NHT_CustomDolls.cs)（12,044 行）· [Source/DollSettingsUI.cs](Source/DollSettingsUI.cs)（1,088 行）· [Source/Diag.cs](Source/Diag.cs)（203 行）· [Source/ShaderLoadGuard.cs](Source/ShaderLoadGuard.cs)（106 行，仅 1.7）· [Source/NhtL10n.cs](Source/NhtL10n.cs)（75 行）· [Source/build-1.6.ps1](Source/build-1.6.ps1) / [Source/build.ps1](Source/build.ps1)
 
 ---
 
@@ -88,8 +93,11 @@
    - **DLL 占用保护**：游戏运行时 `1.7/Assemblies/NHT_CustomDolls.dll` 被进程锁定，可先传 `-OutDir <临时目录>` 验证编译，待用户关闭游戏后再写入正式目录。
 3. **中英双语本地化 100% 同步**：
    - 凡在 `DollSettingsUI.cs` 或 C# 中增删改 `NHTCD_*` 键，必须同步修改 [Languages/ChineseSimplified/Keyed/NHTCD.xml](Languages/ChineseSimplified/Keyed/NHTCD.xml) 与 [Languages/English/Keyed/NHTCD.xml](Languages/English/Keyed/NHTCD.xml)，并校验 XML 合法性与双语键集合完全一致。
-4. **结构文档与文件说明同步**：
-   - 调整 `Editor/` 模块结构、新增目录或 `serve.ps1` 接口时，同步更新 `Editor/docs/zh/`、`Editor/docs/en/` 与 [Editor/ui/file-notes.html](Editor/ui/file-notes.html)。
+4. **新结构强制回填（结构文档 + AI 操作规范同步）**：
+   - 凡新改动引入或调整了**新目录、新文件/模块、新顶层 C# 类或运行时子系统、新 Harmony 补丁入口、新自定义 `Def`/`DefModExtension`、新 `serve.ps1`/`HostApi` 接口、新设置分区，或新构建/性能/安全约束**，必须在交付前同步回填对应文档，严禁“只改代码不更新文档”：
+     - 模组侧结构变动 → 同步更新 `Source/docs/zh/` 与 `Source/docs/en/`；
+     - 编辑器侧结构变动 → 同步更新 `Editor/docs/zh/` 与 `Editor/docs/en/`；
+     - 涉及目录拓扑、路由入口、编译/运行时红线或 AI 工作流规则 → 同步更新 [AGENTS.md](AGENTS.md)、[AGENTS.en.md](AGENTS.en.md) 与 [Editor/ui/file-notes.html](Editor/ui/file-notes.html)。
 
 ---
 
@@ -97,9 +105,10 @@
 
 ### 数据安全红线
 - 未经用户明确指示，**禁止改动或提交**用户个人运行/画布数据：`Editor/canvases/*.json`、`Editor/nht-project.js`、`Editor/assets/`、`Editor/history/`、`Editor/meta/`、`Textures/Custom/`。自动化浏览器测试产生的临时画布/基准文件变更必须在收尾前还原。
-- 禁止把开发/AI 规范文件（`AGENTS.md`、`CLAUDE.md`、`.agents/`）打入玩家发布包（已由 `Editor/serve.ps1` `/__modzip` 与 `HostApi.cs` 过滤保护）。
+- 禁止把开发/AI 规范文件（`AGENTS*.md`、`CLAUDE.md`、`.agents/`、`Source/`）打入玩家发布包（已由 `Editor/serve.ps1` `/__modzip` 与 `HostApi.cs` 过滤保护）。
 
 ### 交付前分级验证
 - **改 C#**：`build-1.6.ps1` + `build.ps1` 均 0 错误 + 热路径零每帧分配自检 +（必要时）`rimarcho:test_run` 或 `rimworld-probe` 实机验证。
 - **改编辑器 JS / CSS**：`node --check --input-type=module` 全量通过 + 导入/导出及未绑定引用检查 + 本地 `serve.ps1` 浏览器实机验证（0 Console Error、0 4xx/5xx、还原测试副作用）。
 - **改 XML / 本地化**：XML 解析校验 0 错误 + 双语 `NHTCD_*` 键名 100% 命中 + 必要时 `rimarcho:get_patches(failed=true)` 静态复核。
+- **新增/调整项目结构**：已按第 4.4 条同步回填 `Source/docs/` 或 `Editor/docs/`（中英双语）、`AGENTS.md`/`AGENTS.en.md` 与 `Editor/ui/file-notes.html`，且相对链接校验 0 断链。
