@@ -40,7 +40,7 @@ $srcRoot = Join-Path $mod "Source"
 $srcs = Get-ChildItem $srcRoot -Filter *.cs -Recurse -File |
   Where-Object {
     $rel = $_.FullName.Substring($srcRoot.Length).TrimStart('\', '/')
-    $rel -notmatch '^(bin|obj|build\w*|docs)[\\/]'
+    $rel -notmatch '^(bin|obj|build\w*|docs|RjwLayoutPatch)[\\/]'
   } |
   Sort-Object FullName |
   ForEach-Object { $_.FullName }

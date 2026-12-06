@@ -2,7 +2,7 @@
 
 > 语言切换：**简体中文** | [English](../en/README.md) · [返回文档索引](../README.md) · [AI 操作规范](../../../AGENTS.md)
 
-本文档提供 **游戏端（模组侧）** 的分层目录路由、XML 数据契约、运行时子系统与双版本编译指南。`Source/` 已按职责拆分为 **6 个子目录、35 个 `.cs` 文件**（统一位于 `namespace NHT_CustomDolls`，最终编译为单一 `NHT_CustomDolls.dll`）。
+本文档提供 **游戏端（模组侧）** 的分层目录路由、XML 数据契约、运行时子系统与双版本编译指南。`Source/` 主体按职责拆分为 **6 个子目录、35 个 `.cs` 文件**（统一位于 `namespace NHT_CustomDolls`，编译为 `NHT_CustomDolls.dll`），另含独立内置补丁目录 **`Source/RjwLayoutPatch/`**（1 个 `.cs` 文件，独立编译为 `NHT_RJW_LayoutPatch.dll`）。
 
 ---
 
@@ -27,9 +27,10 @@ NHT_CustomDollTest/
 │   │                                # DecorPartRuntime, PartTuningAndAutoCorrect
 │   ├── UI/ (4 个文件)               # DollSettingsUI, NhtUi, HairAdjustWindow, HairWarnWindow
 │   ├── Diagnostics/ (2 个文件)      # DbgFile (Dolls.DbgFile), Diag (NHTCD_Diag)
+│   ├── RjwLayoutPatch/ (独立 DLL)   # LayoutPatch.cs + build.ps1 → 1.6/1.7 NHT_RJW_LayoutPatch.dll（主脚本自动排除）
 │   ├── docs/                        # 本双语模组侧结构文档（zh/ 与 en/）
-│   ├── build-1.6.ps1                # 1.6 Mono 递归构建脚本（/langversion:5 /define:NHT_16，排除 ShaderLoadGuard）
-│   └── build.ps1                    # 1.7 Waylith 递归构建脚本（/langversion:5）
+│   ├── build-1.6.ps1                # 1.6 Mono 递归构建脚本（/langversion:5 /define:NHT_16，排除 ShaderLoadGuard 与 RjwLayoutPatch）
+│   └── build.ps1                    # 1.7 Waylith 递归构建脚本（/langversion:5，排除 RjwLayoutPatch）
 └── Editor/                          # 本地可视化解剖编辑器（详见 Editor/docs/README.md）
 ```
 

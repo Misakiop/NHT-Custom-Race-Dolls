@@ -25,19 +25,20 @@
 | `NHTCD_SecAddons` | `NHTCD_EnableAddonFollow`、`NHTCD_EnableHitboxOffset`、`NHTCD_EnableFollowAutoCorrect` |
 | `NHTCD_SecPartDisplay` | `NHTCD_ShowMissingOutline` 与 4 项原版/自定义植入骨骼及器官显示开关 |
 | `NHTCD_SecDebug`（默认折叠） | `debug` 与 `debugLogToFile`（写出 `Config/NHTCD_Debug.log`） |
-| `NHTCD_SecBuiltinPatches` | 内置种族补丁清单 |
+| `NHTCD_SecBuiltinPatches` | 内置补丁开关：`rjwLayoutAdapt`（同时检测到 LFS InspectorTabs 与 RJW Genitalia 时自动开启）与 `rjwHairOverChest`（发型遮挡胸部） |
 | `NHTCD_SecReset` | 一键重置设置 / 清除微调参数 |
 
 ---
 
 ## 2. 双版本递归构建脚本与 `/langversion:5` 硬约束
 
-本模组**没有 `.csproj`**，两份构建脚本均递归扫描 `Source/**/*.cs`（自动排除 `bin/`、`obj/`、`build*/`、`docs/` 并按路径排序），调用 `csc.exe` 编译为双版本 DLL：
+本模组**没有 `.csproj`**，主构建脚本均递归扫描 `Source/**/*.cs`（自动排除 `bin/`、`obj/`、`build*/`、`docs/`、`RjwLayoutPatch/` 并按路径排序），独立补丁由 `Source/RjwLayoutPatch/build.ps1` 单独构建，均调用 `csc.exe` 编译为双版本 DLL：
 
 | 目标版本 | 脚本 | 关键参数与过滤器 | 输出路径 |
 |---|---|---|---|
-| **RimWorld 1.6 (Mono)** | `powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` | `/noconfig /nostdlib+ /langversion:5 /optimize+ /define:NHT_16`；按路径自动排除 `ShaderLoadGuard`（即 `Source/Patches/ShaderLoadGuard.cs`）；引用 1.6 Managed `mscorlib` + Unity 分模块 DLL + 1.6 NHT/Harmony | `1.6\Assemblies\NHT_CustomDolls.dll` |
-| **RimWorld 1.7 (Waylith)** | `powershell -ExecutionPolicy Bypass -File Source\build.ps1` | `/nostdlib+ /langversion:5 /optimize+`；编译全部 35 个 `.cs` 文件；引用 1.7 `Assembly-CSharp.dll`、`UnityStubs.dll`、.NET 10 `System.Private.CoreLib` + 1.7 NHT/Harmony | `1.7\Assemblies\NHT_CustomDolls.dll` |
+| **RimWorld 1.6 (Mono)** | `powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` | `/noconfig /nostdlib+ /langversion:5 /optimize+ /define:NHT_16`；自动排除 `ShaderLoadGuard.cs` 与 `RjwLayoutPatch/`；引用 1.6 Managed `mscorlib` + Unity 分模块 DLL + 1.6 NHT/Harmony | `1.6\Assemblies\NHT_CustomDolls.dll` |
+| **RimWorld 1.7 (Waylith)** | `powershell -ExecutionPolicy Bypass -File Source\build.ps1` | `/nostdlib+ /langversion:5 /optimize+`；编译主模组全部 35 个 `.cs`（排除 `RjwLayoutPatch/`）；引用 1.7 `Assembly-CSharp.dll`、`UnityStubs.dll`、.NET 10 `System.Private.CoreLib` + 1.7 NHT/Harmony | `1.7\Assemblies\NHT_CustomDolls.dll` |
+| **独立 RJW 布局补丁（1.6 + 1.7）** | `powershell -ExecutionPolicy Bypass -File Source\RjwLayoutPatch\build.ps1` | `/langversion:5 /optimize+`；支持 `-Target 1.6\|1.7\|all` 与 `-OutDir`；仅引用游戏核心 + Harmony，零 NHT/主模组编译耦合 | `1.6\Assemblies\NHT_RJW_LayoutPatch.dll` 与 `1.7\Assemblies\NHT_RJW_LayoutPatch.dll` |
 
 ### 2.1 必须遵守的编译与验证红线
 1. **严格 C# 5 语法与 1.7 `HashSet<T>` 规避**：因 `/langversion:5`，严禁使用 `?.`、`??=`、`$""`、`nameof()`、表达式体 `=>`、`out var`、模式匹配、元组以及 `ref` 返回的 `AccessTools.FieldRef<T, V>`（报 `CS0648`）；另因 1.7 Waylith `build.ps1` 同时引用 `System.Core.dll` 与 .NET 10 `System.Private.CoreLib.dll`，**禁止使用 `HashSet<T>`**（会触发 `CS0433` 类型冲突），请统一用 `Dictionary<T, bool>` 替代；`partial class` / `partial static class` 完全兼容。

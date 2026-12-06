@@ -2,7 +2,7 @@
 
 > Language: [简体中文](../zh/README.md) | **English** · [Docs Hub](../README.md) · [AI Guidelines](../../../AGENTS.en.md)
 
-This documentation provides fast, targeted navigation for the **in-game (mod-side)** C# runtime, XML Def/Patch contracts, and dual-version build pipeline. `Source/` is organized into **6 responsibility layers and 35 modular `.cs` files** (all sharing `namespace NHT_CustomDolls` and compiling into a single `NHT_CustomDolls.dll`).
+This documentation provides fast, targeted navigation for the **in-game (mod-side)** C# runtime, XML Def/Patch contracts, and dual-version build pipeline. The main `Source/` tree is organized into **6 responsibility layers and 35 modular `.cs` files** (sharing `namespace NHT_CustomDolls` and compiling into `NHT_CustomDolls.dll`), alongside the standalone built-in patch **`Source/RjwLayoutPatch/`** (1 `.cs` file compiling separately into `NHT_RJW_LayoutPatch.dll`).
 
 ---
 
@@ -27,9 +27,10 @@ NHT_CustomDollTest/
 │   │                                # DecorPartRuntime, PartTuningAndAutoCorrect
 │   ├── UI/ (4 files)                # DollSettingsUI, NhtUi, HairAdjustWindow, HairWarnWindow
 │   ├── Diagnostics/ (2 files)       # DbgFile (Dolls.DbgFile), Diag (NHTCD_Diag)
+│   ├── RjwLayoutPatch/ (standalone) # LayoutPatch.cs + build.ps1 → 1.6/1.7 NHT_RJW_LayoutPatch.dll (excluded from main build)
 │   ├── docs/                        # This bilingual mod-side documentation (zh/ & en/)
-│   ├── build-1.6.ps1                # 1.6 Mono recursive build script (/langversion:5 /define:NHT_16, excludes ShaderLoadGuard)
-│   └── build.ps1                    # 1.7 Waylith recursive build script (/langversion:5)
+│   ├── build-1.6.ps1                # 1.6 Mono recursive build script (/langversion:5 /define:NHT_16, excludes ShaderLoadGuard & RjwLayoutPatch)
+│   └── build.ps1                    # 1.7 Waylith recursive build script (/langversion:5, excludes RjwLayoutPatch)
 └── Editor/                          # Local visual Anatomy Editor (see Editor/docs/README.md)
 ```
 

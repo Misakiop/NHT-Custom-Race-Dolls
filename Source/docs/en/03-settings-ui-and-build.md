@@ -25,19 +25,20 @@ This document covers all 4 UI modules in `Source/UI/` and the dual-version RimWo
 | `NHTCD_SecAddons` | `NHTCD_EnableAddonFollow`, `NHTCD_EnableHitboxOffset`, `NHTCD_EnableFollowAutoCorrect` |
 | `NHTCD_SecPartDisplay` | `NHTCD_ShowMissingOutline` plus 4 toggles for vanilla/custom implanted bones & organs on body view |
 | `NHTCD_SecDebug` (collapsed by default) | `debug` mode toggle and `debugLogToFile` (`Config/NHTCD_Debug.log`) |
-| `NHTCD_SecBuiltinPatches` | Readout of built-in race patches |
+| `NHTCD_SecBuiltinPatches` | Built-in patch toggles: `rjwLayoutAdapt` (auto-enabled when LFS Inspector Tabs + NHT RJW Genitalia are both active) & `rjwHairOverChest` |
 | `NHTCD_SecReset` | One-click settings / tuning reset |
 
 ---
 
 ## 2. Dual-Version Recursive Build Scripts & `/langversion:5` Rules
 
-This mod has **no `.csproj`**. Both build scripts recursively scan `Source/**/*.cs` (excluding `bin/`, `obj/`, `build*/`, `docs/`, sorted deterministically) and compile with `csc.exe`:
+This mod has **no `.csproj`**. The main build scripts recursively scan `Source/**/*.cs` (excluding `bin/`, `obj/`, `build*/`, `docs/`, `RjwLayoutPatch/`, sorted deterministically), while the standalone RJW patch is built separately via `Source/RjwLayoutPatch/build.ps1`, all using `csc.exe`:
 
 | Target Version | Build Command | Key Flags & Filters | Output Path |
 |---|---|---|---|
-| **RimWorld 1.6 (Mono)** | `powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` | `/noconfig /nostdlib+ /langversion:5 /optimize+ /define:NHT_16`; excludes `ShaderLoadGuard` (`Source/Patches/ShaderLoadGuard.cs`); references 1.6 Managed `mscorlib`, Unity modules, 1.6 NHT/Harmony | `1.6\Assemblies\NHT_CustomDolls.dll` |
-| **RimWorld 1.7 (Waylith)** | `powershell -ExecutionPolicy Bypass -File Source\build.ps1` | `/nostdlib+ /langversion:5 /optimize+`; compiles all 35 `.cs` files; references 1.7 `Assembly-CSharp.dll`, `UnityStubs.dll`, .NET 10 `System.Private.CoreLib`, 1.7 NHT/Harmony | `1.7\Assemblies\NHT_CustomDolls.dll` |
+| **RimWorld 1.6 (Mono)** | `powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` | `/noconfig /nostdlib+ /langversion:5 /optimize+ /define:NHT_16`; excludes `ShaderLoadGuard.cs` & `RjwLayoutPatch/`; references 1.6 Managed `mscorlib`, Unity modules, 1.6 NHT/Harmony | `1.6\Assemblies\NHT_CustomDolls.dll` |
+| **RimWorld 1.7 (Waylith)** | `powershell -ExecutionPolicy Bypass -File Source\build.ps1` | `/nostdlib+ /langversion:5 /optimize+`; compiles all 35 main `.cs` files (excluding `RjwLayoutPatch/`); references 1.7 `Assembly-CSharp.dll`, `UnityStubs.dll`, .NET 10 `System.Private.CoreLib`, 1.7 NHT/Harmony | `1.7\Assemblies\NHT_CustomDolls.dll` |
+| **Standalone RJW Layout Patch (1.6 + 1.7)** | `powershell -ExecutionPolicy Bypass -File Source\RjwLayoutPatch\build.ps1` | `/langversion:5 /optimize+`; supports `-Target 1.6\|1.7\|all` & `-OutDir`; references core game + Harmony only (zero compile-time NHT/main coupling) | `1.6\Assemblies\NHT_RJW_LayoutPatch.dll` & `1.7\Assemblies\NHT_RJW_LayoutPatch.dll` |
 
 ### 2.1 Mandatory Build & Verification Red Lines
 1. **Strictly C# 5 syntax & avoid `HashSet<T>` on 1.7**: Because of `/langversion:5`, never use `?.`, `??=`, `$""` interpolation, `nameof()`, expression-bodied members `=>`, `out var`, pattern matching, tuples, or `ref`-returning `AccessTools.FieldRef<T, V>` (`CS0648`). Under 1.7 Waylith (`build.ps1`), `System.Core.dll` and .NET 10 `System.Private.CoreLib.dll` are both referenced, so **never use `HashSet<T>`** (causes `CS0433` ambiguity); use `Dictionary<T, bool>` instead. `partial class` / `partial static class` are fully supported.

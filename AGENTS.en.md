@@ -36,10 +36,10 @@ Docs hub: [Source/docs/README.md](Source/docs/README.md) (English Overview: [Sou
 |---|---|
 | Mod & 6-layer `Source/` topology, `LoadFolders.xml` 1.6/1.7 dual-version loading, boot & render lifecycle | [Source/docs/en/README.md](Source/docs/en/README.md) |
 | `Source/Defs/` (13 public `Def`s, 9 `DefModExtension`s), `Defs/`, `Patches/nht-*.xml`, and `Languages/` localization | [Source/docs/en/01-defs-and-xml-contract.md](Source/docs/en/01-defs-and-xml-contract.md) |
-| `Source/Core/`, `Patches/`, `Rendering/` (`HairFix` 4 partials + 10 decoupled runtimes), `Diagnostics/` & all 4 Harmony patch installers | [Source/docs/en/02-runtime-and-harmony.md](Source/docs/en/02-runtime-and-harmony.md) |
+| `Source/Core/`, `Patches/`, `Rendering/` (`HairFix` 4 partials + 10 decoupled runtimes), `Diagnostics/`, `RjwLayoutPatch/` & complete Harmony patch inventory | [Source/docs/en/02-runtime-and-harmony.md](Source/docs/en/02-runtime-and-harmony.md) |
 | `Source/UI/` (`DollSettingsUI`/`NhtUi`/`HairAdjustWindow`/`HairWarnWindow`), recursive `build-1.6.ps1`/`build.ps1` & `/langversion:5` | [Source/docs/en/03-settings-ui-and-build.md](Source/docs/en/03-settings-ui-and-build.md) |
 
-> **`Source/` 6-Layer Quick Links (35 `.cs` files)**: `Core/`(6) · `Defs/`(4) · `Patches/`(5, incl. [Bootstrap.cs](Source/Patches/Bootstrap.cs) & [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs)) · `Rendering/`(14) · `UI/`(4, incl. [DollSettingsUI.cs](Source/UI/DollSettingsUI.cs)) · `Diagnostics/`(2) · [build-1.6.ps1](Source/build-1.6.ps1) / [build.ps1](Source/build.ps1)
+> **`Source/` 6-Layer + Standalone Patch Quick Links (35 + 1 `.cs` files)**: `Core/`(6) · `Defs/`(4) · `Patches/`(5, incl. [Bootstrap.cs](Source/Patches/Bootstrap.cs) & [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs)) · `Rendering/`(14) · `UI/`(4, incl. [DollSettingsUI.cs](Source/UI/DollSettingsUI.cs)) · `Diagnostics/`(2) · [build-1.6.ps1](Source/build-1.6.ps1) / [build.ps1](Source/build.ps1) · standalone built-in patch `RjwLayoutPatch/` ([LayoutPatch.cs](Source/RjwLayoutPatch/LayoutPatch.cs) + [build.ps1](Source/RjwLayoutPatch/build.ps1))
 
 ---
 
@@ -87,9 +87,10 @@ When the Health tab is open, render hooks run at **60–144+ Hz** (twice per fra
    - **Never use C# 6+ syntax**: No `?.`, `??=`, `$""` interpolation, `nameof()`, expression-bodied members `=>`, `out var`, pattern matching, tuples, or `ref`-returning `AccessTools.FieldRef<T, V>` (fails with `CS0648`).
    - **Never use `HashSet<T>` on 1.7**: `build.ps1` references both `System.Core.dll` and .NET 10 `System.Private.CoreLib.dll`, causing `CS0433` ambiguity on `HashSet<T>`; always use `Dictionary<T, bool>` instead.
 2. **Always Build Both 1.6 and 1.7**:
-   - After any `Source/**/*.cs` change, **both scripts must pass with 0 errors** (both recursively scan `Source/` while excluding `bin`/`obj`/`build*`/`docs`):
+   - After any `Source/**/*.cs` change, **the matching dual-version scripts must pass with 0 errors** (main scripts recursively scan `Source/` while excluding `bin`/`obj`/`build*`/`docs`/`RjwLayoutPatch`):
      - 1.6 (Mono, defines `NHT_16`, excludes `ShaderLoadGuard.cs`): `powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` → `1.6\Assemblies\NHT_CustomDolls.dll`
      - 1.7 (Waylith): `powershell -ExecutionPolicy Bypass -File Source\build.ps1` → `1.7\Assemblies\NHT_CustomDolls.dll`
+     - Standalone built-in patch (when editing `Source/RjwLayoutPatch/LayoutPatch.cs`): `powershell -ExecutionPolicy Bypass -File Source\RjwLayoutPatch\build.ps1` → `1.6\Assemblies\NHT_RJW_LayoutPatch.dll` and `1.7\Assemblies\NHT_RJW_LayoutPatch.dll` (supports `-Target 1.6|1.7|all` and `-OutDir`)
    - **Distinction vs third-party mods**: This mod has no `.csproj` and builds via the two scripts above; when rebuilding a **third-party `.csproj` mod**, follow RimArcho `guide(topic="rebuild")` using `C:\Users\atian\.dotnet\dotnet.exe build`.
    - **DLL lock protection**: While RimWorld is running, `1.7/Assemblies/NHT_CustomDolls.dll` is locked; pass `-OutDir <temp>` to verify compilation, then write the final DLL after the game closes.
 3. **100% Bilingual Localization Parity**:

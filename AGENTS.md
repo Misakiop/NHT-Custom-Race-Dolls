@@ -36,10 +36,10 @@
 |---|---|
 | 模组与 `Source/` 6 层目录拓扑、`LoadFolders.xml` 1.6/1.7 双版本加载、启动与渲染生命周期 | [Source/docs/zh/README.md](Source/docs/zh/README.md) |
 | `Source/Defs/`（13 个 `public` `Def`、9 个 `DefModExtension`）、`Defs/`、`Patches/nht-*.xml` 与 `Languages/` 双语体系 | [Source/docs/zh/01-defs-and-xml-contract.md](Source/docs/zh/01-defs-and-xml-contract.md) |
-| `Source/Core/`、`Patches/`、`Rendering/`（`HairFix` 4 分片 + 10 个独立运行时类）、`Diagnostics/` 与 4 套 Harmony 补丁总表 | [Source/docs/zh/02-runtime-and-harmony.md](Source/docs/zh/02-runtime-and-harmony.md) |
+| `Source/Core/`、`Patches/`、`Rendering/`（`HairFix` 4 分片 + 10 个独立运行时类）、`Diagnostics/`、`RjwLayoutPatch/` 与全部 Harmony 补丁总表 | [Source/docs/zh/02-runtime-and-harmony.md](Source/docs/zh/02-runtime-and-harmony.md) |
 | `Source/UI/`（`DollSettingsUI`/`NhtUi`/`HairAdjustWindow`/`HairWarnWindow`）、`build-1.6.ps1`/`build.ps1` 递归构建与 `/langversion:5` | [Source/docs/zh/03-settings-ui-and-build.md](Source/docs/zh/03-settings-ui-and-build.md) |
 
-> **`Source/` 六层速查（35 个 `.cs`）**：`Core/`(6) · `Defs/`(4) · `Patches/`(5，含 [Bootstrap.cs](Source/Patches/Bootstrap.cs) 与 [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs)) · `Rendering/`(14) · `UI/`(4，含 [DollSettingsUI.cs](Source/UI/DollSettingsUI.cs)) · `Diagnostics/`(2) · [build-1.6.ps1](Source/build-1.6.ps1) / [build.ps1](Source/build.ps1)
+> **`Source/` 六层 + 独立补丁速查（35 + 1 个 `.cs`）**：`Core/`(6) · `Defs/`(4) · `Patches/`(5，含 [Bootstrap.cs](Source/Patches/Bootstrap.cs) 与 [ShaderLoadGuard.cs](Source/Patches/ShaderLoadGuard.cs)) · `Rendering/`(14) · `UI/`(4，含 [DollSettingsUI.cs](Source/UI/DollSettingsUI.cs)) · `Diagnostics/`(2) · [build-1.6.ps1](Source/build-1.6.ps1) / [build.ps1](Source/build.ps1) · 独立内置补丁 `RjwLayoutPatch/`([LayoutPatch.cs](Source/RjwLayoutPatch/LayoutPatch.cs) + [build.ps1](Source/RjwLayoutPatch/build.ps1))
 
 ---
 
@@ -87,9 +87,10 @@
    - **严禁使用 C# 6+ 语法**：禁用 `?.`、`??=`、`$""` 字符串插值、`nameof()`、表达式体成员 `=>`、`out var`、模式匹配、`tuple`、以及返回 `ref` 的 `AccessTools.FieldRef<T, V>`（会触发 `CS0648`）。
    - **1.7 严禁使用 `HashSet<T>`**：`build.ps1` 同时引用 `System.Core.dll` 与 .NET 10 `System.Private.CoreLib.dll`，使用 `HashSet<T>` 会触发 `CS0433` 冲突，请统一用 `Dictionary<T, bool>` 替代。
 2. **1.6 + 1.7 双版本必须同步构建**：
-   - 修改 `Source/**/*.cs` 后，**必须同时跑通两个脚本**（两脚本均自动递归扫描 `Source/` 并排除 `bin`/`obj`/`build*`/`docs`）：
+   - 修改 `Source/**/*.cs` 后，**必须同时跑通对应双版本脚本**（主脚本均自动递归扫描 `Source/` 并排除 `bin`/`obj`/`build*`/`docs`/`RjwLayoutPatch`）：
      - 1.6（Mono，定义 `NHT_16` 并自动排除 `ShaderLoadGuard.cs`）：`powershell -ExecutionPolicy Bypass -File Source\build-1.6.ps1` → 输出 `1.6\Assemblies\NHT_CustomDolls.dll`
      - 1.7（Waylith）：`powershell -ExecutionPolicy Bypass -File Source\build.ps1` → 输出 `1.7\Assemblies\NHT_CustomDolls.dll`
+     - 独立内置补丁（修改 `Source/RjwLayoutPatch/LayoutPatch.cs` 时）：`powershell -ExecutionPolicy Bypass -File Source\RjwLayoutPatch\build.ps1` → 同时输出 `1.6\Assemblies\NHT_RJW_LayoutPatch.dll` 与 `1.7\Assemblies\NHT_RJW_LayoutPatch.dll`（支持 `-Target 1.6|1.7|all` 与 `-OutDir`）
    - **与第三方 Mod 区分**：本模组无 `.csproj`，用上述两脚本构建；若重编**第三方带 `.csproj` 的 Mod**，遵循 RimArcho `guide(topic="rebuild")` 使用 `C:\Users\atian\.dotnet\dotnet.exe build`。
    - **DLL 占用保护**：游戏运行时 `1.7/Assemblies/NHT_CustomDolls.dll` 被进程锁定，可先传 `-OutDir <临时目录>` 验证编译，待用户关闭游戏后再写入正式目录。
 3. **中英双语本地化 100% 同步**：

@@ -51,6 +51,12 @@
 | `Source/Diagnostics/DbgFile.cs` | 166 | `Dolls.DbgFile` | 独立调试日志通道 `Config/NHTCD_Debug.log`（8 MB 滚动、16 MB 上限、缓冲批量写盘；`DebugOn` 关时零开销） |
 | `Source/Diagnostics/Diag.cs` | 203 | `NHTCD_Diag` | `[StaticConstructorOnStartup]` 诊断 dump（仅 `Dolls.DebugOn` 开启时运行） |
 
+### 1.5 `Source/RjwLayoutPatch/`（独立内置补丁，单独编译为 `NHT_RJW_LayoutPatch.dll`）
+| 文件 | 行数 | 核心类型 | 职责 |
+|---|---:|---|---|
+| `Source/RjwLayoutPatch/LayoutPatch.cs` | 730 | `NHTRJWLayoutPatch.LayoutPatch` | 独立反射补丁（零编译期耦合）：动态适配 `Nice Health Tab - RJW Genitalia` 1.2.0 在 LFS 等非原生尺寸娃娃列下的面板/按钮/肛门窗排版，在 `DollWidget.Draw` 补挂 `DollStateApplier.Prefix(Pawn)`，并在 `DollRenderer.DrawDoll` 按 `rjwHairOverChest` 调整胸部/乳头图层 |
+| `Source/RjwLayoutPatch/build.ps1` | 66 | — | 独立双版本构建脚本（`-Target 1.6\|1.7\|all`、`-OutDir`），产出 `1.6/1.7/Assemblies/NHT_RJW_LayoutPatch.dll` |
+
 ---
 
 ## 2. 全部 Harmony 补丁总表（4 个 Harmony 实例）
@@ -83,6 +89,12 @@
 ### 2.3 `HitboxOffsetBootstrap`（`NHT_CustomDolls.HitboxOffset`，`[StaticConstructorOnStartup]`）
 - `HitboxOffsetPatch.Prefix`/`Finalizer`（挂接 `DollDrawer`/`DollPartRenderer.DrawPart` 全重载，`HigherThanNormal`，异常时亦保证出栈还原防全局 `GenUI.ContractedBy` 污染）+ `HitboxOffsetPatch.ContractedPostfix`（`Verse.GenUI.ContractedBy`）。
 - `ArmorIconOffsetPatch.PrefixRenderer`/`PostfixRenderer` & `PrefixDrawer`/`PostfixDrawer`（检测宿主原生未读 `notifyPosition` 时启用）。
+
+### 2.4 `NHTRJWLayoutPatch.LayoutPatch`（独立 DLL `NHT_RJW_LayoutPatch.dll`，`atian.nht.rjw.layoutpatch`，`[StaticConstructorOnStartup]`）
+- 仅在检测到 `zoc2k.nicehealthtab.rjwgenitalia` 且通过 1.2.0 版本自检后安装：
+  - `NHTRJWGenitalia.PanelRenderer` 的 `PanelOf`/`ButtonOf`（Postfix）与 `DrawAnusWindow`/`DrawPanel`/`DrawButton`/`AnusPlacement`（Prefix）：按 `rjwLayoutAdapt` 动态缩放/重排面板、按钮与肛门窗（同时检测到 LFS InspectorTabs + RJW Genitalia 时由 `Bootstrap` 自动开启）。
+  - `NiceHealthTab.DollWidget.Draw`（Prefix `WidgetDrawPrefix`）：在 LFS 等绕过 `HealthCardUtility.DrawPawnHealthCard` 的自绘列上补调 `DollStateApplier.Prefix(Pawn)`。
+  - `NiceHealthTab.DollRenderer.DrawDoll`（Prefix `DollDrawPrefix`）：按 `rjwHairOverChest` 将胸部/乳头移至头发层之下（10/11）或恢复原模组顺序。
 
 ---
 
