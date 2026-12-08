@@ -102,17 +102,7 @@ kbd{
 .dbounds:hover .dbounds__grip{display:block}
 .dbounds.is-locked .dbounds__grip{display:none}
 
-.hairprev{position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;
-  opacity:.9;z-index:5;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
-.hairprev::after{content:'头发预览';position:absolute;left:0;top:0;padding:1px 4px;border-radius:4px;
-  background:rgba(49,208,198,.9);color:#04211f;font:600 9px/1.3 var(--font-mono)}
-
 .sec__rule{border:0;border-top:1px solid rgba(255,255,255,.10);margin:12px 0 4px}
-
-.hairprev{pointer-events:auto;cursor:move}
-.hairprev__grip{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;border-radius:3px;
-  background:rgba(49,208,198,.95);border:1px solid #04211f;cursor:nwse-resize;display:none}
-.hairprev:hover .hairprev__grip{display:block}
 
 .hairfitline{margin:6px 0 2px;padding:6px 8px;border-radius:6px;background:rgba(49,208,198,.10);
   color:var(--ink);font:11px/1.5 var(--font-mono)}

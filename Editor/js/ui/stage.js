@@ -2,7 +2,7 @@
    ui/stage.js
    ========================================================================== */
 
-import { ASSETMAP, D, RJW_PARTS } from '../core/data.js';
+import { ASSETMAP, D, MISSING_IMG, RJW_PARTS } from '../core/data.js';
 import { EYE_HB_ENABLED, applyEyeHitbox, canvasBounds, hitQuad, isEyePart, isInnerViewActive, isOuterPart, isWindowOnly, partsExtent, scheduleAlphaBox, sortParts, visQuad } from '../core/geometry.js';
 import { persist, pushHistory, scheduleHarBadgeRefresh } from '../core/history.js';
 import { partDisplayName } from '../core/i18n.js';
@@ -182,13 +182,21 @@ function applyRefHairBox(el, imEl, path, k, cx, cy, moveOnly) {
    所以先用发型贴图的 alpha 打底，再乘遮罩红通道；尺寸不一致时按发型尺寸铺开。 */
 export const MASK_ALPHA = new Map();
 
+function cssSafeURL(u) {
+  const s = String(u || '');
+  if (!s || /^(data:|blob:|https?:|\/)/i.test(s)) return s;
+  try { return new URL(s, document.baseURI).href; } catch (e) { return s; }
+}
+
 function maskLoadImage(p) {
   return new Promise(resolve => {
     if (!p) { resolve(null); return; }
+    const u = imgURL(p);
+    if (!u || u === MISSING_IMG) { resolve(null); return; }
     const im = new Image();
     im.onload = () => resolve(im);
     im.onerror = () => resolve(null);
-    im.src = imgURL(p);
+    im.src = u;
   });
 }
 
@@ -200,7 +208,8 @@ function maskAlphaURL(hairPath, maskPath) {
     Promise.all([maskLoadImage(hairPath), maskLoadImage(maskPath)]).then(([hair, mask]) => {
       if (!hair) { resolve(''); return; }
       try {
-        const w = hair.naturalWidth || 1, h = hair.naturalHeight || 1;
+        const w = hair.naturalWidth || 0, h = hair.naturalHeight || 0;
+        if (w <= 1 && h <= 1) { resolve(''); return; }
         const cv = document.createElement('canvas');
         cv.width = w; cv.height = h;
         const g = cv.getContext('2d');
@@ -219,6 +228,7 @@ function maskAlphaURL(hairPath, maskPath) {
         for (let i = 0; i < d.length; i += 4) {
           if (d[i + 3] > 8) { hairN++; if (!md || md[i] > 16) keep++; }
         }
+        if (hairN === 0) { resolve(''); return; }
         const useMask = !!md && hairN > 0 && (keep / hairN) >= 0.02;
         for (let i = 0; i < d.length; i += 4) {
           const a = d[i + 3];
@@ -227,7 +237,7 @@ function maskAlphaURL(hairPath, maskPath) {
         }
         g.putImageData(new ImageData(d, w, h), 0, 0);
         const url = cv.toDataURL('image/png');
-        MASK_ALPHA.set(key, url);
+        if (!maskPath || mask) MASK_ALPHA.set(key, url);
         resolve(url);
       } catch (e) { resolve(''); }
     });
@@ -240,9 +250,14 @@ function syncHairTintMask(el, tint, show, hairPath, maskPath) {
   el.style.setProperty('--tint', tint || '#c8b48a');
   el.style.setProperty('--maskSize', el.style.backgroundSize || '100% 100%');
   el.style.setProperty('--maskPos', el.style.backgroundPosition || '0 0');
-  // 先退回「发型图自己的 alpha」（浏览器遮罩默认取 alpha），合成遮罩就绪后再换上去
-  el.style.setProperty('--hairimg', el.style.backgroundImage || 'none');
-  if (!hairPath) return;
+  const rawUrl = hairPath ? imgURL(hairPath) : '';
+  if (!hairPath || !rawUrl || rawUrl === MISSING_IMG) {
+    el.style.setProperty('--hairimg', 'none');
+    return;
+  }
+  // 先退回「发型图自己的 alpha」（浏览器遮罩默认取 alpha），合成遮罩就绪后再换上去。
+  // 注意：--hairimg 在 css/04-stage.css 中被 var() 引用，相对路径会按 css/ 目录解析导致 404，必须先转为绝对 URL。
+  el.style.setProperty('--hairimg', `url("${cssSafeURL(rawUrl)}")`);
   el.dataset.hairPath = hairPath;
   const cached = MASK_ALPHA.get(hairPath + '|' + (maskPath || ''));
   if (cached) { el.style.setProperty('--hairimg', `url("${cached}")`); return; }

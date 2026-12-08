@@ -112,7 +112,7 @@ function settingsBodyHTML(tab) {
       </div>
       ${gitLine}
       <div class="repoline">远程仓库：
-        <b data-tip="${esc((RT.gitState.remote && RT.gitState.remote.url) || '（未读取）')}">${esc((RT.gitState.remote && RT.gitState.remote.url) || '（未读取）')}</b>
+        <b data-tip="${esc((RT.gitState.remote && RT.gitState.remote.url) || g.remote || '（未读取）')}">${esc((RT.gitState.remote && RT.gitState.remote.url) || g.remote || '（未读取）')}</b>
         <button class="iconbtn iconbtn--xs" data-act="git-change-remote" title="仓库改名 / 换地址后在这里改">${icon('gear')}</button>
       </div>
       <div class="repoline">本机仓库：<b data-tip="${esc(g.dir || '（未设置）')}">${esc(g.dir || '（未设置）')}</b>
@@ -196,7 +196,24 @@ export function refreshSettingsInPlace() {
   mo.classList.add('is-focus');
   if ((S.ui.settingsTab || 'paths') === 'paths') renderSettingsPaths();
   if (!RT.gitState.info && LOCAL_HTTP) gitLoadInfo().then(() => { if (document.querySelector('.modal')) refreshSettingsInPlace(); });
-  if ((S.ui.settingsTab || 'paths') === 'git' && LOCAL_HTTP) { gitLoadRemote(); if (!RT.gitState.status) gitRefresh(); }
+  if ((S.ui.settingsTab || 'paths') === 'git' && LOCAL_HTTP) {
+    const prevUrl = (RT.gitState.remote && RT.gitState.remote.url) || '';
+    gitLoadRemote().then(rem => {
+      const nextUrl = (rem && rem.url) || '';
+      if (nextUrl !== prevUrl && document.querySelector('.modal') && (S.ui.settingsTab || 'paths') === 'git') {
+        refreshSettingsInPlace();
+      }
+    });
+    if (!RT.gitState.status && !RT.gitState._refreshingModal) {
+      RT.gitState._refreshingModal = true;
+      gitRefresh().finally(() => {
+        RT.gitState._refreshingModal = false;
+        if (RT.gitState.status && document.querySelector('.modal') && (S.ui.settingsTab || 'paths') === 'git') {
+          refreshSettingsInPlace();
+        }
+      });
+    }
+  }
 }
 
 export function modalSettings() {
@@ -214,5 +231,18 @@ export function modalSettings() {
   if (mo) mo.classList.add('is-focus');
   if (tab === 'paths') renderSettingsPaths();
   if (LOCAL_HTTP && !RT.gitState.info) gitLoadInfo().then(() => refreshSettingsInPlace());
-  if (tab === 'git' && LOCAL_HTTP) { gitLoadRemote().then(() => refreshSettingsInPlace()); if (!RT.gitState.status) gitRefresh(); }
+  if (tab === 'git' && LOCAL_HTTP) {
+    const prevUrl = (RT.gitState.remote && RT.gitState.remote.url) || '';
+    gitLoadRemote().then(rem => {
+      const nextUrl = (rem && rem.url) || '';
+      if (nextUrl !== prevUrl && document.querySelector('.modal') && (S.ui.settingsTab || 'paths') === 'git') {
+        refreshSettingsInPlace();
+      }
+    });
+    if (!RT.gitState.status) gitRefresh().then(() => {
+      if (RT.gitState.status && document.querySelector('.modal') && (S.ui.settingsTab || 'paths') === 'git') {
+        refreshSettingsInPlace();
+      }
+    });
+  }
 }

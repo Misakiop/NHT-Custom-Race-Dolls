@@ -13,10 +13,10 @@ import { skel2NoExport } from '../../domain/skeleton2.js';
 import { updateHarBadge } from '../../domain/validation.js';
 import { migrateVariantGrays, migrateVariantPaths } from '../../domain/variant.js';
 import { artLoadIndex, artSaveIndex, flushImportedArt } from '../../services/art-store.js';
-import { persistAboutNow, saveAllCanvasFiles } from '../../services/canvas-store.js';
+import { persistAboutNow, saveAllCanvasFiles, saveProjectIndexNow, scheduleIndexSave } from '../../services/canvas-store.js';
 import { ensureGrayArt, flushGrayForCanvas, refreshDiskTextures, syncCustomPathsFromDisk } from '../../services/custom-textures.js';
 import { DEFAULT_PUBLISHED_FILE_ID, aboutSetVersion, aboutVersion, aboutXML, canvasDirty, copyText, doExportModFiles, exportJSON, exportModFiles, exportModFilesStage2, exportPNG, exportPatch, modalMultiExport, multiExportRun, pickSaveDir, savePatchToMod, saveSettings, setSettingsTab } from '../../services/exporter.js';
-import { GMK, PUSH_STATE, clearPreview, ensureGitSettings, gitApplyPrefix, gitBranchBad, gitChangeRemote, gitDoPull, gitLog, gitOpenPushDialog, gitPickDir, gitPushNow, gitRefresh, gmkApply, gmkExitView, gmkOpenCanvas, gmkRender, gmkToggle, pushFindNode, pushRecompute, pushSetAll, renderGitUI, renderPushDialog, renderRepoGear, trashPreview } from '../../services/git-sync.js';
+import { GMK, PUSH_STATE, clearPreview, ensureGitSettings, gitApplyPrefix, gitBranchBad, gitChangeRemote, gitDoPull, gitLog, gitOpenPushDialog, gitPickDir, gitPushNow, gitRefresh, gmkApply, gmkExitView, gmkOpenCanvas, gmkRender, gmkToggle, persistGitNow, pushFindNode, pushRecompute, pushSetAll, renderGitUI, renderPushDialog, renderRepoGear, trashPreview } from '../../services/git-sync.js';
 import { LOCAL_HTTP, loadHistoryVersion, openHistory } from '../../services/host-api.js';
 import { saveCurrentCanvasFile, saveProjectFile } from '../../services/project-io.js';
 import { beginExportBadScan, buildPatchXML, reportBadVariantNames } from '../../services/xml-export.js';
@@ -87,7 +87,7 @@ export function registerProjectGitActions() {
     'git-use-current': (el, e, act) => {
       const apply = (cur) => {
             ensureGitSettings().branch = cur;
-            saveSettings();
+            persistGitNow(true);
             const inp = document.getElementById('gitBranchInput');
             if (inp) inp.value = cur;
             try { renderPatch(); } catch (e) { }
@@ -239,20 +239,21 @@ export function registerProjectGitActions() {
       doExportModFiles(); return;
     },
     'set-zipstamp': (el, e, act) => {
-      saveSettings(); S.settings.zipStamp = S.settings.zipStamp === false; persist(); refreshSettingsInPlace(); return;
+      saveSettings(); S.settings.zipStamp = S.settings.zipStamp === false; persist(); scheduleIndexSave(); refreshSettingsInPlace(); return;
     },
     'set-git-sync': (el, e, act) => {
-      const git2 = ensureGitSettings(); git2.syncMod = git2.syncMod === false; persist(); refreshSettingsInPlace(); return;
+      const git2 = ensureGitSettings(); git2.syncMod = git2.syncMod === false; persistGitNow(true); refreshSettingsInPlace(); return;
     },
     'set-tip-canvas': (el, e, act) => {
-      saveSettings(); S.settings.tipCanvas = S.settings.tipCanvas === false; persist(); refreshSettingsInPlace(); return;
+      saveSettings(); S.settings.tipCanvas = S.settings.tipCanvas === false; persist(); scheduleIndexSave(); refreshSettingsInPlace(); return;
     },
     'set-tip-tree': (el, e, act) => {
-      saveSettings(); S.settings.tipTree = S.settings.tipTree === false; persist(); refreshSettingsInPlace(); return;
+      saveSettings(); S.settings.tipTree = S.settings.tipTree === false; persist(); scheduleIndexSave(); refreshSettingsInPlace(); return;
     },
     'set-checkpath': (el, e, act) => {
       saveSettings();
           S.settings.checkPath = !S.settings.checkPath;
+          persist(); scheduleIndexSave();
           modalSettings();
           return;
     },
@@ -274,8 +275,12 @@ export function registerProjectGitActions() {
               refreshSettingsInPlace();
               return;
             }
+            persistGitNow(true);
+          } else {
+            persist();
+            saveProjectIndexNow();
           }
-          persist(); pushHistory();
+          pushHistory();
           closeModal();
           toast(tab === 'git' ? 'Git 设置已保存' : '设置已保存');
           return;

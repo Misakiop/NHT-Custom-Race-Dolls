@@ -152,7 +152,7 @@ export function scheduleCanvasSave() {
   }, 900);
 }
 
-async function saveProjectIndexNow() {
+export async function saveProjectIndexNow() {
   clearTimeout(RT.indexSaveTimer);
   RT.indexSaveTimer = null;
   if (!LOCAL_HTTP || S.preview) return false;

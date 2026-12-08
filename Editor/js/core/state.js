@@ -9,6 +9,8 @@ export const LS_KEY = 'nht.anatomy.editor.v3';
 
 export const LS_ABOUT_KEY = 'nht.anatomy.about.v1';
 
+export const LS_GIT_KEY = 'nht.anatomy.git.v1';
+
 export const uid = () => 'p' + (++RT.uidSeq).toString(36) + Math.random().toString(36).slice(2, 5);
 
 export const S = {
