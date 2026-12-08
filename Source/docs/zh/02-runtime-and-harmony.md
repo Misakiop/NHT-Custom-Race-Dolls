@@ -76,6 +76,7 @@
 | `BodyPartIndexesRemap.Solve(Pawn)` | `Bootstrap.SolvePostfix` | 补全 64 号之后自定义部位索引重映射 |
 | `NewTabViewRenderer.WindowWidthFor(Pawn)` | `Bootstrap.WindowWidthForPostfix` | 为配置了自定义娃娃的非类人/机械体放宽宽度 |
 | `NewTabViewRenderer.DrawWindow` & `Patches+DrawHediffListing_Patch.Prefix` | `Bootstrap.NonHumanlikeToHideDollTranspiler` | 仅放行有自定义娃娃的非类人单位 |
+| `UIRethemed.InspectorTabs.TabColumnDef.ShowsFor(Pawn)`（检测到 LFS 时） | `Bootstrap.LfsTabColumnShowsForPostfix` | 在 LFS 健康面板中为有自定义娃娃的非类人/机械体放行 `NiceHealthTab_Body` 列（尊重 LFS `failed`/`TurnedOff`） |
 | `DollPartRenderer/DollDrawer.IsApparelCoversPart` & `CalcArmorCover` | `Bootstrap.ApparelNullGuard*Prefix` | 对 `pawn.apparel == null` 做空指针保护 |
 | `Doll.GetOutlineRect(Rect)` | `Bootstrap.GetOutlineRectPostfix` | 应用 `DollOutlineExtension` 轮廓偏移缩放 |
 | `DollWidget.DrawMainDoll` | `HairFix.Prefix` / `HairFix.Postfix` | 主绘制帧上下文建立、前后发与置顶部位绘制 |

@@ -8,17 +8,23 @@ $ErrorActionPreference = 'Stop'
 
 $srcDir = $PSScriptRoot
 $mod    = Split-Path -Parent (Split-Path -Parent $srcDir)
-if (-not (Test-Path (Join-Path $mod "About"))) { $mod = "C:\Misaki\Game\RimCrow\mods\NHT_CustomDollTest" }
+if (-not (Test-Path (Join-Path $mod "About"))) { $mod = "C:\Misaki\Game\RimWorld\Mods\CreatMods\NHT_CustomDollTest" }
 $csc    = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $srcs   = Get-ChildItem $srcDir -Filter *.cs -File | Sort-Object FullName | ForEach-Object { $_.FullName }
 
 function Build-16([string]$outPath) {
-  $rw  = "C:\Misaki\Game\RimWorld\RimWorld1.6"
+  $rw  = @(
+    "C:\Misaki\Game\RimWorld\GameVersion\RimWorld1.6",
+    "C:\Misaki\Game\RimWorld\RimWorld1.6"
+  ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if (-not $rw) { throw "RimWorld 1.6 folder not found" }
   $mg  = Join-Path $rw "RimWorldWin64_Data\Managed"
   $harmony = @(
     (Join-Path $rw "Mods\2009463077\Current\Assemblies\0Harmony.dll"),
     (Join-Path $rw "Mods\_Link_2009463077\1.6\Assemblies\0Harmony.dll"),
-    (Join-Path $rw "Mods\_Link_1127530465\1.6\Assemblies\0Harmony.dll")
+    (Join-Path $rw "Mods\_Link_1127530465\1.6\Assemblies\0Harmony.dll"),
+    "C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2009463077\Current\Assemblies\0Harmony.dll",
+    "C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\1127530465\Dependencies\0Harmony.dll"
   ) | Where-Object { Test-Path $_ } | Select-Object -First 1
   if (-not $harmony) { throw "1.6 0Harmony.dll not found" }
 
@@ -42,7 +48,11 @@ function Build-16([string]$outPath) {
 }
 
 function Build-17([string]$outPath) {
-  $rw      = "C:\Misaki\Game\RimWorld\RimWorld-v1.7.5000"
+  $rw      = @(
+    "C:\Misaki\Game\RimWorld\GameVersion\RimWorld-v1.7.5000",
+    "C:\Misaki\Game\RimWorld\RimWorld-v1.7.5000"
+  ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if (-not $rw) { throw "RimWorld 1.7 reference folder not found" }
   $ws      = "C:\Program Files (x86)\Steam\steamapps\workshop\content\294100"
   $harmony = Join-Path $ws "1127530465\Dependencies\0Harmony.dll"
   $net     = "C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.10"

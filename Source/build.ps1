@@ -3,8 +3,12 @@
 $ErrorActionPreference = 'Stop'
 
 $mod      = Split-Path -Parent $PSScriptRoot   # 模组根目录（文件夹改名也不影响）
-if (-not (Test-Path (Join-Path $mod "About"))) { $mod = "C:\Misaki\Game\RimCrow\mods\NHT_CustomDollTest" }
-$rw       = "C:\Misaki\Game\RimWorld\RimWorld-v1.7.5000"
+if (-not (Test-Path (Join-Path $mod "About"))) { $mod = "C:\Misaki\Game\RimWorld\Mods\CreatMods\NHT_CustomDollTest" }
+$rw       = @(
+  "C:\Misaki\Game\RimWorld\GameVersion\RimWorld-v1.7.5000",
+  "C:\Misaki\Game\RimWorld\RimWorld-v1.7.5000"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $rw) { throw "RimWorld 1.7 reference folder not found" }
 $ws       = "C:\Program Files (x86)\Steam\steamapps\workshop\content\294100"
 $nht      = Join-Path $ws "3328729902\1.7\Assemblies\NiceHediffTab.dll"
 $harmony  = Join-Path $ws "1127530465\Dependencies\0Harmony.dll"

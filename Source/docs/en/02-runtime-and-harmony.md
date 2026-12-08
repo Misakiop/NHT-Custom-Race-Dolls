@@ -76,6 +76,7 @@ This document indexes every non-UI runtime module (`Source/Core/`, `Source/Patch
 | `BodyPartIndexesRemap.Solve(Pawn)` | `Bootstrap.SolvePostfix` | Remaps custom body parts beyond slot 63 |
 | `NewTabViewRenderer.WindowWidthFor(Pawn)` | `Bootstrap.WindowWidthForPostfix` | Expands Health Tab width for custom-doll non-humanlikes/mechanoids |
 | `NewTabViewRenderer.DrawWindow` & `Patches+DrawHediffListing_Patch.Prefix` | `Bootstrap.NonHumanlikeToHideDollTranspiler` | Permits non-humanlike units with custom dolls only |
+| `UIRethemed.InspectorTabs.TabColumnDef.ShowsFor(Pawn)` (when LFS is active) | `Bootstrap.LfsTabColumnShowsForPostfix` | Permits `NiceHealthTab_Body` column in LFS Inspector Tabs for non-humanlikes/mechanoids with custom dolls (respects LFS `failed`/`TurnedOff`) |
 | `DollPartRenderer/DollDrawer.IsApparelCoversPart` & `CalcArmorCover` | `Bootstrap.ApparelNullGuard*Prefix` | Null-guards `pawn.apparel == null` |
 | `Doll.GetOutlineRect(Rect)` | `Bootstrap.GetOutlineRectPostfix` | Applies `DollOutlineExtension` offset & scale |
 | `DollWidget.DrawMainDoll` | `HairFix.Prefix` / `HairFix.Postfix` | Frame setup, front/back hair & above-hair part redraws |

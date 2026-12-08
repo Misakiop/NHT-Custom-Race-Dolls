@@ -143,6 +143,23 @@ namespace NHT_CustomDolls
                         patched++;
                     }
 
+                    // [LFS] UI Rethemed - Inspector Tabs：其 NiceHealthTab_Body 列独立配置了
+                    // <hideFor>Verse.WildManUtility.NonHumanlikeOrWildMan</hideFor>，绕过了 NHT 原生窗口，
+                    // 这里对配置了自定义娃娃的非类人/机械体在 ShowsFor Postfix 放行（同时尊重 LFS 自身的 failed/TurnedOff）。
+                    Type lfsTabCol = AccessTools.TypeByName("UIRethemed.InspectorTabs.TabColumnDef");
+                    if (lfsTabCol != null)
+                    {
+                        MethodInfo showsFor = AccessTools.Method(lfsTabCol, "ShowsFor", new Type[] { typeof(Pawn) });
+                        MethodInfo lfsPostfix = typeof(Bootstrap).GetMethod("LfsTabColumnShowsForPostfix", BindingFlags.Static | BindingFlags.NonPublic);
+                        if (showsFor != null && lfsPostfix != null)
+                        {
+                            lfsTabColFailedField = AccessTools.Field(lfsTabCol, "failed");
+                            lfsTabColTurnedOffProp = AccessTools.Property(lfsTabCol, "TurnedOff");
+                            harmony.Patch(showsFor, null, new HarmonyMethod(lfsPostfix), null, null);
+                            patched++;
+                        }
+                    }
+
                     // 护甲覆盖判定对 pawn.apparel 为空的机械体做空指针保护
                     MethodInfo apparelBoolGuard = typeof(Bootstrap).GetMethod("ApparelNullGuardBoolPrefix", BindingFlags.Static | BindingFlags.NonPublic);
                     MethodInfo apparelCalcGuard = typeof(Bootstrap).GetMethod("ApparelNullGuardCalcPrefix", BindingFlags.Static | BindingFlags.NonPublic);
@@ -551,6 +568,23 @@ namespace NHT_CustomDolls
                 {
                     if (__result < 796f) __result = 796f;
                 }
+            }
+            catch (Exception) { }
+        }
+
+        private static FieldInfo lfsTabColFailedField;
+        private static PropertyInfo lfsTabColTurnedOffProp;
+
+        private static void LfsTabColumnShowsForPostfix(object __instance, Pawn pawn, ref bool __result)
+        {
+            if (__result || __instance == null || pawn == null) return;
+            try
+            {
+                Def def = __instance as Def;
+                if (def == null || !string.Equals(def.defName, "NiceHealthTab_Body", StringComparison.Ordinal)) return;
+                if (lfsTabColFailedField != null && (bool)lfsTabColFailedField.GetValue(__instance)) return;
+                if (lfsTabColTurnedOffProp != null && (bool)lfsTabColTurnedOffProp.GetValue(__instance, null)) return;
+                if (!ShouldHideDollForPawn(pawn)) __result = true;
             }
             catch (Exception) { }
         }
