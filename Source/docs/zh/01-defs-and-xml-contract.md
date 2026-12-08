@@ -44,10 +44,10 @@
 
 ---
 
-## 3. `Defs/` 与 `Patches/nht-*.xml` 结构契约
+## 3. `Patches/nht-*.xml` 结构契约
 
-- **`Defs/`（2 份）**：`Defs/HairFits.xml`（通配默认项 `NHTCD_HairFit_Default`）与 `Defs/Example_RaceDoll.xml`（手动模板）。
-- **`Patches/nht-*.xml`（32 份种族补丁）**：
+- 本模组不单独维护根目录 `Defs/`（通配发型默认参数 `0.78 / 0 / -0.21 / layer=15` 已由 `HairFix` 代码内置兜底），所有种族自定义 Def 均通过 `Patches/nht-*.xml` 按条件注入全局 `Defs`：
+- **`Patches/nht-*.xml`（种族补丁）**：
   1. **守卫外标记**：先注入 `<NHT_CustomDolls.RaceMarkerDef>`，确保未安装对应种族 Mod 时设置清单完整；
   2. **存在性守卫**：外层使用 `<Operation Class="PatchOperationConditional">`，XPath 精确锁定目标种族：
      `Defs/ThingDef[defName='<Race>'] | Defs/AlienRace.ThingDef_AlienRace[defName='<Race>']`（严禁 `//*` 通配扫描）；

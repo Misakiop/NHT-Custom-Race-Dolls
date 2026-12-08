@@ -14,8 +14,7 @@ NHT_CustomDollTest/
 ├── LoadFolders.xml                  # 双版本路由：共享根目录 /，分别加载 1.6/ 或 1.7/
 ├── 1.6/Assemblies/                  # RimWorld 1.6 (Mono) 产物：NHT_CustomDolls.dll + NHT_RJW_LayoutPatch.dll
 ├── 1.7/Assemblies/                  # RimWorld 1.7 (Waylith) 产物：NHT_CustomDolls.dll + NHT_RJW_LayoutPatch.dll
-├── Defs/                            # HairFits.xml + Example_RaceDoll.xml
-├── Patches/                         # nht-*.xml（32 份由编辑器导出的各种族条件补丁）
+├── Patches/                         # nht-*.xml（由编辑器导出的各种族条件补丁，运行时注入全局 Defs）
 ├── Languages/                       # ChineseSimplified / English（NHTCD.xml + NHTCD_PartNames.xml）
 ├── Textures/Custom/                 # 编辑器导入/裁剪/灰度/旋转烘焙生成的部位贴图
 ├── Source/                          # C# 源码与构建脚本（不打包进玩家 ZIP、不参与游戏加载）

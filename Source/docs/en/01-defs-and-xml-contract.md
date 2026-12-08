@@ -44,10 +44,10 @@ Attached under `<modExtensions>` on `NiceHealthTab.HumanlikeDoll`, `DollBodyPart
 
 ---
 
-## 3. `Defs/` & `Patches/nht-*.xml` Contract
+## 3. `Patches/nht-*.xml` Contract
 
-- **`Defs/` (2 files)**: `Defs/HairFits.xml` (wildcard fallback `NHTCD_HairFit_Default`) and `Defs/Example_RaceDoll.xml` (manual template).
-- **`Patches/nht-*.xml` (32 race patches)**:
+- This mod does not keep a root `Defs/` folder (fallback hair defaults `0.78 / 0 / -0.21 / layer=15` are built into `HairFix`); all custom race Defs are conditionally injected into global `Defs` via `Patches/nht-*.xml`:
+- **`Patches/nht-*.xml` (race patches)**:
   1. **Unguarded race marker**: First injects `<NHT_CustomDolls.RaceMarkerDef>` so Settings knows every bundled race;
   2. **Targeted existence guard**: Wraps race payload in `<Operation Class="PatchOperationConditional">` with exact XPath:
      `Defs/ThingDef[defName='<Race>'] | Defs/AlienRace.ThingDef_AlienRace[defName='<Race>']` (never wildcard `//*`);

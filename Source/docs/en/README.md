@@ -14,8 +14,7 @@ NHT_CustomDollTest/
 ├── LoadFolders.xml                  # Dual-version routing: shared root /, version-specific 1.6/ or 1.7/
 ├── 1.6/Assemblies/                  # RimWorld 1.6 (Mono): NHT_CustomDolls.dll + NHT_RJW_LayoutPatch.dll
 ├── 1.7/Assemblies/                  # RimWorld 1.7 (Waylith): NHT_CustomDolls.dll + NHT_RJW_LayoutPatch.dll
-├── Defs/                            # HairFits.xml + Example_RaceDoll.xml
-├── Patches/                         # nht-*.xml (32 editor-exported conditional race patches)
+├── Patches/                         # nht-*.xml (editor-exported conditional race patches injected into global Defs)
 ├── Languages/                       # ChineseSimplified / English (NHTCD.xml + NHTCD_PartNames.xml)
 ├── Textures/Custom/                 # Editor-imported / cropped / grayscaled / rotation-baked part textures
 ├── Source/                          # C# source & build scripts (excluded from release ZIPs & game load)

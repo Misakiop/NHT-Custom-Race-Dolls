@@ -28,14 +28,14 @@
 | 面板渲染、舞台、细节小窗、Alpha 穿透命中、拖拽/快捷键、384 个 `[data-act]` 动作注册表 | [Editor/docs/zh/05-ui-and-events.md](Editor/docs/zh/05-ui-and-events.md) |
 | `NHT-Anatomy-Editor.exe` WebView2 宿主桥（`HostApi.cs`）与 `serve.ps1` 全部 41 个 HTTP 接口 | [Editor/docs/zh/06-host-and-server.md](Editor/docs/zh/06-host-and-server.md) |
 
-### 1.2 模组侧结构文档直达路由（修改 `Source/`、`Defs/`、`Patches/`、`Languages/` 前必读）
+### 1.2 模组侧结构文档直达路由（修改 `Source/`、`Patches/`、`Languages/` 前必读）
 
 模组侧总入口：[Source/docs/README.md](Source/docs/README.md)（中文总览：[Source/docs/zh/README.md](Source/docs/zh/README.md) ｜ English：[Source/docs/en/README.md](Source/docs/en/README.md)）
 
 | 任务涉及领域 | 先读结构文档（定位到具体子目录、文件、类或 XML 契约后再读源码） |
 |---|---|
 | 模组与 `Source/` 6 层目录拓扑、`LoadFolders.xml` 1.6/1.7 双版本加载、启动与渲染生命周期 | [Source/docs/zh/README.md](Source/docs/zh/README.md) |
-| `Source/Defs/`（13 个 `public` `Def`、9 个 `DefModExtension`）、`Defs/`、`Patches/nht-*.xml` 与 `Languages/` 双语体系 | [Source/docs/zh/01-defs-and-xml-contract.md](Source/docs/zh/01-defs-and-xml-contract.md) |
+| `Source/Defs/`（13 个 `public` `Def`、9 个 `DefModExtension`）、`Patches/nht-*.xml` 与 `Languages/` 双语体系 | [Source/docs/zh/01-defs-and-xml-contract.md](Source/docs/zh/01-defs-and-xml-contract.md) |
 | `Source/Core/`、`Patches/`、`Rendering/`（`HairFix` 4 分片 + 10 个独立运行时类）、`Diagnostics/`、`RjwLayoutPatch/` 与全部 Harmony 补丁总表 | [Source/docs/zh/02-runtime-and-harmony.md](Source/docs/zh/02-runtime-and-harmony.md) |
 | `Source/UI/`（`DollSettingsUI`/`NhtUi`/`HairAdjustWindow`/`HairWarnWindow`）、`build-1.6.ps1`/`build.ps1` 递归构建与 `/langversion:5` | [Source/docs/zh/03-settings-ui-and-build.md](Source/docs/zh/03-settings-ui-and-build.md) |
 

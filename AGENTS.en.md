@@ -28,14 +28,14 @@ Docs hub: [Editor/docs/README.md](Editor/docs/README.md) (English Overview: [Edi
 | Panel rendering, stage, detail windows, alpha pixel hit-test, pointer/keyboard interaction, 384 `[data-act]` action registry | [Editor/docs/en/05-ui-and-events.md](Editor/docs/en/05-ui-and-events.md) |
 | `NHT-Anatomy-Editor.exe` WebView2 host bridge (`HostApi.cs`) & all 41 `serve.ps1` HTTP routes | [Editor/docs/en/06-host-and-server.md](Editor/docs/en/06-host-and-server.md) |
 
-### 1.2 Mod-Side Structural Docs Routing (Read Before Touching `Source/`, `Defs/`, `Patches/`, `Languages/`)
+### 1.2 Mod-Side Structural Docs Routing (Read Before Touching `Source/`, `Patches/`, `Languages/`)
 
 Docs hub: [Source/docs/README.md](Source/docs/README.md) (English Overview: [Source/docs/en/README.md](Source/docs/en/README.md) ｜ 中文总览: [Source/docs/zh/README.md](Source/docs/zh/README.md))
 
 | Task Domain | Read This Structural Doc First (Locate Exact Layer, File, Class, or XML Contract Before Reading Source) |
 |---|---|
 | Mod & 6-layer `Source/` topology, `LoadFolders.xml` 1.6/1.7 dual-version loading, boot & render lifecycle | [Source/docs/en/README.md](Source/docs/en/README.md) |
-| `Source/Defs/` (13 public `Def`s, 9 `DefModExtension`s), `Defs/`, `Patches/nht-*.xml`, and `Languages/` localization | [Source/docs/en/01-defs-and-xml-contract.md](Source/docs/en/01-defs-and-xml-contract.md) |
+| `Source/Defs/` (13 public `Def`s, 9 `DefModExtension`s), `Patches/nht-*.xml`, and `Languages/` localization | [Source/docs/en/01-defs-and-xml-contract.md](Source/docs/en/01-defs-and-xml-contract.md) |
 | `Source/Core/`, `Patches/`, `Rendering/` (`HairFix` 4 partials + 10 decoupled runtimes), `Diagnostics/`, `RjwLayoutPatch/` & complete Harmony patch inventory | [Source/docs/en/02-runtime-and-harmony.md](Source/docs/en/02-runtime-and-harmony.md) |
 | `Source/UI/` (`DollSettingsUI`/`NhtUi`/`HairAdjustWindow`/`HairWarnWindow`), recursive `build-1.6.ps1`/`build.ps1` & `/langversion:5` | [Source/docs/en/03-settings-ui-and-build.md](Source/docs/en/03-settings-ui-and-build.md) |
 
