@@ -15,9 +15,9 @@ Textures/Custom/.cache/
 
 # 个人项目数据（每个人的画布都不同）
 # Editor/nht-project.js
-Editor/nht-project*.js
-Editor/body-map*.json
-Editor/hair-map.js
+# Editor/nht-project*.js
+# Editor/body-map*.json
+# Editor/hair-map.js
 
 # 编译与开发产物
 Source/build/
