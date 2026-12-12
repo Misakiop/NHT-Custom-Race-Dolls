@@ -1,0 +1,1037 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-12 17:20
+  基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
+  RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
+  画布：1 个 · 部位：30 个 · 补丁操作：6 段
+  贴图路径指向 Nice Health Tab（以及 RJW 补丁）的 Textures/ 目录。直接点「保存到注入模组」写进 NHT_CustomDollTest/Patches/ 即可，也可以手动放进任意模组的 Patches/。
+  备注：以 Nice Health Tab 模组 1.6 默认体型为基准制作的部位补丁。
+-->
+<Patch>
+  <!-- race marker: Rabbie -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs</xpath>
+    <value>
+      <NHT_CustomDolls.RaceMarkerDef>
+        <defName>NHTCD_RaceMarker_Rabbie</defName>
+        <race>Rabbie</race>
+      </NHT_CustomDolls.RaceMarkerDef>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName='Rabbie'] | Defs/AlienRace.ThingDef_AlienRace[defName='Rabbie'] | Defs/XenotypeDef[defName='Rabbie']</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <!-- Rabbie · HAR 头发参数（种族 Rabbie） -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.HairFitDef>
+        <defName>NHTCD_HairFit_Rabbie</defName>
+        <race>Rabbie</race>
+        <scale>0.380</scale>
+        <offsetX>-0.001</offsetX>
+        <offsetY>-0.302</offsetY>
+        <front>true</front>
+        <layer>14</layer>
+        <showInXray>false</showInXray>
+        <vanillaScale>1.000</vanillaScale>
+        <vanillaOffsetX>0.000</vanillaOffsetX>
+        <vanillaOffsetY>0.000</vanillaOffsetY>
+        <aboveParts>
+        </aboveParts>
+        <topParts>
+        </topParts>
+        </NHT_CustomDolls.HairFitDef>
+        </value>
+        </li>
+        <!-- Rabbie · 部位颜色开关：关闭后这些部位显示为黑白 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.DesatPartsDef>
+        <defName>NHTCD_Desat_Rabbie</defName>
+        <label>Rabbie</label>
+        <race>Rabbie</race>
+        <doll>Rabbie</doll>
+        <parts>
+        <li><part>Rabbie_Rabbie_u5de6u8033</part><id>18</id><label>左耳</label></li>
+        <li><part>Rabbie_Rabbie_u53f3u8033</part><id>19</id><label>右耳</label></li>
+        </parts>
+        </NHT_CustomDolls.DesatPartsDef>
+        </value>
+        </li>
+        <!-- Rabbie · 自动变换 bodyAddon 部位 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <NHT_CustomDolls.AddonFollowDef>
+        <defName>NHTCD_AddonFollow_Rabbie</defName>
+        <label>Rabbie AddonFollow</label>
+        <race>Rabbie</race>
+        <doll>Rabbie</doll>
+        <parts>
+        <li><part>Rabbie_Rabbie_u5de6u8033</part><addon>Rabbielike/Ear/RBEarLA</addon><path>Rabbielike/Ear/RBEarLA</path><rot>0</rot></li>
+        <li><part>Rabbie_Rabbie_u53f3u8033</part><addon>Rabbielike/Ear/RBEarRA</addon><path>Rabbielike/Ear/RBEarRA</path><rot>0</rot></li>
+        </parts>
+        </NHT_CustomDolls.AddonFollowDef>
+        </value>
+        </li>
+        <!-- Rabbie · 画在头发之上的部位（NHTCD_HairFit_Rabbie） -->
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Rabbie"]/aboveParts</xpath>
+        <value>
+        <aboveParts>
+        </aboveParts>
+        </value>
+        </li>
+        <li Class="PatchOperationReplace">
+        <success>Always</success>
+        <xpath>Defs/NHT_CustomDolls.HairFitDef[defName="NHTCD_HairFit_Rabbie"]/topParts</xpath>
+        <value>
+        <topParts>
+        </topParts>
+        </value>
+        </li>
+        <!-- 新增定义 -->
+        <li Class="PatchOperationAdd">
+        <success>Always</success>
+        <xpath>Defs</xpath>
+        <value>
+        <!-- Rabbie · 发型组合：Rabbie · 组合 1 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_Rabbie_1</defName>
+        <race>Rabbie</race>
+        
+        <nativeFront>false</nativeFront>
+        <scale>1.000</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>0.000</offsetY>
+        <front>
+        <li>Rabbielike/Hairs/RBhair_A_south</li>
+        </front>
+        <back>
+
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Rabbie · 发型组合：Rabbie · 组合 2 -->
+        <NHT_CustomDolls.HairLayerDef>
+        <defName>NHTCD_HairLayers_Rabbie_2</defName>
+        <race>Rabbie</race>
+        
+        <nativeFront>false</nativeFront>
+        <scale>1.000</scale>
+        <offsetX>0.000</offsetX>
+        <offsetY>0.000</offsetY>
+        <front>
+        <li>Rabbielike/Hairs/RBhair_F_south</li>
+        </front>
+        <back>
+
+        </back>
+        </NHT_CustomDolls.HairLayerDef>
+        <!-- Rabbie · 新建 HumanlikeDoll Rabbie -->
+        <NiceHealthTab.HumanlikeDoll>
+        <defName>Rabbie</defName>
+        <gender>Female</gender>
+        <xenotype>Rabbie</xenotype>
+        <bodytype>*</bodytype>
+        <outlinePath>HediffTab/Baseliner/Female/Outline</outlinePath>
+        <headPart>Rabbie_FemaleHead</headPart>
+        <BoundingBox>
+        <m_XMin>-160</m_XMin>
+        <m_YMin>-455</m_YMin>
+        <m_Width>320</m_Width>
+        <m_Height>890</m_Height>
+        </BoundingBox>
+        <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
+        <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.DollOutlineExtension">
+        <offsetX>0</offsetX>
+        <offsetY>62.75</offsetY>
+        <scale>1</scale>
+        <scaleX>1</scaleX>
+        <scaleY>1</scaleY>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.HumanlikeDoll>
+        <!-- 自定义部位 · 尾巴 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_Rabbie_u5c3eu5df4</defName>
+        <label>尾巴</label>
+        <imagePath>Custom/Rabbie/RBTail_north</imagePath>
+        <position>
+        <x>0</x>
+        <y>-11.05</y>
+        </position>
+        <layer>0</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>64</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>2</width>
+        <height>2</height>
+        <hitboxScale><x>0.56</x><y>0.58</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
+        <x>0</x>
+        <y>0.63</y>
+        </li>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Rabbie_Rabbie_u5c3eu5df4</key>
+        <labelCn>尾巴</labelCn>
+        <labelEn>Tail</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 躯干 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleTorso</defName>
+        <label>躯干</label>
+        <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
+        <position>
+        <x>2</x>
+        <y>-97.75</y>
+        </position>
+        <layer>1</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>躯干</labelCn>
+        <labelEn>Torso</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleLegLeft</defName>
+        <label>右腿</label>
+        <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
+        <position>
+        <x>-45</x>
+        <y>222.25</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>55</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右腿</labelCn>
+        <labelEn>Right leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左腿 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleLegRight</defName>
+        <label>左腿</label>
+        <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
+        <position>
+        <x>45</x>
+        <y>222.25</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>46</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左腿</labelCn>
+        <labelEn>Left leg</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 颈部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleNeck</defName>
+        <label>颈部</label>
+        <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
+        <position>
+        <x>1</x>
+        <y>-260.75</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>12</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>颈部</labelCn>
+        <labelEn>Neck</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleShoulderLeft</defName>
+        <label>右肩</label>
+        <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
+        <position>
+        <x>-81.5</x>
+        <y>-155.25</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>34</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肩</labelCn>
+        <labelEn>Right shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左肩 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleShoulderRight</defName>
+        <label>左肩</label>
+        <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
+        <position>
+        <x>81.5</x>
+        <y>-155.25</y>
+        </position>
+        <layer>2</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>23</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肩</labelCn>
+        <labelEn>Left shoulder</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleArmLeft</defName>
+        <label>右臂</label>
+        <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
+        <position>
+        <x>-107</x>
+        <y>-39.25</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>36</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右臂</labelCn>
+        <labelEn>Right arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左臂 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleArmRight</defName>
+        <label>左臂</label>
+        <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
+        <position>
+        <x>107</x>
+        <y>-39.25</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>25</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.87</x><y>0.87</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左臂</labelCn>
+        <labelEn>Left arm</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleFeetLeft</defName>
+        <label>右脚</label>
+        <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
+        <position>
+        <x>-47.5</x>
+        <y>454.25</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>58</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右脚</labelCn>
+        <labelEn>Right foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左脚 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleFeetRight</defName>
+        <label>左脚</label>
+        <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
+        <position>
+        <x>47.5</x>
+        <y>454.25</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>49</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.9</x><y>0.89</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左脚</labelCn>
+        <labelEn>Left foot</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 头部 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleHead</defName>
+        <label>头部</label>
+        <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
+        <position>
+        <x>0</x>
+        <y>-309.25</y>
+        </position>
+        <layer>3</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>13</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.96</x><y>0.96</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>头部</labelCn>
+        <labelEn>Head</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 右手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleHandLeft</defName>
+        <label>右手</label>
+        <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
+        <position>
+        <x>-121</x>
+        <y>48.25</y>
+        </position>
+        <layer>4</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>39</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-1</width>
+        <height>1</height>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右手</labelCn>
+        <labelEn>Right hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 左手 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_FemaleHandRight</defName>
+        <label>左手</label>
+        <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
+        <position>
+        <x>121</x>
+        <y>48.25</y>
+        </position>
+        <layer>4</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>28</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.94</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左手</labelCn>
+        <labelEn>Left hand</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 骨盆 -->
+        <NiceHealthTab.DollBone>
+        <defName>Rabbie_FemalePelvis</defName>
+        <label>骨盆</label>
+        <imagePath>HediffTab/Bones/Pelvis</imagePath>
+        <position>
+        <x>0</x>
+        <y>0.25</y>
+        </position>
+        <layer>9</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>3</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.88</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>骨盆</labelCn>
+        <labelEn>Pelvis</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>Rabbie_FemaleSpine</defName>
+        <label>脊柱</label>
+        <imagePath>HediffTab/Bones/Spine</imagePath>
+        <position>
+        <x>0</x>
+        <y>-109.75</y>
+        </position>
+        <layer>10</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>4</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.7</width>
+        <height>0.7</height>
+        <hitboxScale><x>1</x><y>0.91</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>脊柱</labelCn>
+        <labelEn>Spine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 鼻子 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleNose</defName>
+        <label>鼻子</label>
+        <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
+        <position>
+        <x>0</x>
+        <y>-286.75</y>
+        </position>
+        <layer>14</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>20</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.94</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>鼻子</labelCn>
+        <labelEn>Nose</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>Rabbie_FemaleEyeLeft</defName>
+        <label>左眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <imagePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imagePathVanilla>
+        <imageFemalePath>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePath>
+        <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
+        <position>
+        <x>18</x>
+        <y>-298.75</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>16</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左眼</labelCn>
+        <labelEn>Left eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 右眼 -->
+        <NiceHealthTab.DollEye>
+        <defName>Rabbie_FemaleEyeRight</defName>
+        <label>右眼</label>
+        <imagePath>HediffTab/Baseliner/Head/NiceMaleEye</imagePath>
+        <imagePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imagePathVanilla>
+        <imageFemalePath>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePath>
+        <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
+        <position>
+        <x>-18</x>
+        <y>-298.75</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>17</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.6</width>
+        <height>0.6</height>
+        <hitboxScale><x>0.9</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右眼</labelCn>
+        <labelEn>Right eye</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollEye>
+        <!-- 自定义部位 · 左耳 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_Rabbie_u5de6u8033</defName>
+        <label>左耳</label>
+        <imagePath>Custom/Rabbie/RBEarLA1_south</imagePath>
+        <position>
+        <x>7.5</x>
+        <y>-317.25</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>18</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Rabbie_Rabbie_u5de6u8033</key>
+        <labelCn>左耳</labelCn>
+        <labelEn>Left ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 左耳（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_Rabbie_u5de6u8033_NHTCD_Gray</defName>
+        <label>左耳（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Rabbie/Rabbie_Rabbie_u5de6u8033</imagePath>
+        <position>
+        <x>7.5</x>
+        <y>-317.25</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>18</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左耳（灰）</labelCn>
+        <labelEn>RBEarL</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 自定义部位 · 右耳 -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_Rabbie_u53f3u8033</defName>
+        <label>右耳</label>
+        <imagePath>Custom/Rabbie/RBEarRA1_south</imagePath>
+        <position>
+        <x>-7.5</x>
+        <y>-317.25</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>19</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <key>NHTCD_Part_Rabbie_Rabbie_u53f3u8033</key>
+        <labelCn>右耳</labelCn>
+        <labelEn>Right ear</labelEn>
+        </li>
+        <li Class="NHT_CustomDolls.PanelAdjustExtension">
+        <enabled>true</enabled>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+
+        <!-- 自定义部位 · 右耳（灰） -->
+        <NiceHealthTab.DollBodyPart>
+        <defName>Rabbie_Rabbie_u53f3u8033_NHTCD_Gray</defName>
+        <label>右耳（灰）</label>
+        <imagePath>Custom/NHTCD_Gray/Rabbie/Rabbie_Rabbie_u53f3u8033</imagePath>
+        <position>
+        <x>-7.5</x>
+        <y>-317.25</y>
+        </position>
+        <layer>15</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>19</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>true</showArmorCover>
+        <visibleByDefault>true</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右耳（灰）</labelCn>
+        <labelEn>RBEarR</labelEn>
+        </li>
+        </modExtensions>
+        </NiceHealthTab.DollBodyPart>
+        <!-- 大脑 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleBrain</defName>
+        <label>大脑</label>
+        <imagePath>HediffTab/Organs/Brain</imagePath>
+        <position>
+        <x>1</x>
+        <y>-336.25</y>
+        </position>
+        <layer>20</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>15</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>大脑</labelCn>
+        <labelEn>Brain</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 心脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleHeart</defName>
+        <label>心脏</label>
+        <imagePath>HediffTab/Organs/Heart</imagePath>
+        <position>
+        <x>4.5</x>
+        <y>-124.75</y>
+        </position>
+        <layer>21</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>6</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>心脏</labelCn>
+        <labelEn>Heart</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleKidneyLeft</defName>
+        <label>右肾</label>
+        <imagePath>HediffTab/Organs/Kidney</imagePath>
+        <position>
+        <x>-37.5</x>
+        <y>-28.25</y>
+        </position>
+        <layer>22</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>10</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肾</labelCn>
+        <labelEn>Right kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleKidneyRight</defName>
+        <label>左肾</label>
+        <imagePath>HediffTab/Organs/Kidney</imagePath>
+        <position>
+        <x>37.5</x>
+        <y>-28.25</y>
+        </position>
+        <layer>22</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>9</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肾</labelCn>
+        <labelEn>Left kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 肝脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleLiver</defName>
+        <label>肝脏</label>
+        <imagePath>HediffTab/Organs/Liver</imagePath>
+        <position>
+        <x>-25.5</x>
+        <y>-77.25</y>
+        </position>
+        <layer>23</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>11</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>肝脏</labelCn>
+        <labelEn>Liver</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleLungLeft</defName>
+        <label>右肺</label>
+        <imagePath>HediffTab/Organs/Lung</imagePath>
+        <position>
+        <x>-23.5</x>
+        <y>-186.75</y>
+        </position>
+        <layer>24</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>8</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肺</labelCn>
+        <labelEn>Right lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleLungRight</defName>
+        <label>左肺</label>
+        <imagePath>HediffTab/Organs/Lung</imagePath>
+        <position>
+        <x>23.5</x>
+        <y>-186.75</y>
+        </position>
+        <layer>24</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>7</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肺</labelCn>
+        <labelEn>Left lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胃 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>Rabbie_FemaleStomach</defName>
+        <label>胃</label>
+        <imagePath>HediffTab/Organs/Stomach</imagePath>
+        <position>
+        <x>19.5</x>
+        <y>-71.25</y>
+        </position>
+        <layer>25</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>5</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胃</labelCn>
+        <labelEn>Stomach</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胸腔 -->
+        <NiceHealthTab.DollBone>
+        <defName>Rabbie_FemaleRibcage</defName>
+        <label>胸腔</label>
+        <imagePath>HediffTab/Bones/Ribcage</imagePath>
+        <position>
+        <x>0</x>
+        <y>-171.75</y>
+        </position>
+        <layer>11</layer>
+        <dollName>Rabbie</dollName>
+        <bodyPartId>1</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>0.9</height>
+        <hitboxScale><x>0.89</x><y>0.98</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胸腔</labelCn>
+        <labelEn>Ribcage</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>30</extraLayer>
+        </NiceHealthTab.DollBone>
+        </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>
