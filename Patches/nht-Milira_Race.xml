@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-06 14:47
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-08 10:50
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：32 个 · 补丁操作：6 段
@@ -891,13 +891,13 @@
         <bondageScale>1.00</bondageScale>
         <width>1.04</width>
         <height>1.03</height>
-        <hitboxScale><x>0.57</x><y>0.55</y></hitboxScale>
+        <hitboxScale><x>1.03</x><y>0.88</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
         <w>70</w>
         <h>50</h>
-        <dx>60</dx>
-        <dy>-100</dy>
+        <dx>33.21</dx>
+        <dy>-32.94</dy>
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_Milira_Race_Milira_Race_u5149u73af</key>
@@ -928,13 +928,13 @@
         <bondageScale>1.00</bondageScale>
         <width>1.04</width>
         <height>1.03</height>
-        <hitboxScale><x>0.57</x><y>0.55</y></hitboxScale>
+        <hitboxScale><x>1.03</x><y>0.88</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxRectExtension">
         <w>70</w>
         <h>50</h>
-        <dx>60</dx>
-        <dy>-100</dy>
+        <dx>33.21</dx>
+        <dy>-32.94</dy>
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>光环（灰）</labelCn>
