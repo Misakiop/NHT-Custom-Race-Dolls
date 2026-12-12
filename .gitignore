@@ -7,14 +7,14 @@ desktop.ini
 Editor/NHT-Anatomy-Editor.exe.WebView2/
 
 # 本机素材库 / 历史快照 / 备份（个人数据，不随仓库分发）
-Editor/assets/
+# Editor/assets/
 Editor/history/
 Editor/_backup/
 Editor/canvases/.backup/
 Textures/Custom/.cache/
 
 # 个人项目数据（每个人的画布都不同）
-Editor/nht-project.js
+# Editor/nht-project.js
 Editor/nht-project*.js
 Editor/body-map*.json
 Editor/hair-map.js
@@ -40,7 +40,7 @@ _backup/
 Source/*.dll
 Source/*.new.dll
 Source/staging/
-Editor/ui/notice1.html
+# Editor/ui/notice1.html
 
 # 运行时导出的身体对照表
 Editor/meta/
