@@ -348,6 +348,14 @@
 .chip--ico svg.chip__ruler{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;
   stroke-linecap:round;stroke-linejoin:round}
 
+.hairprev{position:absolute;pointer-events:auto;cursor:move;background-repeat:no-repeat;background-size:100% 100%;
+  opacity:.9;z-index:5;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.hairprev::after{content:'头发预览';position:absolute;left:0;top:0;padding:1px 4px;border-radius:4px;
+  background:rgba(49,208,198,.9);color:#04211f;font:600 9px/1.3 var(--font-mono)}
+.hairprev__grip{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;border-radius:3px;
+  background:rgba(49,208,198,.95);border:1px solid #04211f;cursor:nwse-resize;display:none}
+.hairprev:hover .hairprev__grip{display:block}
+
 .hairprev--back{opacity:.75}
 .hairprev--back::after{content:'后背层';position:absolute;left:0;bottom:0;top:auto;height:auto;width:auto;
   padding:1px 4px;border-radius:4px;background:rgba(227,181,88,.9);color:#2a1d05;

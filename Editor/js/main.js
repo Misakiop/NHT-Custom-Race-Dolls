@@ -22,7 +22,7 @@ import { artClearAll, artNeedsLocalSave, artProgress, artPut, artSavePlan, artSe
 import { canvasIndexPayload, loadCanvasFiles, saveAllCanvasFiles } from './services/canvas-store.js';
 import { autoCropApplied, ensureGrayArt, flushAllGrayArt, flushCroppedForCanvas, flushGrayForCanvas, loadMineDirs, mineMoveAsset, modCategoryFor, pushCustomTextures, syncCustomPathsFromDisk } from './services/custom-textures.js';
 import { aboutSetVersion, aboutVersion, canvasDirty, canvasSig, loadAboutStore, mergeAboutFrom, migrateCanvasSigs, progDone, progStart, progStep, renderSettingsPaths, saveAboutStore, savePatchToMod } from './services/exporter.js';
-import { gitRefresh, gmkCheckNew, gmkMount, gmkRender } from './services/git-sync.js';
+import { ensureGitSettings, gitRefresh, gmkCheckNew, gmkMount, gmkRender, loadGitStore, mergeGitFrom, saveGitStore } from './services/git-sync.js';
 import { LOCAL_HTTP, apiSave, loadSelf, mountHostBridge, mountHostRestart } from './services/host-api.js';
 import { loadProjectFile, projectPayload, saveProjectFile } from './services/project-io.js';
 import { autoAlignRaceBids, cleanTitle, createFromRace, createRaceCanvas, measureAlpha, parseAddonNode, parseRaceMod, pickRace, registerRaceTextures } from './services/race-import.js';
@@ -70,7 +70,14 @@ function boot() {
   mountHostRestart();
   loadNotice();
   loadTips();
-  loadSelf().then(() => { try { renderSettingsPaths(); } catch (e) { } try { renderPatch(); } catch (e) { } });
+  loadSelf().then(() => {
+    try {
+      const g = ensureGitSettings();
+      if (!String(g.dir || '').trim() && RT.SELF.dir) { g.dir = RT.SELF.dir; saveGitStore(); }
+    } catch (e) { }
+    try { renderSettingsPaths(); } catch (e) { }
+    try { renderPatch(); } catch (e) { }
+  });
 setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); } catch (e) { } if (LOCAL_HTTP) { gitRefresh(); loadTexIndex().then(() => { try { renderPatch(); } catch (e) { } }); } }, 700);
   setTimeout(() => { try { if (!S.view.userZoom) fitView(); } catch (e) { } }, 400);
 
@@ -88,6 +95,8 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
   {
     const ab = loadAboutStore();
     if (ab) mergeAboutFrom(ab);
+    const gs = loadGitStore();
+    if (gs) mergeGitFrom(gs);
   }
   loadProjectFile().then(fileProj => {
     if (!fileProj || !Array.isArray(fileProj.canvases) || !fileProj.canvases.length) return;
@@ -101,6 +110,8 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
       return;
     }
     applyProject(fileProj);
+    const gs0 = loadGitStore();
+    if (gs0) mergeGitFrom(gs0);
     if (fileProj.flags) { const f = Object.assign({}, fileProj.flags); Object.assign(S.flags, f); }
     if (fileProj.wins && typeof fileProj.wins === 'object') S.wins = fileProj.wins;
     setSaveStatus('已载入 nht-project.js · ' + now());
@@ -120,6 +131,10 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
         if (res.payload && res.payload.project && mergeAboutFrom(res.payload.project)) {
           aboutMerged = true;
           saveAboutStore();
+        }
+        if (res.payload && res.payload.settings && res.payload.settings.git && mergeGitFrom(res.payload.settings.git)) {
+          aboutMerged = true;
+          saveGitStore();
         }
         // 只保留浏览器内存版本，不自动 saveAllCanvasFiles，避免把文件里刚同步的部位冲掉。
         // 但磁盘上新增的画布（外部写入 / 新加的模板画布）必须能出现在列表里：
@@ -142,9 +157,18 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
         return;
       }
       const keepActive = S.active;                 // 进入页面时用户看到的那张
+      const prevGitDir = String(ensureGitSettings().dir || '');
       const prevById = new Map((S.canvases || []).map(x => [x.id, x]));
       applyProject(res.payload);
       saveAboutStore();
+      const gs1 = loadGitStore();
+      if (gs1) mergeGitFrom(gs1);
+      saveGitStore();
+      if (String(ensureGitSettings().dir || '') !== prevGitDir) {
+        RT.gitState.remote = null;
+        RT.gitState.status = null;
+        try { gitRefresh(); } catch (e) { }
+      }
       S.canvases = res.canvases;
       S.canvases.forEach(c => { try { pruneGlowLayers(c); } catch (e) { } try { migrateGlowVariantPathsSync(c); } catch (e) { } });
       // 画布文件可能是旧版本：形态映射/形态列表以项目里较新的数据补齐

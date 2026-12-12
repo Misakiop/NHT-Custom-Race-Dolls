@@ -3,8 +3,9 @@
    ========================================================================== */
 
 import { persist, pushHistory } from '../core/history.js';
-import { RT, S } from '../core/state.js';
+import { LS_GIT_KEY, RT, S } from '../core/state.js';
 import { esc, icon } from '../core/utils.js';
+import { saveProjectIndexNow, scheduleIndexSave } from './canvas-store.js';
 import { saveSettings, setSettingsTab } from './exporter.js';
 import { LOCAL_HTTP } from './host-api.js';
 import { paintMini, pushTrash } from '../ui/canvas-list.js';
@@ -17,7 +18,7 @@ import { fitView } from '../ui/stage.js';
 const GIT_LOG_MAX = 20;
 
 function gitDefaults() {
-  return { dir: 'C:\\Misaki\\Game\\RimCrow\\mods\\NHT_CustomDollTest', branch: 'main', name: '', email: '', prefix: 'feature-', syncMod: false };
+  return { dir: (RT.SELF && RT.SELF.dir) || '', remote: '', branch: 'main', name: '', email: '', prefix: 'feature-', syncMod: false, updatedAt: 0 };
 }
 
 export function ensureGitSettings() {
@@ -26,6 +27,65 @@ export function ensureGitSettings() {
   const d = gitDefaults();
   Object.keys(d).forEach(k => { if (S.settings.git[k] === undefined || S.settings.git[k] === null) S.settings.git[k] = d[k]; });
   return S.settings.git;
+}
+
+export function saveGitStore() {
+  try {
+    const g = ensureGitSettings();
+    localStorage.setItem(LS_GIT_KEY, JSON.stringify({
+      dir: String(g.dir || ''),
+      remote: String(g.remote || ''),
+      branch: String(g.branch || 'main'),
+      name: String(g.name || ''),
+      email: String(g.email || ''),
+      prefix: String(g.prefix || ''),
+      syncMod: g.syncMod !== false,
+      updatedAt: Number(g.updatedAt) || 0,
+    }));
+  } catch (e) { }
+}
+
+export function loadGitStore() {
+  try {
+    const raw = localStorage.getItem(LS_GIT_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    return (obj && typeof obj === 'object') ? obj : null;
+  } catch (e) { return null; }
+}
+
+export function mergeGitFrom(srcGit) {
+  if (!srcGit || typeof srcGit !== 'object') return false;
+  const g = ensureGitSettings();
+  const curTs = Number(g.updatedAt) || 0;
+  const srcTs = Number(srcGit.updatedAt) || 0;
+  let changed = false;
+  if (srcTs > curTs) {
+    ['dir', 'remote', 'branch', 'name', 'email', 'prefix'].forEach(k => {
+      if (srcGit[k] !== undefined && srcGit[k] !== null) g[k] = String(srcGit[k]);
+    });
+    if (typeof srcGit.syncMod === 'boolean') g.syncMod = srcGit.syncMod;
+    g.updatedAt = srcTs;
+    changed = true;
+  } else if (curTs === 0 && srcTs === 0) {
+    if (!String(g.dir || '').trim() && String(srcGit.dir || '').trim()) { g.dir = String(srcGit.dir); changed = true; }
+    if (!String(g.remote || '').trim() && String(srcGit.remote || '').trim()) { g.remote = String(srcGit.remote); changed = true; }
+    if (!String(g.name || '').trim() && String(srcGit.name || '').trim()) { g.name = String(srcGit.name); changed = true; }
+    if (!String(g.email || '').trim() && String(srcGit.email || '').trim()) { g.email = String(srcGit.email); changed = true; }
+  }
+  return changed;
+}
+
+export function persistGitNow(immediateDisk) {
+  const g = ensureGitSettings();
+  g.updatedAt = Date.now();
+  saveGitStore();
+  persist();
+  if (immediateDisk) {
+    saveProjectIndexNow();
+  } else {
+    scheduleIndexSave();
+  }
 }
 
 function cleanGitText(t) {
@@ -72,7 +132,7 @@ export function gitApplyPrefix(prefix) {
   const suffix = (old && cur.indexOf(old) === 0) ? cur.slice(old.length) : (cur === 'main' ? '' : cur.replace(/^[a-z]+-/, ''));
   g.prefix = prefix;
   g.branch = prefix ? (prefix + (suffix || '')) : (suffix || '');
-  persist();
+  persistGitNow(false);
 }
 
 export function gitBranchBad(branch) {
@@ -741,13 +801,17 @@ export async function gitLoadRemote() {
     const r = await fetch('/__gitremote?dir=' + encodeURIComponent(g.dir), { cache: 'no-store' });
     const j = await r.json();
     RT.gitState.remote = (j && j.ok) ? j : null;
+    if (j && j.ok && j.url && g.remote !== j.url) {
+      g.remote = j.url;
+      saveGitStore();
+    }
   } catch (e) { RT.gitState.remote = null; }
   return RT.gitState.remote;
 }
 
 export async function gitChangeRemote() {
   const g = ensureGitSettings();
-  const cur = (RT.gitState.remote && RT.gitState.remote.url) || '';
+  const cur = (RT.gitState.remote && RT.gitState.remote.url) || g.remote || '';
   const url = window.prompt('远程仓库地址（GitHub 改名后填新地址）', cur);
   if (url === null) return;
   const clean = url.trim();
@@ -756,13 +820,19 @@ export async function gitChangeRemote() {
   const r = await fetch('/__gitsetremote?dir=' + encodeURIComponent(g.dir) + '&url=' + encodeURIComponent(clean), { method: 'POST', cache: 'no-store' });
   const j = await r.json();
   if (j && j.ok) {
+    g.remote = clean;
+    RT.gitState.remote = null;
+    persistGitNow(true);
     toast('远程地址已改为：' + clean);
     gitLog('远程地址', clean);
     await gitLoadRemote();
     await gitRefresh();
     refreshSettingsInPlace();
   } else {
-    toast('修改失败：' + ((j && j.error) || (j && j.log) || '未知错误'), true);
+    const err = (j && j.error) || (j && j.log) || '未知错误';
+    toast(err === 'bad dir/git'
+      ? '修改失败：本机仓库目录不存在或不是 Git 仓库，请先点下方文件夹图标选择正确的本机仓库目录'
+      : ('修改失败：' + err), true);
   }
 }
 
@@ -777,7 +847,7 @@ export async function gitLoadInfo() {
       let changed = false;
       if (!String(g.name || '').trim() && inf.userName) { g.name = inf.userName; changed = true; }
       if (!String(g.email || '').trim() && inf.userEmail) { g.email = inf.userEmail; changed = true; }
-      if (changed) { saveSettings(); try { refreshSettingsInPlace(); } catch (e) { } }
+      if (changed) { saveSettings(); saveGitStore(); try { refreshSettingsInPlace(); } catch (e) { } }
     } catch (e) { }
   } catch (e) { RT.gitState.info = { installed: false, error: e && e.message }; }
 }
@@ -789,11 +859,18 @@ export async function gitPickDir() {
     const r = await fetch('/__pickdir', { cache: 'no-store' });
     const j = await r.json();
     if (j && j.ok && j.path) {
-      ensureGitSettings().dir = j.path;
-      persist();
+      const g = ensureGitSettings();
+      g.dir = j.path;
+      RT.gitState.remote = null;
+      RT.gitState.status = null;
+      const rem = await gitLoadRemote();
+      if (rem && rem.url) g.remote = rem.url;
+      else g.remote = '';
+      persistGitNow(true);
       refreshSettingsInPlace();
-      toast('已选择：' + j.path);
-      gitRefresh();
+      toast('已选择并保存：' + j.path);
+      await gitRefresh();
+      if (document.querySelector('.modal')) refreshSettingsInPlace();
     } else {
       toast('没有选择文件夹', true);
     }

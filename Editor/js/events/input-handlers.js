@@ -15,7 +15,7 @@ import { ensureCanvasTplMeta } from '../domain/template-source.js';
 import { variantState } from '../domain/variant.js';
 import { persistAboutNow, scheduleIndexSave, scheduleVariantCanvasSave } from '../services/canvas-store.js';
 import { saveSettings } from '../services/exporter.js';
-import { ensureGitSettings, gitBranchBad, gitRefresh } from '../services/git-sync.js';
+import { ensureGitSettings, gitBranchBad, gitRefresh, persistGitNow } from '../services/git-sync.js';
 import { renderCanvasList, upperFirst } from '../ui/canvas-list.js';
 import { activeInspectorPart, renderWin, saveVarPartObj, saveWinPartObj, selWinPart, winState } from '../ui/detail-windows.js';
 import { renderHairPickBody } from '../ui/hair-pane.js';
@@ -115,7 +115,10 @@ export function bindInputEvents() {
     }
     if (f && f.indexOf('g.') === 0) {
       ensureGitSettings();
-      S.settings.git[f.slice(2)] = e.target.value;
+      const gkey = f.slice(2);
+      S.settings.git[gkey] = e.target.value;
+      if (gkey === 'dir') { RT.gitState.remote = null; RT.gitState.status = null; }
+      persistGitNow(false);
       if (f === 'g.branch') {
         const bad = gitBranchBad(e.target.value);
         e.target.classList.toggle('is-bad', bad);
@@ -127,9 +130,11 @@ export function bindInputEvents() {
     if (f && f.indexOf('path:') === 0) {
       saveSettings();
       S.settings.paths[f.slice(5)] = e.target.value;
+      persist();
+      scheduleIndexSave();
       return;
     }
-    if (f === 'cropMax') { S.settings.cropMax = Math.max(1, Math.min(12, Math.round(Number(e.target.value) || 4))); persist(); return; }
+    if (f === 'cropMax') { S.settings.cropMax = Math.max(1, Math.min(12, Math.round(Number(e.target.value) || 4))); persist(); scheduleIndexSave(); return; }
     if (f === 'lib.q') { S.ui.q = e.target.value; RT.SEARCH_FOCUS = { caret: e.target.selectionStart }; renderLibrary(); return; }
     if (f === 'ui.addName') { S.ui.addName = e.target.value; return; }
     if (f.startsWith('m.')) { if (RT.modalState) RT.modalState[f.slice(2)] = e.target.value; return; }
