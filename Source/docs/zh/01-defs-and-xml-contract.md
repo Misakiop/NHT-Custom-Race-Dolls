@@ -52,6 +52,9 @@
   2. **存在性守卫**：外层使用 `<Operation Class="PatchOperationConditional">`，XPath 精确锁定目标种族：
      `Defs/ThingDef[defName='<Race>'] | Defs/AlienRace.ThingDef_AlienRace[defName='<Race>']`（严禁 `//*` 通配扫描）；
   3. **条件序列内操作**：注入各类 `NHT_CustomDolls.*Def`、`NiceHealthTab.HumanlikeDoll`、`DollBodyPart`（彩色件 + `_NHTCD_Gray` 灰度件）、`DollOrgan`、`DollBone` 及其 `<modExtensions>`；RJW 层附带 `MayRequire="rim.job.world"`。
+- **`Patches/SpecialHediffIgnore.xml`（手写非 `nht-*.xml` 补丁）**：
+  - 编辑器重新注入或「清理无用补丁」会自动跳过非 `nht-*` 手写补丁，但打包发布仍会一并打入。
+  - 按 `PatchOperationConditional` 精确守卫 `Defs/HediffDef[defName='...']`，注入上游 `NiceHealthTab.SpecialHediffDataDef`（`hediffsToIgnore`）屏蔽特定种族自带常驻状态在娃娃部位上的滤镜染色（不影响左侧病症列表及受伤/义体显示）。
 
 ---
 

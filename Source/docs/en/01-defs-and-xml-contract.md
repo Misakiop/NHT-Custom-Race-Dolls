@@ -52,6 +52,9 @@ Attached under `<modExtensions>` on `NiceHealthTab.HumanlikeDoll`, `DollBodyPart
   2. **Targeted existence guard**: Wraps race payload in `<Operation Class="PatchOperationConditional">` with exact XPath:
      `Defs/ThingDef[defName='<Race>'] | Defs/AlienRace.ThingDef_AlienRace[defName='<Race>']` (never wildcard `//*`);
   3. **Conditional sequence payload**: Injects `NHT_CustomDolls.*Def`, `NiceHealthTab.HumanlikeDoll`, `DollBodyPart` (color + `_NHTCD_Gray`), `DollOrgan`, `DollBone`, and `<modExtensions>`; optional RJW ops carry `MayRequire="rim.job.world"`.
+- **`Patches/SpecialHediffIgnore.xml` (hand-maintained non-`nht-*.xml` patch)**:
+  - Skipped by editor re-injection and unused-patch cleanup, while still included in release mod packages.
+  - Uses targeted `PatchOperationConditional` guards on `Defs/HediffDef[defName='...']` to inject upstream `NiceHealthTab.SpecialHediffDataDef` (`hediffsToIgnore`), suppressing doll part tint overlays caused by innate racial hediffs without hiding them from the Health Tab hediff list or affecting injury/implant coloring.
 
 ---
 

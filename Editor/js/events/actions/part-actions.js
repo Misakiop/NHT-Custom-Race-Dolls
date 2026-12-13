@@ -332,6 +332,7 @@ export function registerPartActions() {
               p.raceOff = false;
               p.raceOffAuto = false;
               p.raceMissing = false;
+              p.injectMissing = false;
             }
             toast(`「${p.name}」已设为装饰贴纸（不依赖种族 BodyDef，可按需选择穿透或悬停显名）`);
           } else {
@@ -357,7 +358,7 @@ export function registerPartActions() {
           p.decor = true;
           p.bid = -1;
           p.decorMode = el.dataset.v === 'named' ? 'named' : 'sticker';
-          if (!p._winId && !p._varEdit) { p.raceOff = false; p.raceOffAuto = false; p.raceMissing = false; }
+          if (!p._winId && !p._varEdit) { p.raceOff = false; p.raceOffAuto = false; p.raceMissing = false; p.injectMissing = false; }
           if (p._winId) saveWinPartObj(p); else { commitEditedPart(p); renderTree(); renderStage(); }
           renderInspector(); pushHistory();
           toast(p.decorMode === 'named' ? '已切为「虚拟部位（悬停显名）」模式' : '已切为「纯贴纸（穿透点击）」模式');

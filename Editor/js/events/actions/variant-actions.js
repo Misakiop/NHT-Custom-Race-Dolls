@@ -416,7 +416,7 @@ export function registerVariantActions() {
               // 替换已有贴图时保留坐标；异种专属部位的记录不在 v.parts 里
               const prev = variantPartRec(v, uid) || variantExtraRec(v, uid) || {};
               const next = Object.assign({}, prev, { img: saved.img });
-              delete next.inheritImg; delete next.auto;
+              delete next.inheritImg; delete next.auto; delete next.texRef;
               if (saved.gray) next.gray = saved.gray; else delete next.gray;
               variantSetRec(v, uid, next);
             }

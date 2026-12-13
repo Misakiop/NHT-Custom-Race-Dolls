@@ -53,14 +53,14 @@ Replaces the legacy 4,300-line global event block. `bindAllEvents()` in `events/
 | [events/dnd-and-files.js](../../js/events/dnd-and-files.js) | 431 | Part-tree DnD reorder, library-to-tree texture drop, My Assets folder sorting, context-menu dismissal, window resize handler, and all `<input type="file">` listeners (`importArtFolder`) |
 | [events/input-handlers.js](../../js/events/input-handlers.js) | 540 | Read-only preview input rollback (`blockPreviewEdit`), right-column `.tab` switching, and global `input`/`change` delegation for `[data-f]` fields |
 
-### 2.2 Action Registry (`Editor/js/events/actions/`, 7 Modules, 384 Actions)
+### 2.2 Action Registry (`Editor/js/events/actions/`, 7 Modules, 388 Actions)
 
 Replaces the former 3,030-line monolithic `switch (act)` with an **O(1) `Map` registry**:
 
 | Module | Lines | Actions | Covered `[data-act]` Domains |
 |---|---:|---:|---|
 | [actions/registry.js](../../js/events/actions/registry.js) | 27 | — | `registerActions(map)` (throws on duplicate keys), `dispatchAction(act, el, e)`, `registeredActionCount()` |
-| [actions/canvas-actions.js](../../js/events/actions/canvas-actions.js) | 799 | 92 | Canvas CRUD/lock/duplicate/grouping, race & BodyDef import, RJW, Skeleton 2, template sources, body scopes, aliases, display-box conversion, outlines, stage toggles/zoom/guides/notes, HAR badge |
+| [actions/canvas-actions.js](../../js/events/actions/canvas-actions.js) | 837 | 96 | Canvas CRUD/lock/duplicate/canvas-inject/grouping, race & BodyDef import, RJW, Skeleton 2, template sources, body scopes, aliases, display-box conversion, outlines, stage toggles/zoom/guides/notes, HAR badge |
 | [actions/part-actions.js](../../js/events/actions/part-actions.js) | 577 | 68 | Part selection/detach/reattach/delete/duplicate/mirror, group lock/vis/collapse, layer & over-hair rank (`over-level-up/down`), rotation bake, hitbox reset, masks/tints/decor/wound states, detail window pin/reset, part picker |
 | [actions/hair-actions.js](../../js/events/actions/hair-actions.js) | 401 | 50 | HAR redraw/fit export/offset follow/color mode/tints, `hair-set-*` multi-sets & layer ops, reference hair dock/z/lock/reset, floating hair picker & imports |
 | [actions/variant-actions.js](../../js/events/actions/variant-actions.js) | 503 | 46 | Variant import/add/select/inherit/delete, gene matrix cells & presets, variant-only parts, floating geometry editor (`variant-geom-*`), variant texture picker, gene-look baking & follow scan |

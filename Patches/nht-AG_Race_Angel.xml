@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 04:39
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-13 20:01
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：36 个 · 补丁操作：8 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/ThingDef[defName='AG_Race_Angel'] | Defs/AlienRace.ThingDef_AlienRace[defName='AG_Race_Angel']</xpath>
+    <xpath>Defs/ThingDef[defName='AG_Race_Angel'] | Defs/AlienRace.ThingDef_AlienRace[defName='AG_Race_Angel'] | Defs/XenotypeDef[defName='AG_Race_Angel']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Viska · HAR 头发参数（种族 AG_Race_Angel） -->
@@ -213,8 +213,8 @@
         <label>左翼根</label>
         <imagePath>Custom/Viska/Crop_WingL_18e6948c</imagePath>
         <position>
-        <x>92</x>
-        <y>-54</y>
+        <x>85</x>
+        <y>-87</y>
         </position>
         <layer>0</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -224,13 +224,9 @@
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.55</width>
-        <height>1.95</height>
-        <hitboxScale><x>0.85</x><y>0.84</y></hitboxScale>
+        <height>1.75</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0</x>
-        <y>-0.08</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_AG_Race_Angel_AGRaceAngelTorsoTorso_3</key>
         <labelCn>左翼根</labelCn>
@@ -241,10 +237,14 @@
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>左翼根</decorLabel>
         <decorLabelEn>L2Wing</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -255,8 +255,8 @@
         <label>左翼根（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Viska/AG_Race_Angel_AGRaceAngelTorsoTorso_3</imagePath>
         <position>
-        <x>92</x>
-        <y>-54</y>
+        <x>85</x>
+        <y>-87</y>
         </position>
         <layer>0</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -266,23 +266,23 @@
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.55</width>
-        <height>1.95</height>
-        <hitboxScale><x>0.85</x><y>0.84</y></hitboxScale>
+        <height>1.75</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0</x>
-        <y>-0.08</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左翼根（灰）</labelCn>
         <labelEn>L2Wing</labelEn>
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>左翼根（灰）</decorLabel>
         <decorLabelEn>L2Wing</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -292,8 +292,8 @@
         <label>右翼根</label>
         <imagePath>Custom/Viska/Crop_WingR_f0837344</imagePath>
         <position>
-        <x>-92</x>
-        <y>-54</y>
+        <x>-85</x>
+        <y>-87</y>
         </position>
         <layer>0</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -303,13 +303,9 @@
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.55</width>
-        <height>1.95</height>
-        <hitboxScale><x>0.85</x><y>0.84</y></hitboxScale>
+        <height>1.75</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0</x>
-        <y>-0.08</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_AG_Race_Angel_AGRaceAngelTorsoTorso_5</key>
         <labelCn>右翼根</labelCn>
@@ -320,10 +316,14 @@
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>右翼根</decorLabel>
         <decorLabelEn>R2Wind</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -334,8 +334,8 @@
         <label>右翼根（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Viska/AG_Race_Angel_AGRaceAngelTorsoTorso_5</imagePath>
         <position>
-        <x>-92</x>
-        <y>-54</y>
+        <x>-85</x>
+        <y>-87</y>
         </position>
         <layer>0</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -345,23 +345,23 @@
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.55</width>
-        <height>1.95</height>
-        <hitboxScale><x>0.85</x><y>0.84</y></hitboxScale>
+        <height>1.75</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0</x>
-        <y>-0.08</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右翼根（灰）</labelCn>
         <labelEn>R2Wind</labelEn>
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>右翼根（灰）</decorLabel>
         <decorLabelEn>R2Wind</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -372,7 +372,7 @@
         <imagePath>Custom/Viska/Crop_WFL_0438f055</imagePath>
         <position>
         <x>100</x>
-        <y>-282</y>
+        <y>-272</y>
         </position>
         <layer>0</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -382,13 +382,9 @@
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
-        <height>1</height>
-        <hitboxScale><x>0.75</x><y>0.8</y></hitboxScale>
+        <height>1.3</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0.33</x>
-        <y>0</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_AG_Race_Angel_AGRaceAngelTorsoTorso_4</key>
         <labelCn>左副翼</labelCn>
@@ -399,10 +395,14 @@
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>左副翼</decorLabel>
         <decorLabelEn>L1Wind</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -414,7 +414,7 @@
         <imagePath>Custom/NHTCD_Gray/Viska/AG_Race_Angel_AGRaceAngelTorsoTorso_4</imagePath>
         <position>
         <x>100</x>
-        <y>-282</y>
+        <y>-272</y>
         </position>
         <layer>0</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -424,23 +424,23 @@
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
-        <height>1</height>
-        <hitboxScale><x>0.75</x><y>0.8</y></hitboxScale>
+        <height>1.3</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0.33</x>
-        <y>0</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左副翼（灰）</labelCn>
         <labelEn>L1Wind</labelEn>
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>左副翼（灰）</decorLabel>
         <decorLabelEn>L1Wind</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -451,7 +451,7 @@
         <imagePath>Custom/Viska/Crop_WFR_8521e53c</imagePath>
         <position>
         <x>-100</x>
-        <y>-282</y>
+        <y>-272</y>
         </position>
         <layer>0</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -461,13 +461,9 @@
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
-        <height>1</height>
-        <hitboxScale><x>0.75</x><y>0.8</y></hitboxScale>
+        <height>1.3</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>-0.33</x>
-        <y>0</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_AG_Race_Angel_AGRaceAngelTorsoTorso_6</key>
         <labelCn>右副翼</labelCn>
@@ -478,10 +474,14 @@
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>右副翼</decorLabel>
         <decorLabelEn>L1Wind</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -493,7 +493,7 @@
         <imagePath>Custom/NHTCD_Gray/Viska/AG_Race_Angel_AGRaceAngelTorsoTorso_6</imagePath>
         <position>
         <x>-100</x>
-        <y>-282</y>
+        <y>-272</y>
         </position>
         <layer>0</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -503,23 +503,23 @@
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
         <width>1.3</width>
-        <height>1</height>
-        <hitboxScale><x>0.75</x><y>0.8</y></hitboxScale>
+        <height>1.3</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>-0.33</x>
-        <y>0</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右副翼（灰）</labelCn>
         <labelEn>L1Wind</labelEn>
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>右副翼（灰）</decorLabel>
         <decorLabelEn>L1Wind</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -871,8 +871,8 @@
         <label>右翼</label>
         <imagePath>Custom/Viska/Crop_Wing4_south_0faf3b04</imagePath>
         <position>
-        <x>-160</x>
-        <y>102</y>
+        <x>-155</x>
+        <y>63</y>
         </position>
         <layer>5</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -881,14 +881,10 @@
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1.55</width>
-        <height>1.95</height>
-        <hitboxScale><x>0.67</x><y>0.94</y></hitboxScale>
+        <width>1.7</width>
+        <height>1.8</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>-0.33</x>
-        <y>-0.02</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_AG_Race_Angel_AGRaceAngelTorsoTorso_2</key>
         <labelCn>右翼</labelCn>
@@ -899,10 +895,14 @@
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>右翼</decorLabel>
         <decorLabelEn>RWing</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -913,8 +913,8 @@
         <label>右翼（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Viska/AG_Race_Angel_AGRaceAngelTorsoTorso_2</imagePath>
         <position>
-        <x>-160</x>
-        <y>102</y>
+        <x>-155</x>
+        <y>63</y>
         </position>
         <layer>5</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -923,24 +923,24 @@
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1.55</width>
-        <height>1.95</height>
-        <hitboxScale><x>0.67</x><y>0.94</y></hitboxScale>
+        <width>1.7</width>
+        <height>1.8</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>-0.33</x>
-        <y>-0.02</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右翼（灰）</labelCn>
         <labelEn>RWing</labelEn>
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>右翼（灰）</decorLabel>
         <decorLabelEn>RWing</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -950,8 +950,8 @@
         <label>左翼</label>
         <imagePath>Custom/Viska/Crop_Wing2_south_66a8d0ab</imagePath>
         <position>
-        <x>160</x>
-        <y>102</y>
+        <x>155</x>
+        <y>63</y>
         </position>
         <layer>5</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -960,14 +960,10 @@
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1.55</width>
-        <height>1.95</height>
-        <hitboxScale><x>0.68</x><y>0.94</y></hitboxScale>
+        <width>1.7</width>
+        <height>1.8</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0.32</x>
-        <y>-0.02</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_AG_Race_Angel_AGRaceAngelTorsoTorso</key>
         <labelCn>左翼</labelCn>
@@ -978,10 +974,14 @@
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>左翼</decorLabel>
         <decorLabelEn>LWing</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
@@ -992,8 +992,8 @@
         <label>左翼（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Viska/AG_Race_Angel_AGRaceAngelTorsoTorso</imagePath>
         <position>
-        <x>160</x>
-        <y>102</y>
+        <x>155</x>
+        <y>63</y>
         </position>
         <layer>5</layer>
         <dollName>AG_Race_Angel</dollName>
@@ -1002,24 +1002,24 @@
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1.55</width>
-        <height>1.95</height>
-        <hitboxScale><x>0.68</x><y>0.94</y></hitboxScale>
+        <width>1.7</width>
+        <height>1.8</height>
+        <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0.32</x>
-        <y>-0.02</y>
-        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左翼（灰）</labelCn>
         <labelEn>LWing</labelEn>
         </li>
         <li Class="NHT_CustomDolls.DecorPartExtension">
         <isDecor>true</isDecor>
-        <showTooltip>true</showTooltip>
+        <showTooltip>false</showTooltip>
         <decorLabel>左翼（灰）</decorLabel>
         <decorLabelEn>LWing</decorLabelEn>
         <followDamage>false</followDamage>
+        </li>
+        <li Class="NHT_CustomDolls.PartMissingExtension">
+        <hideWhenTargetMissing>true</hideWhenTargetMissing>
+        <hideTargetPartId>0</hideTargetPartId>
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>

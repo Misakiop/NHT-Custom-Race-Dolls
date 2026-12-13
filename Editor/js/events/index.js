@@ -30,7 +30,8 @@ const PREVIEW_BLOCKED_ACTS = new Set([
   // 导出 / 注入 / 复制 / 保存 也一并禁用：预览的是仓库版本，不能当成项目内容导出
   'export-patch', 'export-png', 'export-json', 'copy-xml', 'mod-export', 'mod-export-go',
   'patch-to-mod', 'multi-export', 'set-save', 'import-json', 'import-assets', 'import-hair',
-  'hair-import', 'hair-clear', 'hair-reset', 'asset-del', 'del-canvas', 'delete-part', 'over-hair'
+  'hair-import', 'hair-clear', 'hair-reset', 'asset-del', 'del-canvas', 'delete-part', 'over-hair',
+  'canvas-dup-full', 'canvas-inject-open', 'canvas-inject-now', 'canvas-inject-run'
 ]);
 
 const HAIR_SYNCED_ACTS = new Set([

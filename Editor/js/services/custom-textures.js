@@ -285,6 +285,9 @@ export function grayCatFor(c) {
 }
 
 export function grayKeyFor(doll, p, cat) {
+  if (p && p.texRef && p.texRef.img && String(p.img || '') === String(p.texRef.img) && p.texRef.gray) {
+    return String(p.texRef.gray);
+  }
   const bt = String((p && (p.bodyType || p.bodytype)) || '').trim();
   const kindSub = customPartSubDir(p);
   const sub = (bt ? slug(bt) + '/' : '') + (kindSub ? kindSub + '/' : '');
@@ -316,6 +319,11 @@ export async function ensureGrayArt(list) {
     for (const p of (c.parts || [])) {
       if (!p.desat || !p.img) continue;
       const key = grayArtKey(c, p);
+      const reused = !!(p.texRef && p.texRef.img && String(p.img) === String(p.texRef.img) && p.texRef.gray);
+      if (reused && ((RT.DISK_TEX_KEYS && RT.DISK_TEX_KEYS.has(key)) || TEX_ON_DISK.has(key))) {
+        p.grayImg = key;
+        continue;
+      }
       let has = false;
       try { const idx = artLoadIndex(); has = !!(idx[key] && idx[key].d); } catch (e) { }
       if (has) { p.grayImg = key; continue; }
@@ -350,7 +358,12 @@ export async function flushGrayForCanvas(c) {
   for (const p of targets) {
     if (!p || !p.desat || !p.img || p.raceOff) continue;
     const key = grayArtKey(c, p);
-    if (RT.DISK_TEX_KEYS && RT.DISK_TEX_KEYS.has(key) && await textureLooksValid(key)) { p.grayImg = key; continue; }
+    if (await textureLooksValid(key)) {
+      if (RT.DISK_TEX_KEYS) RT.DISK_TEX_KEYS.add(key);
+      TEX_ON_DISK.add(key);
+      p.grayImg = key;
+      continue;
+    }
     let data = '', w = 0, h = 0;
     try { const idx = artLoadIndex(); if (idx[key] && idx[key].d) { data = idx[key].d; w = idx[key].w | 0; h = idx[key].h | 0; } } catch (e) { }
     if (!data) { try { const g = await grayPngDataURL(p.img); if (g && g.data) { data = g.data; w = g.w | 0; h = g.h | 0; } } catch (e) { } }
@@ -503,6 +516,10 @@ export async function syncCustomPathsFromDisk(silent) {
       (c.parts || []).concat(c.detached || []).forEach(p => {
         if (p.img) { const nk = rep(p.img); if (nk !== p.img) { p.img = nk; n++; } }
         if (p.grayImg) { const nk = rep(p.grayImg); if (nk !== p.grayImg) { p.grayImg = nk; n++; } }
+        if (p.texRef) {
+          if (p.texRef.img) p.texRef.img = rep(p.texRef.img);
+          if (p.texRef.gray) p.texRef.gray = rep(p.texRef.gray);
+        }
       });
     });
     (S.hairRefs || []).forEach(h => { if (h && h.key) { const nk = rep(h.key); if (nk !== h.key) h.key = nk; } });
@@ -653,6 +670,7 @@ export function modCategoryFor(key) {
 /* 换成裁剪后的图时，保持裁剪前在画布上的位置和显示大小 */
 function applyCroppedPart(p, key, rec, newKey) {
   // 不继承缩放：sx/sy 保持原值；位置沿用之前的中心轴点（x/y 不变）
+  if (p.img !== newKey) { delete p.texRef; p.grayImg = ''; }
   p.img = newKey;
 }
 
@@ -943,6 +961,10 @@ export async function mineMoveAsset(key, cat, createCat) {
     S.canvases.forEach(c => (c.parts || []).concat(c.detached || []).forEach(p => {
       if (p.img === key) p.img = newKey;
       if (p.grayImg === key) p.grayImg = newKey;
+      if (p.texRef) {
+        if (p.texRef.img === key) p.texRef.img = newKey;
+        if (p.texRef.gray === key) p.texRef.gray = newKey;
+      }
     }));
     (ASSETS || []).forEach(a => { if (a.p === key) a.p = newKey; });
     persist();
@@ -967,6 +989,10 @@ async function mineRenameCat(oldName, newName) {
       (c.parts || []).concat(c.detached || []).forEach(p => {
         if (p.img) p.img = rep(p.img);
         if (p.grayImg) p.grayImg = rep(p.grayImg);
+        if (p.texRef) {
+          if (p.texRef.img) p.texRef.img = rep(p.texRef.img);
+          if (p.texRef.gray) p.texRef.gray = rep(p.texRef.gray);
+        }
       });
     });
     if (Array.isArray(S.settings.mineOrder)) S.settings.mineOrder = S.settings.mineOrder.map(x => x === oldName ? newName : x);
@@ -1601,6 +1627,8 @@ export async function organizeCanvasCustomPartTextures(c) {
   const list = (c.parts || []).concat(c.detached || []);
   for (const p of list) {
     if (!p || !p.img) continue;
+    // 复制 / 注入画布且未手动改贴图：沿用源路径，不搬运重复落盘
+    if (p.texRef && p.texRef.img && String(p.img) === String(p.texRef.img)) continue;
     const sub = customPartSubDir(p);
     if (!sub) continue;
     const oldKey = String(p.img);
@@ -1644,10 +1672,21 @@ export async function pushCustomTextures(c) {
   try { await organizeCanvasCustomPartTextures(c); } catch (e) { }
   const idx = artLoadIndex();
   const keys = new Set();
+  const reusedKeys = new Set();
   (c.parts || []).forEach(p => {
-    if (p.img && String(p.img).indexOf('Custom/') === 0) keys.add(p.img);
-    if (p.grayImg && String(p.grayImg).indexOf('Custom/') === 0) keys.add(p.grayImg);
-    if (p.mask && String(p.mask).indexOf('Custom/') === 0) keys.add(p.mask);
+    const isReused = !!(p && p.texRef && p.texRef.img && String(p.img || '') === String(p.texRef.img));
+    if (p.img && String(p.img).indexOf('Custom/') === 0) {
+      keys.add(p.img);
+      if (isReused) reusedKeys.add(p.img);
+    }
+    if (p.grayImg && String(p.grayImg).indexOf('Custom/') === 0) {
+      keys.add(p.grayImg);
+      if (isReused && p.texRef.gray === p.grayImg) reusedKeys.add(p.grayImg);
+    }
+    if (p.mask && String(p.mask).indexOf('Custom/') === 0) {
+      keys.add(p.mask);
+      if (isReused) reusedKeys.add(p.mask);
+    }
   });
   if (c.outline && String(c.outline).indexOf('Custom/') === 0) keys.add(c.outline);
   (c.hairSets || []).forEach(h => {
@@ -1663,6 +1702,22 @@ export async function pushCustomTextures(c) {
   const missing = [];
   let ok = 0;
   for (const key of keys) {
+    // 沿用源画布路径且未改贴图：只要磁盘 Textures/ 已有原文件，直接跳过不再重复写入
+    if (reusedKeys.has(key)) {
+      let exists = !!((RT.DISK_TEX_KEYS && RT.DISK_TEX_KEYS.has(key)) || TEX_ON_DISK.has(key));
+      if (!exists) {
+        try {
+          const r = await fetch('/__tex-exists?key=' + encodeURIComponent(key), { cache: 'no-store' });
+          exists = (await r.text()).trim() === 'yes';
+        } catch (e) { }
+      }
+      if (exists) {
+        if (RT.DISK_TEX_KEYS) RT.DISK_TEX_KEYS.add(key);
+        TEX_ON_DISK.add(key);
+        ok++;
+        continue;
+      }
+    }
     const rec = idx[key];
     const fallbackData = (rec && rec.d)
       || (CUSTOM.get(key) && CUSTOM.get(key).data)

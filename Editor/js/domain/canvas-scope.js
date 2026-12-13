@@ -5,8 +5,12 @@
 import { persist, pushHistory } from '../core/history.js';
 import { RT, S, uid } from '../core/state.js';
 import { $, esc, icon, round } from '../core/utils.js';
+import { HUMAN_SLOTS, migrateRaceBids } from './body-map.js';
 import { activeCanvas } from './model.js';
+import { applyRaceBodyPartValidity, isDecorPart } from './part-actions.js';
+import { variantGrayKey } from './variant.js';
 import { saveAllCanvasFiles } from '../services/canvas-store.js';
+import { grayArtKey } from '../services/custom-textures.js';
 import { baseTitleOf, formKeyword, isCommonCanvas, renderCanvasList, upperFirst } from '../ui/canvas-list.js';
 import { renderInspector } from '../ui/inspector.js';
 import { closeModal, openModal, toast } from '../ui/modal-toast.js';
@@ -102,29 +106,77 @@ export function toggleCanvasDefault(c) {
   }
 }
 
+/* 复制 / 注入画布时锁定源贴图与源灰度路径：只要后续未手动改贴图，就沿用源路径、不重复落盘 */
+function stampPartTexRef(dstPart, srcCanvas, srcPart) {
+  if (!dstPart || !dstPart.img) return;
+  const img = String(dstPart.img);
+  const sp = srcPart || dstPart;
+  const prevRef = (sp && sp.texRef && sp.texRef.img === img) ? sp.texRef : null;
+  let srcGray = (prevRef && prevRef.gray) || (sp && sp.grayImg) || '';
+  if (!srcGray && dstPart.desat && srcCanvas) {
+    try { srcGray = grayArtKey(srcCanvas, sp) || ''; } catch (e) { }
+  }
+  dstPart.texRef = { img, gray: srcGray };
+  if (srcGray) dstPart.grayImg = srcGray;
+}
+
+function stampVariantRecTexRef(rec, srcCanvas, srcVariant, oldUid, isExtra) {
+  if (!rec) return rec;
+  if (typeof rec === 'string') {
+    const img = String(rec);
+    if (!img) return rec;
+    let srcGray = '';
+    if (srcCanvas && srcVariant && /^Custom\//.test(img)) {
+      try { srcGray = variantGrayKey(srcCanvas, srcVariant, oldUid) || ''; } catch (e) { }
+    }
+    const obj = { img, texRef: { img, gray: srcGray } };
+    if (srcGray) obj.gray = srcGray;
+    return obj;
+  }
+  if (typeof rec === 'object' && rec.img) {
+    const img = String(rec.img);
+    const prevRef = (rec.texRef && rec.texRef.img === img) ? rec.texRef : null;
+    let srcGray = (prevRef && prevRef.gray) || rec.gray || (isExtra ? rec.grayImg : '') || '';
+    if (!srcGray && srcCanvas && srcVariant && /^Custom\//.test(img)) {
+      try { srcGray = variantGrayKey(srcCanvas, srcVariant, oldUid) || ''; } catch (e) { }
+    }
+    rec.texRef = { img, gray: srcGray };
+    if (srcGray) {
+      rec.gray = srcGray;
+      if (isExtra) rec.grayImg = srcGray;
+    }
+  }
+  return rec;
+}
+
 export function duplicateFullCanvas(c) {
   if (!c) return null;
   const nc = JSON.parse(JSON.stringify(c));
   nc.id = (c.kind === 'race' ? 'race-' : 'c') + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   // 完整复制时为所有部位生成全新 uid，避免跨画布 uid 引用冲突（并同步更新 colorVariants / tplApplied 中的 uid 键）
   const uidMap = new Map();
-  const remapParts = (arr) => (arr || []).forEach(p => {
+  const remapParts = (arr, srcArr) => (arr || []).forEach((p, idx) => {
     if (!p) return;
+    const sp = Array.isArray(srcArr) ? srcArr[idx] : p;
+    stampPartTexRef(p, c, sp);
     const oldUid = p.uid;
     const nu = uid();
     if (oldUid) uidMap.set(oldUid, nu);
     p.uid = nu;
   });
-  remapParts(nc.parts);
-  remapParts(nc.detached);
+  remapParts(nc.parts, c.parts);
+  remapParts(nc.detached, c.detached);
   if (Array.isArray(nc.colorVariants)) {
-    nc.colorVariants.forEach(v => {
+    const srcVars = Array.isArray(c.colorVariants) ? c.colorVariants : [];
+    nc.colorVariants.forEach((v, vi) => {
       if (!v) return;
+      const sv = srcVars[vi] || v;
       ['parts', 'extraParts'].forEach(field => {
         if (!v[field] || typeof v[field] !== 'object') return;
+        const isExtra = field === 'extraParts';
         const nextObj = {};
         Object.keys(v[field]).forEach(k => {
-          nextObj[uidMap.get(k) || k] = v[field][k];
+          nextObj[uidMap.get(k) || k] = stampVariantRecTexRef(v[field][k], c, sv, k, isExtra);
         });
         v[field] = nextObj;
       });
@@ -164,6 +216,388 @@ export function duplicateFullCanvas(c) {
   try { saveAllCanvasFiles(true); } catch (e) { }
   toast(`已完整复制画布：「${nc.title}」（Doll: ${nc.doll}）`);
   return nc;
+}
+
+/* ==========================================================================
+   选择画布注入：把另一张画布的部位 / 布局 / 发型 / 异种数据注入到当前画布，
+   保留当前画布的种族定义与 BodyDef；目标 BodyDef 不存在的部位按原生缺失逻辑标红关闭
+   ========================================================================== */
+const INJECT_CANON_DEFS = new Set(HUMAN_SLOTS.map(([d]) => String(d || '').toLowerCase()).filter(Boolean));
+
+function injectSideOf(s) {
+  const t = String(s || '').toLowerCase();
+  if (!t) return 0;
+  const hasL = /\bleft\b|_l\b|^l[_\s-]|左/.test(t);
+  const hasR = /\bright\b|_r\b|^r[_\s-]|右/.test(t);
+  if (hasL && !hasR) return -1;
+  if (hasR && !hasL) return 1;
+  return 0;
+}
+
+function injectOrdOf(s) {
+  const t = String(s || '').toLowerCase();
+  if (!t) return 0;
+  if (/pinky|little|小指|小趾/.test(t)) return 1;
+  if (/ring|fourth|无名指|第四趾|四趾/.test(t)) return 2;
+  if (/middle|中指|中趾/.test(t)) return 3;
+  if (/index|second|食指|第二趾|二趾/.test(t)) return 4;
+  if (/thumb|big|拇指|大趾|大脚趾/.test(t)) return 5;
+  return 0;
+}
+
+function injectCanonDef(def) {
+  const raw = String(def || '').trim().toLowerCase();
+  if (!raw) return '';
+  if (INJECT_CANON_DEFS.has(raw)) return raw;
+  const segs = raw.split(/[_\s-]+/).filter(Boolean);
+  if (segs.length >= 2) {
+    const tail = segs[segs.length - 1];
+    if (INJECT_CANON_DEFS.has(tail)) return tail;
+  }
+  return '';
+}
+
+function injectNormLabel(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, ' ').trim();
+}
+
+function canvasSlotEntries(c) {
+  if (!c) return { entries: [], byId: new Map(), customBody: false };
+  try { migrateRaceBids(c); } catch (e) { }
+  const rp = c.race && Array.isArray(c.race.bodyParts) && c.race.bodyParts.length ? c.race.bodyParts : null;
+  const entries = rp
+    ? rp.filter(x => x && Number.isFinite(Number(x.i)))
+        .map(x => ({ slot: Number(x.i), def: String(x.def || ''), label: String(x.label || x.def || '') }))
+        .sort((a, b) => a.slot - b.slot)
+    : HUMAN_SLOTS.map(([def, label], slot) => ({ slot, def: String(def), label: String(label || def) }));
+  const byId = new Map();
+  entries.forEach(e => { if (!byId.has(e.slot)) byId.set(e.slot, e); });
+  return { entries, byId, customBody: !!rp };
+}
+
+function pickBestTargetSlot(cands, wantSide, wantOrd, wantLabel) {
+  if (!cands.length) return null;
+  let pool = cands;
+  if (wantSide !== 0) {
+    const sided = pool.filter(e => injectSideOf(e.label) === wantSide);
+    if (sided.length) pool = sided;
+    else if (pool.some(e => injectSideOf(e.label) !== 0)) return null;
+  }
+  if (wantOrd !== 0) {
+    const ords = pool.filter(e => injectOrdOf(e.label) === wantOrd);
+    if (ords.length) pool = ords;
+    else if (pool.some(e => injectOrdOf(e.label) !== 0)) return null;
+  }
+  if (wantLabel) {
+    const exact = pool.find(e => injectNormLabel(e.label) === wantLabel);
+    if (exact) return exact;
+  }
+  return pool[0];
+}
+
+function resolveInjectTargetSlot(sp, srcInfo, dstInfo) {
+  const origBid = Number(sp && sp.bid);
+  if (!Number.isFinite(origBid) || origBid < 0) return { ok: false, slot: -1, collision: true };
+  const srcBp = srcInfo.byId.get(origBid) || null;
+  const partText = `${sp.name || ''} ${sp.nameEn || ''} ${sp.id || ''}`;
+  const partSide = injectSideOf(partText);
+  const srcSide = srcBp ? injectSideOf(srcBp.label) : 0;
+  const wantSide = srcSide || partSide;
+  const wantOrd = (srcBp ? injectOrdOf(srcBp.label) : 0) || injectOrdOf(partText);
+  const wantLabel = srcBp ? injectNormLabel(srcBp.label) : '';
+
+  // 1) 同槽位 + 同 BodyPartDef（如 Milian_Body -> GO_HumanizedMilian_Body 前 62 部位）
+  if (srcBp) {
+    const srcDefLow = srcBp.def.toLowerCase();
+    const sameAt = dstInfo.byId.get(origBid);
+    if (sameAt && sameAt.def.toLowerCase() === srcDefLow) {
+      // 若源部位无左右区分（如 Milian 单肾），但部件名明确写着左/右且目标拆成了左右两个，自动升级到同侧槽位
+      if (srcSide === 0 && partSide !== 0) {
+        const dstSide = injectSideOf(sameAt.label);
+        if (dstSide !== 0 && dstSide !== partSide) {
+          const sameDefAll = dstInfo.entries.filter(e => e.def.toLowerCase() === srcDefLow);
+          const upgraded = pickBestTargetSlot(sameDefAll, partSide, wantOrd, '');
+          if (upgraded) return { ok: true, slot: upgraded.slot, collision: false };
+        }
+      }
+      return { ok: true, slot: sameAt.slot, collision: false };
+    }
+
+    // 2) 目标 BodyDef 中任意槽位的精确同 BodyPartDef（适应下标顺移）
+    const exactDefCands = dstInfo.entries.filter(e => e.def.toLowerCase() === srcDefLow);
+    const exactHit = pickBestTargetSlot(exactDefCands, wantSide, wantOrd, wantLabel);
+    if (exactHit) return { ok: true, slot: exactHit.slot, collision: false };
+
+    // 3) 跨前缀的标准解剖学部位匹配（如 Torso <-> Milian_Torso、Liver <-> GO_HM_Milian_Liver）
+    const canon = injectCanonDef(srcBp.def);
+    if (canon) {
+      const canonCands = dstInfo.entries.filter(e => injectCanonDef(e.def) === canon);
+      const canonHit = pickBestTargetSlot(canonCands, wantSide, wantOrd, '');
+      if (canonHit) return { ok: true, slot: canonHit.slot, collision: false };
+    }
+  } else if (!srcInfo.customBody && !dstInfo.customBody && dstInfo.byId.has(origBid)) {
+    return { ok: true, slot: origBid, collision: false };
+  }
+
+  return { ok: false, slot: origBid, collision: dstInfo.byId.has(origBid) || !dstInfo.customBody };
+}
+
+export function injectFromCanvas(target, src, opts) {
+  if (!target || !src || target === src) return null;
+  const cfg = Object.assign({ layout: true, hair: true, variants: true }, opts || {});
+  const srcInfo = canvasSlotEntries(src);
+  const dstInfo = canvasSlotEntries(target);
+
+  const uidMap = new Map();
+  const srcBidToDstBid = new Map();
+  const nextParts = [];
+  let matched = 0, missing = 0, decor = 0, rjwCount = 0;
+
+  (src.parts || []).forEach(sp => {
+    if (!sp) return;
+    const p = JSON.parse(JSON.stringify(sp));
+    stampPartTexRef(p, src, sp);
+    const oldUid = p.uid;
+    p.uid = uid();
+    if (oldUid) uidMap.set(oldUid, p.uid);
+
+    // 防止沿用 Moyo 专属前缀导致导出 defName 冲突
+    if (p.id && /^Alien_Moyo_/i.test(p.id) && String(target.doll || '') !== 'Alien_Moyo') {
+      p.id = p.id.replace(/^Alien_Moyo_/i, '');
+    }
+
+    if (p.source === 'rjw') {
+      rjwCount++;
+      nextParts.push(p);
+      return;
+    }
+
+    if (isDecorPart(sp)) {
+      p.bid = -1;
+      p.decor = true;
+      p.injectMissing = false;
+      p.skel2Missing = false;
+      p.raceMissing = false;
+      p.raceOff = false;
+      p.raceOffAuto = false;
+      p.raceForced = false;
+      decor++;
+      nextParts.push(p);
+      return;
+    }
+
+    const origBid = Number(sp.bid);
+    if (sp.skel2Missing || sp.injectMissing || !Number.isFinite(origBid) || origBid < 0) {
+      p.bid = -1;
+      p.decor = false;
+      p.injectMissing = true;
+      p.raceMissing = true;
+      p.raceOff = true;
+      p.raceOffAuto = true;
+      p.raceForced = false;
+      missing++;
+      nextParts.push(p);
+      return;
+    }
+
+    const hit = resolveInjectTargetSlot(sp, srcInfo, dstInfo);
+    if (hit.ok) {
+      p.bid = hit.slot;
+      p.decor = false;
+      p.injectMissing = false;
+      p.skel2Missing = false;
+      p.raceMissing = false;
+      p.raceOff = false;
+      p.raceOffAuto = false;
+      p.raceForced = false;
+      if (!srcBidToDstBid.has(origBid)) srcBidToDstBid.set(origBid, hit.slot);
+      matched++;
+    } else {
+      // 目标 BodyDef 不存在该部位：按原生缺失逻辑标红关闭
+      p.decor = false;
+      p.skel2Missing = false;
+      p.raceMissing = true;
+      p.raceOff = true;
+      p.raceOffAuto = true;
+      p.raceForced = false;
+      if (hit.collision) {
+        p.bid = -1;
+        p.injectMissing = true;
+      } else {
+        p.bid = origBid;
+        p.injectMissing = false;
+      }
+      missing++;
+    }
+    nextParts.push(p);
+  });
+
+  // 同步修正装饰件的跟随伤情 / 缺失隐藏目标槽位
+  nextParts.forEach(p => {
+    if (!p) return;
+    if (p.decorFollowDmg && Number.isFinite(Number(p.decorFollowBid)) && srcBidToDstBid.has(Number(p.decorFollowBid))) {
+      p.decorFollowBid = srcBidToDstBid.get(Number(p.decorFollowBid));
+    }
+    if (p.hideOnMissing && Number.isFinite(Number(p.hideOnMissingBid)) && srcBidToDstBid.has(Number(p.hideOnMissingBid))) {
+      p.hideOnMissingBid = srcBidToDstBid.get(Number(p.hideOnMissingBid));
+    }
+  });
+
+  target.parts = nextParts;
+  target.detached = [];
+  target.rjw = !!src.rjw;
+
+  if (cfg.layout) {
+    if (src.bounds) target.bounds = JSON.parse(JSON.stringify(src.bounds));
+    if (src.displayBox) target.displayBox = JSON.parse(JSON.stringify(src.displayBox));
+    if (src.exportOffset) target.exportOffset = JSON.parse(JSON.stringify(src.exportOffset));
+    target.noExportCenter = !!src.noExportCenter;
+    target.globalScale = src.globalScale == null ? 1 : src.globalScale;
+    target.scaleHair = src.scaleHair !== false;
+    if (src.outline != null) target.outline = src.outline;
+    target.outlineTransform = outlineTransformOf(src);
+    target.alwaysShowEyes = !!src.alwaysShowEyes;
+    if (src.skinTint != null) target.skinTint = src.skinTint;
+    if (src.skinTintShow != null) target.skinTintShow = src.skinTintShow;
+  }
+
+  if (cfg.hair) {
+    if (src.hairFit) target.hairFit = JSON.parse(JSON.stringify(src.hairFit));
+    if (Array.isArray(src.hairSets)) target.hairSets = JSON.parse(JSON.stringify(src.hairSets));
+    if (src.hairActiveSet != null) target.hairActiveSet = src.hairActiveSet;
+    if (src.hairColorMode != null) target.hairColorMode = src.hairColorMode;
+    if (src.hairColorDefaultOn != null) target.hairColorDefaultOn = src.hairColorDefaultOn;
+    if (src.hairTintOff != null) target.hairTintOff = src.hairTintOff;
+    if (src.hairUseOffset != null) target.hairUseOffset = src.hairUseOffset;
+    if (src.hairLockFit != null) target.hairLockFit = src.hairLockFit;
+  }
+
+  if (cfg.variants) {
+    const sameRace = canvasRaceKey(target).toLowerCase() === canvasRaceKey(src).toLowerCase();
+    if (Array.isArray(src.colorVariants)) {
+      target.colorVariants = JSON.parse(JSON.stringify(src.colorVariants)).map((v, vi) => {
+        if (!v) return v;
+        const sv = src.colorVariants[vi] || v;
+        ['parts', 'extraParts'].forEach(field => {
+          if (!v[field] || typeof v[field] !== 'object') return;
+          const isExtra = field === 'extraParts';
+          const nextObj = {};
+          Object.keys(v[field]).forEach(k => {
+            nextObj[uidMap.get(k) || k] = stampVariantRecTexRef(v[field][k], src, sv, k, isExtra);
+          });
+          v[field] = nextObj;
+        });
+        if (!sameRace && Array.isArray(v.races) && v.races.length) {
+          // 跨种族注入时清掉源种族专属子型号过滤，保留 headType / hediff / xenotype / genes 等通用条件
+          v.races = [];
+        }
+        return v;
+      });
+      target.activeVariant = '';
+    } else {
+      target.colorVariants = [];
+      target.activeVariant = '';
+    }
+  }
+
+  target.skel2 = null;
+  target.tplApplied = {};
+  target._patchOn = undefined;
+  target.savedSig = undefined;
+  target.sigVer = undefined;
+
+  applyRaceBodyPartValidity(target);
+  S.sel = null;
+  S.varSel = null;
+  S.winSel = null;
+  renderAll(); fitView(); pushHistory(); persist();
+  try { saveAllCanvasFiles(true); } catch (e) { }
+
+  const summary = [`匹配 ${matched}`];
+  if (decor) summary.push(`装饰 ${decor}`);
+  if (rjwCount) summary.push(`RJW ${rjwCount}`);
+  if (missing) summary.push(`无此部位 ${missing}（已标红关闭）`);
+  toast(`已从「${src.title || src.doll}」注入到「${target.title || target.doll}」：${summary.join(' · ')}`);
+  return { matched, missing, decor, rjwCount };
+}
+
+function canvasInjectCandidates(target, q) {
+  const raw = String(q || '').trim().toLowerCase();
+  const list = (S.canvases || []).filter(x => x && x !== target);
+  if (!raw) return list;
+  return list.filter(x => {
+    const hay = [
+      x.title, x.doll, x.form, x.bodytype,
+      x.race && x.race.defName, x.race && x.race.bodyDef, x.race && x.race.modName
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(raw);
+  });
+}
+
+export function renderCanvasInjectList() {
+  const box = document.getElementById('injectCanvasList');
+  const c = activeCanvas();
+  if (!box || !c) return;
+  const st = RT.INJECT_PICK || (RT.INJECT_PICK = { srcId: '', q: '', layout: true, hair: true, variants: true });
+  const list = canvasInjectCandidates(c, st.q);
+  if (!list.length) {
+    box.innerHTML = `<div class="tpl-pick-empty">${st.q ? '没有匹配该关键字的画布' : '当前项目中没有其他可选画布'}</div>`;
+    return;
+  }
+  const dstBody = String((c.race && c.race.bodyDef) || '').toLowerCase();
+  box.innerHTML = list.map(src => {
+    const isSel = st.srcId === src.id;
+    const srcBody = String((src.race && src.race.bodyDef) || (src.kind === 'default' ? 'Human' : '')).trim();
+    const sameBody = !!(dstBody && srcBody && dstBody === srcBody.toLowerCase());
+    const kindTxt = src.kind === 'race' ? '种族' : (src.kind === 'default' ? '默认' : '自建');
+    const varCnt = Array.isArray(src.colorVariants) ? src.colorVariants.length : 0;
+    const meta = [
+      src.doll || src.id,
+      srcBody ? `Body: ${srcBody}` : '',
+      `${(src.parts || []).length} 部位`,
+      varCnt ? `${varCnt} 异种` : ''
+    ].filter(Boolean).join(' · ');
+    return `<div class="tpl-pick-item${isSel ? ' is-sel' : ''}" data-act="canvas-inject-sel" data-id="${esc(src.id)}">
+      <div class="tpl-pick-item__info">
+        <b>${esc(src.title || src.doll || src.id)}<span class="pill${src.kind === 'race' ? ' pill--c' : ''}" style="height:15px">${kindTxt}</span>${sameBody ? '<span class="pill pill--a" style="height:15px">同 BodyDef</span>' : ''}</b>
+        <span>${esc(meta)}</span>
+      </div>
+      <button type="button" class="btn btn--xs btn--primary" data-act="canvas-inject-now" data-id="${esc(src.id)}" title="立即把这张画布的部位数据注入到当前画布">注入</button>
+    </div>`;
+  }).join('');
+}
+
+export function modalCanvasInject(c) {
+  if (!c) return;
+  const st = RT.INJECT_PICK = {
+    srcId: '',
+    q: '',
+    layout: true,
+    hair: true,
+    variants: true,
+  };
+  const dstBody = (c.race && c.race.bodyDef) || (c.kind === 'default' ? 'Human' : '未指定');
+  const dstRace = (c.race && c.race.defName) || c.doll || c.title;
+  openModal(`<div style="width:min(560px,95vw)">
+    <div class="modal__head"><span class="idx">INJ</span><h3>选择画布注入部位数据</h3>
+      <button class="iconbtn x" data-act="close-modal">${icon('x')}</button></div>
+    <div class="modal__body" style="max-height:68vh;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+      <p class="mini-note" style="margin:0">把所选画布的部位数据注入到当前画布 <b>${esc(c.title || c.doll)}</b>（保留当前种族 <code>${esc(dstRace)}</code> 与 <code>${esc(dstBody)}</code>）；目标 BodyDef 不存在的部位会自动标红并关闭（支持 <code>Ctrl+Z</code> 撤销）。</p>
+      <div class="inject-opts">
+        <label class="inject-opt"><input type="checkbox" id="injectOptLayout"${st.layout ? ' checked' : ''}><span>同步布局与轮廓（BoundingBox / 偏移 / 缩放 / Outline）</span></label>
+        <label class="inject-opt"><input type="checkbox" id="injectOptHair"${st.hair ? ' checked' : ''}><span>同步发型适配参数（HairFit / 发型组合卡）</span></label>
+        <label class="inject-opt"><input type="checkbox" id="injectOptVariants"${st.variants ? ' checked' : ''}><span>同步异种变体（自动清理源种族专属型号过滤）</span></label>
+      </div>
+      <div class="bidpick__search" style="padding:0;border:0">${icon('search')}<input class="inp inp--txt" id="injectCanvasSearch" placeholder="搜索来源画布：Milian / 种族名 / BodyDef…" spellcheck="false" autocomplete="off"></div>
+      <div class="tpl-pick-list" id="injectCanvasList" style="overflow:auto;min-height:120px;max-height:40vh;padding-right:2px"></div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn" data-act="close-modal">取消</button>
+      <button class="btn btn--primary" data-act="canvas-inject-run">注入选中画布</button>
+    </div>
+  </div>`);
+  renderCanvasInjectList();
+  setTimeout(() => { const i = document.getElementById('injectCanvasSearch'); if (i) i.focus(); }, 30);
 }
 
 export function rjwCounts(c) {
@@ -383,6 +817,22 @@ export function canvasFormDupDo() {
   if (!doll) { if (err) err.textContent = 'Doll 名不能为空'; return; }
   if ((S.canvases || []).some(x => x !== c && x.doll === doll)) { if (err) err.textContent = 'Doll 名已存在：' + doll; return; }
   const nc = JSON.parse(JSON.stringify(c));
+  (nc.parts || []).forEach((p, idx) => stampPartTexRef(p, c, (c.parts || [])[idx]));
+  (nc.detached || []).forEach((p, idx) => stampPartTexRef(p, c, (c.detached || [])[idx]));
+  if (Array.isArray(nc.colorVariants)) {
+    const srcVars = Array.isArray(c.colorVariants) ? c.colorVariants : [];
+    nc.colorVariants.forEach((v, vi) => {
+      if (!v) return;
+      const sv = srcVars[vi] || v;
+      ['parts', 'extraParts'].forEach(field => {
+        if (!v[field] || typeof v[field] !== 'object') return;
+        const isExtra = field === 'extraParts';
+        Object.keys(v[field]).forEach(k => {
+          v[field][k] = stampVariantRecTexRef(v[field][k], c, sv, k, isExtra);
+        });
+      });
+    });
+  }
   nc.id = 'c' + Date.now().toString(36);
   const rootId = c.parentId || c.id;
   nc.parentId = rootId;
@@ -578,8 +1028,20 @@ export function placeDisplayBox(c, mode) {
 export function bindCanvasScopeEvents() {
   document.addEventListener('change', e => {
     const t = e.target;
-    if (!t || !t.dataset || t.dataset.act !== 'canvas-bodydef-pick') return;
-    const c = activeCanvas();
-    if (c) applyCanvasBodyDef(c, t.value || '');
+    if (!t) return;
+    if (t.dataset && t.dataset.act === 'canvas-bodydef-pick') {
+      const c = activeCanvas();
+      if (c) applyCanvasBodyDef(c, t.value || '');
+      return;
+    }
+    if (t.id === 'injectOptLayout') { RT.INJECT_PICK.layout = !!t.checked; return; }
+    if (t.id === 'injectOptHair') { RT.INJECT_PICK.hair = !!t.checked; return; }
+    if (t.id === 'injectOptVariants') { RT.INJECT_PICK.variants = !!t.checked; return; }
+  });
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (!t || t.id !== 'injectCanvasSearch') return;
+    RT.INJECT_PICK.q = t.value || '';
+    renderCanvasInjectList();
   });
 }

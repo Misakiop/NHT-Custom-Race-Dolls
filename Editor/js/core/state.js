@@ -67,6 +67,7 @@ export const RT = {
   TEX_MISSING: [],
   TEX_VER: Date.now(),
   TPL_PICK_SEL: { body: '', organ: '', bone: '' },
+  INJECT_PICK: { srcId: '', q: '', layout: true, hair: true, variants: true },
   UI_DIRTY: true,
   VG_FLOAT: null,
   bidPickFor: 'part',

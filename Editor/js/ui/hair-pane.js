@@ -6,7 +6,7 @@ import { ASSETS } from '../core/data.js';
 import { RT, S } from '../core/state.js';
 import { imgURL } from '../core/texture-cache.js';
 import { esc, icon, round } from '../core/utils.js';
-import { ahogeKeyOf, findBackHair, hairColorModeOn, hairCustomFolderOf, hairFlagsHTML, hairLayersHTML, hairOffsetInfo, hairOffsetShift, hairSubCatOf, hairTintPartsInfo, lockVanillaHairControls } from '../domain/hair.js';
+import { ahogeKeyOf, findBackHair, hairColorModeOn, hairCustomFolderOf, hairFlagsHTML, hairIsSideDirName, hairLayersHTML, hairOffsetInfo, hairOffsetShift, hairSubCatOf, hairTintPartsInfo, lockVanillaHairControls } from '../domain/hair.js';
 import { activeCanvas } from '../domain/model.js';
 import { hairStatusHTML } from '../domain/validation.js';
 import { scanSavedHairAssets } from '../services/art-store.js';
@@ -200,10 +200,11 @@ function hairPickData() {
     if (sigs.has(sig)) return;
     seen.add(p);
     sigs.add(sig);
-    const hb = !!bFlag || !!findBackHair(p);
+    const isBack = !hairIsSideDirName(p) && !!bFlag;
+    const hb = isBack || !!findBackHair(p);
     const ha = !!aFlag || !!ahogeKeyOf(p);
     const sub = String(subVal || hairSubCatOf(p) || '').trim();
-    list.push({ p, n, m: groupOf({ g, modKey: g }), sub, a: !!aFlag, b: !!bFlag, hb, ha });
+    list.push({ p, n, m: groupOf({ g, modKey: g }), sub, a: !!aFlag, b: isBack, hb, ha });
   };
   (typeof RT.HAIRS !== 'undefined' ? RT.HAIRS : []).forEach(h => {
     if (!h || !h.p) return;
@@ -354,6 +355,7 @@ export function openHairPickModal() {
 export function normalizeHairFlags() {
   (typeof RT.HAIRS !== 'undefined' ? RT.HAIRS : []).forEach(h => {
     if (!h || !h.p) return;
+    if (hairIsSideDirName(h.p)) { h.b = false; return; }
     if (/(^|[\/_-])lower([\/_-]|$)/i.test(h.p)) h.b = true;
   });
 }

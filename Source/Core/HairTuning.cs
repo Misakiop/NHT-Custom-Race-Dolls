@@ -359,7 +359,10 @@ namespace NHT_CustomDolls
             {
                 string xen = Dolls.XenotypeOf(pawn);
                 if (!Dolls.IsBaseXenotype(xen) && !string.Equals(xen, "Baseliner", StringComparison.OrdinalIgnoreCase))
-                    return xen;
+                {
+                    string ax = Dolls.AliasRace(xen);
+                    return string.IsNullOrEmpty(ax) ? xen : ax;
+                }
             }
             return r;
         }

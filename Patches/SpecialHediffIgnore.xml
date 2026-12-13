@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  手写补丁（非 nht-*.xml，不会被编辑器重新注入覆盖或被废弃补丁清理误删）
+  通过 Nice Health Tab 原生 NiceHealthTab.SpecialHediffDataDef.hediffsToIgnore
+  取消种族自带常驻状态在娃娃部位上的滤镜染色，同时保留左侧病症列表与真实受伤/义体/缺失显示。
+-->
+<Patch>
+  <!-- Heyra the Horned (Revived): 角「神通力」与尾巴「Prehensile tail」自带状态不覆盖部位滤镜 -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/HediffDef[defName='Heyra_HornHediff'] | Defs/HediffDef[defName='Heyra_TailHediff']</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs</xpath>
+      <value>
+        <NiceHealthTab.SpecialHediffDataDef>
+          <defName>NHTCD_IgnoreHediffs_Heyra</defName>
+          <hediffsToIgnore>
+            <li>Heyra_HornHediff</li>
+            <li>Heyra_TailHediff</li>
+          </hediffsToIgnore>
+        </NiceHealthTab.SpecialHediffDataDef>
+      </value>
+    </match>
+  </Operation>
+</Patch>

@@ -41,7 +41,7 @@ namespace NHT_CustomDolls
                 if (!RaceHasHairAddon(pawn.def) && CustomDollsMod.Settings != null
                     && CustomDollsMod.Settings.tintVanillaHair && CustomDollsMod.Settings.enableHairTintOverlay)
                 {
-                    UseFit(pawn.def.defName);
+                    UseFit(Dolls.EffectiveRaceKey(pawn));
                     if (hairFit != null && !string.IsNullOrEmpty(hairFit.race) && hairFit.race != "*") return true;
                 }
                 return false;
@@ -370,10 +370,10 @@ namespace NHT_CustomDolls
                         }
                         return;
                     }
-                    if (alienCompType == null || addonVariantsField == null) return;
                     curAlienComp = null;
                     curPawn = pawn; curWidget = __instance;
-                    curAlienComp = FindAlienComp(pawn);
+                    if (alienCompType != null && addonVariantsField != null)
+                        curAlienComp = FindAlienComp(pawn);
                     curRect = dollRect;
                     curFitK = -1f;
                     ComputeFit(__instance, dollRect);   // t62b：矩形不变，按 Doll.Fit 的实际缩放换算头发
@@ -394,8 +394,9 @@ namespace NHT_CustomDolls
                     InitAddons(pawn.def, pawn); 
                     LoadHairLayerDef(pawn);
                     if (hairLayerDef != null) cur = EmptyAddonSet;   // t152：卡片覆盖自动 addon，卡片层单独画
-                    DumpDollParts(pawn.def.defName);   // t64 诊断
-                    UseFit(pawn.def.defName);
+                    string effRace = Dolls.EffectiveRaceKey(pawn);
+                    DumpDollParts(effRace);   // t64 诊断
+                    UseFit(effRace);
                     if (hairLayerDef != null && hairLayerDef.fixedForDoll && !string.IsNullOrEmpty(hairLayerDef.doll)
                         && (hairFit == null || hairFit.race == "*"))
                     {
@@ -404,7 +405,7 @@ namespace NHT_CustomDolls
                     // t10-P13：每帧都会打（t7: 1.5s 内 277 条）—— 同种族只留第一条，计入全局上限
                     if (Dolls.DebugOn)
                     {
-                        Dolls.LogDebug("fit:" + pawn.def.defName, "[NHT hair fit] race=" + pawn.def.defName
+                        Dolls.LogDebug("fit:" + effRace, "[NHT hair fit] race=" + effRace
                             + " fitRace=" + (hairFit == null ? "null" : hairFit.race)
                             + " scale=" + (HairScale(-1f)).ToString("F3")
                             + " offX=" + (HairOffX(0f)).ToString("F3")
@@ -497,7 +498,8 @@ namespace NHT_CustomDolls
                             Log.Message("[NHT hair] fallback top draw race=" + curPawn.def.defName
                                 + " (no part-stack insert)");
                         }
-                        UseFit(curPawn.def.defName);
+                        string effPostRace = Dolls.EffectiveRaceKey(curPawn);
+                        UseFit(effPostRace);
                         bool hasFit = hairFit != null && !string.IsNullOrEmpty(hairFit.race) && hairFit.race != "*";
                         if (hasFit)
                         {
@@ -505,8 +507,8 @@ namespace NHT_CustomDolls
                             {
                                 colorHairLogged++;
                                 // t43：Player.log 仍只留前 6 条；文件通道按 race 去重、不受 6 条限制
-                                Dolls.LogDebug("vanilla-colored:" + curPawn.def.defName,
-                                    "[NHT hair] vanilla colored race=" + curPawn.def.defName + " fit=" + hairFit.race);
+                                Dolls.LogDebug("vanilla-colored:" + effPostRace,
+                                    "[NHT hair] vanilla colored race=" + effPostRace + " fit=" + hairFit.race);
                             }
                             DrawVanillaHairColored(curPawn, curRect);
                         }
@@ -518,7 +520,7 @@ namespace NHT_CustomDolls
                     // 同一娃娃只画第一条（首选/基础），避免叠成两层。
                     if (curPawn != null && cur.main >= 0 && cur.over.Count > 0)
                     {
-                        UseFit(curPawn.def.defName);
+                        UseFit(Dolls.EffectiveRaceKey(curPawn));
                         Draw(null, curPawn, curRect, cur.over[0], cur.overPath[0]);
                     }
 

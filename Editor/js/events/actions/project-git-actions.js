@@ -492,10 +492,18 @@ export function registerProjectGitActions() {
               p.raceOff = false;
               p.raceOffAuto = false;
               p.raceMissing = false;
+              p.injectMissing = false;
+              p.skel2Missing = false;
               toast(`「${p.name}」已转为装饰贴纸（不依赖种族 BodyDef）`);
             } else {
               p.bid = want;
               p.decor = false;
+              p.injectMissing = false;
+              p.skel2Missing = false;
+              p.raceForced = false;
+              p.raceOff = false;
+              p.raceOffAuto = false;
+              p.raceMissing = false;
               // defName follows the choice: the mod's own name when it exists, otherwise a fresh one
               const next = defNameFor(c, p.bid, p);
               const isOrig = !!origDefsByBid(c).get(p.bid);

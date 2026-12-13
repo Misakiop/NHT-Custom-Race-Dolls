@@ -599,6 +599,10 @@ function canvasInspector(c) {
     <div class="selhead__t"><b>${esc(c.title)}</b><span>${esc(c.doll)} · ${c.parts.length} 部位 / ${c.detached.length} 已拆卸</span></div>
     <span class="pill ${c.kind === 'race' ? 'pill--c' : c.kind === 'default' ? '' : 'pill--a'}">${c.kind === 'race' ? '种族' : c.kind === 'default' ? '默认体型' : '自建'}</span>
   </div>
+  <div class="canvas-actions">
+    <button type="button" class="btn btn--sm" data-act="canvas-dup-full" title="将整个画布完整复制为一张新画布（含全部部位、轮廓、异种与设置）">❐ 复制画布</button>
+    <button type="button" class="btn btn--sm btn--primary" data-act="canvas-inject-open" title="选择另一张画布，将其部位与外观数据注入当前画布（保留当前种族与 BodyDef，缺失部位自动标红关闭）">⇣ 选择画布注入</button>
+  </div>
   ${displayLinkBar()}
 
   <div class="sec">
@@ -607,10 +611,9 @@ function canvasInspector(c) {
     <div class="field"><label>形态</label><div class="ctl"><input class="inp inp--txt" data-f="c.form" value="${esc(c.form || '')}" placeholder="如 Slime / Humanlike" spellcheck="false"></div></div>
     <div class="field"><label>形态 BodyType</label><div class="ctl"><input class="inp inp--txt" data-f="c.bodytype" value="${esc(c.bodytype)}" placeholder="Mincho_Body_..." spellcheck="false"></div></div>
     <div class="field"><label>Doll</label><div class="ctl"><input class="inp" data-f="c.doll" value="${esc(c.doll)}" spellcheck="false"></div></div>
-    <div class="rowline" style="margin:4px 0 2px;gap:5px">
-      <button type="button" class="btn btn--sm" data-act="canvas-dup-full" title="将整个画布完整复制为一张新画布（含全部部位、轮廓、异种与设置）">❐ 复制画布</button>
-      ${c.kind !== 'race' ? `<button type="button" class="btn btn--sm" data-act="canvas-form-dup">＋ 复制为另一形态</button>` : ''}
-    </div>
+    ${c.kind !== 'race' ? `<div class="rowline" style="margin:4px 0 2px;gap:5px">
+      <button type="button" class="btn btn--sm" data-act="canvas-form-dup">＋ 复制为另一形态</button>
+    </div>` : ''}
     <div class="field"><label>性别</label><div class="ctl"><input class="inp" data-f="c.gender" value="${esc(c.gender)}" spellcheck="false"></div></div>
     <div class="field"><label>异种</label><div class="ctl"><input class="inp" data-f="c.xenotype" value="${esc(c.xenotype)}" spellcheck="false"></div></div>
     ${race ? `<div class="field"><label>种族</label><div class="ctl"><input class="inp" data-f="c.raceDef" value="${esc(race.defName || '')}" spellcheck="false"></div></div>` : ''}

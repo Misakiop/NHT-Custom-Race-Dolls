@@ -50,6 +50,8 @@ export function refreshAttention() {
    RENDER: root
    ========================================================================== */
 export function renderAll() {
+  const pn = $('#projName');
+  if (pn && document.activeElement !== pn) pn.value = (S.project && S.project.name) || '';
   renderCanvasList();
   renderTree();
   renderInspector();

@@ -159,9 +159,11 @@ namespace NHT_CustomDolls
                     try
                     {
                         ThingDef rd = DefDatabase<ThingDef>.GetNamedSilentFail(race);
-                        // t10-P8/t23-C2：Dummy-HAR（如 Mincho）与「有种族 FitDef 的非 HAR」（如 Ratkin）
+                        // t10-P8/t23-C2：Dummy-HAR（如 Mincho）与「有种族/异种 FitDef 的非 HAR」（如 Ratkin、冶龍）
                         // 否则齿轮窗会按原版像素单位写值（1.172 / -23.805 这类脏值直接生效）
-                        canvasRace = rd != null && CanvasRace(rd);
+                        canvasRace = (rd != null && CanvasRace(rd))
+                            || HasRaceFit(race)
+                            || (!string.IsNullOrEmpty(dollKey) && HasRaceFit(dollKey));
                     }
                     catch (Exception) { }
                     int pid = curPawn != null ? curPawn.thingIDNumber : -1;
@@ -228,7 +230,7 @@ namespace NHT_CustomDolls
                     Log.Message("[NHT fit] race=" + (rawRace ?? "-") + " alias=" + (race ?? "-")
                         + " fit=" + (hairFit == null ? "null" : (hairFit.scale + "/" + hairFit.offsetX + "/" + hairFit.offsetY))
                         + " override=" + hairOverrideValid + " os=" + os + "/" + oxx + "/" + oyy
-                        + " canvas=" + CanvasRace(DefDatabase<ThingDef>.GetNamedSilentFail(rawRace)));
+                        + " canvas=" + CanvasRace(rawRace, curPawn));
                 }
             }
 

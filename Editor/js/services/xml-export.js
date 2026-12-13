@@ -804,16 +804,32 @@ ${rowsOf(h, 'back')}
       </NHT_CustomDolls.DollScaleDef>`);
       });
     }
-    // t70：映射到同模组的其他种族（共享本画布的娃娃）
-    const raceAliases = Array.isArray(c.raceAliases) ? c.raceAliases.filter(Boolean) : [];
-    if (raceAliases.length && c.doll) {
+    // t70：映射到同模组的其他种族/异种（共享本画布的娃娃）
+    const isXenoCanvas = !!(c.race && c.race.kind === 'xeno');
+    const aliasTarget = (isXenoCanvas && c.xenotype && c.xenotype !== '*') ? c.xenotype : c.doll;
+    const raceAliases = [];
+    const seenAlias = new Set();
+    const pushAlias = (from) => {
+      const s = String(from || '').trim();
+      if (!s || s === '*' || /^baseliner$/i.test(s) || s === aliasTarget || seenAlias.has(s)) return;
+      seenAlias.add(s);
+      raceAliases.push(s);
+    };
+    (Array.isArray(c.raceAliases) ? c.raceAliases : []).forEach(pushAlias);
+    // 异种画布里的颜色异种（ColorVariantDef 带 xenotype）自动关联到当前主异种娃娃
+    if (isXenoCanvas && aliasTarget) {
+      (Array.isArray(c.colorVariants) ? c.colorVariants : []).forEach(v => {
+        if (v && v.xenotype) pushAlias(v.xenotype);
+      });
+    }
+    if (raceAliases.length && aliasTarget) {
       raceAliases.forEach((from) => {
-        const rn = safeDefName('NHTCD_RaceAlias_' + from + '_to_' + (c.doll || 'Doll'), 'RaceAlias');
-        adds.push(`      <!-- ${c.title} · 种族映射 ${from} → ${c.doll} -->
+        const rn = safeDefName('NHTCD_RaceAlias_' + from + '_to_' + aliasTarget, 'RaceAlias');
+        adds.push(`      <!-- ${c.title} · 种族映射 ${from} → ${aliasTarget} -->
       <NHT_CustomDolls.RaceAliasDef>
         <defName>${xesc(rn)}</defName>
         <from>${xesc(from)}</from>
-        <to>${xesc(c.doll)}</to>
+        <to>${xesc(aliasTarget)}</to>
       </NHT_CustomDolls.RaceAliasDef>`);
       });
     }

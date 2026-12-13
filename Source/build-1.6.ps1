@@ -15,9 +15,11 @@ $nht = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $nht) { throw "1.6 NiceHealthTab assemblies not found" }
 $harmony = @(
+  (Join-Path $rw "Mods\2009463077\1.6\Assemblies\0Harmony.dll"),
   (Join-Path $rw "Mods\2009463077\Current\Assemblies\0Harmony.dll"),
   (Join-Path $rw "Mods\_Link_2009463077\1.6\Assemblies\0Harmony.dll"),
   (Join-Path $rw "Mods\_Link_1127530465\1.6\Assemblies\0Harmony.dll"),
+  "C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2009463077\1.6\Assemblies\0Harmony.dll",
   "C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2009463077\Current\Assemblies\0Harmony.dll",
   "C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\1127530465\Dependencies\0Harmony.dll"
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1

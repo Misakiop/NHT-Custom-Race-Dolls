@@ -10,7 +10,7 @@ import { imgDim, prettyAsset } from '../core/texture-cache.js';
 import { esc, icon, norm, num } from '../core/utils.js';
 import { HUMAN_SLOTS, defFromLabel, ensureRaceRemap, fixBidsWithMap, loadBodyMap, nhtSlotMap } from '../domain/body-map.js';
 import { addonArtForPart, markFollowParts } from '../domain/gene-bake.js';
-import { HAIR_BACK_DIRS, detectHarHair, hairIsBackName, hairPathIsBackDir, isAddonHairPath, setHairs } from '../domain/hair.js';
+import { HAIR_BACK_DIRS, detectHarHair, hairIsBackName, hairIsSideDirName, hairPathIsBackDir, isAddonHairPath, setHairs } from '../domain/hair.js';
 import { canvasFromBodytype, removeRJW } from '../domain/model.js';
 import { revealKindLayers } from '../domain/part-actions.js';
 import { directChildText } from '../domain/variant.js';
@@ -169,9 +169,10 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
   if (aboutFile) {
     try {
       const doc = new DOMParser().parseFromString(await aboutFile[1].text(), 'text/xml');
-      modName = (doc.querySelector('name') || {}).textContent?.trim() || modName;
-      packageId = (doc.querySelector('packageId') || {}).textContent?.trim() || '';
-      author = (doc.querySelector('author') || {}).textContent?.trim() || '';
+      const rootEl = doc && doc.documentElement;
+      modName = directChildText(rootEl, 'name') || (doc.querySelector('name') || {}).textContent?.trim() || modName;
+      packageId = directChildText(rootEl, 'packageId') || (doc.querySelector('packageId') || {}).textContent?.trim() || '';
+      author = directChildText(rootEl, 'author') || (doc.querySelector('author') || {}).textContent?.trim() || '';
     } catch (e) { /* ignore */ }
   }
 
@@ -416,6 +417,49 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
       return '';
     };
     raceCandidates.forEach(rc => { if (!rc.body) rc.body = inheritedBody(rc); });
+    const isNonHumanlikeRace = (rc) => {
+      if (!rc) return false;
+      if (/AlienRace/i.test(rc.kind || '')) return false;
+      let cur = byName2.get(rc.defName) || null;
+      const seen = new Set();
+      let extParent = String(rc.parentName || '').trim();
+      for (let d = 0; d < 12 && cur; d++) {
+        if (seen.has(cur)) break;
+        seen.add(cur);
+        const rn = cur.node && cur.node.querySelector(':scope > race');
+        if (rn) {
+          const intel = String(rn.querySelector(':scope > intelligence')?.textContent || '').trim();
+          const think = String(rn.querySelector(':scope > thinkTreeMain')?.textContent || '').trim();
+          if (/^humanlike$/i.test(intel) || /^humanlike$/i.test(think)) return false;
+          if (/^(animal|tooluser)$/i.test(intel)) return true;
+          const flesh = String(rn.querySelector(':scope > fleshType')?.textContent || '').trim();
+          if (/^(mechanoid|insectoid|entitymechanical)$/i.test(flesh)) return true;
+          if (rn.querySelector(':scope > trainability, :scope > packAnimal, :scope > herdAnimal, :scope > predator, :scope > maxMechEnergy, :scope > mechWeightClass')) {
+            return true;
+          }
+          const ls = String(rn.querySelector(':scope > lifeStageAges')?.textContent || '');
+          if (/(Mechanoid|AnimalBaby|AnimalJuvenile|AnimalAdult)/i.test(ls)) return true;
+        }
+        const pn = String(cur.parentName || '').trim();
+        if (pn && /(Animal|Mechanoid|MechBase|BaseMech|Insect|Dryad|Vehicle)/i.test(pn) && !/humanlike/i.test(pn)) {
+          return true;
+        }
+        const parent = pn ? (byName2.get(pn) || null) : null;
+        if (!parent) { extParent = pn; break; }
+        cur = parent;
+      }
+      if (extParent && /(Animal|Mechanoid|MechBase|BaseMech|Insect|Dryad|Vehicle)/i.test(extParent) && !/humanlike/i.test(extParent)) {
+        return true;
+      }
+      if (/^(Quadruped|Bird|Snake|BeetleLike|Monkey|Mechanical|Mech_|Lancer|Scyther|Pikeman|Centipede|Termite|Mantis)/i.test(String(rc.body || ''))) {
+        return true;
+      }
+      if (/(animal|mechanoid|mech_|_mech|insect)/i.test(String(rc.defName || '')) && !/humanlike/i.test(String(rc.defName || ''))) {
+        return true;
+      }
+      return false;
+    };
+    raceCandidates.forEach(rc => { rc.nonHumanlike = isNonHumanlikeRace(rc); });
   }
 
   // t52：手动指定的 BodyDef 文件夹（用户单独选的那个目录）优先并入 bodyDefs，同名覆盖
@@ -460,7 +504,8 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
       n = countBodyParts(bodyDefs.get(r.body));
     }
     if (/human/i.test(r.defName)) s -= 20;
-    if (/animal|mechanoid|insect/i.test(r.defName)) s -= 6;
+    if (r.nonHumanlike) s -= 12;
+    else if (/animal|mechanoid|insect/i.test(r.defName)) s -= 6;
     return { r, s, n };
   }).sort((a, b) => {
     if (b.s !== a.s) return b.s - a.s;
@@ -682,6 +727,7 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
     const m = matchParts(list);
     return {
       defName: r.defName, label: r.label, body: r.body, score: s,
+      nonHumanlike: !!r.nonHumanlike,
       bodyDefName: bd ? (bd.querySelector(':scope > defName')?.textContent?.trim() || r.body)
         : (useSynth ? synthBodyName : ''),
       bodyDefLabel: bd ? (bd.querySelector(':scope > label')?.textContent?.trim() || '')
@@ -691,39 +737,81 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
     };
   });
 
-  // t116：模组只定义异种（XenotypeDef）时（Expie 这类挂原版 Human 身体、靠基因换皮/换头/换尾），
-  // 没有种族 ThingDef 可导入。这里把每个异种当成一个「伪种族」交给上层：
-  // 建画布时用标准女性娃娃，doll 的 <xenotype> 写异种名，游戏侧按小人的异种名查娃娃。
-  if (!races.length && xenoDefs.size) {
-    [...xenoDefs.values()].slice(0, 24).forEach(x => {
-      races.push({
-        defName: x.defName, label: x.label, body: '', score: 0,
-        bodyDefName: '', bodyDefLabel: '', parts: [], matched: 0, texCount: tex.length,
-        addons: [], xenotype: true, genes: x.genes || [],
-      });
-    });
+  // t116：模组没有自定义人形种族 ThingDef（例如纯异种模组，或只附带动物/机械体 ThingDef 的 Biotech 异种模组，如冶龍）时，
+  // 把全部 XenotypeDef 作为可导入异种排在最前（挂原版 Human 身体部位表，画布 BodyType 保持 Female）。
+  const hasHumanlikeRace = races.some(r => !r.nonHumanlike);
+  let xenoPrimary = null;
+  if (!hasHumanlikeRace && xenoDefs.size) {
+    let xenoBodyName = 'Human';
+    let xenoBodyLabel = '原版人类（Human）';
+    let xenoParts = [];
+    if (synthBodyName && /^human$/i.test(synthBodyName) && synthParts.length) {
+      xenoBodyName = synthBodyName;
+      xenoBodyLabel = synthBodyLabel;
+      xenoParts = synthParts;
+    } else {
+      const bm = await fetchBodyMapFor('Human');
+      if (bm && Array.isArray(bm.pairs) && bm.pairs.length) {
+        xenoBodyName = String(bm.body || 'Human').trim();
+        xenoBodyLabel = /^human$/i.test(xenoBodyName) ? '原版人类（Human）' : xenoBodyName;
+        xenoParts = bm.pairs.map((p, idx) => {
+          const def = String((p && p.def) || '').trim();
+          const bi = Number(p && p.body);
+          return {
+            defName: def, label: injLabels.get(def) || def, depth: 0, parent: '',
+            index: Number.isFinite(bi) && bi >= 0 ? bi : idx,
+          };
+        }).filter(x => x.defName);
+      }
+    }
+    const xenoEntries = [...xenoDefs.values()].slice(0, 48).map(x => ({
+      defName: x.defName, label: x.label, body: 'Human', score: 100,
+      bodyDefName: xenoBodyName, bodyDefLabel: xenoBodyLabel,
+      parts: xenoParts.map(p => ({ defName: p.defName, label: p.label, depth: 0, parent: '', index: p.index })),
+      matched: 0, texCount: tex.length,
+      addons: [], xenotype: true, genes: x.genes || [],
+    }));
+    races.unshift(...xenoEntries);
+    xenoPrimary = xenoEntries[0] || null;
+    if (!synthParts.length && xenoParts.length) {
+      synthBodyName = xenoBodyName;
+      synthBodyLabel = xenoBodyLabel;
+      synthParts = xenoParts;
+    }
   }
 
   // 自动识别后层：按同一批头发附加件的 layerOffset 排序，最大的算前层，其余算后层
   try {
     (raceCandidates || []).forEach(r => {
       const hair = (r.addonList || []).filter(a => a && /hair/i.test(a.path) && !/ahoge/i.test(a.path));
+      const dirOf = p => {
+        const d = String(p || '').split('/').slice(0, -1).join('/') + '/';
+        return d.length > 1 ? d.toLowerCase() : '';
+      };
+      const pool = hair.filter(a => a.front !== false);
+      const nums = pool.map(a => a.layer).filter(v => Number.isFinite(v) && Math.abs(v) > 0.001);
+      const maxLayer = nums.length ? Math.max.apply(null, nums) : NaN;
+      // 同一目录同时放了前层与后层（如 Raven/Hair/Standard/）时，不把整个目录标为后层，避免前层与侧视图被误判
+      const frontDirs = new Set();
+      pool.forEach(a => {
+        if (Number.isFinite(maxLayer) && Number.isFinite(a.layer) && a.layer < maxLayer - 0.001) return;
+        if (hairIsBackName(String(a.path || '').split('/').pop())) return;
+        const dir = dirOf(a.path);
+        if (dir) frontDirs.add(dir);
+      });
       // t117：先认 inFrontOfBody=false —— 那是明确的「在身体后面」= 后层。
       // Yuran 的 InHair 就是这种，但它的 layerOffset 是 +0.451（比前层还大），
       // 旧规则「取最大算前层、其余算后层」会把它判反，把真正的前层头发当成后层。
       hair.filter(a => a.front === false).forEach(a => {
-        const dir = String(a.path).split('/').slice(0, -1).join('/') + '/';
-        if (dir.length > 1) HAIR_BACK_DIRS.add(dir.toLowerCase());
+        const dir = dirOf(a.path);
+        if (dir && !frontDirs.has(dir)) HAIR_BACK_DIRS.add(dir);
       });
-      const pool = hair.filter(a => a.front !== false);
-      const nums = pool.map(a => a.layer).filter(v => Number.isFinite(v) && Math.abs(v) > 0.001);
       if (!nums.length) return;
-      const maxLayer = Math.max.apply(null, nums);
       pool.forEach(a => {
         if (!Number.isFinite(a.layer)) return;
         if (!(a.layer < maxLayer - 0.001)) return;
-        const dir = String(a.path).split('/').slice(0, -1).join('/') + '/';
-        if (dir.length > 1) HAIR_BACK_DIRS.add(dir.toLowerCase());
+        const dir = dirOf(a.path);
+        if (dir && !frontDirs.has(dir)) HAIR_BACK_DIRS.add(dir);
       });
     });
   } catch (e) { }
@@ -736,7 +824,7 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
     const isAhoge = /ahoge/i.test(k);
     // Koelime 这类：后层目录/文件名是 BackHair / BackHairs（Hair 前面不是分隔符）
     const isHair = /(^|[\\/_-])hair/i.test(k) || isAhoge || /backhair/i.test(k);
-    const isBack = hairPathIsBackDir(k) || hairIsBackName(k.split('/').pop());
+    const isBack = !hairIsSideDirName(k) && (hairPathIsBackDir(k) || hairIsBackName(k.split('/').pop()));
     if (isHair) {
       // *(_southm / _eastm …) 是发光/发色调色遮罩，不是第二种发型：
       // 收进 maskList，配对到去掉 m 的同一张发型，不能当普通发型丢掉。
@@ -800,8 +888,24 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
     }));
   })();
 
+  const effectiveRace = xenoPrimary
+    ? {
+      defName: '', label: xenoPrimary.label, body: xenoPrimary.body,
+      kind: 'xeno', xenotype: xenoPrimary.defName,
+      genes: Array.isArray(xenoPrimary.genes) ? xenoPrimary.genes : [],
+    }
+    : race;
+  const effectiveBodyDefName = xenoPrimary
+    ? xenoPrimary.bodyDefName
+    : (bodyDef ? (bodyDef.querySelector(':scope > defName')?.textContent?.trim() || '') : synthBodyName);
+  const effectiveBodyDefLabel = xenoPrimary
+    ? xenoPrimary.bodyDefLabel
+    : (bodyDef ? (bodyDef.querySelector(':scope > label')?.textContent?.trim() || '') : synthBodyLabel);
+  const effectiveParts = xenoPrimary ? xenoPrimary.parts : parts;
+  const effectiveMatched = xenoPrimary ? [] : matched;
+
   return {
-    root, modName, packageId, author, race,
+    root, modName, packageId, author, race: effectiveRace,
     bodyTypes: raceBodyTypes,
     geneLabels: [...geneLabels.entries()].map(([defName, label]) => ({ defName, label })),
     races: (() => {
@@ -810,8 +914,8 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
       return [...m.values()];
     })(),
     assets: assetList, hairs: hairList, masks: maskList,
-    bodyDefName: bodyDef ? (bodyDef.querySelector(':scope > defName')?.textContent?.trim() || '') : synthBodyName,
-    bodyDefLabel: bodyDef ? (bodyDef.querySelector(':scope > label')?.textContent?.trim() || '') : synthBodyLabel,
+    bodyDefName: effectiveBodyDefName,
+    bodyDefLabel: effectiveBodyDefLabel,
     bodyDefNames: [...bodyDefs.keys()],
     hairDefCount: hairDefXmls.length,
     hairDefs: hairDefList,
@@ -820,7 +924,7 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
       const paths = tex.filter(k => isAddonHairPath(k));
       const hairAddons = ((race && race.addons) || []).filter(a => /hair/i.test(String(a.path || '') + ' ' + String(a.name || '')));
       if (!paths.length && !hairAddons.length) return null;
-      const back = paths.filter(k => /hair_?back|hairback/i.test(k)).length;
+      const back = paths.filter(k => !hairIsSideDirName(k) && /hair_?back|hairback/i.test(k)).length;
       const names = paths.map(k => k.split('/').pop().replace(/\.png$/i, '').replace(/_(north|south|east|west)$/i, ''));
       return {
         mod: modName, count: paths.length || hairAddons.length, back,
@@ -842,8 +946,8 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
       }
       return out;
     })(),
-    raceBody: race ? race.body : '',
-    parts, matched, texCount: tex.length, fileCount: list.length
+    raceBody: effectiveRace ? effectiveRace.body : '',
+    parts: effectiveParts, matched: effectiveMatched, texCount: tex.length, fileCount: list.length
   };
 }
 
@@ -943,11 +1047,13 @@ export function textureKey(path) {
 
 /* a race mod often ships several races: let the author pick the one with the doll */
 export function promptRacePick(res) {
-  const rows = (res.races || []).slice(0, 24).map(r => `
+  const rows = (res.races || []).slice(0, 48).map(r => `
     <button class="racepick" data-act="race-pick" data-race="${esc(r.defName)}">
-      <b>${esc(r.label || r.defName)}</b>
+      <b>${r.xenotype ? '异种 · ' : ''}${esc(r.label || r.defName)}</b>
       <em>${esc(r.defName)}</em>
-      <span>身体 ${esc(r.bodyDefName || r.body || '—')} · ${r.parts.length} 个部位 · 贴图命中 ${r.matched}</span>
+      <span>${r.xenotype
+        ? `身体 Female（${esc(r.bodyDefName || r.body || 'Human')}）· ${r.parts.length} 个部位`
+        : `身体 ${esc(r.bodyDefName || r.body || '—')} · ${r.parts.length} 个部位 · 贴图命中 ${r.matched}`}</span>
     </button>`).join('');
   openModal(`
     <div style="width:min(560px,88vw)">
@@ -975,7 +1081,7 @@ export function createFromRace(res) {
     if (Array.isArray(res.bodyTypes) && res.bodyTypes.length) existing.race.bodyTypes = res.bodyTypes;
     if (Array.isArray(res.bodyTypes) && res.bodyTypes.length) {
       (S.canvases || []).forEach(x => {
-        if (x && x.kind === 'race' && x.race && x.race.defName === raceDef) x.race.bodyTypes = res.bodyTypes;
+        if (matchCanvas(x) && x.race) x.race.bodyTypes = res.bodyTypes;
       });
     }
     try {
@@ -1318,7 +1424,8 @@ export function createRaceCanvas(res, baseId, title) {
   // a race without body parts of its own (body = Human, or no BodyDef in the mod) has no
   // geometry to copy, so the canvas always starts from the standard female doll
   const noParts = !res.parts || !res.parts.length;
-  const wantId = noParts ? 'female' : (baseId || 'female');
+  const xenoName = res.race && res.race.kind === 'xeno' ? String(res.race.xenotype || res.race.defName || '') : '';
+  const wantId = (noParts || xenoName) ? 'female' : (baseId || 'female');
   const bt = D.bodytypes.find(b => b.id === wantId) || D.bodytypes.find(b => b.id === 'female') || D.bodytypes[0];
   const c = canvasFromBodytype(bt);
   c.id = 'race-' + Date.now().toString(36);
@@ -1328,15 +1435,17 @@ export function createRaceCanvas(res, baseId, title) {
   c.sub = res.race ? res.race.label : res.modName;
   c.base = bt.id;
   c.doll = res.race ? res.race.defName : bt.doll;
-  // t116：只做异种的模组（没有种族 ThingDef）——doll 名要唯一，<xenotype> 写异种 defName，
-  // 游戏侧按小人的异种名找这个娃娃；种族名留空，避免被当成某个种族。
-  const xenoName = res.race && res.race.kind === 'xeno' ? String(res.race.xenotype || res.race.defName || '') : '';
+  // t116：Biotech 异种（没有独立人形种族 ThingDef）——doll 名唯一，<xenotype> 写异种 defName，
+  // 关联身体保持 Female，避免被模组内多个自定义 BodyTypeDef 错绑或锁死到单一亚种体型。
   if (xenoName) {
     c.doll = 'NHTCD_X_' + xenoName.replace(/[^A-Za-z0-9_]/g, '_');
     c.sub = '异种 · ' + (res.race.label || xenoName);
+    c.bodytype = 'Female';
+    c.gender = 'Female';
+    c.form = '';
   }
   const forms = Array.isArray(res.bodyTypes) ? res.bodyTypes : [];
-  if (forms.length) {
+  if (!xenoName && forms.length) {
     const def = forms.find(f => f.isDefault) || forms[0];
     c.bodytype = def.defName;
     c.form = def.label || def.defName;
@@ -1380,7 +1489,7 @@ export function createRaceCanvas(res, baseId, title) {
   try { matchRaceBodyPartsByKeyword(c); } catch (e) { }
   c.parts.forEach(p => { p.name = p.name; });
   c.notes = (res.race
-    ? `从模组「${res.modName}」读取的种族画布：${res.race.defName} / ${res.bodyDefName}。基础几何来自「${bt.title}」${noParts ? '（这个种族没有自带身体部位，默认套用标准女性）' : ''}，请按种族贴图重新摆位。`
+    ? `从模组「${res.modName}」读取的种族画布：${res.race.defName || res.race.xenotype || ''} / ${res.bodyDefName || 'Human'}。基础几何来自「${bt.title}」${noParts ? '（这个种族没有自带身体部位，默认套用标准女性）' : ''}，请按种族贴图重新摆位。`
     : `从模组「${res.modName}」导入，未检测到种族定义，使用「${bt.title}」作为几何底稿。`)
     + ' 种族自带贴图以外部文件形式引用，刷新页面后需重新导入模组文件夹。';
 
@@ -1438,50 +1547,8 @@ export function createRaceCanvas(res, baseId, title) {
     }
     if (p) added++;
   });
-  // t116：异种模组没有自己的部位表，身体/头/尾巴都是整张 512×512 的立绘（Bodies / Heads / Tails 目录）。
-  // 这类图本身就画在画布坐标系里，塞进躯干/头的原几何会被「按部位尺寸缩放 + 按部位锚点平移」，位置全错；
-  // 正确做法是：先隐藏底座各部位的默认贴图，再各自加一条「整图」部位（居中、1 倍大小）。
-  let xenoArt = 0;
-  if (xenoName) {
-    const assetKey = a => String((a && (a.key || a.path)) || '');
-    const pickArt = (re) => {
-      const hits = (res.assets || []).filter(a => re.test(assetKey(a)));
-      if (!hits.length) return null;
-      // t116b：优先正面图，其次是「不带体型后缀」的通用图。
-      // 例：ERN_Expie/Bodies 下同时有 ERN_ExpieBody_south、ERN_ExpieBodyMale_south、
-      // ERN_ExpieBodyChild_south —— 按目录顺序会取到 Child，躯干直接变成儿童体型。
-      const rank = a => {
-        const k = assetKey(a).toLowerCase();
-        const base = k.split('/').pop();
-        let n = 0;
-        if (/_south$/.test(k)) n -= 8;
-        if (/(male|female|child|baby|fat|hulk|thin)/.test(base.replace(/[^a-z]/g, ''))) n += 4;
-        n += Math.min(4, base.length / 30);
-        return n;
-      };
-      return hits.slice().sort((a, b) => rank(a) - rank(b))[0];
-    };
-    const bodyA = pickArt(/(^|\/)Bodies\/[^/]*$/i);
-    const headA = pickArt(/(^|\/)Heads?\/[^/]*$/i);
-    const tailA = pickArt(/(^|\/)Tails?\/[^/]*$/i);
-    const addFull = (a, name, bid, layer) => {
-      if (!a) return false;
-      const p = addPartTo(c, {
-        id: 'Race_X_' + name, img: a.key, name, x: 0, y: 0, sx: 1, sy: 1,
-        layer, kind: 'body', custom: false, source: 'race', bid,
-      });
-      if (!p) return false;
-      p.nameEn = name;
-      p.hb = [0.9, 0.9];
-      return true;
-    };
-    // 立绘已经包含整个身体，底座默认贴图留着会从下面透出来
-    (c.parts || []).forEach(pp => { if (pp && !pp.custom) pp.img = ''; });
-    if (addFull(tailA, 'tail', 64, 0)) xenoArt++;
-    if (addFull(bodyA, 'body', 0, 1)) xenoArt++;
-    if (addFull(headA, 'head', 13, 2)) xenoArt++;
-    c.xenoArt = xenoArt;
-  }
+  // Biotech 异种画布保持标准 Female 底座部位完整（不再清空底座贴图并覆盖成 RimWorld 俯视立绘），
+  // 模组自带的身体/头部/龙角/尾巴等贴图已统一收入右侧素材库供按需替换或注入。
   c.race.added = added;
   c.race.skipped = skipped;
   try {

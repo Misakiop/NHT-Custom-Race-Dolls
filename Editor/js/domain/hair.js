@@ -187,15 +187,17 @@ export function setHairs(res, label) {
     const group = displayGroupName(modKey);
     // t144：之前导入过的条目可能名字是空的（Hair / Hair2 被剥成空串），重新导入时顺手修正，
     // 不再因为“key 已存在”就跳过 —— 否则用户永远看不到可读的发型名。
+    const isSideDir = hairIsSideDirName(h.key);
+    const isBack = !!h.back && !isSideDir;
     const ex = byKey.get(h.key);
-    if (ex) { ex.n = name; ex.g = group; ex.modKey = modKey; if (h.back) ex.b = true; return; }
-    if (h.back) HAIR_BACK_KEYS.add(h.key);
+    if (ex) { ex.n = name; ex.g = group; ex.modKey = modKey; if (isBack) ex.b = true; else if (isSideDir) ex.b = false; return; }
+    if (isBack) HAIR_BACK_KEYS.add(h.key);
     if (h.mask && !EXT.has(h.mask)) {
       try {
         if (h.maskFile) EXT.set(h.mask, { url: URL.createObjectURL(h.maskFile), w: 0, h: 0 });
       } catch (e) { }
     }
-    RT.HAIRS.push({ p: h.key, n: name, modKey, g: group, a: !!h.ahoge, b: !!h.back, m: h.mask || '' });
+    RT.HAIRS.push({ p: h.key, n: name, modKey, g: group, a: !!h.ahoge, b: isBack, m: h.mask || '' });
     have.add(h.key);
     byKey.set(h.key, RT.HAIRS[RT.HAIRS.length - 1]);
     n++;
@@ -865,9 +867,24 @@ export const HAIR_BACK_DIRS = new Set();
 
 const HAIR_BACK_KEYS = new Set();
 
+export function hairIsSideDirName(name) {
+  const stem = String(name || '').replace(/\\/g, '/').split('/').pop().replace(/\.(?:png|webp|jpe?g|gif|dds)$/i, '');
+  if (!stem) return false;
+  // 名称带 east / west 朝向词的图片为侧视图，绝不能识别为后脑层发型（同时避免误伤 Beast/Feast/Eastern/Western 等普通词）
+  return /(?:^|[^a-zA-Z])(?:east|west)m?(?:[^a-zA-Z]|$)/i.test(stem)
+    || /(?:^|[a-z0-9]|[^a-zA-Z])(?:East|West)m?(?=[A-Z]|[^a-zA-Z]|$)/.test(stem);
+}
+
+function hairDirScore(p) {
+  const stem = String(p || '').replace(/\\/g, '/').split('/').pop().replace(/\.(?:png|webp|jpe?g|gif|dds)$/i, '');
+  if (/_south$/i.test(stem)) return 2;
+  if (/_north$/i.test(stem)) return 0;
+  return 1;
+}
+
 export function hairPathIsBackDir(k) {
   const s = String(k || '').toLowerCase();
-  if (!s) return false;
+  if (!s || hairIsSideDirName(k)) return false;
   // Mincho 这类：后脑层文件夹直接叫 Lower / Lower_north
   if (/[\/_-]lower([\/_-]|$)/i.test(s)) return true;
   for (const d of HAIR_BACK_DIRS) if (s.startsWith(d)) return true;
@@ -892,7 +909,8 @@ export function hairNormBase(name) {
 }
 
 export function hairIsBackName(name) {
-  const n = String(name || '').replace(/\.png$/i, '').replace(/_(north|south|east|west)$/i, '');
+  if (hairIsSideDirName(name)) return false;
+  const n = String(name || '').replace(/\.png$/i, '').replace(/_(north|south)$/i, '');
   if (/back/i.test(n) || /bg\d*$/i.test(n)) return true;
   if (/^lower(\d|_|$)/i.test(n)) return true;          // Mincho: Lower0 / Lower_north0
   if (/_b\d*$/i.test(n)) return true;                 // hair1_b
@@ -915,6 +933,7 @@ export function hairBackIndex() {
   all.forEach(k => {
     const name = k.split('/').pop();
     if (!/hair/i.test(name) && !hairKeys.has(k)) return;
+    if (hairIsSideDirName(name)) return;
     const base = hairNormBase(name);
     if (!base || !/\d*$/.test(base)) return;
     const rec = idx.get(base) || { front: null, back: null, backs: [], fronts: [] };
@@ -965,11 +984,11 @@ function hairSameModOk(keyA, keyB) {
 export function findSideHair(key) {
   if (!key) return null;
   const name = String(key).split('/').pop();
-  if (hairIsSideName(name) || hairIsBackName(name)) return null;
+  if (hairIsSideDirName(name) || hairIsSideName(name) || hairIsBackName(name)) return null;
   const base = hairNormBase(name);
   const rec = hairBackIndex().get(base);
   if (!rec || !rec.backs || !rec.backs.length) return null;
-  const cands = rec.backs.filter(k => hairIsSideName(String(k).split('/').pop()) && hairSameModOk(key, k));
+  const cands = rec.backs.filter(k => k !== key && !hairIsSideDirName(k) && hairIsSideName(String(k).split('/').pop()) && hairSameModOk(key, k));
   if (!cands.length) return null;
   const parts = String(key).split('/');
   const keyTokens = _hairTokens(key);
@@ -981,7 +1000,7 @@ export function findSideHair(key) {
     const ct = _hairTokens(k);
     let shared = 0;
     keyTokens.forEach(t => { if (!_HAIR_PATH_ROOTS.has(t) && ct.has(t)) shared++; });
-    const score = shared * 100 + n;
+    const score = shared * 1000 + n * 10 + hairDirScore(k);
     if (score > bestScore) { bestScore = score; best = k; }
   }
   return best;
@@ -990,7 +1009,7 @@ export function findSideHair(key) {
 export function findBackHair(key) {
   if (!key) return null;
   const name = String(key).split('/').pop();
-  if (hairIsBackName(name)) return null;
+  if (hairIsSideDirName(name) || hairIsBackName(name)) return null;
   const baseKey = hairNormBase(name);
   // Mincho / 分层命名：先直接试 UpperN → LowerN，避免每次重建全量索引
   {
@@ -998,7 +1017,7 @@ export function findBackHair(key) {
     direct = direct.replace(/\/(UpperMore|Upper)\//i, '/Lower/');
     direct = direct.replace(/\/(UpperMore|Upper)(\d+)(\.png)?$/i, '/Lower$2$3');
     // 只接受「换了层」的直通：Yuran 去掉方向后缀后还是同一张前层图，不能当后层
-    if (direct !== key && hairKeyExists(direct)
+    if (direct !== key && !hairIsSideDirName(direct) && hairKeyExists(direct)
         && hairNormBase(String(direct).split('/').pop()) !== hairNormBase(name)) return direct;
   }
   const idx = hairBackIndex();
@@ -1006,7 +1025,7 @@ export function findBackHair(key) {
   const rec0 = idx.get(baseKey);
   const cands = [];
   if (rec0) (rec0.backs && rec0.backs.length ? rec0.backs : (rec0.back ? [rec0.back] : []))
-    .filter(k => hairSameModOk(key, k))
+    .filter(k => k !== key && !hairIsSideDirName(k) && hairSameModOk(key, k))
     .slice().sort((a, b) => (hairIsSideName(String(a).split('/').pop()) ? 1 : 0) - (hairIsSideName(String(b).split('/').pop()) ? 1 : 0))
     .forEach(x => cands.push(x));
   if (!cands.length) {
@@ -1014,7 +1033,7 @@ export function findBackHair(key) {
     let direct = String(key).replace(/_(north|south|east|west)m?$/i, '');
     direct = direct.replace(/\/(UpperMore|Upper)\//i, '/Lower/');
     direct = direct.replace(/\/(UpperMore|Upper)(\d+)$/i, '/Lower$2');
-    if (direct !== key && hairKeyExists(direct)
+    if (direct !== key && !hairIsSideDirName(direct) && hairKeyExists(direct)
         && hairNormBase(String(direct).split('/').pop()) !== hairNormBase(name)) return direct;
     return null;
   }
@@ -1025,15 +1044,16 @@ export function findBackHair(key) {
     while (n < parts.length - 1 && n < op.length - 1 && parts[n] === op[n]) n++;
     return n;
   };
-  let best = null, bestScore = -1;
+  let best = null, bestScore = -1e9;
   const keyTokens = _hairTokens(key);
   cands.forEach(c => {
     const len = common(c);
     const ct = _hairTokens(c);
     let shared = 0;
     keyTokens.forEach(t => { if (ct.has(t)) shared++; });
-    // 同模组/同名前缀优先，其次才是目录重合长度
-    const score = shared * 100 + len;
+    // 同模组/同名前缀优先，其次目录重合长度，同级优先非侧层与 _south（避免 _north 盖过 _south）
+    const sidePenalty = hairIsSideName(String(c).split('/').pop()) ? -5 : 0;
+    const score = shared * 1000 + len * 10 + sidePenalty + hairDirScore(c);
     if (score > bestScore) { bestScore = score; best = c; }
   });
   return best;
@@ -1101,21 +1121,24 @@ export function backHairOf(c) {
   if (!c) return null;
   const main = c.hairPreviewImg || (S.hairRef && S.hairRef.img) || null;
   if (!main || c.hairBackShow === false) return null;
-  return c.hairBackImg || findBackHair(main);
+  const saved = (c.hairBackImg && !hairIsSideDirName(c.hairBackImg)) ? c.hairBackImg : null;
+  return saved || findBackHair(main);
 }
 
 export function sideHairOf(c) {
   if (!c) return null;
   const main = c.hairPreviewImg || (S.hairRef && S.hairRef.img) || null;
   if (!main || c.hairSideShow === false) return null;
-  return c.hairSideImg || findSideHair(main);
+  const saved = (c.hairSideImg && !hairIsSideDirName(c.hairSideImg)) ? c.hairSideImg : null;
+  return saved || findSideHair(main);
 }
 
 function backHairLabel(c) {
   const main = c && (c.hairPreviewImg || (S.hairRef && S.hairRef.img));
   if (!main) return '选了预览头发后自动匹配';
   if (RT.HAIRS.length + EXT.size < 50) return '素材载入中…';   // 刷新后贴图是异步载入的
-  const b = c.hairBackImg || findBackHair(main);
+  const saved = (c.hairBackImg && !hairIsSideDirName(c.hairBackImg)) ? c.hairBackImg : null;
+  const b = saved || findBackHair(main);
   return b ? `已匹配：${b.split('/').pop()}` : '这发型没有单独的后背层';
 }
 
@@ -1163,7 +1186,7 @@ export function detectHarHair(res, title) {
   let back = 0;
   list.forEach(h => {
     const p = String(h.path || h.key || '');
-    if (/hair_?back|\/hairback\//i.test(p)) back++;
+    if (!hairIsSideDirName(p) && /hair_?back|\/hairback\//i.test(p)) back++;
     const base = p.split('/').pop().replace(/\.png$/i, '').replace(/_(north|south|east|west)$/i, '');
     if (base && !/^(change|style|null|add|remove|delete|button|btn|icon|bg|background|none|edit|random|reset)$/i.test(base)) names.push(base);
   });

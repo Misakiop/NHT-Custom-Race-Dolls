@@ -99,7 +99,7 @@ export function raceBodyPartSet(c) {
 }
 
 export function isDecorPart(p) {
-  if (!p || p.source === 'rjw' || p.skel2Missing) return false;
+  if (!p || p.source === 'rjw' || p.skel2Missing || p.injectMissing) return false;
   if (p._winId) return p.decor === true;
   return p.decor === true || (p.bid != null && p.bid < 0);
 }
@@ -125,14 +125,32 @@ export function decorModeOf(p) {
 export function applyRaceBodyPartValidity(c) {
   if (!c) return;
   const info = raceBodyPartSet(c);
-  if (!info) return;
+  if (!info) {
+    (c.parts || []).forEach(p => {
+      if (!p || !p.injectMissing || p.raceForced) return;
+      if (p.bid == null || p.bid < 0) {
+        p.raceMissing = true;
+        p.raceOff = true;
+        p.raceOffAuto = true;
+      }
+    });
+    return;
+  }
   (c.parts || []).forEach(p => {
     if (!p) return;
+    if (p.injectMissing && (p.bid == null || p.bid < 0)) {
+      if (p.raceForced) return;
+      p.raceMissing = true;
+      p.raceOff = true;
+      p.raceOffAuto = true;
+      return;
+    }
     if (isDecorPart(p) || p.bid == null || p.bid < 0) {
       if (p.decor === true) {
         p.raceMissing = false;
         p.raceOff = false;
         p.raceOffAuto = false;
+        p.injectMissing = false;
       }
       return;
     }
@@ -575,6 +593,7 @@ export function assignAssetTo(p, path) {  if (!p || !path) return false;
     return false;
   }
   const wasEmpty = !p.img;
+  if (p.img !== path) { delete p.texRef; p.grayImg = ''; }
   p.img = path;
   if (wasEmpty || !p.name || p.name === '新部位') {
     p.name = prettyAsset(path);

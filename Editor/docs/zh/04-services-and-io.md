@@ -65,7 +65,7 @@ flowchart LR
 ### 5. `services/custom-textures.js` — 磁盘自定义贴图、裁剪、灰度与清理管线
 - **实时磁盘同步**：`refreshDiskTextures()` 与 `syncCustomPathsFromDisk()` 扫描 `Textures/Custom/` 实时目录，清除过时 base64 缓存、修复被手工移动的贴图引用并递增 `RT.TEX_VER` 强制重绘。
 - **自动裁剪（Auto Crop）**：`cropPng` 计算透明边并生成内容哈希去重（`dataHash8`），`autoCropApplied` / `cropSelectedPart` 保持裁剪前后画布视觉位置与大小不变；`organizeCanvasCustomPartTextures` 自动将骨骼/内脏贴图归类至 `Bones/` 与 `Organs/` 子目录。
-- **灰度贴图（部位染色）**：`grayPngDataURL`、`ensureGrayArt`、`flushGrayForCanvas` 生成并落盘 `Textures/Custom/NHTCD_Gray/...`。
+- **灰度贴图与源路径复用（部位染色）**：`grayKeyFor`、`grayPngDataURL`、`ensureGrayArt`、`flushGrayForCanvas` 生成并落盘 `Textures/Custom/NHTCD_Gray/...`；带有未改贴图 `texRef` 的复制/注入部位与异种记录会优先沿用源画布的贴图与灰度路径，`organizeCanvasCustomPartTextures`、`pushCustomTextures`、`migrateVariantPaths` 与 `migrateVariantGrays` 在原文件已存在于磁盘时直接跳过，避免重复落盘。
 - **部位蒙版（t114）**：`expectedMaskKeyFor`、`autoMaskOfPath`、`cropMaskToMatch`、`pickMaskForPart`、`cleanupUnusedTempMask`（保证蒙版尺寸/裁剪与原贴图同步，并与游戏端 `AddonMaskOf` 同名匹配）。
 - **清理中心**：`openCleanupScanModal` / `openCleanupRestore`（扫描并备份清理未引用 `Textures/Custom/*.png`）、`openCleanUnusedPatchesModal`（一键清理 `Patches/` 下无画布对应的废弃 `nht-*.xml`）、`openTexFix` / `fillMissingTextures`（缺图补齐）。
 

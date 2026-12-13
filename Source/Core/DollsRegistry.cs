@@ -464,6 +464,16 @@ namespace NHT_CustomDolls
             {
                 Ensure();
                 raceAliasCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                // dollName -> 规范种族/异种 key（d.xenotype），供 RaceAliasDef 目标兜底与 ColorVariantDef 异种自动关联共用
+                Dictionary<string, string> dollToRace = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; all != null && i < all.Count; i++)
+                {
+                    HumanlikeDoll d = all[i];
+                    if (d == null || string.IsNullOrEmpty(d.defName)) continue;
+                    string dk = d.xenotype;
+                    if (IsBaseXenotype(dk) || string.Equals(dk, "Baseliner", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!dollToRace.ContainsKey(d.defName)) dollToRace[d.defName] = dk;
+                }
                 try
                 {
                     List<RaceAliasDef> defs = DefDatabase<RaceAliasDef>.AllDefsListForReading;
@@ -472,13 +482,88 @@ namespace NHT_CustomDolls
                         RaceAliasDef a = defs[i];
                         if (a == null || string.IsNullOrEmpty(a.from) || string.IsNullOrEmpty(a.to)) continue;
                         if (byRace != null && byRace.ContainsKey(a.from)) continue;
-                        if (!raceAliasCache.ContainsKey(a.from)) raceAliasCache[a.from] = a.to;
+                        string to = a.to;
+                        string resolved;
+                        if ((byRace == null || !byRace.ContainsKey(to)) && dollToRace.TryGetValue(to, out resolved))
+                            to = resolved;
+                        if (!raceAliasCache.ContainsKey(a.from)) raceAliasCache[a.from] = to;
+                    }
+                }
+                catch (Exception) { }
+                // 单画布多异种自动关联：若 ColorVariantDef 为某个未单独建娃娃的异种定义了换图，
+                // 且其部位归属于某个异种/种族娃娃，自动将该异种映射到该娃娃所属异种（绝不抢占独立娃娃或显式 RaceAliasDef）
+                try
+                {
+                    List<ColorVariantDef> cvs = DefDatabase<ColorVariantDef>.AllDefsListForReading;
+                    if (cvs != null && cvs.Count > 0 && dollToRace.Count > 0)
+                    {
+                        Dictionary<string, string> partToDoll = null;
+                        for (int i = 0; i < cvs.Count; i++)
+                        {
+                            ColorVariantDef v = cvs[i];
+                            if (v == null || string.IsNullOrEmpty(v.xenotype)) continue;
+                            string vx = v.xenotype;
+                            if (IsBaseXenotype(vx) || string.Equals(vx, "Baseliner", StringComparison.OrdinalIgnoreCase)) continue;
+                            if ((byRace != null && byRace.ContainsKey(vx)) || raceAliasCache.ContainsKey(vx)) continue;
+                            if (v.parts == null || v.parts.Count == 0) continue;
+                            if (partToDoll == null)
+                            {
+                                partToDoll = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                                List<DollBodyPartDef> dps = DefDatabase<DollBodyPartDef>.AllDefsListForReading;
+                                for (int pi = 0; dps != null && pi < dps.Count; pi++)
+                                {
+                                    DollBodyPart bp = dps[pi] as DollBodyPart;
+                                    if (bp != null && !string.IsNullOrEmpty(bp.defName) && !string.IsNullOrEmpty(bp.dollName))
+                                        partToDoll[bp.defName] = bp.dollName;
+                                }
+                            }
+                            for (int pi = 0; pi < v.parts.Count; pi++)
+                            {
+                                ColorVariantPart vp = v.parts[pi];
+                                if (vp == null || string.IsNullOrEmpty(vp.part)) continue;
+                                string dn, target;
+                                if (partToDoll.TryGetValue(vp.part, out dn)
+                                    && dollToRace.TryGetValue(dn, out target)
+                                    && !string.IsNullOrEmpty(target)
+                                    && !string.Equals(target, vx, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    raceAliasCache[vx] = target;
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
                 catch (Exception) { }
             }
-            string to;
-            return raceAliasCache.TryGetValue(race, out to) ? to : null;
+            string toOut;
+            return raceAliasCache.TryGetValue(race, out toOut) ? toOut : null;
+        }
+
+        /// <summary>
+        /// 小人的有效种族/异种 key：
+        /// 普通种族返回 pawn.def.defName；
+        /// Human 且拥有非基础异种且该异种命中自定义娃娃时，返回经别名折算后的规范异种 key，
+        /// 使 Biotech 异种的发型参数、控制面板与部位微调与原版 Human 彻底隔离且同系亚种共享。
+        /// </summary>
+        public static string EffectiveRaceKey(Pawn pawn)
+        {
+            if (pawn == null || pawn.def == null) return null;
+            string race = pawn.def.defName;
+            if (string.Equals(race, "Human", StringComparison.OrdinalIgnoreCase))
+            {
+                string xen = XenotypeOf(pawn);
+                if (!IsBaseXenotype(xen) && !string.Equals(xen, "Baseliner", StringComparison.OrdinalIgnoreCase))
+                {
+                    List<HumanlikeDoll> xl = ForRace(xen);
+                    if (xl != null && xl.Count > 0)
+                    {
+                        string aliased = AliasRace(xen);
+                        return string.IsNullOrEmpty(aliased) ? xen : aliased;
+                    }
+                }
+            }
+            return race;
         }
 
         public static string GenderOf(Pawn pawn)
@@ -880,7 +965,12 @@ namespace NHT_CustomDolls
                 if (!IsBaseXenotype(xenCached) && !string.Equals(xenCached, "Baseliner", StringComparison.OrdinalIgnoreCase))
                 {
                     List<HumanlikeDoll> xlFirst = ForRace(xenCached);
-                    if (xlFirst != null && xlFirst.Count > 0) { list = xlFirst; race = xenCached; }
+                    if (xlFirst != null && xlFirst.Count > 0)
+                    {
+                        list = xlFirst;
+                        string ax = AliasRace(xenCached);
+                        race = string.IsNullOrEmpty(ax) ? xenCached : ax;
+                    }
                 }
             }
             if (list == null || list.Count == 0) list = ForRace(race);

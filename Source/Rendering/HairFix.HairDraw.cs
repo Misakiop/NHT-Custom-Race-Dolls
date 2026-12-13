@@ -39,7 +39,8 @@ namespace NHT_CustomDolls
                     }
 
                     float k = HairK(dollRect);
-                    UseFit(pawn.def.defName);
+                    string effRace = Dolls.EffectiveRaceKey(pawn);
+                    UseFit(effRace);
                     float sc = (HairScale(0.78f));
                     // 原版发型贴图是"头部大小"（约 128~256px），按头部区域换算
                     float size = tex.width * 2f * sc * k;   // 128 贴图 ≈ 256 娃娃单位
@@ -49,9 +50,9 @@ namespace NHT_CustomDolls
                     if (hd.defName == "NivarianHair_LongStraightA" && !hairOverrideValid) oyV = -0.23f;
                     float cy = dollRect.y + dollRect.height / 2f + oyV * 1024f * k;
                     Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
-                    bool colorOn = HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
+                    bool colorOn = HairTuning.EffectiveColorOn(pawn, effRace);
                     bool tint = colorOn && CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair
-                        && !HairTintOffRace(pawn.def.defName);
+                        && !HairTintOffRace(effRace);
                     Color old = GUI.color;
                     Texture2D vtex;
                     if (MissingPartRuntime.HeadMissing)
@@ -565,10 +566,11 @@ namespace NHT_CustomDolls
             private static void ApplyVanillaRect(object[] args, Pawn pawn)
             {
                 if (args == null || pawn == null || pawn.def == null) return;
+                string effRace = Dolls.EffectiveRaceKey(pawn);
                 // 无 FitDef 的非 HAR 种族保留原来的 px 通道（R6），那是它们唯一的坐标入口。
-                if (RaceHasHairAddon(pawn.def) || HasRaceFit(pawn.def.defName)) return;
+                if (RaceHasHairAddon(pawn.def) || HasRaceFit(effRace)) return;
                 float sc, ox, oy;
-                if (!VanillaTransform(pawn.def.defName, out sc, out ox, out oy)) return;
+                if (!VanillaTransform(effRace, out sc, out ox, out oy)) return;
                 if (Mathf.Approximately(sc, 1f) && Mathf.Approximately(ox, 0f) && Mathf.Approximately(oy, 0f)) return;
                 for (int i = 0; i < args.Length; i++)
                 {
@@ -593,12 +595,13 @@ namespace NHT_CustomDolls
                     if (hairFits == null) LoadHairFits();
                     if (hairFits == null) return false;
                     HairFitDef raceFit;
+                    string effRace = Dolls.EffectiveRaceKey(pawn);
                     // t75：种族映射（RaceAliasDef）先折算，后面的判定全部按目标种族取数据
-                    bool hasRaceFit = hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out raceFit)
+                    bool hasRaceFit = hairFits.TryGetValue(Dolls.AliasRace(effRace ?? ""), out raceFit)
                         && raceFit != null && !string.IsNullOrEmpty(raceFit.race) && raceFit.race != "*";
                     if (hairLayerDef != null && !hairLayerDef.nativeFront) return true; // 编辑器组合层接管正面
                     // t149：回退全局抑制（t148 导致大量 HAR 种族原生发消失）；只在明确的组合层接管时抑制
-                    if (!st.tintVanillaHair || !HairTuning.EffectiveColorOn(pawn, pawn.def.defName)) return false;
+                    if (!st.tintVanillaHair || !HairTuning.EffectiveColorOn(pawn, effRace)) return false;
                     return hasRaceFit;
                 }
                 catch (Exception) { return false; }
@@ -642,11 +645,12 @@ namespace NHT_CustomDolls
                     // 非 HAR + 色彩显示：不让 NHT 用平色画头发，改由我们自己用“贴图 × 发色”画（保留贴图自带的阴影/高光）
                     try
                     {
+                        string effRace = Dolls.EffectiveRaceKey(pawn);
                         bool tintNow = CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair
-                            && HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
+                            && HairTuning.EffectiveColorOn(pawn, effRace);
                         if (!RaceHasHairAddon(pawn.def))
                         {
-                            UseFit(pawn.def.defName);
+                            UseFit(effRace);
                         }
                         bool vanillaDraw = !RaceHasHairAddon(pawn.def)
                             && hairFit != null && !string.IsNullOrEmpty(hairFit.race) && hairFit.race != "*";
@@ -675,7 +679,7 @@ namespace NHT_CustomDolls
                                         float kk = HairK(curRect);
                                         singleRectBuf[0] = hairLastRect;
                                         float smul2;
-                                        float fix2 = AutoFixShift(pawn.def.defName, hairLastTex, singleRectBuf, curRect, kk, pawn, out smul2);
+                                        float fix2 = AutoFixShift(effRace, hairLastTex, singleRectBuf, curRect, kk, pawn, out smul2);
                                         if (fix2 != 0f) hairLastRect.y += fix2;
                                         if (smul2 != 1f && smul2 > 0f)
                                         {
@@ -771,10 +775,11 @@ namespace NHT_CustomDolls
                 }
                 try
                 {
-                    // t10-P8：Dummy-HAR 与真 HAR 同口径（滑块单位/量程/默认值都按 HAR 画布）
+                    string effRace = Dolls.EffectiveRaceKey(pawn);
+                    // t10-P8：Dummy-HAR、Biotech 异种（配了 HairFitDef）与真 HAR 同口径（滑块单位/量程/默认值都按画布）
                     bool mechHair = HasMechHair(pawn);
                     bool hasFixedHair = hairLayerDef != null && hairLayerDef.fixedForDoll;
-                    bool har = IsHarHairRace(pawn.def) || mechHair || hasFixedHair;
+                    bool har = IsHarHairRace(pawn.def) || XenoVanillaFit(pawn) || mechHair || hasFixedHair;
                     if (!har && !Dolls.HasDollForPawn(pawn))
                     {
                         if (pawn.story == null)
@@ -785,16 +790,16 @@ namespace NHT_CustomDolls
                         {
                             if (hairFits == null) LoadHairFits();
                             HairFitDef f0;
-                            if (hairFits == null || !hairFits.TryGetValue(Dolls.AliasRace(pawn.def.defName ?? ""), out f0) || f0 == null)
+                            if (hairFits == null || !hairFits.TryGetValue(Dolls.AliasRace(effRace ?? ""), out f0) || f0 == null)
                             {
-                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nofit:" + pawn.def.defName))
-                                    Log.Message("[NHT gear] skip no hairFit race=" + pawn.def.defName);
+                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nofit:" + effRace))
+                                    Log.Message("[NHT gear] skip no hairFit race=" + effRace);
                                 return;
                             }
                             if (pawn.story.hairDef == null)
                             {
-                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nohair:" + pawn.def.defName))
-                                    Log.Message("[NHT gear] skip no hairDef race=" + pawn.def.defName);
+                                if (Dolls.DebugOn && Dolls.LogOnce("gear:skip-nohair:" + effRace))
+                                    Log.Message("[NHT gear] skip no hairDef race=" + effRace);
                                 return;
                             }
                         }
@@ -885,7 +890,7 @@ namespace NHT_CustomDolls
                         for (int wi = 0; wins != null && wi < wins.Count; wi++)
                         {
                             HairAdjustWindow hw0 = wins[wi] as HairAdjustWindow;
-                            if (hw0 != null && hw0.Race == pawn.def.defName) { gearOpen = true; break; }
+                            if (hw0 != null && hw0.Race == effRace) { gearOpen = true; break; }
                         }
                     }
                     catch (Exception) { }
@@ -911,14 +916,14 @@ namespace NHT_CustomDolls
                         for (int wi = 0; wins2 != null && wi < wins2.Count; wi++)
                         {
                             HairAdjustWindow hw = wins2[wi] as HairAdjustWindow;
-                            if (hw != null && hw.Race == pawn.def.defName) { open = hw; break; }
+                            if (hw != null && hw.Race == effRace) { open = hw; break; }
                         }
                         if (open != null)
                         {
                             Bootstrap.gearCloseFrame = Time.frameCount;   // 主动关闭也标记本帧，避免同帧二次触发
                             Bootstrap.gearCloseInGear = false;
                             open.Close();
-                            if (Dolls.DebugOn && Dolls.LogOnce("gear:toggle:" + pawn.def.defName)) Log.Message("[NHT hair] gear toggle close race=" + pawn.def.defName);
+                            if (Dolls.DebugOn && Dolls.LogOnce("gear:toggle:" + effRace)) Log.Message("[NHT hair] gear toggle close race=" + effRace);
                         }
                         else
                         {
@@ -930,8 +935,8 @@ namespace NHT_CustomDolls
                             }
                             Bootstrap.gearCloseFrame = Time.frameCount;
                             Bootstrap.gearCloseInGear = false;
-                            Find.WindowStack.Add(new HairAdjustWindow(pawn.def.defName, har, pawn.thingIDNumber));
-                            if (Dolls.DebugOn && Dolls.LogOnce("gear:toggle:" + pawn.def.defName)) Log.Message("[NHT hair] gear toggle open race=" + pawn.def.defName + " har=" + har);
+                            Find.WindowStack.Add(new HairAdjustWindow(effRace, har, pawn.thingIDNumber));
+                            if (Dolls.DebugOn && Dolls.LogOnce("gear:toggle:" + effRace)) Log.Message("[NHT hair] gear toggle open race=" + effRace + " har=" + har);
                         }
                     }
                 }
@@ -991,9 +996,24 @@ namespace NHT_CustomDolls
                 return ok;
             }
 
+            /* Biotech 异种（pawn.def == Human）且配了专属 HairFitDef 时，走与 Dummy-HAR 相同的画布发层路径，
+               使编辑器导出的 scale/offsetX/offsetY/layer 与控制面板滑块完整生效（不再被原版 NHT 固定头套位置覆盖）。 */
+            private static bool XenoVanillaFit(Pawn pawn)
+            {
+                if (pawn == null || pawn.def == null || !DummyHarHair()) return false;
+                if (!string.Equals(pawn.def.defName, "Human", StringComparison.OrdinalIgnoreCase)) return false;
+                string effRace = Dolls.EffectiveRaceKey(pawn);
+                if (string.IsNullOrEmpty(effRace) || string.Equals(effRace, "Human", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                if (HasRaceFit(effRace)) return true;
+                HumanlikeDoll pd = Dolls.Pick(pawn);
+                return pd != null && !string.IsNullOrEmpty(pd.defName) && HasRaceFit(pd.defName);
+            }
+
             private static bool DummyHarVanillaFit(Pawn pawn)
             {
-                return pawn != null && pawn.def != null && DummyHarHair() && DummyHarVanillaFit(pawn.def);
+                return pawn != null && pawn.def != null && DummyHarHair()
+                    && (DummyHarVanillaFit(pawn.def) || XenoVanillaFit(pawn));
             }
 
             /* t10-P8：凡是按 HAR 画布语义绘制的种族都算（真 HAR + Dummy-HAR），
@@ -1031,6 +1051,25 @@ namespace NHT_CustomDolls
                 return RaceHasHairAddon(def) || HasRaceFit(def.defName);
             }
 
+            internal static bool CanvasRace(string raceKey, Pawn pawn)
+            {
+                if (!string.IsNullOrEmpty(raceKey))
+                {
+                    ThingDef td = DefDatabase<ThingDef>.GetNamedSilentFail(raceKey);
+                    if (td != null && CanvasRace(td)) return true;
+                    if (HasRaceFit(raceKey)) return true;
+                }
+                if (pawn != null)
+                {
+                    if (pawn.def != null && CanvasRace(pawn.def)) return true;
+                    string eff = Dolls.EffectiveRaceKey(pawn);
+                    if (!string.IsNullOrEmpty(eff) && HasRaceFit(eff)) return true;
+                    HumanlikeDoll pd = Dolls.Pick(pawn);
+                    if (pd != null && !string.IsNullOrEmpty(pd.defName) && HasRaceFit(pd.defName)) return true;
+                }
+                return false;
+            }
+
             /* 只用于上面的日志：不依赖全局 hairFit 缓存 */
             private static int HairLayerNowFor(HairFitDef f)
             {
@@ -1061,7 +1100,8 @@ namespace NHT_CustomDolls
 
                     // 用编辑器「HAR 头发」里导出的参数：缩放 = 头宽的倍数（1.0 = 和头一样宽），
                     // 偏移 = 以娃娃高度为单位（负数向上）；位置以头部部位为中
-                    UseFit(pawn.def.defName);
+                    string effRace = Dolls.EffectiveRaceKey(pawn);
+                    UseFit(effRace);
                     float sc = HairScale(1.15f);
                     float ox = HairOffX(0f);
                     float oy = HairOffY(0f);
@@ -1074,15 +1114,15 @@ namespace NHT_CustomDolls
                     float size = 1024f * sc * k;
                     Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
                     if (Dolls.DebugOn)
-                        Dolls.LogDebug("hairgeom:" + pawn.def.defName + ":dummy:" + Math.Round(dollRect.width).ToString(),
-                            "[NHT hair geom] race=" + pawn.def.defName + " src=dummy k=" + k.ToString("F4")
+                        Dolls.LogDebug("hairgeom:" + effRace + ":dummy:" + Math.Round(dollRect.width).ToString(),
+                            "[NHT hair geom] race=" + effRace + " src=dummy k=" + k.ToString("F4")
                             + " c=" + cx.ToString("F1") + "," + cy.ToString("F1")
                             + " size=" + size.ToString("F1")
                             + " outer=" + dollRect.width.ToString("F1") + "x" + dollRect.height.ToString("F1")
                             + " fit=" + curFitK.ToString("F4"));
                     CustomDollsSettings stv = CustomDollsMod.Settings;
-                    bool colorOn = HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
-                    bool tv = colorOn && stv != null && stv.tintVanillaHair && !HairTintOffRace(pawn.def.defName);
+                    bool colorOn = HairTuning.EffectiveColorOn(pawn, effRace);
+                    bool tv = colorOn && stv != null && stv.tintVanillaHair && !HairTintOffRace(effRace);
                     bool gray = !colorOn;
                     Color old = GUI.color;
                     Texture2D ctex;
@@ -1409,7 +1449,8 @@ namespace NHT_CustomDolls
                     if (tex == null) return;
 
                     float k = HairK(dollRect);
-                    UseFit(pawn.def.defName);
+                    string effRace = Dolls.EffectiveRaceKey(pawn);
+                    UseFit(effRace);
                     float sc = HairScale(1.15f);
                     float ox = HairOffX(0f);
                     float oy = HairOffY(0f);
@@ -1421,8 +1462,8 @@ namespace NHT_CustomDolls
                     Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
 
                     CustomDollsSettings stv = CustomDollsMod.Settings;
-                    bool colorOn = HairTuning.EffectiveColorOn(pawn, pawn.def.defName);
-                    bool tv = colorOn && stv != null && stv.tintVanillaHair && !HairTintOffRace(pawn.def.defName);
+                    bool colorOn = HairTuning.EffectiveColorOn(pawn, effRace);
+                    bool tv = colorOn && stv != null && stv.tintVanillaHair && !HairTintOffRace(effRace);
                     bool gray = !colorOn;
                     Color old = GUI.color;
                     Texture2D ctex;

@@ -49,6 +49,7 @@
 
 ### 6. `domain/canvas-scope.js`
 - **Body Scopes & Defaults**: `NHT_BODY_SCOPES` (`Male`/`Female`/`Fat`/`Hulk`/`Kid`), `normalizeBodyScopes`, `resolveRaceScopeWinners`, `toggleCanvasDefault`, `duplicateFullCanvas`.
+- **Canvas Data Injection & Texture Reuse (`texRef`)**: `modalCanvasInject`, `renderCanvasInjectList`, `injectFromCanvas` (injects parts, layout/outline, hair fit, and color variants from another canvas into the active canvas while preserving the target race & BodyDef; parts missing in the target BodyDef are flagged `injectMissing`/`raceOff` and use the existing red-highlight / auto-disable / restore workflow). `duplicateFullCanvas`, `canvasFormDupDo`, and `injectFromCanvas` stamp `texRef: { img, gray }` on copied parts and variant records so unchanged textures reuse the source canvas's paths and grayscale files instead of re-saving duplicates.
 - **Aliases & Form Duplication**: `canvasAliasModal/Do`, `canvasRaceAliasModal/Do`, `canvasFormDupModal/Do`, `bindCanvasScopeEvents`.
 - **Display Height ↔ Export Y-Offset Formula**: canonical constants `DISPLAY_BASE_H = 890`, `DISPLAY_EXPORT_SCALE = 1.259` with `displayHeightFromOffset`, `displayOffsetFromHeight`, `displayApplyHeight`, `displayApplyOffset`, `syncDisplayConversionRows`, `normalizeBox`, `syncDisplayBox`, and `placeDisplayBox`.
 

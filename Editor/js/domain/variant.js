@@ -226,7 +226,7 @@ export function directChildText(el, tag) {
   return n ? String(n.textContent || '').trim() : '';
 }
 
-/* 从一批文件里收集异种来源：HAR <body> 里的 Hediff 引用 + Biotech 的 XenotypeDef + 同身体多子型号分叉 + 形态/外观 HediffDef */
+/* 从一批文件里收集异种来源：HAR <body> 里的 Hediff 引用 + Biotech 的 XenotypeDef + 隐藏外观转化 GeneDef + 同身体多子型号分叉 + 形态/外观 HediffDef */
 async function collectVariantSources(files, canvas) {
   const xmls = (files || []).filter(f => /\.xml$/i.test(f.name || ''));
   const labels = new Map();     // HediffDef defName -> label
@@ -236,6 +236,7 @@ async function collectVariantSources(files, canvas) {
   const thingDefs = [];         // ThingDef / AlienRace.ThingDef_AlienRace（供方案 1 子型号分叉识别）
   const pawnKindDefs = [];      // PawnKindDef（供永久形态 Hediff 与种族/子职业关联）
   const hediffRawList = [];     // 跨文件汇总 HediffDef 后统一做继承解析
+  const geneRawList = [];       // 跨文件汇总 GeneDef，识别带独立外观渲染的隐藏转化基因（如鬼龙身）
   const verOf = (f) => {
     const p = String((f && (f.webkitRelativePath || f.__relPath || f.name)) || '').replace(/\\/g, '/');
     const m = /(?:^|\/)v?(\d+)\.(\d+)\//i.exec(p);
@@ -244,7 +245,7 @@ async function collectVariantSources(files, canvas) {
   for (const f of xmls) {
     let text = '';
     try { text = await f.text(); } catch (e) { continue; }
-    if (!/Hediff|Xenotype|BodyType|ThingDef|PawnKindDef/i.test(text)) continue;
+    if (!/Hediff|Xenotype|BodyType|ThingDef|PawnKindDef|GeneDef/i.test(text)) continue;
     let doc;
     try { doc = new DOMParser().parseFromString(text, 'text/xml'); } catch (e) { continue; }
     if (!doc || doc.querySelector('parsererror')) continue;
@@ -320,6 +321,27 @@ async function collectVariantSources(files, canvas) {
       xenos.set(dn, {
         label: directChildText(xd, 'label') || directChildText(xd, 'labelShort') || dn,
         genes,
+      });
+    });
+    Array.from(doc.querySelectorAll('GeneDef')).forEach(gd => {
+      const defName = directChildText(gd, 'defName');
+      const name = String(gd.getAttribute('Name') || '').trim();
+      const parent = String(gd.getAttribute('ParentName') || '').trim();
+      const isAbstract = String(gd.getAttribute('Abstract') || '').toLowerCase() === 'true';
+      if (!defName && !name) return;
+      const canGenFalse = String(directChildText(gd, 'canGenerateInGeneSet')).toLowerCase() === 'false';
+      const passFalse = String(directChildText(gd, 'passOnDirectly')).toLowerCase() === 'false';
+      const selWeightTxt = directChildText(gd, 'selectionWeight');
+      const zeroWeight = selWeightTxt !== '' && Number(selWeightTxt) === 0;
+      const hasRenderArt = Array.from(gd.querySelectorAll(':scope > renderNodeProperties > li')).some(li =>
+        !!(directChildText(li, 'texPath') || li.querySelector(':scope > texPaths > li') || li.querySelector(':scope > graphicData > texPath')));
+      const hasForcedAppearance = !!(gd.querySelector(':scope > forcedHeadTypes > li') || gd.querySelector('forcedBodyType'));
+      geneRawList.push({
+        defName, name, parent, isAbstract,
+        label: directChildText(gd, 'label') || directChildText(gd, 'labelShortAdj'),
+        canGenFalse, passFalse, zeroWeight,
+        hasVisual: hasRenderArt || hasForcedAppearance,
+        ver: fver,
       });
     });
     Array.from(doc.querySelectorAll('body')).forEach(body => {
@@ -548,7 +570,50 @@ async function collectVariantSources(files, canvas) {
       }
     }
   }
-  return { refs, labels, xenos, appearances, subtypeGroups };
+  // 隐藏转化基因（如鬼龙身 NY_gene_SmeltedLoongGhoul）：不属于任何 XenotypeDef、不可随机生成、且自带外观渲染节点/强制体头型
+  const hiddenGenes = new Map(); // defName -> { label, priority }
+  if (geneRawList.length) {
+    const xenoGeneSet = new Set();
+    xenos.forEach(info => {
+      ((info && info.genes) || []).forEach(g => { const s = String(g || '').trim().toLowerCase(); if (s) xenoGeneSet.add(s); });
+    });
+    const gdByKey = new Map();
+    const concreteGenes = new Map();
+    const putGd = (map, k, item) => {
+      if (!k) return;
+      const prev = map.get(k);
+      if (!prev || item.ver >= prev.ver) map.set(k, item);
+    };
+    geneRawList.forEach(info => {
+      if (info.defName) {
+        putGd(gdByKey, info.defName, info);
+        if (!info.isAbstract) putGd(concreteGenes, info.defName, info);
+      }
+      if (info.name) putGd(gdByKey, info.name, info);
+    });
+    concreteGenes.forEach(info => {
+      let eff = info;
+      let guard = 0;
+      while (eff && eff.parent && gdByKey.has(eff.parent) && guard++ < 8) {
+        const par = gdByKey.get(eff.parent);
+        eff = {
+          defName: eff.defName, name: eff.name, label: eff.label || par.label,
+          parent: par.parent || '',
+          canGenFalse: eff.canGenFalse || par.canGenFalse,
+          passFalse: eff.passFalse || par.passFalse,
+          zeroWeight: eff.zeroWeight || par.zeroWeight,
+          hasVisual: eff.hasVisual || par.hasVisual,
+        };
+      }
+      const dn = info.defName;
+      if (!dn || xenoGeneSet.has(dn.toLowerCase())) return;
+      const isHiddenTransform = eff.canGenFalse || (eff.passFalse && eff.zeroWeight);
+      if (isHiddenTransform && eff.hasVisual && !hiddenGenes.has(dn)) {
+        hiddenGenes.set(dn, { label: eff.label || dn, priority: 10 });
+      }
+    });
+  }
+  return { refs, labels, xenos, appearances, subtypeGroups, hiddenGenes };
 }
 
 /* 外观 Hediff 自动猜图：只在该异种名称/defName 后缀唯一匹配到一张模组贴图时自动挂到身体部位，
@@ -608,10 +673,11 @@ export async function importVariantFolder(files, opts) {
   const uniq = [...new Set(src.refs)];
   const xenos = [...src.xenos.entries()];
   const subGroups = Array.isArray(src.subtypeGroups) ? src.subtypeGroups : [];
-  if (!uniq.length && !xenos.length && !subGroups.length) {
+  const hiddenGenes = src.hiddenGenes ? [...src.hiddenGenes.entries()] : [];
+  if (!uniq.length && !xenos.length && !subGroups.length && !hiddenGenes.length) {
     toast(opts && opts.xml
-      ? '没有识别到异种：选中的 XML 里没有 XenotypeDef、子型号分叉、形态/外观 Hediff 或 body 的 Hediff 引用'
-      : '没有识别到异种：这个模组里没有 XenotypeDef、子型号分叉、形态/外观 Hediff 或 body 的 Hediff 引用', true);
+      ? '没有识别到异种：选中的 XML 里没有 XenotypeDef、隐藏转化基因、子型号分叉、形态/外观 Hediff 或 body 的 Hediff 引用'
+      : '没有识别到异种：这个模组里没有 XenotypeDef、隐藏转化基因、子型号分叉、形态/外观 Hediff 或 body 的 Hediff 引用', true);
     return 0;
   }
   if (!Array.isArray(c.colorVariants)) c.colorVariants = [];
@@ -622,6 +688,7 @@ export async function importVariantFolder(files, opts) {
   const haveHead = new Set(c.colorVariants.map(v => normKey(v && v.headType)).filter(Boolean));
   const raceSig = (arr) => (Array.isArray(arr) ? arr.map(normKey).filter(Boolean).slice().sort().join('|') : '');
   const haveRaceSig = new Set(c.colorVariants.map(v => raceSig(v && v.races)).filter(Boolean));
+  const haveGeneSig = new Set(c.colorVariants.map(v => raceSig(v && v.genes)).filter(Boolean));
   const stamp = Date.now().toString(36);
   const added = [];
   let skipped = 0;
@@ -674,6 +741,22 @@ export async function importVariantFolder(files, opts) {
     push({ label, hediff: '', xenotype: dn, xenoGenes: xg });
     haveXeno.add(k);
   });
+  let hiddenGeneAdded = 0;
+  hiddenGenes.forEach(([dn, info]) => {
+    const k = normKey(dn);
+    if (!k) return;
+    if (haveGeneSig.has(k)) { skipped++; return; }
+    const label = upperFirst(String((info && info.label) || dn).trim() || dn);
+    push({
+      label,
+      hediff: '',
+      xenotype: '',
+      genes: [dn],
+      priority: (info && Number(info.priority)) || 10,
+    });
+    haveGeneSig.add(k);
+    hiddenGeneAdded++;
+  });
   added.forEach(v => c.colorVariants.push(v));
   if (!S.ui.variantSel) S.ui.variantSel = {};
   if (added.length) S.ui.variantSel[c.id] = added[0].id;
@@ -701,7 +784,8 @@ export async function importVariantFolder(files, opts) {
   const totalSkipped = skipped + geneSkipped;
   const bits = [];
   if (subAdded) bits.push(`${subAdded} 个型号/头型异种`);
-  if (added.length - subAdded > 0) bits.push(`${added.length - subAdded} 个外观/Xenotype 异种`);
+  if (added.length - subAdded - hiddenGeneAdded > 0) bits.push(`${added.length - subAdded - hiddenGeneAdded} 个外观/Xenotype 异种`);
+  if (hiddenGeneAdded) bits.push(`${hiddenGeneAdded} 个隐藏转化基因异种`);
   if (geneAdded) bits.push(`${geneAdded} 个基因异种`);
   if (autoTex) bits.push(`${autoTex} 个自动贴图`);
   if (bits.length) {
@@ -719,11 +803,11 @@ export function modalVariantImport() {
     <div class="modal__head"><span class="idx">VARIANT</span><h3>导入异种</h3>
       <button class="iconbtn x" data-act="close-modal">${icon('x')}</button></div>
     <div class="modal__body">
-      <p class="mini-note" style="margin:0 0 10px">选一种来源。会自动识别 <b>XenotypeDef</b>、同身体<b>子型号分叉</b>、HAR <b>&lt;body&gt;</b> 里的 <b>Hediff</b> 引用，以及隐藏的<b>外观 Hediff</b>；已有异种直接跳过，仅补缺新增。</p>
+      <p class="mini-note" style="margin:0 0 10px">选一种来源。会自动识别 <b>XenotypeDef</b>、带外观渲染的<b>隐藏转化基因</b>、同身体<b>子型号分叉</b>、HAR <b>&lt;body&gt;</b> 里的 <b>Hediff</b> 引用，以及隐藏的<b>外观 Hediff</b>；已有异种直接跳过，仅补缺新增。</p>
       <div class="cards" style="grid-template-columns:1fr">
         <button class="card" data-act="variant-import-mod">
           <span class="ico">${icon('folder')}</span><b>导入模组（自动补缺）</b>
-          <p>扫描外观 Hediff / Xenotype / 子型号分叉 / HAR Hediff 并补全缺失的基因外观；原本已有的异种直接跳过不覆盖，仅补缺新增。</p>
+          <p>扫描外观 Hediff / Xenotype / 隐藏转化基因 / 子型号分叉 / HAR Hediff 并补全缺失的基因外观；原本已有的异种直接跳过不覆盖，仅补缺新增。</p>
         </button>
       </div>
     </div>
@@ -811,7 +895,7 @@ export function variantExtraDefName(rec) {
   return String((rec && (rec.defName || rec.name)) || '').trim();
 }
 
-function variantGrayKey(c, v, uid) {
+export function variantGrayKey(c, v, uid) {
   const vname = variantNameFolder(v);
   const rec = variantRecOf(v, uid) || {};
   const isExtra = !!(v && variantIsExtraUid(v, uid));
@@ -849,8 +933,12 @@ export async function regenVariantGrays(c, opts) {
       if (p && p.raceOff) continue;             // 与导出/渲染一致：关闭颜色的部位不需要灰图
       const src = String(r.img);
       if (!/^Custom\//.test(src)) continue;     // 只处理已经落进模组 Textures 的异种贴图
-      const key = variantGrayKey(c, v, uid);
-      if (!force && r.gray === key && texOnDisk(key)) continue;
+      const reused = !!(r.texRef && r.texRef.img && src === String(r.texRef.img) && r.texRef.gray);
+      const key = reused ? String(r.texRef.gray) : variantGrayKey(c, v, uid);
+      if (!force && (r.gray === key || reused) && (texOnDisk(key) || await textureLooksValid(key))) {
+        r.gray = key;
+        continue;
+      }
       let g;
       if (memo.has(src)) g = memo.get(src);
       else { g = await grayPngDataURL(src); memo.set(src, g); }
@@ -890,7 +978,8 @@ export async function migrateVariantGrays(c) {
       if (p && p.raceOff) continue;               // 与渲染/导出保持同一口径
       const src = String(r.img);
       if (!/^Custom\//.test(src)) continue;
-      const key = variantGrayKey(c, v, uid);      // t20：与 saveVariantTexture 完全一致的唯一 key 规则
+      const reused = !!(r.texRef && r.texRef.img && src === String(r.texRef.img) && r.texRef.gray);
+      const key = reused ? String(r.texRef.gray) : variantGrayKey(c, v, uid);      // t20：沿用复制源灰图路径，未改贴图时不重复落盘
       if (await textureLooksValid(key)) {         // 已在磁盘上：只补索引，重复调用不重写（幂等）
         if (RT.DISK_TEX_KEYS) RT.DISK_TEX_KEYS.add(key);
         try { TEX_ON_DISK.add(key); } catch (e) { }
@@ -964,6 +1053,8 @@ export async function migrateVariantPaths(c) {
         if (RT.DISK_TEX_KEYS) RT.DISK_TEX_KEYS.add(src);
         try { TEX_ON_DISK.add(src); } catch (e) { }
       }
+      // 从源画布复制 / 注入而来且未手动改贴图：沿用源路径，绝不搬运复制新 PNG
+      if (r.texRef && r.texRef.img && src === String(r.texRef.img)) continue;
       if (src.indexOf(prefix) === 0) continue;
       const p = byUid.get(uid);
       const extraName = isExtra ? variantExtraDefName(r) : '';
