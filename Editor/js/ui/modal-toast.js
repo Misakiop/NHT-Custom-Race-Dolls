@@ -424,7 +424,7 @@ export function modalNewCanvasRender() {
 }
 
 function raceInfoHTML(res) {
-  const info = res.race ? `${res.race.defName}` : '未检测到种族定义';
+  const info = res.race ? (res.race.defName || (res.race.xenotype ? '异种 · ' + res.race.xenotype : '')) : '未检测到种族定义';
   return `<div class="raceinfo">
     <div class="raceinfo__head">${icon('dna')}<b>${esc(res.modName)}</b><span style="margin-left:auto;font:9.5px/1 var(--font-mono);color:#5d6569">${res.fileCount} 个文件</span></div>
     <div class="raceinfo__body">

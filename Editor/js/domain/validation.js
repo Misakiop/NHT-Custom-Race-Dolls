@@ -806,16 +806,18 @@ export function canvasHealth(c) {
     const bd = baselineDiffs(c);
     if (bd.length) items.push({ key: 'baseline', name: '基准参数', ok: false, rows: bd, detail: bd.length + ' 个参数与多数画布不同' });
     if (c.kind === 'race' && c.race) {
-      const rt = c.race.defName || c.race.name || '';
-      const sibs = (S.canvases || []).filter(x => x !== c && x.kind === 'race' && x.race && (x.race.defName || x.race.name) === rt);
+      const raceKeyOf = x => String((x && x.race && (x.race.defName || x.race.name || x.race.xenotype)) || (x && x.xenotype && x.xenotype !== '*' ? x.xenotype : '') || '').trim();
+      const rt = raceKeyOf(c);
+      const sibs = rt ? (S.canvases || []).filter(x => x !== c && x.kind === 'race' && x.race && raceKeyOf(x) === rt) : [];
       const dup = (S.canvases || []).find(x => x !== c && x.doll === c.doll);
+      const isVanillaBt = /^(male|female|thin|fat|hulk|child|baby|kid)$/i.test(String(c.bodytype || '').trim());
       if (dup) {
         items.push({ key: 'form', name: '形态', ok: false, fix: false, detail: 'Doll 名重复：' + c.doll });
       } else if ((!c.bodytype || c.bodytype === '*') && sibs.some(x => x.bodytype && x.bodytype !== '*')) {
         items.push({ key: 'form', name: '形态', ok: false, fix: false, detail: '同种族已有指定形态，本画布仍是 *' });
       } else if (c.form && (!c.bodytype || c.bodytype === '*')) {
         items.push({ key: 'form', name: '形态', ok: false, fix: false, detail: '形态缺少 BodyType' });
-      } else if (Array.isArray(c.race.bodyTypes) && c.race.bodyTypes.length && c.bodytype && c.bodytype !== '*' && !c.race.bodyTypes.some(bt => bt.defName === c.bodytype)) {
+      } else if (!isVanillaBt && Array.isArray(c.race.bodyTypes) && c.race.bodyTypes.length && c.bodytype && c.bodytype !== '*' && !c.race.bodyTypes.some(bt => bt.defName === c.bodytype)) {
         items.push({ key: 'form', name: '形态', ok: false, fix: false, detail: 'BodyType 不在种族列表：' + c.bodytype });
       }
     }
