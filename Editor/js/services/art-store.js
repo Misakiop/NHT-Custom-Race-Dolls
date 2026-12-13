@@ -5,7 +5,7 @@
 import { ASSETS, DETAILS } from '../core/data.js';
 import { CUSTOM, EXT, RT, S } from '../core/state.js';
 import { $, esc, icon } from '../core/utils.js';
-import { HAIR_FIT_KEY, hairFits, hairSubCatOf } from '../domain/hair.js';
+import { HAIR_FIT_KEY, hairFits, hairIsSideDirName, hairSubCatOf } from '../domain/hair.js';
 import { variantExtraParts } from '../domain/variant.js';
 import { assetsCatFor } from './custom-textures.js';
 import { ensureSavePath } from './exporter.js';
@@ -236,7 +236,7 @@ export async function scanSavedHairAssets(force) {
       RT.HAIRS.push({
         p: key, n: hname, modKey: mod, sub: hairSubCatOf(key),
         a: /uppermore|ahoge/i.test(rel),
-        b: /(^|\/)(lower)(\/|_|$)/i.test(rel) || /(^|[\/_-])back([\/_.-]|$)/i.test(rel) || /backhair/i.test(rel),
+        b: !hairIsSideDirName(rel) && (/(^|\/)(lower)(\/|_|$)/i.test(rel) || /(^|[\/_-])back([\/_.-]|$)/i.test(rel) || /backhair/i.test(rel)),
       });
       n++;
       return;

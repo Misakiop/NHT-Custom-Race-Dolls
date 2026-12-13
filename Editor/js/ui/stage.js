@@ -10,7 +10,7 @@ import { CUSTOM, EXT, RT, S } from '../core/state.js';
 import { ALPHA_BOX, NAT_DIM, alphaBoxAsync, imgDim, imgURL, loadTextureEl, syncMeasuredDim } from '../core/texture-cache.js';
 import { $, $$, clamp, esc, icon, round } from '../core/utils.js';
 import { outlineTransformOf } from '../domain/canvas-scope.js';
-import { activeHairSet, ahogeKeyOf, backHairOf, findBackHair, hairFitTarget, hairMaskOf, hairSetEffFit, nudgeHair, saveRefForCanvas, sideHairOf, syncHairFitLive, syncHairSetFitLive, syncRefForCanvas } from '../domain/hair.js';
+import { activeHairSet, ahogeKeyOf, backHairOf, findBackHair, hairFitTarget, hairIsSideDirName, hairMaskOf, hairSetEffFit, nudgeHair, saveRefForCanvas, sideHairOf, syncHairFitLive, syncHairSetFitLive, syncRefForCanvas } from '../domain/hair.js';
 import { activeCanvas, isDetached, selPart } from '../domain/model.js';
 import { overflowParts, updateHarBadge, updateVariantDock } from '../domain/validation.js';
 import { variantExtraParts, variantPartRec, variantPreviewImage, variantRecAny, variantState } from '../domain/variant.js';
@@ -700,7 +700,7 @@ export function renderStage() {
       const ft0 = hairFitTarget(c0);
       RT.hairDrag = { sx: e.clientX, sy: e.clientY, x0: RT.HAIR_REF.x, y0: RT.HAIR_REF.y,
         rect: document.getElementById('stage').getBoundingClientRect(),
-        backImg: RT.HAIR_REF.backImg || findBackHair(RT.HAIR_REF.img),
+        backImg: (RT.HAIR_REF.backImg && !hairIsSideDirName(RT.HAIR_REF.backImg)) ? RT.HAIR_REF.backImg : findBackHair(RT.HAIR_REF.img),
         fitTarget: ft0.obj, fitVanilla: false,   // t16：始终是画布单位（HF）
         fit0: { scale: Number(ft0.obj.scale) || 0.78, offsetX: Number(ft0.obj.offsetX) || 0, offsetY: Number(ft0.obj.offsetY) || 0 } };
       try { el.setPointerCapture(e.pointerId); } catch (err) { }

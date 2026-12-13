@@ -10,7 +10,7 @@ import { imgDim, prettyAsset } from '../core/texture-cache.js';
 import { esc, icon, norm, num } from '../core/utils.js';
 import { HUMAN_SLOTS, defFromLabel, ensureRaceRemap, fixBidsWithMap, loadBodyMap, nhtSlotMap } from '../domain/body-map.js';
 import { addonArtForPart, markFollowParts } from '../domain/gene-bake.js';
-import { HAIR_BACK_DIRS, detectHarHair, hairIsBackName, hairPathIsBackDir, isAddonHairPath, setHairs } from '../domain/hair.js';
+import { HAIR_BACK_DIRS, detectHarHair, hairIsBackName, hairIsSideDirName, hairPathIsBackDir, isAddonHairPath, setHairs } from '../domain/hair.js';
 import { canvasFromBodytype, removeRJW } from '../domain/model.js';
 import { revealKindLayers } from '../domain/part-actions.js';
 import { directChildText } from '../domain/variant.js';
@@ -784,22 +784,34 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
   try {
     (raceCandidates || []).forEach(r => {
       const hair = (r.addonList || []).filter(a => a && /hair/i.test(a.path) && !/ahoge/i.test(a.path));
+      const dirOf = p => {
+        const d = String(p || '').split('/').slice(0, -1).join('/') + '/';
+        return d.length > 1 ? d.toLowerCase() : '';
+      };
+      const pool = hair.filter(a => a.front !== false);
+      const nums = pool.map(a => a.layer).filter(v => Number.isFinite(v) && Math.abs(v) > 0.001);
+      const maxLayer = nums.length ? Math.max.apply(null, nums) : NaN;
+      // 同一目录同时放了前层与后层（如 Raven/Hair/Standard/）时，不把整个目录标为后层，避免前层与侧视图被误判
+      const frontDirs = new Set();
+      pool.forEach(a => {
+        if (Number.isFinite(maxLayer) && Number.isFinite(a.layer) && a.layer < maxLayer - 0.001) return;
+        if (hairIsBackName(String(a.path || '').split('/').pop())) return;
+        const dir = dirOf(a.path);
+        if (dir) frontDirs.add(dir);
+      });
       // t117：先认 inFrontOfBody=false —— 那是明确的「在身体后面」= 后层。
       // Yuran 的 InHair 就是这种，但它的 layerOffset 是 +0.451（比前层还大），
       // 旧规则「取最大算前层、其余算后层」会把它判反，把真正的前层头发当成后层。
       hair.filter(a => a.front === false).forEach(a => {
-        const dir = String(a.path).split('/').slice(0, -1).join('/') + '/';
-        if (dir.length > 1) HAIR_BACK_DIRS.add(dir.toLowerCase());
+        const dir = dirOf(a.path);
+        if (dir && !frontDirs.has(dir)) HAIR_BACK_DIRS.add(dir);
       });
-      const pool = hair.filter(a => a.front !== false);
-      const nums = pool.map(a => a.layer).filter(v => Number.isFinite(v) && Math.abs(v) > 0.001);
       if (!nums.length) return;
-      const maxLayer = Math.max.apply(null, nums);
       pool.forEach(a => {
         if (!Number.isFinite(a.layer)) return;
         if (!(a.layer < maxLayer - 0.001)) return;
-        const dir = String(a.path).split('/').slice(0, -1).join('/') + '/';
-        if (dir.length > 1) HAIR_BACK_DIRS.add(dir.toLowerCase());
+        const dir = dirOf(a.path);
+        if (dir && !frontDirs.has(dir)) HAIR_BACK_DIRS.add(dir);
       });
     });
   } catch (e) { }
@@ -812,7 +824,7 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
     const isAhoge = /ahoge/i.test(k);
     // Koelime 这类：后层目录/文件名是 BackHair / BackHairs（Hair 前面不是分隔符）
     const isHair = /(^|[\\/_-])hair/i.test(k) || isAhoge || /backhair/i.test(k);
-    const isBack = hairPathIsBackDir(k) || hairIsBackName(k.split('/').pop());
+    const isBack = !hairIsSideDirName(k) && (hairPathIsBackDir(k) || hairIsBackName(k.split('/').pop()));
     if (isHair) {
       // *(_southm / _eastm …) 是发光/发色调色遮罩，不是第二种发型：
       // 收进 maskList，配对到去掉 m 的同一张发型，不能当普通发型丢掉。
@@ -912,7 +924,7 @@ export async function parseRaceMod(files, extraBodyFiles, forcedBodyDef) {
       const paths = tex.filter(k => isAddonHairPath(k));
       const hairAddons = ((race && race.addons) || []).filter(a => /hair/i.test(String(a.path || '') + ' ' + String(a.name || '')));
       if (!paths.length && !hairAddons.length) return null;
-      const back = paths.filter(k => /hair_?back|hairback/i.test(k)).length;
+      const back = paths.filter(k => !hairIsSideDirName(k) && /hair_?back|hairback/i.test(k)).length;
       const names = paths.map(k => k.split('/').pop().replace(/\.png$/i, '').replace(/_(north|south|east|west)$/i, ''));
       return {
         mod: modName, count: paths.length || hairAddons.length, back,
