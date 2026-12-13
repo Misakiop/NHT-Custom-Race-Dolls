@@ -147,6 +147,7 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
         if (extra.length) {
           S.canvases = (S.canvases || []).concat(extra);
           S.canvases.forEach(c => { try { pruneGlowLayers(c); } catch (e) { } try { migrateGlowVariantPathsSync(c); } catch (e) { } });
+          migrateCanvasSigs();
           try { if (typeof persist === 'function') persist(); } catch (e) { }
           renderAll();
           setSaveStatus('已保留浏览器里较新的数据，并追加磁盘上的 ' + extra.length + ' 张画布 · ' + now());

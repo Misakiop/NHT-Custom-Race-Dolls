@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-12-12 17:22
+  由 NHT Anatomy Editor 生成 · 2026-12-13 12:31
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：6 段
@@ -33,7 +33,7 @@
         <race>Rabbie</race>
         <scale>0.380</scale>
         <offsetX>-0.001</offsetX>
-        <offsetY>-0.302</offsetY>
+        <offsetY>-0.331</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -154,7 +154,7 @@
         <modExtensions>
         <li Class="NHT_CustomDolls.DollOutlineExtension">
         <offsetX>0</offsetX>
-        <offsetY>62.75</offsetY>
+        <offsetY>33</offsetY>
         <scale>1</scale>
         <scaleX>1</scaleX>
         <scaleY>1</scaleY>
@@ -178,7 +178,7 @@
         <imagePath>Custom/Rabbie/RBTail_north</imagePath>
         <position>
         <x>0</x>
-        <y>-11.05</y>
+        <y>-40.8</y>
         </position>
         <layer>0</layer>
         <dollName>Rabbie</dollName>
@@ -212,7 +212,7 @@
         <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
         <position>
         <x>2</x>
-        <y>-97.75</y>
+        <y>-127.5</y>
         </position>
         <layer>1</layer>
         <dollName>Rabbie</dollName>
@@ -238,7 +238,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>-45</x>
-        <y>222.25</y>
+        <y>192.5</y>
         </position>
         <layer>2</layer>
         <dollName>Rabbie</dollName>
@@ -264,7 +264,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>45</x>
-        <y>222.25</y>
+        <y>192.5</y>
         </position>
         <layer>2</layer>
         <dollName>Rabbie</dollName>
@@ -290,7 +290,7 @@
         <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
         <position>
         <x>1</x>
-        <y>-260.75</y>
+        <y>-290.5</y>
         </position>
         <layer>2</layer>
         <dollName>Rabbie</dollName>
@@ -316,7 +316,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>-81.5</x>
-        <y>-155.25</y>
+        <y>-185</y>
         </position>
         <layer>2</layer>
         <dollName>Rabbie</dollName>
@@ -342,7 +342,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>81.5</x>
-        <y>-155.25</y>
+        <y>-185</y>
         </position>
         <layer>2</layer>
         <dollName>Rabbie</dollName>
@@ -368,7 +368,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>-107</x>
-        <y>-39.25</y>
+        <y>-69</y>
         </position>
         <layer>3</layer>
         <dollName>Rabbie</dollName>
@@ -394,7 +394,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>107</x>
-        <y>-39.25</y>
+        <y>-69</y>
         </position>
         <layer>3</layer>
         <dollName>Rabbie</dollName>
@@ -420,7 +420,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>-47.5</x>
-        <y>454.25</y>
+        <y>424.5</y>
         </position>
         <layer>3</layer>
         <dollName>Rabbie</dollName>
@@ -446,7 +446,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>47.5</x>
-        <y>454.25</y>
+        <y>424.5</y>
         </position>
         <layer>3</layer>
         <dollName>Rabbie</dollName>
@@ -472,7 +472,7 @@
         <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
         <position>
         <x>0</x>
-        <y>-309.25</y>
+        <y>-339</y>
         </position>
         <layer>3</layer>
         <dollName>Rabbie</dollName>
@@ -498,7 +498,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>-121</x>
-        <y>48.25</y>
+        <y>18.5</y>
         </position>
         <layer>4</layer>
         <dollName>Rabbie</dollName>
@@ -524,7 +524,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>121</x>
-        <y>48.25</y>
+        <y>18.5</y>
         </position>
         <layer>4</layer>
         <dollName>Rabbie</dollName>
@@ -550,7 +550,7 @@
         <imagePath>HediffTab/Bones/Pelvis</imagePath>
         <position>
         <x>0</x>
-        <y>0.25</y>
+        <y>-29.5</y>
         </position>
         <layer>9</layer>
         <dollName>Rabbie</dollName>
@@ -577,7 +577,7 @@
         <imagePath>HediffTab/Bones/Spine</imagePath>
         <position>
         <x>0</x>
-        <y>-109.75</y>
+        <y>-139.5</y>
         </position>
         <layer>10</layer>
         <dollName>Rabbie</dollName>
@@ -604,7 +604,7 @@
         <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
         <position>
         <x>0</x>
-        <y>-286.75</y>
+        <y>-316.5</y>
         </position>
         <layer>14</layer>
         <dollName>Rabbie</dollName>
@@ -634,7 +634,7 @@
         <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>18</x>
-        <y>-298.75</y>
+        <y>-328.5</y>
         </position>
         <layer>15</layer>
         <dollName>Rabbie</dollName>
@@ -663,7 +663,7 @@
         <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>-18</x>
-        <y>-298.75</y>
+        <y>-328.5</y>
         </position>
         <layer>15</layer>
         <dollName>Rabbie</dollName>
@@ -689,7 +689,7 @@
         <imagePath>Custom/Rabbie/RBEarLA1_south</imagePath>
         <position>
         <x>7.5</x>
-        <y>-317.25</y>
+        <y>-347</y>
         </position>
         <layer>15</layer>
         <dollName>Rabbie</dollName>
@@ -720,7 +720,7 @@
         <imagePath>Custom/NHTCD_Gray/Rabbie/Rabbie_Rabbie_u5de6u8033</imagePath>
         <position>
         <x>7.5</x>
-        <y>-317.25</y>
+        <y>-347</y>
         </position>
         <layer>15</layer>
         <dollName>Rabbie</dollName>
@@ -746,7 +746,7 @@
         <imagePath>Custom/Rabbie/RBEarRA1_south</imagePath>
         <position>
         <x>-7.5</x>
-        <y>-317.25</y>
+        <y>-347</y>
         </position>
         <layer>15</layer>
         <dollName>Rabbie</dollName>
@@ -777,7 +777,7 @@
         <imagePath>Custom/NHTCD_Gray/Rabbie/Rabbie_Rabbie_u53f3u8033</imagePath>
         <position>
         <x>-7.5</x>
-        <y>-317.25</y>
+        <y>-347</y>
         </position>
         <layer>15</layer>
         <dollName>Rabbie</dollName>
@@ -803,7 +803,7 @@
         <imagePath>HediffTab/Organs/Brain</imagePath>
         <position>
         <x>1</x>
-        <y>-336.25</y>
+        <y>-366</y>
         </position>
         <layer>20</layer>
         <dollName>Rabbie</dollName>
@@ -830,7 +830,7 @@
         <imagePath>HediffTab/Organs/Heart</imagePath>
         <position>
         <x>4.5</x>
-        <y>-124.75</y>
+        <y>-154.5</y>
         </position>
         <layer>21</layer>
         <dollName>Rabbie</dollName>
@@ -857,7 +857,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>-37.5</x>
-        <y>-28.25</y>
+        <y>-58</y>
         </position>
         <layer>22</layer>
         <dollName>Rabbie</dollName>
@@ -884,7 +884,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>37.5</x>
-        <y>-28.25</y>
+        <y>-58</y>
         </position>
         <layer>22</layer>
         <dollName>Rabbie</dollName>
@@ -911,7 +911,7 @@
         <imagePath>HediffTab/Organs/Liver</imagePath>
         <position>
         <x>-25.5</x>
-        <y>-77.25</y>
+        <y>-107</y>
         </position>
         <layer>23</layer>
         <dollName>Rabbie</dollName>
@@ -938,7 +938,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>-23.5</x>
-        <y>-186.75</y>
+        <y>-216.5</y>
         </position>
         <layer>24</layer>
         <dollName>Rabbie</dollName>
@@ -965,7 +965,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>23.5</x>
-        <y>-186.75</y>
+        <y>-216.5</y>
         </position>
         <layer>24</layer>
         <dollName>Rabbie</dollName>
@@ -992,7 +992,7 @@
         <imagePath>HediffTab/Organs/Stomach</imagePath>
         <position>
         <x>19.5</x>
-        <y>-71.25</y>
+        <y>-101</y>
         </position>
         <layer>25</layer>
         <dollName>Rabbie</dollName>
@@ -1019,7 +1019,7 @@
         <imagePath>HediffTab/Bones/Ribcage</imagePath>
         <position>
         <x>0</x>
-        <y>-171.75</y>
+        <y>-201.5</y>
         </position>
         <layer>11</layer>
         <dollName>Rabbie</dollName>

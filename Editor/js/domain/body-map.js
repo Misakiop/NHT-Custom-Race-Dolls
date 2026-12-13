@@ -729,7 +729,8 @@ export async function loadRaceRemaps() {
     c.race.remap = pairs;
     c.race.remapBody = j.body || body;
     c.race.remapSrc = 'game';
-    if (wasClean && sameRemap) { c.savedSig = canvasSig(c); c.sigVer = CANVAS_SIG_VER; }
+    // 后台同步游戏端 body-map 仅更新参考映射（不再写入补丁 XML），原本干净的画布保持干净
+    if (wasClean) { c.savedSig = canvasSig(c); c.sigVer = CANVAS_SIG_VER; }
     if (!sameRemap) n++;
   }
   // 没有游戏对照表的画布，按 BodyDef 原始部位表重算一次（修掉以前算成恒等表的错表）

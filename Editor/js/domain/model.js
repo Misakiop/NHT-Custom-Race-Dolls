@@ -423,7 +423,7 @@ export function applyProject(st) {
   try {
   S.canvases.forEach(c => {
     if (!c) return;
-    if (c.sigVer !== CANVAS_SIG_VER) { c.savedSig = canvasSig(c); c.sigVer = CANVAS_SIG_VER; c.sigVer = CANVAS_SIG_VER; }
+    if (c.sigVer !== CANVAS_SIG_VER) { c.savedSig = canvasSig(c); c.sigVer = CANVAS_SIG_VER; }
     else if (!c.savedSig) c.savedSig = canvasSig(c);
   });
 } catch (e) { }

@@ -393,9 +393,10 @@ export function publishedFileIdCurrent() {
   return String(S.project.publishedFileId || '').trim();
 }
 
-export const CANVAS_SIG_VER = 9;
+export const CANVAS_SIG_VER = 10;
 
-// 加入装饰贴纸/虚拟部位字段后递增指纹版本，避免旧画布误报未注入
+// v10：移除不再导出到 Patches/nht-*.xml 的 race.remap（映射现由游戏端运行时生成），
+// 避免游戏开启 Debug / 切换 RJW 写出 body-map-*.json 后导致未改动画布误报未注入
 export function canvasSig(c) {
   if (!c) return '';
   return hashStr(JSON.stringify({
@@ -452,8 +453,7 @@ export function canvasSig(c) {
     ta: (c.tplApplied && (c.tplApplied.body || c.tplApplied.organ || c.tplApplied.bone))
       ? ['body', 'organ', 'bone'].map(k => c.tplApplied[k] ? [c.tplApplied[k].id, c.tplApplied[k].name || ''] : null) : null,
     rc: c.race ? [c.race.defName, c.race.bodyDef, c.race.nhtIndexed ? 1 : 0,
-      (c.race.bodyParts || []).map(x => [x.i, x.def, x.label]),
-      (c.race.remap || []).map(x => [x && x[0], x && x[1]])] : null
+      (c.race.bodyParts || []).map(x => [x.i, x.def, x.label])] : null
   }));
 }
 
