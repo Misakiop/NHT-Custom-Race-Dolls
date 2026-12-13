@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 05:24
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-13 20:30
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：28 个 · 补丁操作：12 段
@@ -248,7 +248,7 @@
         <layer>0</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
         <bodyPartId>0</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <notifyPosition><x>-48.9</x><y>33.7</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
@@ -290,7 +290,7 @@
         <layer>0</layer>
         <dollName>NHTCD_X_ERN_Expie</dollName>
         <bodyPartId>0</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <notifyPosition><x>-48.9</x><y>33.7</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
@@ -684,6 +684,60 @@
         </li>
         </modExtensions>
         </NiceHealthTab.DollBodyPart>
+        <!-- 骨盆 -->
+        <NiceHealthTab.DollBone>
+        <defName>NHTCD_X_ERN_Expie_FemalePelvis</defName>
+        <label>骨盆</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>0</x>
+        <y>-37.5</y>
+        </position>
+        <layer>9</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>3</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.88</x><y>0.9</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>骨盆</labelCn>
+        <labelEn>Pelvis</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
+        <!-- 脊柱 -->
+        <NiceHealthTab.DollBone>
+        <defName>NHTCD_X_ERN_Expie_FemaleSpine</defName>
+        <label>脊柱</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>0</x>
+        <y>-147.5</y>
+        </position>
+        <layer>10</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>4</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.7</width>
+        <height>0.7</height>
+        <hitboxScale><x>1</x><y>0.91</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>脊柱</labelCn>
+        <labelEn>Spine</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollBone>
         <!-- 自定义部位 · 鼻子 -->
         <NiceHealthTab.DollBodyPart>
         <defName>NHTCD_X_ERN_Expie_NHTCD_X_ERN_Expie_u9f3bu5b50</defName>
@@ -828,6 +882,249 @@
         </li>
         </modExtensions>
         </NiceHealthTab.DollEye>
+        <!-- 大脑 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>NHTCD_X_ERN_Expie_FemaleBrain</defName>
+        <label>大脑</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>1</x>
+        <y>-374</y>
+        </position>
+        <layer>20</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>15</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>1</width>
+        <height>1</height>
+        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>大脑</labelCn>
+        <labelEn>Brain</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 心脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>NHTCD_X_ERN_Expie_FemaleHeart</defName>
+        <label>心脏</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>4.5</x>
+        <y>-162.5</y>
+        </position>
+        <layer>21</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>6</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>心脏</labelCn>
+        <labelEn>Heart</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>NHTCD_X_ERN_Expie_FemaleKidneyLeft</defName>
+        <label>右肾</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>-37.5</x>
+        <y>-66</y>
+        </position>
+        <layer>22</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>10</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肾</labelCn>
+        <labelEn>Right kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肾 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>NHTCD_X_ERN_Expie_FemaleKidneyRight</defName>
+        <label>左肾</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>37.5</x>
+        <y>-66</y>
+        </position>
+        <layer>22</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>9</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.9</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肾</labelCn>
+        <labelEn>Left kidney</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 肝脏 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>NHTCD_X_ERN_Expie_FemaleLiver</defName>
+        <label>肝脏</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>-25.5</x>
+        <y>-115</y>
+        </position>
+        <layer>23</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>11</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.94</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>肝脏</labelCn>
+        <labelEn>Liver</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 右肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>NHTCD_X_ERN_Expie_FemaleLungLeft</defName>
+        <label>右肺</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>-23.5</x>
+        <y>-224.5</y>
+        </position>
+        <layer>24</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>8</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>-0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>右肺</labelCn>
+        <labelEn>Right lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 左肺 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>NHTCD_X_ERN_Expie_FemaleLungRight</defName>
+        <label>左肺</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>23.5</x>
+        <y>-224.5</y>
+        </position>
+        <layer>24</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>7</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.89</x><y>0.85</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>左肺</labelCn>
+        <labelEn>Left lung</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胃 -->
+        <NiceHealthTab.DollOrgan>
+        <defName>NHTCD_X_ERN_Expie_FemaleStomach</defName>
+        <label>胃</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>19.5</x>
+        <y>-109</y>
+        </position>
+        <layer>25</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>5</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.85</width>
+        <height>0.85</height>
+        <hitboxScale><x>0.88</x><y>0.88</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胃</labelCn>
+        <labelEn>Stomach</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>0</extraLayer>
+        </NiceHealthTab.DollOrgan>
+        <!-- 胸腔 -->
+        <NiceHealthTab.DollBone>
+        <defName>NHTCD_X_ERN_Expie_FemaleRibcage</defName>
+        <label>胸腔</label>
+        <imagePath>HediffTab/Prosthesis/Placeholder</imagePath>
+        <position>
+        <x>0</x>
+        <y>-209.5</y>
+        </position>
+        <layer>11</layer>
+        <dollName>NHTCD_X_ERN_Expie</dollName>
+        <bodyPartId>1</bodyPartId>
+        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
+        <visibleByDefault>false</visibleByDefault>
+        <bondageScale>1.00</bondageScale>
+        <width>0.9</width>
+        <height>0.9</height>
+        <hitboxScale><x>0.89</x><y>0.98</y></hitboxScale>
+        <modExtensions>
+        <li Class="NHT_CustomDolls.PartNameExtension">
+        <labelCn>胸腔</labelCn>
+        <labelEn>Ribcage</labelEn>
+        </li>
+        </modExtensions>
+        <extraLayer>30</extraLayer>
+        </NiceHealthTab.DollBone>
         </value>
         </li>
       </operations>

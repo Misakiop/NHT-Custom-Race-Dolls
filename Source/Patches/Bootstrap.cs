@@ -25,6 +25,11 @@ namespace NHT_CustomDolls
             return HairFix.CanvasRace(def);
         }
 
+        internal static bool CanvasRace(string raceKey, Pawn pawn)
+        {
+            return HairFix.CanvasRace(raceKey, pawn);
+        }
+
         static Bootstrap()
         {
             try
@@ -708,7 +713,8 @@ namespace NHT_CustomDolls
                     if (!Dolls.IsBaseXenotype(xen) && !string.Equals(xen, "Baseliner", StringComparison.OrdinalIgnoreCase)
                         && Dolls.ForRace(xen) != null)
                     {
-                        __result = xen;
+                        string ax = Dolls.AliasRace(xen);
+                        __result = string.IsNullOrEmpty(ax) ? xen : ax;
                         return false;
                     }
                 }

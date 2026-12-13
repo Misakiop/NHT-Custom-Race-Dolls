@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-12-13 20:02
+  由 NHT Anatomy Editor 生成 · 2026-12-13 20:34
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：33 个 · 补丁操作：8 段
@@ -33,7 +33,7 @@
         <race>Raven_Race</race>
         <scale>0.700</scale>
         <offsetX>0.000</offsetX>
-        <offsetY>-0.369</offsetY>
+        <offsetY>-0.363</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -57,7 +57,7 @@
         <race>渡鸦族</race>
         <scale>0.700</scale>
         <offsetX>0.000</offsetX>
-        <offsetY>-0.369</offsetY>
+        <offsetY>-0.363</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -148,13 +148,6 @@
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.DollOutlineExtension">
-        <offsetX>0</offsetX>
-        <offsetY>-5.95</offsetY>
-        <scale>1</scale>
-        <scaleX>1</scaleX>
-        <scaleY>1</scaleY>
-        </li>
         <li Class="NHT_CustomDolls.DollScopeExtension">
         <isDefault>true</isDefault>
         <bodyScopes>
@@ -174,7 +167,7 @@
         <imagePath>Custom/渡鸦族/Ravenwingroot</imagePath>
         <position>
         <x>135</x>
-        <y>-125.95</y>
+        <y>-120</y>
         </position>
         <layer>0</layer>
         <dollName>Raven_Race</dollName>
@@ -216,7 +209,7 @@
         <imagePath>Custom/NHTCD_Gray/渡鸦族/Raven_Race_Raven_Race_u5de6u7ffcu6839</imagePath>
         <position>
         <x>135</x>
-        <y>-125.95</y>
+        <y>-120</y>
         </position>
         <layer>0</layer>
         <dollName>Raven_Race</dollName>
@@ -253,7 +246,7 @@
         <imagePath>Custom/渡鸦族/Ravenwingroot</imagePath>
         <position>
         <x>-130</x>
-        <y>-125.95</y>
+        <y>-120</y>
         </position>
         <layer>0</layer>
         <dollName>Raven_Race</dollName>
@@ -295,7 +288,7 @@
         <imagePath>Custom/NHTCD_Gray/渡鸦族/Raven_Race_Raven_Race_u53f3u7ffcu6839</imagePath>
         <position>
         <x>-130</x>
-        <y>-125.95</y>
+        <y>-120</y>
         </position>
         <layer>0</layer>
         <dollName>Raven_Race</dollName>
@@ -332,7 +325,7 @@
         <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
         <position>
         <x>2</x>
-        <y>-166.45</y>
+        <y>-160.5</y>
         </position>
         <layer>1</layer>
         <dollName>Raven_Race</dollName>
@@ -358,7 +351,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>-45</x>
-        <y>153.55</y>
+        <y>159.5</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -384,7 +377,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>45</x>
-        <y>153.55</y>
+        <y>159.5</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -410,7 +403,7 @@
         <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
         <position>
         <x>1</x>
-        <y>-329.45</y>
+        <y>-323.5</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -436,7 +429,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>-81.5</x>
-        <y>-223.95</y>
+        <y>-218</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -462,7 +455,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>81.5</x>
-        <y>-223.95</y>
+        <y>-218</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -488,7 +481,7 @@
         <imagePath>Custom/渡鸦族/RavenEar</imagePath>
         <position>
         <x>80</x>
-        <y>-385.95</y>
+        <y>-380</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -522,7 +515,7 @@
         <imagePath>Custom/NHTCD_Gray/渡鸦族/Raven_Race_RavenRaceEar</imagePath>
         <position>
         <x>80</x>
-        <y>-385.95</y>
+        <y>-380</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -551,7 +544,7 @@
         <imagePath>Custom/渡鸦族/RavenEar</imagePath>
         <position>
         <x>-80</x>
-        <y>-385.95</y>
+        <y>-380</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -585,7 +578,7 @@
         <imagePath>Custom/NHTCD_Gray/渡鸦族/Raven_Race_RavenRaceEar_2</imagePath>
         <position>
         <x>-80</x>
-        <y>-385.95</y>
+        <y>-380</y>
         </position>
         <layer>2</layer>
         <dollName>Raven_Race</dollName>
@@ -614,7 +607,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>-107</x>
-        <y>-107.95</y>
+        <y>-102</y>
         </position>
         <layer>3</layer>
         <dollName>Raven_Race</dollName>
@@ -640,7 +633,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>107</x>
-        <y>-107.95</y>
+        <y>-102</y>
         </position>
         <layer>3</layer>
         <dollName>Raven_Race</dollName>
@@ -666,7 +659,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>-47.5</x>
-        <y>385.55</y>
+        <y>391.5</y>
         </position>
         <layer>3</layer>
         <dollName>Raven_Race</dollName>
@@ -692,7 +685,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>47.5</x>
-        <y>385.55</y>
+        <y>391.5</y>
         </position>
         <layer>3</layer>
         <dollName>Raven_Race</dollName>
@@ -718,7 +711,7 @@
         <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
         <position>
         <x>0</x>
-        <y>-377.95</y>
+        <y>-372</y>
         </position>
         <layer>3</layer>
         <dollName>Raven_Race</dollName>
@@ -744,7 +737,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>-121</x>
-        <y>-20.45</y>
+        <y>-14.5</y>
         </position>
         <layer>4</layer>
         <dollName>Raven_Race</dollName>
@@ -770,7 +763,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>121</x>
-        <y>-20.45</y>
+        <y>-14.5</y>
         </position>
         <layer>4</layer>
         <dollName>Raven_Race</dollName>
@@ -796,7 +789,7 @@
         <imagePath>Custom/渡鸦族/RavenWing</imagePath>
         <position>
         <x>195</x>
-        <y>-0.95</y>
+        <y>5</y>
         </position>
         <layer>6</layer>
         <dollName>Raven_Race</dollName>
@@ -838,7 +831,7 @@
         <imagePath>Custom/NHTCD_Gray/渡鸦族/Raven_Race_Raven_Race_u5de6u7ffc</imagePath>
         <position>
         <x>195</x>
-        <y>-0.95</y>
+        <y>5</y>
         </position>
         <layer>6</layer>
         <dollName>Raven_Race</dollName>
@@ -875,7 +868,7 @@
         <imagePath>Custom/渡鸦族/RavenWing</imagePath>
         <position>
         <x>-195</x>
-        <y>-0.95</y>
+        <y>5</y>
         </position>
         <layer>6</layer>
         <dollName>Raven_Race</dollName>
@@ -917,7 +910,7 @@
         <imagePath>Custom/NHTCD_Gray/渡鸦族/Raven_Race_Raven_Race_u53f3u7ffc</imagePath>
         <position>
         <x>-195</x>
-        <y>-0.95</y>
+        <y>5</y>
         </position>
         <layer>6</layer>
         <dollName>Raven_Race</dollName>
@@ -954,7 +947,7 @@
         <imagePath>HediffTab/Bones/Pelvis</imagePath>
         <position>
         <x>0</x>
-        <y>-68.45</y>
+        <y>-62.5</y>
         </position>
         <layer>9</layer>
         <dollName>Raven_Race</dollName>
@@ -981,7 +974,7 @@
         <imagePath>HediffTab/Bones/Spine</imagePath>
         <position>
         <x>0</x>
-        <y>-178.45</y>
+        <y>-172.5</y>
         </position>
         <layer>10</layer>
         <dollName>Raven_Race</dollName>
@@ -1008,7 +1001,7 @@
         <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
         <position>
         <x>0</x>
-        <y>-355.45</y>
+        <y>-349.5</y>
         </position>
         <layer>14</layer>
         <dollName>Raven_Race</dollName>
@@ -1038,7 +1031,7 @@
         <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>18</x>
-        <y>-367.45</y>
+        <y>-361.5</y>
         </position>
         <layer>15</layer>
         <dollName>Raven_Race</dollName>
@@ -1067,7 +1060,7 @@
         <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>-18</x>
-        <y>-367.45</y>
+        <y>-361.5</y>
         </position>
         <layer>15</layer>
         <dollName>Raven_Race</dollName>
@@ -1093,7 +1086,7 @@
         <imagePath>HediffTab/Organs/Brain</imagePath>
         <position>
         <x>1</x>
-        <y>-404.95</y>
+        <y>-399</y>
         </position>
         <layer>20</layer>
         <dollName>Raven_Race</dollName>
@@ -1120,7 +1113,7 @@
         <imagePath>HediffTab/Organs/Heart</imagePath>
         <position>
         <x>4.5</x>
-        <y>-193.45</y>
+        <y>-187.5</y>
         </position>
         <layer>21</layer>
         <dollName>Raven_Race</dollName>
@@ -1147,7 +1140,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>-37.5</x>
-        <y>-96.95</y>
+        <y>-91</y>
         </position>
         <layer>22</layer>
         <dollName>Raven_Race</dollName>
@@ -1174,7 +1167,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>37.5</x>
-        <y>-96.95</y>
+        <y>-91</y>
         </position>
         <layer>22</layer>
         <dollName>Raven_Race</dollName>
@@ -1201,7 +1194,7 @@
         <imagePath>HediffTab/Organs/Liver</imagePath>
         <position>
         <x>-25.5</x>
-        <y>-145.95</y>
+        <y>-140</y>
         </position>
         <layer>23</layer>
         <dollName>Raven_Race</dollName>
@@ -1228,7 +1221,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>-23.5</x>
-        <y>-255.45</y>
+        <y>-249.5</y>
         </position>
         <layer>24</layer>
         <dollName>Raven_Race</dollName>
@@ -1255,7 +1248,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>23.5</x>
-        <y>-255.45</y>
+        <y>-249.5</y>
         </position>
         <layer>24</layer>
         <dollName>Raven_Race</dollName>
@@ -1282,7 +1275,7 @@
         <imagePath>HediffTab/Organs/Stomach</imagePath>
         <position>
         <x>19.5</x>
-        <y>-139.95</y>
+        <y>-134</y>
         </position>
         <layer>25</layer>
         <dollName>Raven_Race</dollName>
@@ -1309,7 +1302,7 @@
         <imagePath>HediffTab/Bones/Ribcage</imagePath>
         <position>
         <x>0</x>
-        <y>-240.45</y>
+        <y>-234.5</y>
         </position>
         <layer>11</layer>
         <dollName>Raven_Race</dollName>

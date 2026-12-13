@@ -120,8 +120,13 @@ namespace NHT_CustomDolls
             bool synced = pid >= 0 && HairTuning.SyncPawn(pid);
             if (synced)
             {
-                string race = pawn.def != null ? pawn.def.defName : null;
-                ok = !string.IsNullOrEmpty(race) && HairTuning.TryGet(race + suffix, out scale, out ox, out oy);
+                string effRace = Dolls.EffectiveRaceKey(pawn);
+                ok = !string.IsNullOrEmpty(effRace) && HairTuning.TryGet(effRace + suffix, out scale, out ox, out oy);
+                if (!ok && pawn.def != null && !string.IsNullOrEmpty(pawn.def.defName)
+                    && !string.Equals(effRace, pawn.def.defName, StringComparison.Ordinal))
+                {
+                    ok = HairTuning.TryGet(pawn.def.defName + suffix, out scale, out ox, out oy);
+                }
             }
             else if (pid >= 0)
             {

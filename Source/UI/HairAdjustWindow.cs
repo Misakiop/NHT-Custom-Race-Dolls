@@ -119,8 +119,8 @@ public class HairAdjustWindow : Window
         this.pawnId = pawnId;
         string ck = HairTuning.ColorKey(PawnById(pawnId), race);
         this.colorKey = string.IsNullOrEmpty(ck) ? race : ck;
-        // t23-C4：由种族判据算单位，而不是沿用调用方传进来的 isHar
-        try { canvasUnits = Bootstrap.CanvasRace(DefDatabase<ThingDef>.GetNamedSilentFail(race)); }
+        // t23-C4：由种族/异种判据算单位，而不是沿用调用方传进来的 isHar
+        try { canvasUnits = Bootstrap.CanvasRace(race, PawnById(pawnId)); }
         catch (Exception) { canvasUnits = isHar; }
         forcePause = false;
         absorbInputAroundWindow = false;
@@ -208,7 +208,8 @@ public class HairAdjustWindow : Window
             foreach (Pawn p in PawnsFinder.AllMapsWorldAndTemporary_Alive)
             {
                 if (p == null || p.thingIDNumber == excludePawnId || p.def == null) continue;
-                if (!string.Equals(p.def.defName, targetRace, StringComparison.Ordinal)) continue;
+                string pk = Dolls.EffectiveRaceKey(p);
+                if (!string.Equals(pk, targetRace, StringComparison.Ordinal)) continue;
                 if (HairTuning.SyncPawn(p.thingIDNumber)) return true;
             }
         }

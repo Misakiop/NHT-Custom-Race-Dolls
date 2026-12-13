@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-12-13 18:22
+  由 NHT Anatomy Editor 生成 · 2026-12-13 20:49
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：29 个 · 补丁操作：11 段
@@ -168,6 +168,48 @@
         <success>Always</success>
         <xpath>Defs</xpath>
         <value>
+        <!-- 冶龍 · 种族映射 NY_SmeltedLoongBlueWhite → NY_SmeltedLoongTrueLoong -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_NY_SmeltedLoongBlueWhite_to_NY_SmeltedLoongTrueLoong</defName>
+        <from>NY_SmeltedLoongBlueWhite</from>
+        <to>NY_SmeltedLoongTrueLoong</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- 冶龍 · 种族映射 NY_SmeltedLoongCleanBred → NY_SmeltedLoongTrueLoong -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_NY_SmeltedLoongCleanBred_to_NY_SmeltedLoongTrueLoong</defName>
+        <from>NY_SmeltedLoongCleanBred</from>
+        <to>NY_SmeltedLoongTrueLoong</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- 冶龍 · 种族映射 NY_SmeltedLoongWhiteJade → NY_SmeltedLoongTrueLoong -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_NY_SmeltedLoongWhiteJade_to_NY_SmeltedLoongTrueLoong</defName>
+        <from>NY_SmeltedLoongWhiteJade</from>
+        <to>NY_SmeltedLoongTrueLoong</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- 冶龍 · 种族映射 NY_SmeltedLoongPaperCut → NY_SmeltedLoongTrueLoong -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_NY_SmeltedLoongPaperCut_to_NY_SmeltedLoongTrueLoong</defName>
+        <from>NY_SmeltedLoongPaperCut</from>
+        <to>NY_SmeltedLoongTrueLoong</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- 冶龍 · 种族映射 NY_SmeltedLoongGreenPlant → NY_SmeltedLoongTrueLoong -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_NY_SmeltedLoongGreenPlant_to_NY_SmeltedLoongTrueLoong</defName>
+        <from>NY_SmeltedLoongGreenPlant</from>
+        <to>NY_SmeltedLoongTrueLoong</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- 冶龍 · 种族映射 NY_SmeltedLoongMalachite → NY_SmeltedLoongTrueLoong -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_NY_SmeltedLoongMalachite_to_NY_SmeltedLoongTrueLoong</defName>
+        <from>NY_SmeltedLoongMalachite</from>
+        <to>NY_SmeltedLoongTrueLoong</to>
+        </NHT_CustomDolls.RaceAliasDef>
+        <!-- 冶龍 · 种族映射 NY_SmeltedLoongQianJi → NY_SmeltedLoongTrueLoong -->
+        <NHT_CustomDolls.RaceAliasDef>
+        <defName>NHTCD_RaceAlias_NY_SmeltedLoongQianJi_to_NY_SmeltedLoongTrueLoong</defName>
+        <from>NY_SmeltedLoongQianJi</from>
+        <to>NY_SmeltedLoongTrueLoong</to>
+        </NHT_CustomDolls.RaceAliasDef>
         <!-- 冶龍 · 异种 冶龍青花瓷种 -->
         <NHT_CustomDolls.ColorVariantDef>
         <defName>NHTCD_Color_NHTCD_X_NY_SmeltedLoongTrueLoong</defName>
@@ -175,7 +217,7 @@
         <bodyType>*</bodyType>
         <xenotype>NY_SmeltedLoongBlueWhite</xenotype>
         <parts>
-        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍青花瓷种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailBW_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍青花瓷种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailBW_north_Gray</grayPath><x>8</x><width>1.1</width><height>1.1</height></li>
+        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍青花瓷种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailBW_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍青花瓷种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailBW_north_Gray</grayPath><x>-8</x><width>-1.1</width><height>1.1</height></li>
         <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2</part><imagePath>Custom/真龙种/冶龍青花瓷种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornBW_south</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍青花瓷种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornBW_south_Gray</grayPath></li>
         </parts>
         </NHT_CustomDolls.ColorVariantDef>
@@ -186,7 +228,7 @@
         <bodyType>*</bodyType>
         <xenotype>NY_SmeltedLoongCleanBred</xenotype>
         <parts>
-        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍纯种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailCB_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍纯种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailCB_north_Gray</grayPath><x>0</x><y>-110</y><width>1.3</width><height>1.3</height></li>
+        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍纯种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailCB_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍纯种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailCB_north_Gray</grayPath><x>0</x><y>-110</y><width>-1.3</width><height>1.3</height></li>
         <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2</part><imagePath>Custom/真龙种/冶龍纯种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornCB_south</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍纯种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornCB_south_Gray</grayPath></li>
         </parts>
         </NHT_CustomDolls.ColorVariantDef>
@@ -197,7 +239,7 @@
         <bodyType>*</bodyType>
         <xenotype>NY_SmeltedLoongWhiteJade</xenotype>
         <parts>
-        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍白玉种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailWJ_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍白玉种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailWJ_north_Gray</grayPath><x>3</x><width>1.3</width><height>1.3</height></li>
+        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍白玉种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailWJ_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍白玉种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailWJ_north_Gray</grayPath><x>-3</x><width>-1.3</width><height>1.3</height></li>
         <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2</part><imagePath>Custom/真龙种/冶龍白玉种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornWJ_south</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍白玉种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornWJ_south_Gray</grayPath><y>-364</y></li>
         </parts>
         </NHT_CustomDolls.ColorVariantDef>
@@ -208,7 +250,7 @@
         <bodyType>*</bodyType>
         <xenotype>NY_SmeltedLoongPaperCut</xenotype>
         <parts>
-        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍剪纸种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailPC_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍剪纸种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailPC_north_Gray</grayPath><x>5</x><width>1.2</width></li>
+        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍剪纸种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailPC_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍剪纸种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailPC_north_Gray</grayPath><x>-5</x><width>-1.2</width></li>
         <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2</part><imagePath>Custom/真龙种/冶龍剪纸种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornPC_south</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍剪纸种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornPC_south_Gray</grayPath></li>
         </parts>
         </NHT_CustomDolls.ColorVariantDef>
@@ -230,7 +272,7 @@
         <bodyType>*</bodyType>
         <xenotype>NY_SmeltedLoongMalachite</xenotype>
         <parts>
-        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍孔雀石种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailMC_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍孔雀石种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailMC_north_Gray</grayPath><x>0</x><width>1.1</width><height>1.1</height></li>
+        <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</part><imagePath>Custom/真龙种/冶龍孔雀石种/NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailMC_north</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍孔雀石种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e_NHTCD_X_NY_SmeltedLoongTrueLoong_u65b0u90e8u4f4d_SmeltedLoongTailMC_north_Gray</grayPath><x>0</x><width>-1.1</width><height>1.1</height></li>
         <li><part>NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2</part><imagePath>Custom/真龙种/冶龍孔雀石种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornMC_south</imagePath><grayPath>Custom/NHTCD_Gray/冶龍/冶龍孔雀石种/NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u89d2_SmeltedLoongHornMC_south_Gray</grayPath><width>0.67</width><height>0.67</height></li>
         </parts>
         </NHT_CustomDolls.ColorVariantDef>
@@ -287,22 +329,22 @@
         <label>龙尾</label>
         <imagePath>Things/Pawn/BodyAttachments/SmeltedLoongTailTrueLoong_north</imagePath>
         <position>
-        <x>12</x>
+        <x>-12</x>
         <y>-105</y>
         </position>
         <layer>0</layer>
         <dollName>NHTCD_X_NY_SmeltedLoongTrueLoong</dollName>
-        <bodyPartId>4</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>181.8</x><y>262.2</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1.2</width>
+        <width>-1.2</width>
         <height>1.2</height>
-        <hitboxScale><x>0.75</x><y>0.71</y></hitboxScale>
+        <hitboxScale><x>0.73</x><y>0.7</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0.38</x>
+        <x>-0.38</x>
         <y>0.73</y>
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
@@ -318,8 +360,7 @@
         <showTooltip>true</showTooltip>
         <decorLabel>龙尾</decorLabel>
         <decorLabelEn>Smelted Loong Tail True Loong_north</decorLabelEn>
-        <followDamage>true</followDamage>
-        <followPartId>4</followPartId>
+        <followDamage>false</followDamage>
         </li>
         <li Class="NHT_CustomDolls.PartMissingExtension">
         <hideWhenTargetMissing>true</hideWhenTargetMissing>
@@ -334,22 +375,22 @@
         <label>龙尾（灰）</label>
         <imagePath>Custom/NHTCD_Gray/冶龍/NHTCD_X_NY_SmeltedLoongTrueLoong_NHTCD_X_NY_SmeltedLoongTrueLoong_u9f99u5c3e</imagePath>
         <position>
-        <x>12</x>
+        <x>-12</x>
         <y>-105</y>
         </position>
         <layer>0</layer>
         <dollName>NHTCD_X_NY_SmeltedLoongTrueLoong</dollName>
-        <bodyPartId>4</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
-        <showArmorCover>true</showArmorCover>
+        <bodyPartId>0</bodyPartId>
+        <notifyPosition><x>181.8</x><y>262.2</y></notifyPosition>
+        <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>1.2</width>
+        <width>-1.2</width>
         <height>1.2</height>
-        <hitboxScale><x>0.75</x><y>0.71</y></hitboxScale>
+        <hitboxScale><x>0.73</x><y>0.7</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.HitboxOffsetExtension">
-        <x>0.38</x>
+        <x>-0.38</x>
         <y>0.73</y>
         </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
@@ -361,8 +402,7 @@
         <showTooltip>true</showTooltip>
         <decorLabel>龙尾</decorLabel>
         <decorLabelEn>Smelted Loong Tail True Loong_north</decorLabelEn>
-        <followDamage>true</followDamage>
-        <followPartId>4</followPartId>
+        <followDamage>false</followDamage>
         </li>
         <li Class="NHT_CustomDolls.PartMissingExtension">
         <hideWhenTargetMissing>true</hideWhenTargetMissing>
@@ -859,7 +899,7 @@
         <layer>15</layer>
         <dollName>NHTCD_X_NY_SmeltedLoongTrueLoong</dollName>
         <bodyPartId>0</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <notifyPosition><x>0</x><y>-62.2</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
@@ -900,7 +940,7 @@
         <layer>15</layer>
         <dollName>NHTCD_X_NY_SmeltedLoongTrueLoong</dollName>
         <bodyPartId>0</bodyPartId>
-        <notifyPosition><x>0</x><y>0</y></notifyPosition>
+        <notifyPosition><x>0</x><y>-62.2</y></notifyPosition>
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
