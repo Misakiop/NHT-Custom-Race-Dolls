@@ -98,10 +98,12 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
     const gs = loadGitStore();
     if (gs) mergeGitFrom(gs);
   }
+  let canvasFilesAt = 0;
   loadProjectFile().then(fileProj => {
     if (!fileProj || !Array.isArray(fileProj.canvases) || !fileProj.canvases.length) return;
     const fileAt = Number(fileProj.savedAt) || 0;
     const savedAt = Number((saved && saved.savedAt) || 0);
+    if (canvasFilesAt > 0 && fileAt <= canvasFilesAt) return;
     if (saved && savedAt > fileAt) {
       // 浏览器里的更新：只保留在内存里，绝不自动写回 nht-project.js。
       // 以前这里会 apiSave 覆盖文件，导致手动同步进文件的画布/部位被旧缓存冲掉。
@@ -158,6 +160,7 @@ setTimeout(() => { try { notifHint(); } catch (e) { } try { refreshAttention(); 
         return;
       }
       const keepActive = S.active;                 // 进入页面时用户看到的那张
+      canvasFilesAt = Math.max(1, fileAt);
       const prevGitDir = String(ensureGitSettings().dir || '');
       const prevById = new Map((S.canvases || []).map(x => [x.id, x]));
       applyProject(res.payload);

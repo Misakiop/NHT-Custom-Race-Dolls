@@ -3,7 +3,7 @@
    ========================================================================== */
 
 import { HB_MAX_ABS, clampHitboxToVis, hitBox, overLevelOf, syncHbFromBox, visBox } from '../core/geometry.js';
-import { persist, pushHistory } from '../core/history.js';
+import { doPersist, persist, pushHistory } from '../core/history.js';
 import { RT, S } from '../core/state.js';
 import { imgDim } from '../core/texture-cache.js';
 import { $, $$, clamp, num, round } from '../core/utils.js';
@@ -13,7 +13,7 @@ import { hairSetBy, setHairBackZFromInput, setHairZFromInput, syncHairFitLive, s
 import { activeCanvas, rjwDefOfPart, selPart } from '../domain/model.js';
 import { ensureCanvasTplMeta } from '../domain/template-source.js';
 import { variantState } from '../domain/variant.js';
-import { persistAboutNow, scheduleIndexSave, scheduleVariantCanvasSave } from '../services/canvas-store.js';
+import { persistAboutNow, saveProjectIndexNow, scheduleIndexSave, scheduleVariantCanvasSave } from '../services/canvas-store.js';
 import { saveSettings } from '../services/exporter.js';
 import { ensureGitSettings, gitBranchBad, gitRefresh, persistGitNow } from '../services/git-sync.js';
 import { renderCanvasList, upperFirst } from '../ui/canvas-list.js';
@@ -508,11 +508,42 @@ export function bindInputEvents() {
     }
     if (f === 'rjwsize') { pushHistory(); return; }
     if (f.startsWith('wp.')) { pushHistory(); return; }
+    if (f.startsWith('p.')) { pushHistory(); doPersist(); saveProjectIndexNow(); return; }
     if (f.startsWith('m.')) return;
     pushHistory();
   });
 
-  $('#projName').addEventListener('input', e => { S.project.name = e.target.value; persist(); scheduleIndexSave(); });
+  const projNameEl = $('#projName');
+  if (projNameEl) {
+    const syncPatchNameInput = val => {
+      const inp = document.querySelector('#panePatch input[data-f="p.name"]');
+      if (inp && document.activeElement !== inp) inp.value = val;
+    };
+    projNameEl.addEventListener('input', e => {
+      if (S.preview) {
+        e.target.value = (S.project && S.project.name) || '';
+        toast('只读预览：要编辑请先退出预览', true);
+        return;
+      }
+      if (!S.project || typeof S.project !== 'object') S.project = {};
+      S.project.name = e.target.value;
+      syncPatchNameInput(e.target.value);
+      persist();
+      scheduleIndexSave();
+    });
+    projNameEl.addEventListener('change', e => {
+      if (S.preview) {
+        e.target.value = (S.project && S.project.name) || '';
+        return;
+      }
+      if (!S.project || typeof S.project !== 'object') S.project = {};
+      S.project.name = e.target.value;
+      syncPatchNameInput(e.target.value);
+      pushHistory();
+      doPersist();
+      saveProjectIndexNow();
+    });
+  }
 
   document.addEventListener('input', e => {
     const t = e.target;
