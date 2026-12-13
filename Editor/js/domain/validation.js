@@ -177,6 +177,7 @@ export async function bakeRotation(p) {
   } catch (e) { }
 
   const oldHbox = (p.hbox && p.hbox.w > 0) ? Object.assign({}, p.hbox) : null;
+  if (p.img !== key) { delete p.texRef; p.grayImg = ''; }
   p.img = key;
   p.x = round((Number(p.x) || 0) + shiftX, 1);
   p.y = round((Number(p.y) || 0) + shiftY, 1);

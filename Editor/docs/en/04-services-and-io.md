@@ -65,7 +65,7 @@ flowchart LR
 ### 5. `services/custom-textures.js`
 - **Live Disk Sync**: `refreshDiskTextures` and `syncCustomPathsFromDisk` reconcile `Textures/Custom/` changes on disk, purge stale base64 caches, repair moved paths, and bump `RT.TEX_VER`.
 - **Auto Crop**: `cropPng` trims transparent margins with content hashing (`dataHash8`), keeping canvas visual bounds identical (`autoCropApplied`, `cropSelectedPart`), while `organizeCanvasCustomPartTextures` places bone/organ art under `Bones/` and `Organs/`.
-- **Grayscale & Masks**: `grayPngDataURL`, `ensureGrayArt`, `flushGrayForCanvas` generate `Textures/Custom/NHTCD_Gray/...`; `expectedMaskKeyFor`, `autoMaskOfPath`, `cropMaskToMatch`, `pickMaskForPart`, `cleanupUnusedTempMask` manage synchronized masks (t114).
+- **Grayscale, Reuse & Masks**: `grayKeyFor`, `grayPngDataURL`, `ensureGrayArt`, `flushGrayForCanvas` generate `Textures/Custom/NHTCD_Gray/...`, while parts/variants with an unchanged `texRef` reuse their copied source paths (skipped by `organizeCanvasCustomPartTextures`, `pushCustomTextures`, `migrateVariantPaths`, and `migrateVariantGrays` when already on disk); `expectedMaskKeyFor`, `autoMaskOfPath`, `cropMaskToMatch`, `pickMaskForPart`, `cleanupUnusedTempMask` manage synchronized masks (t114).
 - **Cleanup Center**: `openCleanupScanModal` / `openCleanupRestore` (scan/backup/restore unreferenced custom PNGs), `openCleanUnusedPatchesModal` (clean orphaned `Patches/nht-*.xml`), `openTexFix` / `fillMissingTextures`.
 
 ### 6. `services/xml-export.js`

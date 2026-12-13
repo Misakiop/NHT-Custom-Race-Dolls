@@ -593,6 +593,7 @@ export function assignAssetTo(p, path) {  if (!p || !path) return false;
     return false;
   }
   const wasEmpty = !p.img;
+  if (p.img !== path) { delete p.texRef; p.grayImg = ''; }
   p.img = path;
   if (wasEmpty || !p.name || p.name === '新部位') {
     p.name = prettyAsset(path);

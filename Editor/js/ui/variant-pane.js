@@ -359,6 +359,7 @@ export async function variantCropPart(ctx) {
     const prev = (prevRec && typeof prevRec === 'object') ? prevRec : (prevRec ? { img: String(prevRec) } : {});
     const next = Object.assign({}, prev, { img: saved.img });
     delete next.inheritImg;
+    delete next.texRef;
     if (saved.gray) next.gray = saved.gray; else delete next.gray;
     variantSetRec(v, uid, next, ctx.isExtra);
     try { renderStage(); renderVariantPane(); } catch (e) { }

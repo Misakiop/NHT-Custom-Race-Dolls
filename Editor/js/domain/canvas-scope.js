@@ -8,7 +8,9 @@ import { $, esc, icon, round } from '../core/utils.js';
 import { HUMAN_SLOTS, migrateRaceBids } from './body-map.js';
 import { activeCanvas } from './model.js';
 import { applyRaceBodyPartValidity, isDecorPart } from './part-actions.js';
+import { variantGrayKey } from './variant.js';
 import { saveAllCanvasFiles } from '../services/canvas-store.js';
+import { grayArtKey } from '../services/custom-textures.js';
 import { baseTitleOf, formKeyword, isCommonCanvas, renderCanvasList, upperFirst } from '../ui/canvas-list.js';
 import { renderInspector } from '../ui/inspector.js';
 import { closeModal, openModal, toast } from '../ui/modal-toast.js';
@@ -104,29 +106,77 @@ export function toggleCanvasDefault(c) {
   }
 }
 
+/* 复制 / 注入画布时锁定源贴图与源灰度路径：只要后续未手动改贴图，就沿用源路径、不重复落盘 */
+function stampPartTexRef(dstPart, srcCanvas, srcPart) {
+  if (!dstPart || !dstPart.img) return;
+  const img = String(dstPart.img);
+  const sp = srcPart || dstPart;
+  const prevRef = (sp && sp.texRef && sp.texRef.img === img) ? sp.texRef : null;
+  let srcGray = (prevRef && prevRef.gray) || (sp && sp.grayImg) || '';
+  if (!srcGray && dstPart.desat && srcCanvas) {
+    try { srcGray = grayArtKey(srcCanvas, sp) || ''; } catch (e) { }
+  }
+  dstPart.texRef = { img, gray: srcGray };
+  if (srcGray) dstPart.grayImg = srcGray;
+}
+
+function stampVariantRecTexRef(rec, srcCanvas, srcVariant, oldUid, isExtra) {
+  if (!rec) return rec;
+  if (typeof rec === 'string') {
+    const img = String(rec);
+    if (!img) return rec;
+    let srcGray = '';
+    if (srcCanvas && srcVariant && /^Custom\//.test(img)) {
+      try { srcGray = variantGrayKey(srcCanvas, srcVariant, oldUid) || ''; } catch (e) { }
+    }
+    const obj = { img, texRef: { img, gray: srcGray } };
+    if (srcGray) obj.gray = srcGray;
+    return obj;
+  }
+  if (typeof rec === 'object' && rec.img) {
+    const img = String(rec.img);
+    const prevRef = (rec.texRef && rec.texRef.img === img) ? rec.texRef : null;
+    let srcGray = (prevRef && prevRef.gray) || rec.gray || (isExtra ? rec.grayImg : '') || '';
+    if (!srcGray && srcCanvas && srcVariant && /^Custom\//.test(img)) {
+      try { srcGray = variantGrayKey(srcCanvas, srcVariant, oldUid) || ''; } catch (e) { }
+    }
+    rec.texRef = { img, gray: srcGray };
+    if (srcGray) {
+      rec.gray = srcGray;
+      if (isExtra) rec.grayImg = srcGray;
+    }
+  }
+  return rec;
+}
+
 export function duplicateFullCanvas(c) {
   if (!c) return null;
   const nc = JSON.parse(JSON.stringify(c));
   nc.id = (c.kind === 'race' ? 'race-' : 'c') + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   // 完整复制时为所有部位生成全新 uid，避免跨画布 uid 引用冲突（并同步更新 colorVariants / tplApplied 中的 uid 键）
   const uidMap = new Map();
-  const remapParts = (arr) => (arr || []).forEach(p => {
+  const remapParts = (arr, srcArr) => (arr || []).forEach((p, idx) => {
     if (!p) return;
+    const sp = Array.isArray(srcArr) ? srcArr[idx] : p;
+    stampPartTexRef(p, c, sp);
     const oldUid = p.uid;
     const nu = uid();
     if (oldUid) uidMap.set(oldUid, nu);
     p.uid = nu;
   });
-  remapParts(nc.parts);
-  remapParts(nc.detached);
+  remapParts(nc.parts, c.parts);
+  remapParts(nc.detached, c.detached);
   if (Array.isArray(nc.colorVariants)) {
-    nc.colorVariants.forEach(v => {
+    const srcVars = Array.isArray(c.colorVariants) ? c.colorVariants : [];
+    nc.colorVariants.forEach((v, vi) => {
       if (!v) return;
+      const sv = srcVars[vi] || v;
       ['parts', 'extraParts'].forEach(field => {
         if (!v[field] || typeof v[field] !== 'object') return;
+        const isExtra = field === 'extraParts';
         const nextObj = {};
         Object.keys(v[field]).forEach(k => {
-          nextObj[uidMap.get(k) || k] = v[field][k];
+          nextObj[uidMap.get(k) || k] = stampVariantRecTexRef(v[field][k], c, sv, k, isExtra);
         });
         v[field] = nextObj;
       });
@@ -306,6 +356,7 @@ export function injectFromCanvas(target, src, opts) {
   (src.parts || []).forEach(sp => {
     if (!sp) return;
     const p = JSON.parse(JSON.stringify(sp));
+    stampPartTexRef(p, src, sp);
     const oldUid = p.uid;
     p.uid = uid();
     if (oldUid) uidMap.set(oldUid, p.uid);
@@ -424,13 +475,15 @@ export function injectFromCanvas(target, src, opts) {
   if (cfg.variants) {
     const sameRace = canvasRaceKey(target).toLowerCase() === canvasRaceKey(src).toLowerCase();
     if (Array.isArray(src.colorVariants)) {
-      target.colorVariants = JSON.parse(JSON.stringify(src.colorVariants)).map(v => {
+      target.colorVariants = JSON.parse(JSON.stringify(src.colorVariants)).map((v, vi) => {
         if (!v) return v;
+        const sv = src.colorVariants[vi] || v;
         ['parts', 'extraParts'].forEach(field => {
           if (!v[field] || typeof v[field] !== 'object') return;
+          const isExtra = field === 'extraParts';
           const nextObj = {};
           Object.keys(v[field]).forEach(k => {
-            nextObj[uidMap.get(k) || k] = v[field][k];
+            nextObj[uidMap.get(k) || k] = stampVariantRecTexRef(v[field][k], src, sv, k, isExtra);
           });
           v[field] = nextObj;
         });
@@ -764,6 +817,22 @@ export function canvasFormDupDo() {
   if (!doll) { if (err) err.textContent = 'Doll 名不能为空'; return; }
   if ((S.canvases || []).some(x => x !== c && x.doll === doll)) { if (err) err.textContent = 'Doll 名已存在：' + doll; return; }
   const nc = JSON.parse(JSON.stringify(c));
+  (nc.parts || []).forEach((p, idx) => stampPartTexRef(p, c, (c.parts || [])[idx]));
+  (nc.detached || []).forEach((p, idx) => stampPartTexRef(p, c, (c.detached || [])[idx]));
+  if (Array.isArray(nc.colorVariants)) {
+    const srcVars = Array.isArray(c.colorVariants) ? c.colorVariants : [];
+    nc.colorVariants.forEach((v, vi) => {
+      if (!v) return;
+      const sv = srcVars[vi] || v;
+      ['parts', 'extraParts'].forEach(field => {
+        if (!v[field] || typeof v[field] !== 'object') return;
+        const isExtra = field === 'extraParts';
+        Object.keys(v[field]).forEach(k => {
+          v[field][k] = stampVariantRecTexRef(v[field][k], c, sv, k, isExtra);
+        });
+      });
+    });
+  }
   nc.id = 'c' + Date.now().toString(36);
   const rootId = c.parentId || c.id;
   nc.parentId = rootId;

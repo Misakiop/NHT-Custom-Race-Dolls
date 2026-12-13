@@ -811,7 +811,7 @@ export function variantExtraDefName(rec) {
   return String((rec && (rec.defName || rec.name)) || '').trim();
 }
 
-function variantGrayKey(c, v, uid) {
+export function variantGrayKey(c, v, uid) {
   const vname = variantNameFolder(v);
   const rec = variantRecOf(v, uid) || {};
   const isExtra = !!(v && variantIsExtraUid(v, uid));
@@ -849,8 +849,12 @@ export async function regenVariantGrays(c, opts) {
       if (p && p.raceOff) continue;             // 与导出/渲染一致：关闭颜色的部位不需要灰图
       const src = String(r.img);
       if (!/^Custom\//.test(src)) continue;     // 只处理已经落进模组 Textures 的异种贴图
-      const key = variantGrayKey(c, v, uid);
-      if (!force && r.gray === key && texOnDisk(key)) continue;
+      const reused = !!(r.texRef && r.texRef.img && src === String(r.texRef.img) && r.texRef.gray);
+      const key = reused ? String(r.texRef.gray) : variantGrayKey(c, v, uid);
+      if (!force && (r.gray === key || reused) && (texOnDisk(key) || await textureLooksValid(key))) {
+        r.gray = key;
+        continue;
+      }
       let g;
       if (memo.has(src)) g = memo.get(src);
       else { g = await grayPngDataURL(src); memo.set(src, g); }
@@ -890,7 +894,8 @@ export async function migrateVariantGrays(c) {
       if (p && p.raceOff) continue;               // 与渲染/导出保持同一口径
       const src = String(r.img);
       if (!/^Custom\//.test(src)) continue;
-      const key = variantGrayKey(c, v, uid);      // t20：与 saveVariantTexture 完全一致的唯一 key 规则
+      const reused = !!(r.texRef && r.texRef.img && src === String(r.texRef.img) && r.texRef.gray);
+      const key = reused ? String(r.texRef.gray) : variantGrayKey(c, v, uid);      // t20：沿用复制源灰图路径，未改贴图时不重复落盘
       if (await textureLooksValid(key)) {         // 已在磁盘上：只补索引，重复调用不重写（幂等）
         if (RT.DISK_TEX_KEYS) RT.DISK_TEX_KEYS.add(key);
         try { TEX_ON_DISK.add(key); } catch (e) { }
@@ -964,6 +969,8 @@ export async function migrateVariantPaths(c) {
         if (RT.DISK_TEX_KEYS) RT.DISK_TEX_KEYS.add(src);
         try { TEX_ON_DISK.add(src); } catch (e) { }
       }
+      // 从源画布复制 / 注入而来且未手动改贴图：沿用源路径，绝不搬运复制新 PNG
+      if (r.texRef && r.texRef.img && src === String(r.texRef.img)) continue;
       if (src.indexOf(prefix) === 0) continue;
       const p = byUid.get(uid);
       const extraName = isExtra ? variantExtraDefName(r) : '';
