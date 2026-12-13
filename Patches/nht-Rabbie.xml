@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-12-13 12:31
+  由 NHT Anatomy Editor 生成 · 2026-12-13 16:30
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：6 段
@@ -700,8 +700,14 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0.57</x><y>0.66</y></hitboxScale>
         <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxRectExtension">
+        <w>38</w>
+        <h>84</h>
+        <dx>31</dx>
+        <dy>-68</dy>
+        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_Rabbie_Rabbie_u5de6u8033</key>
         <labelCn>左耳</labelCn>
@@ -731,8 +737,14 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0.57</x><y>0.66</y></hitboxScale>
         <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxRectExtension">
+        <w>38</w>
+        <h>84</h>
+        <dx>31</dx>
+        <dy>-68</dy>
+        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>左耳（灰）</labelCn>
         <labelEn>RBEarL</labelEn>
@@ -757,8 +769,14 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0.57</x><y>0.66</y></hitboxScale>
         <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxRectExtension">
+        <w>38</w>
+        <h>84</h>
+        <dx>-31</dx>
+        <dy>-68</dy>
+        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <key>NHTCD_Part_Rabbie_Rabbie_u53f3u8033</key>
         <labelCn>右耳</labelCn>
@@ -788,8 +806,14 @@
         <bondageScale>1.00</bondageScale>
         <width>1</width>
         <height>1</height>
-        <hitboxScale><x>0.95</x><y>0.95</y></hitboxScale>
+        <hitboxScale><x>0.57</x><y>0.66</y></hitboxScale>
         <modExtensions>
+        <li Class="NHT_CustomDolls.HitboxRectExtension">
+        <w>38</w>
+        <h>84</h>
+        <dx>-31</dx>
+        <dy>-68</dy>
+        </li>
         <li Class="NHT_CustomDolls.PartNameExtension">
         <labelCn>右耳（灰）</labelCn>
         <labelEn>RBEarR</labelEn>
