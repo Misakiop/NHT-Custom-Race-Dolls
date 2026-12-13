@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-12-13 22:34
+  由 NHT Anatomy Editor 生成 · 2026-12-13 22:43
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：28 个 · 补丁操作：9 段
@@ -33,7 +33,7 @@
         <race>Alien_Heyra_Rong</race>
         <scale>0.420</scale>
         <offsetX>0.000</offsetX>
-        <offsetY>-0.321</offsetY>
+        <offsetY>-0.345</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -57,7 +57,7 @@
         <race>Rong</race>
         <scale>0.420</scale>
         <offsetX>0.000</offsetX>
-        <offsetY>-0.321</offsetY>
+        <offsetY>-0.345</offsetY>
         <front>true</front>
         <layer>14</layer>
         <showInXray>false</showInXray>
@@ -159,13 +159,6 @@
         <headOverlayOffset><x>-2</x><y>-2</y></headOverlayOffset>
         <headOverlayScale><x>310</x><y>310</y></headOverlayScale>
         <modExtensions>
-        <li Class="NHT_CustomDolls.DollOutlineExtension">
-        <offsetX>0</offsetX>
-        <offsetY>25</offsetY>
-        <scale>1</scale>
-        <scaleX>1</scaleX>
-        <scaleY>1</scaleY>
-        </li>
         <li Class="NHT_CustomDolls.DollScopeExtension">
         <isDefault>true</isDefault>
         <bodyScopes>
@@ -185,7 +178,7 @@
         <imagePath>HediffTab/Baseliner/Female/Torso</imagePath>
         <position>
         <x>2</x>
-        <y>-135.5</y>
+        <y>-160.5</y>
         </position>
         <layer>1</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -211,7 +204,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>-45</x>
-        <y>184.5</y>
+        <y>159.5</y>
         </position>
         <layer>2</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -237,7 +230,7 @@
         <imagePath>HediffTab/Baseliner/Female/Leg</imagePath>
         <position>
         <x>45</x>
-        <y>184.5</y>
+        <y>159.5</y>
         </position>
         <layer>2</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -263,7 +256,7 @@
         <imagePath>HediffTab/Baseliner/Female/Neck</imagePath>
         <position>
         <x>1</x>
-        <y>-298.5</y>
+        <y>-323.5</y>
         </position>
         <layer>2</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -289,7 +282,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>-81.5</x>
-        <y>-193</y>
+        <y>-218</y>
         </position>
         <layer>2</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -315,7 +308,7 @@
         <imagePath>HediffTab/Baseliner/Female/Shoulder</imagePath>
         <position>
         <x>81.5</x>
-        <y>-193</y>
+        <y>-218</y>
         </position>
         <layer>2</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -341,7 +334,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>-107</x>
-        <y>-77</y>
+        <y>-102</y>
         </position>
         <layer>3</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -367,7 +360,7 @@
         <imagePath>HediffTab/Baseliner/Female/Arm</imagePath>
         <position>
         <x>107</x>
-        <y>-77</y>
+        <y>-102</y>
         </position>
         <layer>3</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -393,7 +386,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>-47.5</x>
-        <y>416.5</y>
+        <y>391.5</y>
         </position>
         <layer>3</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -419,7 +412,7 @@
         <imagePath>HediffTab/Baseliner/Female/Feet</imagePath>
         <position>
         <x>47.5</x>
-        <y>416.5</y>
+        <y>391.5</y>
         </position>
         <layer>3</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -445,7 +438,7 @@
         <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
         <position>
         <x>0</x>
-        <y>-347</y>
+        <y>-372</y>
         </position>
         <layer>3</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -471,7 +464,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>-121</x>
-        <y>10.5</y>
+        <y>-14.5</y>
         </position>
         <layer>4</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -497,7 +490,7 @@
         <imagePath>HediffTab/Baseliner/Female/Hand</imagePath>
         <position>
         <x>121</x>
-        <y>10.5</y>
+        <y>-14.5</y>
         </position>
         <layer>4</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -523,7 +516,7 @@
         <imagePath>HediffTab/Bones/Pelvis</imagePath>
         <position>
         <x>0</x>
-        <y>-37.5</y>
+        <y>-62.5</y>
         </position>
         <layer>9</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -550,7 +543,7 @@
         <imagePath>HediffTab/Bones/Spine</imagePath>
         <position>
         <x>0</x>
-        <y>-147.5</y>
+        <y>-172.5</y>
         </position>
         <layer>10</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -577,7 +570,7 @@
         <imagePath>HediffTab/Baseliner/Head/Nose</imagePath>
         <position>
         <x>0</x>
-        <y>-324.5</y>
+        <y>-349.5</y>
         </position>
         <layer>14</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -607,7 +600,7 @@
         <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>18</x>
-        <y>-336.5</y>
+        <y>-361.5</y>
         </position>
         <layer>15</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -636,7 +629,7 @@
         <imageFemalePathVanilla>HediffTab/Baseliner/Head/NiceMaleEye</imageFemalePathVanilla>
         <position>
         <x>-18</x>
-        <y>-336.5</y>
+        <y>-361.5</y>
         </position>
         <layer>15</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -662,7 +655,7 @@
         <imagePath>Heyra/Horns/Horn3_south</imagePath>
         <position>
         <x>0</x>
-        <y>-330</y>
+        <y>-355</y>
         </position>
         <layer>15</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -693,7 +686,7 @@
         <imagePath>Custom/NHTCD_Gray/Heyra/Alien_Heyra_Alien_Heyra_u89d2</imagePath>
         <position>
         <x>0</x>
-        <y>-330</y>
+        <y>-355</y>
         </position>
         <layer>15</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -719,7 +712,7 @@
         <imagePath>HediffTab/Organs/Brain</imagePath>
         <position>
         <x>1</x>
-        <y>-374</y>
+        <y>-399</y>
         </position>
         <layer>20</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -746,7 +739,7 @@
         <imagePath>HediffTab/Organs/Heart</imagePath>
         <position>
         <x>4.5</x>
-        <y>-162.5</y>
+        <y>-187.5</y>
         </position>
         <layer>21</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -773,7 +766,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>-37.5</x>
-        <y>-66</y>
+        <y>-91</y>
         </position>
         <layer>22</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -800,7 +793,7 @@
         <imagePath>HediffTab/Organs/Kidney</imagePath>
         <position>
         <x>37.5</x>
-        <y>-66</y>
+        <y>-91</y>
         </position>
         <layer>22</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -827,7 +820,7 @@
         <imagePath>HediffTab/Organs/Liver</imagePath>
         <position>
         <x>-25.5</x>
-        <y>-115</y>
+        <y>-140</y>
         </position>
         <layer>23</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -854,7 +847,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>-23.5</x>
-        <y>-224.5</y>
+        <y>-249.5</y>
         </position>
         <layer>24</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -881,7 +874,7 @@
         <imagePath>HediffTab/Organs/Lung</imagePath>
         <position>
         <x>23.5</x>
-        <y>-224.5</y>
+        <y>-249.5</y>
         </position>
         <layer>24</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -908,7 +901,7 @@
         <imagePath>HediffTab/Organs/Stomach</imagePath>
         <position>
         <x>19.5</x>
-        <y>-109</y>
+        <y>-134</y>
         </position>
         <layer>25</layer>
         <dollName>Alien_Heyra_Rong</dollName>
@@ -935,7 +928,7 @@
         <imagePath>HediffTab/Bones/Ribcage</imagePath>
         <position>
         <x>0</x>
-        <y>-209.5</y>
+        <y>-234.5</y>
         </position>
         <layer>11</layer>
         <dollName>Alien_Heyra_Rong</dollName>
