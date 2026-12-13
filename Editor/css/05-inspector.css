@@ -95,6 +95,12 @@ select.inp{font-family:var(--font-ui);font-size:11px;padding-right:2px}
 .tpl-pick-item__info b{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--paper)}
 .tpl-pick-item__info span{display:block;font-size:10px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpl-pick-empty{font-size:10px;color:var(--dim);padding:6px 8px;border:1px dashed var(--line);border-radius:3px;background:#0e1214}
+.canvas-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
+.canvas-actions .btn{height:27px;font-size:10.5px;padding:0 6px;justify-content:center;gap:4px}
+.inject-opts{display:flex;flex-direction:column;gap:4px;padding:7px 9px;border:1px solid var(--line);border-radius:3px;background:#0e1214}
+.inject-opt{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);cursor:pointer;user-select:none}
+.inject-opt input{accent-color:var(--accent);margin:0}
+.inject-opt:hover{color:var(--text)}
 .selhead{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 9px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#181d20,#121617)}
 .selhead__badge{
   width:30px;height:30px;flex:0 0 30px;border:1px solid var(--line-2);border-radius:3px;display:grid;place-items:center;

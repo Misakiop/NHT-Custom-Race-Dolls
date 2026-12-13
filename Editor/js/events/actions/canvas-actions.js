@@ -8,7 +8,7 @@ import { persist, pushHistory } from '../../core/history.js';
 import { RT, S, uid } from '../../core/state.js';
 import { $, esc, icon } from '../../core/utils.js';
 import { applyBodyMapFix, fixCanvasBids, rebuildBodyParts, reimportRaceBodyParts, syncBodyPartsFromGame } from '../../domain/body-map.js';
-import { NHT_BODY_SCOPES, canvasAliasDo, canvasAliasModal, canvasFormDupDo, canvasFormDupModal, canvasRaceAliasDo, canvasRaceAliasModal, displayApplyHeight, displayApplyOffset, duplicateFullCanvas, normalizeBodyScopes, normalizeBox, saveDisplayLink, syncDisplayBox, syncDisplayConversionRows, toggleCanvasDefault } from '../../domain/canvas-scope.js';
+import { NHT_BODY_SCOPES, canvasAliasDo, canvasAliasModal, canvasFormDupDo, canvasFormDupModal, canvasRaceAliasDo, canvasRaceAliasModal, displayApplyHeight, displayApplyOffset, duplicateFullCanvas, injectFromCanvas, modalCanvasInject, normalizeBodyScopes, normalizeBox, saveDisplayLink, syncDisplayBox, syncDisplayConversionRows, toggleCanvasDefault } from '../../domain/canvas-scope.js';
 import { activeCanvas, canvasFromBodytype, ensureRJW, removeRJW, setCanvasRJW } from '../../domain/model.js';
 import { revealKindLayers, select, switchCanvas } from '../../domain/part-actions.js';
 import { applySkel2, setCanvasSkel2, syncSkel2FromSource } from '../../domain/skeleton2.js';
@@ -687,6 +687,45 @@ export function registerCanvasActions() {
     'canvas-dup-full': (el, e, act) => {
       const c = activeCanvas(); if (!c) return;
           duplicateFullCanvas(c);
+          return;
+    },
+    'canvas-inject-open': (el, e, act) => {
+      const c = activeCanvas(); if (!c) return;
+          modalCanvasInject(c);
+          return;
+    },
+    'canvas-inject-sel': (el, e, act) => {
+      const id = el.dataset.id;
+          if (!id) return;
+          const st = RT.INJECT_PICK || (RT.INJECT_PICK = { srcId: '', q: '', layout: true, hair: true, variants: true });
+          st.srcId = (st.srcId === id) ? '' : id;
+          const box = document.getElementById('injectCanvasList');
+          if (box) {
+            box.querySelectorAll('.tpl-pick-item').forEach(row => {
+              row.classList.toggle('is-sel', row.dataset.id === st.srcId);
+            });
+          }
+          return;
+    },
+    'canvas-inject-now': (el, e, act) => {
+      e.stopPropagation();
+          const c = activeCanvas(); if (!c) return;
+          const id = el.dataset.id;
+          const src = (S.canvases || []).find(x => x && x.id === id);
+          if (!src || src === c) { toast('找不到该来源画布', true); return; }
+          const st = RT.INJECT_PICK || { layout: true, hair: true, variants: true };
+          closeModal();
+          injectFromCanvas(c, src, { layout: !!st.layout, hair: !!st.hair, variants: !!st.variants });
+          return;
+    },
+    'canvas-inject-run': (el, e, act) => {
+      const c = activeCanvas(); if (!c) return;
+          const st = RT.INJECT_PICK || {};
+          if (!st.srcId) { toast('请先点选一张要注入的来源画布', true); return; }
+          const src = (S.canvases || []).find(x => x && x.id === st.srcId);
+          if (!src || src === c) { toast('找不到该来源画布', true); return; }
+          closeModal();
+          injectFromCanvas(c, src, { layout: !!st.layout, hair: !!st.hair, variants: !!st.variants });
           return;
     },
     'canvas-default-toggle': (el, e, act) => {

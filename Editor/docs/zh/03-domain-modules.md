@@ -56,9 +56,10 @@
 - 允许将任意画布的 `body` / `organ` / `bone` 分类标记为模板来源（`TPL_CATS`），跨画布按解剖学键与左右配对规则自动对齐套用。
 - 核心算法：`tplPartAnatomy`（兼容中英文名、缩写 `LClavicle/LHA/LFE` 与机械体/合成体 BodyDef）、`tplAnnotatedParts`、`tplResolveTargetBoneBid`、`applyTemplateSource`、`clearTemplateSource`、`modalTplPick`。
 
-### 6. `domain/canvas-scope.js` — 适用体型、别名与显示框换算
+### 6. `domain/canvas-scope.js` — 适用体型、别名、画布注入与显示框换算
 - **适用体型与默认胜出者**：`NHT_BODY_SCOPES`（`Male`/`Female`/`Fat`/`Hulk`/`Kid`）、`normalizeBodyScopes`、`resolveRaceScopeWinners`、`toggleCanvasDefault`、`duplicateFullCanvas`。
-- **形态与种族别名弹窗**：`canvasAliasModal/Do`、`canvasRaceAliasModal/Do`、`canvasFormDupModal/Do`、`bindCanvasScopeEvents`（监听 BodyDef 下拉切换）。
+- **选择画布注入（保留当前种族与 BodyDef）**：`modalCanvasInject`、`renderCanvasInjectList`、`injectFromCanvas`（将另一张画布的部位、布局/轮廓、发型参数与异种变体注入当前画布，自动按 BodyPartDef / 左右侧 / 标准解剖学槽位映射，目标 BodyDef 不存在的部位标记 `injectMissing`/`raceOff` 沿用原有标红关闭与还原逻辑）。
+- **形态与种族别名弹窗**：`canvasAliasModal/Do`、`canvasRaceAliasModal/Do`、`canvasFormDupModal/Do`、`bindCanvasScopeEvents`（监听 BodyDef 下拉切换与注入弹窗过滤/选项）。
 - **显示高度 ↔ 导出 Y 偏移唯一换算口径**：基准 `DISPLAY_BASE_H = 890`、比例 `DISPLAY_EXPORT_SCALE = 1.259`，导出 `displayHeightFromOffset`、`displayOffsetFromHeight`、`displayApplyHeight`、`displayApplyOffset`、`syncDisplayConversionRows`、`normalizeBox`、`syncDisplayBox`、`placeDisplayBox`。
 
 ### 7. `domain/hair.js` — HAR / 原版发型与参考发型系统

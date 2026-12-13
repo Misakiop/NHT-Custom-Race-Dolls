@@ -53,14 +53,14 @@ flowchart LR
 | [events/dnd-and-files.js](../../js/events/dnd-and-files.js) | 431 | 部位树拖放换组与排序、素材库拖拽到部位行赋值、我的素材拖放归类排序、右键菜单外部点击/Esc 关闭、窗口 `resize` 自适应、以及全部 `<input type="file">` 的 `change` 监听与 `importArtFolder()` |
 | [events/input-handlers.js](../../js/events/input-handlers.js) | 540 | `blockPreviewEdit()` 只读预览输入回滚守卫、页签 `.tab` 点击切换、全局 `input`/`change` 委托（处理 `[data-f]` 部位/画布/发型/异种/显示框/过滤控件的实时写入与防抖持久化） |
 
-### 2.2 动作注册表（`Editor/js/events/actions/`，7 个模块，共 384 个动作）
+### 2.2 动作注册表（`Editor/js/events/actions/`，7 个模块，共 388 个动作）
 
 原 `anatomy-editor.html` 第 26645–29659 行长达 3,030 行的单体 `switch (act)` 已被重构为 **O(1) 哈希分发注册表**：
 
 | 模块 | 行数 | 注册动作数 | 覆盖的 `data-act` 领域 |
 |---|---:|---:|---|
 | [actions/registry.js](../../js/events/actions/registry.js) | 27 | — | 核心注册器：`registerActions(map)`（自动防重名报错）、`dispatchAction(act, el, e)`、`registeredActionCount()` |
-| [actions/canvas-actions.js](../../js/events/actions/canvas-actions.js) | 799 | 92 | 画布切换/新建/删除/锁定/复制/分组、种族导入与 BodyDef 选择、RJW、第二套骨骼、来源模板、适用体型、别名、显示框换算、轮廓图、舞台开关/缩放/参考线/备注、HAR 徽标 |
+| [actions/canvas-actions.js](../../js/events/actions/canvas-actions.js) | 837 | 96 | 画布切换/新建/删除/锁定/复制/选择画布注入/分组、种族导入与 BodyDef 选择、RJW、第二套骨骼、来源模板、适用体型、别名、显示框换算、轮廓图、舞台开关/缩放/参考线/备注、HAR 徽标 |
 | [actions/part-actions.js](../../js/events/actions/part-actions.js) | 577 | 68 | 部位选中/拆卸/装回/删除/复制/镜像、分组折叠/锁定/显隐、层级与置顶等级（含共享处理 `over-level-up/down`）、旋转烘焙、命中框重置、蒙版/色彩/装饰件/伤情状态、细节小窗锁定/重置、部位选择器 |
 | [actions/hair-actions.js](../../js/events/actions/hair-actions.js) | 401 | 50 | HAR 发型重绘/坐标导出/跟随偏移/发色模式/发色染色、多组合卡 `hair-set-*` 与图层增删排序、参考发型停靠窗/层级/锁定/重置、发型选择浮窗与导入 |
 | [actions/variant-actions.js](../../js/events/actions/variant-actions.js) | 503 | 46 | 异种导入/新增/切换/继承/删除、基因组合矩阵单元格与预设、异种专属部位添加与删除、异种几何调整悬浮窗 `variant-geom-*`、异种贴图选择器、基因外观烘焙与 `follow` 扫描 |
