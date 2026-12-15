@@ -6,7 +6,7 @@ import { ASSETS } from '../core/data.js';
 import { RT, S } from '../core/state.js';
 import { imgURL } from '../core/texture-cache.js';
 import { esc, icon, round } from '../core/utils.js';
-import { ahogeKeyOf, findBackHair, hairColorModeOn, hairCustomFolderOf, hairFlagsHTML, hairIsSideDirName, hairLayersHTML, hairOffsetInfo, hairOffsetShift, hairSubCatOf, hairTintPartsInfo, lockVanillaHairControls } from '../domain/hair.js';
+import { ahogeKeyOf, findBackHair, hairColorModeOn, hairCustomFolderOf, hairFlagsHTML, hairIsBackName, hairIsSideDirName, hairLayersHTML, hairOffsetInfo, hairOffsetShift, hairPathIsBackDir, hairSubCatOf, hairTintPartsInfo, lockVanillaHairControls } from '../domain/hair.js';
 import { activeCanvas } from '../domain/model.js';
 import { hairStatusHTML } from '../domain/validation.js';
 import { scanSavedHairAssets } from '../services/art-store.js';
@@ -208,16 +208,19 @@ function hairPickData() {
   };
   (typeof RT.HAIRS !== 'undefined' ? RT.HAIRS : []).forEach(h => {
     if (!h || !h.p) return;
-    const n = h.n || h.p.split('/').pop();
+    const fn = h.p.split('/').pop();
+    const n = h.n || fn;
     add(h.p, n, h.g || h.modKey || h.mod || '', !!h.a || /ahoge|uppermore/i.test(h.p),
-      !!h.b || /(^|[\/_-])lower([\/_-]|$)/i.test(h.p) || /(^|[\/_-])hair[_-]?back([\/_-]|$)/i.test(h.p) || /(^|[\/_-])back([\/_.-]|$)/i.test(h.p) || /backhair/i.test(h.p),
+      !!h.b || hairPathIsBackDir(h.p) || hairIsBackName(fn) || /(^|[\/_-])lower([\/_-]|$)/i.test(h.p) || /(^|[\/_-])hair[_-]?back([\/_-]|$)/i.test(h.p) || /(^|[\/_-])back([\/_.-]|$)/i.test(h.p) || /backhair/i.test(h.p),
       h.sub || '');
   });
   ASSETS.forEach(a => {
     if (!a || !a.p) return;
     if (!/hair/i.test(a.p) && !/hair/i.test(a.n || '')) return;
-    add(a.p, a.n || a.p.split('/').pop(), a.g || a.modKey || a.mod || '',
-      /ahoge|uppermore/i.test(a.p), /(^|[\/_-])lower([\/_-]|$)/i.test(a.p) || /(^|[\/_-])hair[_-]?back([\/_-]|$)/i.test(a.p) || /backhair/i.test(a.p), '');
+    const fn = a.p.split('/').pop();
+    add(a.p, a.n || fn, a.g || a.modKey || a.mod || '',
+      /ahoge|uppermore/i.test(a.p),
+      hairPathIsBackDir(a.p) || hairIsBackName(fn) || /(^|[\/_-])lower([\/_-]|$)/i.test(a.p) || /(^|[\/_-])hair[_-]?back([\/_-]|$)/i.test(a.p) || /(^|[\/_-])back([\/_.-]|$)/i.test(a.p) || /backhair/i.test(a.p), '');
   });
   return list.filter(x => {
     if (RT.hairPickHideAhoge && x.a) return false;
@@ -356,7 +359,8 @@ export function normalizeHairFlags() {
   (typeof RT.HAIRS !== 'undefined' ? RT.HAIRS : []).forEach(h => {
     if (!h || !h.p) return;
     if (hairIsSideDirName(h.p)) { h.b = false; return; }
-    if (/(^|[\/_-])lower([\/_-]|$)/i.test(h.p)) h.b = true;
+    const fn = h.p.split('/').pop();
+    if (hairPathIsBackDir(h.p) || hairIsBackName(fn) || /(^|[\/_-])lower([\/_-]|$)/i.test(h.p)) h.b = true;
   });
 }
 

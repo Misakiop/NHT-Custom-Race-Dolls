@@ -22,17 +22,20 @@ namespace NHT_CustomDolls
                 {
                     if (MissingPartRuntime.HeadMissing && !MissingPartRuntime.ShowMissingOutline) return;
                     HairDef hd = pawn.story == null ? null : pawn.story.hairDef;
-                    if (hd == null || string.IsNullOrEmpty(hd.texPath)) return;
+                    if (hd == null) return;
                     if (hd.defName != null && hd.defName.IndexOf("Null", StringComparison.OrdinalIgnoreCase) >= 0) return;
-                    Texture2D tex = TextureEffects.CachedTex(hd.texPath + "_south");
-                    if (tex == null) tex = TextureEffects.CachedTex(hd.texPath + "_north");
-                    if (tex == null) tex = TextureEffects.CachedTex(hd.texPath);
+                    VanillaHairExtInfo vExt = GetVanillaHairExtInfo(hd);
+                    string frontPath = (vExt != null && !string.IsNullOrEmpty(vExt.frontHairPath)) ? vExt.frontHairPath : hd.texPath;
+                    if (string.IsNullOrEmpty(frontPath)) return;
+                    Texture2D tex = TextureEffects.CachedTex(frontPath + "_south");
+                    if (tex == null) tex = TextureEffects.CachedTex(frontPath + "_north");
+                    if (tex == null) tex = TextureEffects.CachedTex(frontPath);
                     if (tex == null)
                     {
                         if (!vanillaLogged)
                         {
                             vanillaLogged = true;
-                            if (Dolls.DebugOn) Log.Warning("[NHT Custom Dolls] vanilla hair missing for " + (pawn.LabelShort ?? "?") + ": " + hd.texPath
+                            if (Dolls.DebugOn) Log.Warning("[NHT Custom Dolls] vanilla hair missing for " + (pawn.LabelShort ?? "?") + ": " + frontPath
                                 + " (def=" + hd.defName + ")");
                         }
                         return;
@@ -46,10 +49,10 @@ namespace NHT_CustomDolls
                     float size = tex.width * 2f * sc * k;   // 128 贴图 ≈ 256 娃娃单位
                     float cx = dollRect.x + dollRect.width / 2f + (HairOffX(0)) * 1024f * k;
                     float oyV = HairOffY(-0.36f);
-                    // 用户校准：Nivarian 的 LongStraightA 画布重心偏上，固定使用 -0.23 的纵向偏移
-                    if (hd.defName == "NivarianHair_LongStraightA" && !hairOverrideValid) oyV = -0.23f;
                     float cy = dollRect.y + dollRect.height / 2f + oyV * 1024f * k;
-                    Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
+                    float vw = size, vh = size;
+                    ApplyVanillaHairExtOffset(pawn, vExt, size, ref cx, ref cy, ref vw, ref vh);
+                    Rect r = new Rect(cx - vw / 2f, cy - vh / 2f, vw, vh);
                     bool colorOn = HairTuning.EffectiveColorOn(pawn, effRace);
                     bool tint = colorOn && CustomDollsMod.Settings != null && CustomDollsMod.Settings.tintVanillaHair
                         && !HairTintOffRace(effRace);
@@ -92,7 +95,19 @@ namespace NHT_CustomDolls
                 {
                     Texture2D t = TextureEffects.CachedTex(set.mainPath + "_south");
                     if (t == null) t = TextureEffects.CachedTex(set.mainPath + "_north");
-                    return t != null;
+                    if (t != null) return true;
+                    List<int> vars = AddonVariantsOf(pawn);
+                    int v = (vars != null && set.main < vars.Count) ? vars[set.main] : 0;
+                    if (v < 0) return false;
+                    string rp = ResolveAddonPath(pawn, set.main, v);
+                    if (string.IsNullOrEmpty(rp) && v > 0) rp = set.mainPath + v;
+                    if (!string.IsNullOrEmpty(rp) && !string.Equals(rp, set.mainPath, StringComparison.Ordinal))
+                    {
+                        t = TextureEffects.CachedTex(rp + "_south");
+                        if (t == null) t = TextureEffects.CachedTex(rp + "_north");
+                        if (t != null) return true;
+                    }
+                    return false;
                 }
                 catch (Exception) { return false; }
             }
@@ -121,8 +136,8 @@ namespace NHT_CustomDolls
                 object comp = (ReferenceEquals(pawn, curPawn) && curAlienComp != null) ? curAlienComp : FindAlienComp(pawn);
                 if (comp == null) return;
                 List<int> variants = addonVariantsField.GetValue(comp) as List<int>;
-                if (variants == null || index >= variants.Count) return;
-                int variant = variants[index];
+                if (variants == null) return;
+                int variant = index < variants.Count ? variants[index] : 0;
                 if (variant < 0) return;              // 负数才是“没有”
 
                 string drawPath = ResolveAddonPath(pawn, index, variant);
@@ -154,17 +169,24 @@ namespace NHT_CustomDolls
                 float cx = dollRect.x + dollRect.width / 2f + HAIR_SHIFT_X * 1024f * k;
                 float cy = dollRect.y + dollRect.height / 2f + HAIR_SHIFT_Y * 1024f * k;
                 AddonMeta am;
-                if (cur.meta != null && cur.meta.TryGetValue(index, out am) && am.alignHead)
+                if (cur.meta != null && cur.meta.TryGetValue(index, out am) && am != null)
                 {
-                    float hx0 = 0f, hy0 = 0f, rx0 = 0f, ry0 = 0f;
-                    bool okHead = HeadCenterDelta(out hx0, out hy0);
-                    bool okRef = okHead && RefHead(pawn.def.defName, out rx0, out ry0);
-                    if (okRef)
+                    if (am.alignHead)
                     {
-                        // 相对默认娃娃的头部偏移：默认体型不变，其它体型/版本跟随真实头部
-                        cx += (hx0 - rx0) * k;
-                        cy += (hy0 - ry0) * k;
+                        float hx0 = 0f, hy0 = 0f, rx0 = 0f, ry0 = 0f;
+                        bool okHead = HeadCenterDelta(out hx0, out hy0);
+                        bool okRef = okHead && RefHead(pawn.def.defName, out rx0, out ry0);
+                        if (okRef)
+                        {
+                            // 相对默认娃娃的头部偏移：默认体型不变，其它体型/版本跟随真实头部
+                            cx += (hx0 - rx0) * k;
+                            cy += (hy0 - ry0) * k;
+                        }
                     }
+                    if (Math.Abs(am.relOffFracX) > 0.0005f) cx += am.relOffFracX * w;
+                    if (Math.Abs(am.relOffFracY) > 0.0005f) cy += am.relOffFracY * h;
+                    if (Math.Abs(am.relScaleX - 1f) > 0.001f) w *= am.relScaleX;
+                    if (Math.Abs(am.relScaleY - 1f) > 0.001f) h *= am.relScaleY;
                 }
                 Rect r = new Rect(cx - w / 2f, cy - h / 2f, w, h);
                 if (Dolls.DebugOn)
@@ -1089,11 +1111,14 @@ namespace NHT_CustomDolls
                 {
                     if (MissingPartRuntime.HeadMissing && !MissingPartRuntime.ShowMissingOutline) return;
                     HairDef hd = pawn.story == null ? null : pawn.story.hairDef;
-                    if (hd == null || string.IsNullOrEmpty(hd.texPath)) { LogNullHair(pawn, "no-hairDef-or-texPath"); return; }
+                    if (hd == null) { LogNullHair(pawn, "no-hairDef-or-texPath"); return; }
                     if (hd.defName != null && hd.defName.IndexOf("Null", StringComparison.OrdinalIgnoreCase) >= 0) { LogNullHair(pawn, "defName~Null:" + hd.defName); return; }
-                    Texture2D tex = TextureEffects.CachedTex(hd.texPath + "_south");
-                    if (tex == null) tex = TextureEffects.CachedTex(hd.texPath);
-                    if (tex == null) { LogNullHair(pawn, "texture-missing:" + hd.texPath); return; }
+                    VanillaHairExtInfo vExt = GetVanillaHairExtInfo(hd);
+                    string frontPath = (vExt != null && !string.IsNullOrEmpty(vExt.frontHairPath)) ? vExt.frontHairPath : hd.texPath;
+                    if (string.IsNullOrEmpty(frontPath)) { LogNullHair(pawn, "no-hairDef-or-texPath"); return; }
+                    Texture2D tex = TextureEffects.CachedTex(frontPath + "_south");
+                    if (tex == null) tex = TextureEffects.CachedTex(frontPath);
+                    if (tex == null) { LogNullHair(pawn, "texture-missing:" + frontPath); return; }
 
                     float k = HairK(dollRect);
 
@@ -1105,14 +1130,14 @@ namespace NHT_CustomDolls
                     float sc = HairScale(1.15f);
                     float ox = HairOffX(0f);
                     float oy = HairOffY(0f);
-                    // 用户校准：Nivarian 的 LongStraightA 画布重心偏上，固定使用 -0.23 的纵向偏移（不再自动锚定）
-                    if (hd.defName == "NivarianHair_LongStraightA" && !hairOverrideValid) oy = -0.23f;
 
                     // 和 HAR 发型一样的公式：大小 = 1024 × 缩放，中心 = 娃娃中心 + 偏移
                     float cx = dollRect.x + dollRect.width / 2f + ox * 1024f * k;
                     float cy = dollRect.y + dollRect.height / 2f + oy * 1024f * k;
                     float size = 1024f * sc * k;
-                    Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
+                    float vw = size, vh = size;
+                    ApplyVanillaHairExtOffset(pawn, vExt, size, ref cx, ref cy, ref vw, ref vh);
+                    Rect r = new Rect(cx - vw / 2f, cy - vh / 2f, vw, vh);
                     if (Dolls.DebugOn)
                         Dolls.LogDebug("hairgeom:" + effRace + ":dummy:" + Math.Round(dollRect.width).ToString(),
                             "[NHT hair geom] race=" + effRace + " src=dummy k=" + k.ToString("F4")
@@ -1432,19 +1457,34 @@ namespace NHT_CustomDolls
                     if (pawn == null || pawn.story == null) return;
                     if (MissingPartRuntime.HeadMissing && !MissingPartRuntime.ShowMissingOutline) return;
                     HairDef hd = pawn.story.hairDef;
-                    if (hd == null || string.IsNullOrEmpty(hd.texPath)) return;
+                    if (hd == null) return;
                     if (hd.defName != null && hd.defName.IndexOf("Null", StringComparison.OrdinalIgnoreCase) >= 0) return;
+                    VanillaHairExtInfo vExt = GetVanillaHairExtInfo(hd);
+                    string frontPath = (vExt != null && !string.IsNullOrEmpty(vExt.frontHairPath)) ? vExt.frontHairPath : hd.texPath;
+                    string explicitBack = vExt != null ? vExt.backHairPath : null;
+                    if (string.IsNullOrEmpty(frontPath) && string.IsNullOrEmpty(explicitBack)) return;
                     // 与正面发同一个开关语义：原版发型补画没开时整层都不画
                     bool dummyHar = RaceHasHairAddon(pawn.def) && DummyHarHair();
                     bool dummyHarFit = DummyHarVanillaFit(pawn);
                     if (CustomDollsMod.Settings != null && !CustomDollsMod.Settings.enableHairTintOverlay
                         && !dummyHar && !dummyHarFit) return;
+                    string backCacheKey = !string.IsNullOrEmpty(explicitBack) ? explicitBack : frontPath;
                     Texture2D tex;
-                    if (!vanillaHairBackCache.TryGetValue(hd.texPath, out tex) || (!ReferenceEquals(tex, null) && !tex))
+                    if (!vanillaHairBackCache.TryGetValue(backCacheKey, out tex) || (!ReferenceEquals(tex, null) && !tex))
                     {
-                        tex = TextureEffects.CachedTex(hd.texPath + "_back_south") ?? TextureEffects.CachedTex(hd.texPath + "_back");
+                        tex = null;
+                        if (!string.IsNullOrEmpty(explicitBack))
+                        {
+                            tex = TextureEffects.CachedTex(explicitBack)
+                                ?? TextureEffects.CachedTex(explicitBack + "_south");
+                        }
+                        if (tex == null && !string.IsNullOrEmpty(frontPath))
+                        {
+                            tex = TextureEffects.CachedTex(frontPath + "_back_south")
+                                ?? TextureEffects.CachedTex(frontPath + "_back");
+                        }
                         if (vanillaHairBackCache.Count > 1024) vanillaHairBackCache.Clear();
-                        vanillaHairBackCache[hd.texPath] = tex;
+                        vanillaHairBackCache[backCacheKey] = tex;
                     }
                     if (tex == null) return;
 
@@ -1454,12 +1494,12 @@ namespace NHT_CustomDolls
                     float sc = HairScale(1.15f);
                     float ox = HairOffX(0f);
                     float oy = HairOffY(0f);
-                    // 用户校准：Nivarian 的 LongStraightA 画布重心偏上，固定使用 -0.23 的纵向偏移（不再自动锚定）
-                    if (hd.defName == "NivarianHair_LongStraightA" && !hairOverrideValid) oy = -0.23f;
                     float cx = dollRect.x + dollRect.width / 2f + ox * 1024f * k;
                     float cy = dollRect.y + dollRect.height / 2f + oy * 1024f * k;
                     float size = 1024f * sc * k;
-                    Rect r = new Rect(cx - size / 2f, cy - size / 2f, size, size);
+                    float vw = size, vh = size;
+                    ApplyVanillaHairExtOffset(pawn, vExt, size, ref cx, ref cy, ref vw, ref vh);
+                    Rect r = new Rect(cx - vw / 2f, cy - vh / 2f, vw, vh);
 
                     CustomDollsSettings stv = CustomDollsMod.Settings;
                     bool colorOn = HairTuning.EffectiveColorOn(pawn, effRace);

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 04:39
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-15 12:35
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：9 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/ThingDef[defName='Wolfein_Race'] | Defs/AlienRace.ThingDef_AlienRace[defName='Wolfein_Race']</xpath>
+    <xpath>Defs/ThingDef[defName='Wolfein_Race'] | Defs/AlienRace.ThingDef_AlienRace[defName='Wolfein_Race'] | Defs/XenotypeDef[defName='Wolfein_Race']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Wolfein · HAR 头发参数（种族 Wolfein_Race） -->
@@ -31,7 +31,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_Wolfein_Race</defName>
         <race>Wolfein_Race</race>
-        <scale>0.300</scale>
+        <scale>0.340</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.363</offsetY>
         <front>true</front>
@@ -55,7 +55,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_Wolfein_Race_Wolfein_race</defName>
         <race>Wolfein race</race>
-        <scale>0.300</scale>
+        <scale>0.340</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.363</offsetY>
         <front>true</front>
@@ -504,7 +504,7 @@
         <NiceHealthTab.DollBodyPart>
         <defName>Wolfein_Race_FemaleHead</defName>
         <label>头部</label>
-        <imagePath>HediffTab/Baseliner/Female/NiceHead</imagePath>
+        <imagePath>Custom/通用/DRHead</imagePath>
         <position>
         <x>0</x>
         <y>-372</y>
@@ -724,7 +724,7 @@
         <imagePath>Custom/Wolfein/earL2_south</imagePath>
         <position>
         <x>35</x>
-        <y>-425</y>
+        <y>-428</y>
         </position>
         <layer>15</layer>
         <dollName>Wolfein_Race</dollName>
@@ -755,7 +755,7 @@
         <imagePath>Custom/NHTCD_Gray/Wolfein/Wolfein_Race_Wolfein_Race_u5de6u8033</imagePath>
         <position>
         <x>35</x>
-        <y>-425</y>
+        <y>-428</y>
         </position>
         <layer>15</layer>
         <dollName>Wolfein_Race</dollName>
@@ -781,7 +781,7 @@
         <imagePath>Custom/Wolfein/earR2_south</imagePath>
         <position>
         <x>-35</x>
-        <y>-425</y>
+        <y>-428</y>
         </position>
         <layer>15</layer>
         <dollName>Wolfein_Race</dollName>
@@ -812,7 +812,7 @@
         <imagePath>Custom/NHTCD_Gray/Wolfein/Wolfein_Race_Wolfein_Race_u53f3u8033</imagePath>
         <position>
         <x>-35</x>
-        <y>-425</y>
+        <y>-428</y>
         </position>
         <layer>15</layer>
         <dollName>Wolfein_Race</dollName>

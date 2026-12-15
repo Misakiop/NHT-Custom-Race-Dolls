@@ -186,20 +186,6 @@ public class HairAdjustWindow : Window
         return null;
     }
 
-    // 代码里对 NivarianHair_LongStraightA 的默认纵向偏移；窗口显示/重置都用它，
-    // 保证「没拖过滑条」时显示 -0.23，拖过之后以保存的覆盖值为准（滑块不被锁死）
-    private float HairDefDefaultOy(float fallback)
-    {
-        try
-        {
-            Pawn p = PawnById(pawnId);
-            if (p != null && p.story != null && p.story.hairDef != null
-                && p.story.hairDef.defName == "NivarianHair_LongStraightA") return -0.23f;
-        }
-        catch (Exception) { }
-        return fallback;
-    }
-
     private static bool HasOtherSyncedPawnOfRace(string targetRace, int excludePawnId)
     {
         if (string.IsNullOrEmpty(targetRace)) return false;
@@ -266,7 +252,7 @@ public class HairAdjustWindow : Window
                 {
                     scale = f == null ? 0.78f : f.scale;
                     ox = f == null ? 0f : f.offsetX;
-                    oy = HairDefDefaultOy(f == null ? -0.21f : f.offsetY);
+                    oy = f == null ? -0.21f : f.offsetY;
                 }
                 else
                 {

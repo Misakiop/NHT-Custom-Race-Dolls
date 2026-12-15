@@ -25,6 +25,126 @@ namespace NHT_CustomDolls
         internal static Pawn CurPawn { get { return curPawn; } }
         internal static object CurWidget { get { return curWidget; } }
 
+        /* 小人身份/外观状态签名（零堆分配），用于 InitAddons 与 AddonFollow 缓存失效 */
+        internal struct PawnAddonStateSig : IEquatable<PawnAddonStateSig>
+        {
+            public readonly int ChildhoodHash;
+            public readonly int AdulthoodHash;
+            public readonly int HeadTypeHash;
+            public readonly int BodyTypeHash;
+            public readonly Gender Gender;
+            public readonly int LifeStageIndex;
+            public readonly int HediffSig;
+            public readonly int GeneSig;
+
+            public PawnAddonStateSig(int childhoodHash, int adulthoodHash, int headTypeHash, int bodyTypeHash,
+                Gender gender, int lifeStageIndex, int hediffSig, int geneSig)
+            {
+                ChildhoodHash = childhoodHash;
+                AdulthoodHash = adulthoodHash;
+                HeadTypeHash = headTypeHash;
+                BodyTypeHash = bodyTypeHash;
+                Gender = gender;
+                LifeStageIndex = lifeStageIndex;
+                HediffSig = hediffSig;
+                GeneSig = geneSig;
+            }
+
+            public bool Equals(PawnAddonStateSig other)
+            {
+                return ChildhoodHash == other.ChildhoodHash
+                    && AdulthoodHash == other.AdulthoodHash
+                    && HeadTypeHash == other.HeadTypeHash
+                    && BodyTypeHash == other.BodyTypeHash
+                    && Gender == other.Gender
+                    && LifeStageIndex == other.LifeStageIndex
+                    && HediffSig == other.HediffSig
+                    && GeneSig == other.GeneSig;
+            }
+
+            public override bool Equals(object obj)
+            {
+                return obj is PawnAddonStateSig && Equals((PawnAddonStateSig)obj);
+            }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int h = ChildhoodHash;
+                    h = (h * 397) ^ AdulthoodHash;
+                    h = (h * 397) ^ HeadTypeHash;
+                    h = (h * 397) ^ BodyTypeHash;
+                    h = (h * 397) ^ (int)Gender;
+                    h = (h * 397) ^ LifeStageIndex;
+                    h = (h * 397) ^ HediffSig;
+                    h = (h * 397) ^ GeneSig;
+                    return h;
+                }
+            }
+        }
+
+        private struct AddonSetCacheKey : IEquatable<AddonSetCacheKey>
+        {
+            public readonly int PawnId;
+            public readonly ThingDef RaceDef;
+            public readonly HairDef HairDef;
+            public readonly int VarHash;
+            public readonly PawnAddonStateSig StateSig;
+            public readonly bool HeadMissing;
+
+            public AddonSetCacheKey(int pawnId, ThingDef raceDef, HairDef hairDef, int varHash, PawnAddonStateSig stateSig, bool headMissing)
+            {
+                PawnId = pawnId;
+                RaceDef = raceDef;
+                HairDef = hairDef;
+                VarHash = varHash;
+                StateSig = stateSig;
+                HeadMissing = headMissing;
+            }
+
+            public bool Equals(AddonSetCacheKey other)
+            {
+                return PawnId == other.PawnId
+                    && ReferenceEquals(RaceDef, other.RaceDef)
+                    && ReferenceEquals(HairDef, other.HairDef)
+                    && VarHash == other.VarHash
+                    && HeadMissing == other.HeadMissing
+                    && StateSig.Equals(other.StateSig);
+            }
+
+            public override bool Equals(object obj)
+            {
+                return obj is AddonSetCacheKey && Equals((AddonSetCacheKey)obj);
+            }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int h = PawnId;
+                    h = (h * 397) ^ (RaceDef != null ? RaceDef.GetHashCode() : 0);
+                    h = (h * 397) ^ (HairDef != null ? HairDef.GetHashCode() : 0);
+                    h = (h * 397) ^ VarHash;
+                    h = (h * 397) ^ StateSig.GetHashCode();
+                    h = (h * 397) ^ (HeadMissing ? 1 : 0);
+                    return h;
+                }
+            }
+        }
+
+        /* 种族基准发型 addon（编辑器校准 HairFitDef 对应的基础节点），用于附属模组异尺寸发型的相对缩放/偏移换算 */
+        private sealed class RaceHairRefInfo
+        {
+            public int refMainIdx = -1;
+            public object refMainAddon;
+            public int refBgIdx = -1;
+            public object refBgAddon;
+            public int refAhogeIdx = -1;
+            public object refAhogeAddon;
+            public Vector2 customHeadDrawSize = Vector2.one;
+        }
+
         /* 每个种族（HAR addon 列表）各存一份索引：原来全局只初始化一次，
            先画过别的种族就会串号，导致“后背层”被当成额外层画到最上面 */
         private class AddonMeta
@@ -37,6 +157,11 @@ namespace NHT_CustomDolls
             // t161：HAR BodyAddon 实例本身。贴图路径必须问 HAR（性别/基因/变体数/幼体），
             // 不能再拿「基础 path + 变体号」硬拼，否则男性 DR_Male 会被画成女性 DR7。
             public object addon;
+            // 相对种族基准发型的缩放倍率与南向偏移比例（基础种族节点恒为 1,1,0,0）
+            public float relScaleX = 1f;
+            public float relScaleY = 1f;
+            public float relOffFracX;
+            public float relOffFracY;
         }
 
         private class AddonSet
@@ -57,12 +182,29 @@ namespace NHT_CustomDolls
             public readonly List<string> skipped = new List<string>();
         }
 
-        private static readonly Dictionary<string, AddonSet> addonSets = new Dictionary<string, AddonSet>();
+        /* HairDef.modExtensions 动态元数据缓存（如 Nivarian.HairOffsetExtension 的 hairOffset/frontHairPath/backHairPath） */
+        private sealed class VanillaHairExtInfo
+        {
+            public bool hasOffset;
+            public float offsetX;
+            public float offsetZ;
+            public float scaleX = 1f;
+            public float scaleY = 1f;
+            public string frontHairPath;
+            public string backHairPath;
+        }
+
+        private static readonly Dictionary<AddonSetCacheKey, AddonSet> addonSets = new Dictionary<AddonSetCacheKey, AddonSet>();
+        private static readonly Dictionary<ThingDef, RaceHairRefInfo> raceHairRefCache = new Dictionary<ThingDef, RaceHairRefInfo>();
+        private static readonly Dictionary<ThingDef, Vector2> raceHeadDrawSizeCache = new Dictionary<ThingDef, Vector2>();
+        private static readonly Dictionary<HairDef, VanillaHairExtInfo> vanillaHairExtCache = new Dictionary<HairDef, VanillaHairExtInfo>();
         private static readonly AddonSet EmptyAddonSet = new AddonSet();
         private static AddonSet cur = EmptyAddonSet;
         private static Pawn lastInitPawn;
         private static HairDef lastInitHairDef;
         private static int lastInitVarHash;
+        private static PawnAddonStateSig lastInitStateSig;
+        private static bool lastInitHeadMissing;
         private static AddonSet lastInitSet;
         private static object curAlienComp;
         private static readonly List<string> missLogged = new List<string>();
@@ -86,17 +228,30 @@ namespace NHT_CustomDolls
         private static readonly Dictionary<ThingDef, bool> raceHasHairAddonCache = new Dictionary<ThingDef, bool>();
         private static FieldInfo thingDefCompsField;
         private static bool thingDefCompsLooked;
+        private static FieldInfo alienNodePropsField;
+        private static bool alienNodePropsLooked;
+        private static FieldInfo nodePropAddonField, nodePropGraphicField, nodePropIndexField;
+        private static bool nodePropFieldsLooked;
         private static readonly Dictionary<Type, FieldInfo> arFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> gsFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> apgFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> baFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, FieldInfo> apgHeadDrawSizeFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> adNameFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, PropertyInfo> adNamePropByType = new Dictionary<Type, PropertyInfo>();
         private static readonly Dictionary<Type, FieldInfo> adPathFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> adAlignFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> adInFrontFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> adOffsetsFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, FieldInfo> adFemaleOffsetsFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, FieldInfo> adDefaultOffsetsFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, FieldInfo> adDrawSizeFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, FieldInfo> adScaleWithPawnFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, FieldInfo> adConditionsFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, FieldInfo> adSkipFlagsFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> adSouthFieldByType = new Dictionary<Type, FieldInfo>();
         private static readonly Dictionary<Type, FieldInfo> adLayerOffFieldByType = new Dictionary<Type, FieldInfo>();
+        private static readonly Dictionary<Type, MethodInfo> rotOffGetOffsetMethodByType = new Dictionary<Type, MethodInfo>();
 
         // Monolyn / Epona Unicorn 的发型贴图本身已带颜色，再乘一次发色会变脏
         internal static bool HairTintOffRace(string race)

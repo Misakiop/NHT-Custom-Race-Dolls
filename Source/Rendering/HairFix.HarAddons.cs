@@ -297,6 +297,9 @@ namespace NHT_CustomDolls
                 try
                 {
                     addonSets.Clear();
+                    raceHairRefCache.Clear();
+                    raceHeadDrawSizeCache.Clear();
+                    vanillaHairExtCache.Clear();
                     cur = EmptyAddonSet;
                     curPawn = null;
                     curWidget = null;
@@ -304,6 +307,8 @@ namespace NHT_CustomDolls
                     lastInitPawn = null;
                     lastInitHairDef = null;
                     lastInitVarHash = 0;
+                    lastInitStateSig = default(PawnAddonStateSig);
+                    lastInitHeadMissing = false;
                     lastInitSet = null;
                     skipLogged.Clear();
                     aboveLogged = false;
@@ -341,6 +346,382 @@ namespace NHT_CustomDolls
             }
 
             private static Type bodyAddonBaseType;
+            private static bool harCondInitDone;
+            private static ConstructorInfo harWrapperCtor;
+            private static Type harResolveDataType;
+            private static ConstructorInfo harResolveDataCtor;
+            private static FieldInfo harResolveDataBodyPartField;
+            private static FieldInfo harResolveDataBodyPartLabelField;
+            private static MethodInfo harCondSatisfiedMethod;
+            private static Type harCondBodyPartType;
+            private static FieldInfo harCondBpField;
+            private static FieldInfo harCondBpLabelField;
+            private static Type harCondLogicSingleType;
+            private static FieldInfo harCondLogicSingleInnerField;
+            private static Type harCondLogicNotType;
+            private static Type harCondLogicColType;
+            private static FieldInfo harCondLogicColListField;
+            private static Type harCondLogicAndType;
+            private static Type harCondLogicOrType;
+            private static readonly Dictionary<Type, MethodInfo> adCanDrawMethodByType = new Dictionary<Type, MethodInfo>();
+            private static readonly Dictionary<Type, FieldInfo> adHairDefNameFieldByType = new Dictionary<Type, FieldInfo>();
+
+            internal static PawnAddonStateSig ComputePawnAddonStateSig(Pawn pawn)
+            {
+                if (pawn == null) return default(PawnAddonStateSig);
+                Pawn_StoryTracker st = pawn.story;
+                int childHash = (st != null && st.Childhood != null) ? (int)st.Childhood.shortHash : 0;
+                int adultHash = (st != null && st.Adulthood != null) ? (int)st.Adulthood.shortHash : 0;
+                int headHash = (st != null && st.headType != null) ? (int)st.headType.shortHash : 0;
+                int bodyHash = (st != null && st.bodyType != null) ? (int)st.bodyType.shortHash : 0;
+                Gender gender = pawn.gender;
+                int lifeStage = (pawn.ageTracker != null) ? pawn.ageTracker.CurLifeStageIndex : 0;
+                int hediffSig = 0;
+                if (pawn.health != null && pawn.health.hediffSet != null)
+                {
+                    List<Hediff> hs = pawn.health.hediffSet.hediffs;
+                    if (hs != null)
+                    {
+                        hediffSig = hs.Count;
+                        for (int i = 0; i < hs.Count; i++)
+                        {
+                            Hediff h = hs[i];
+                            if (h == null || h.def == null) continue;
+                            int sev = Mathf.RoundToInt(h.Severity * 10f);
+                            hediffSig = unchecked(hediffSig * 31 + h.def.shortHash * 17 + sev);
+                        }
+                    }
+                }
+                int geneSig = 0;
+                if (pawn.genes != null)
+                {
+                    List<Gene> gl = pawn.genes.GenesListForReading;
+                    if (gl != null)
+                    {
+                        geneSig = gl.Count;
+                        for (int i = 0; i < gl.Count; i++)
+                        {
+                            Gene g = gl[i];
+                            if (g == null || !g.Active || g.def == null) continue;
+                            geneSig = unchecked(geneSig * 31 + g.def.shortHash);
+                        }
+                    }
+                }
+                return new PawnAddonStateSig(childHash, adultHash, headHash, bodyHash, gender, lifeStage, hediffSig, geneSig);
+            }
+
+            internal static string BodyAddonNameOf(object ad)
+            {
+                if (ad == null) return "";
+                Type t = ad.GetType();
+                FieldInfo nf = DollPartReflection.CachedField(adNameFieldByType, t, "name");
+                if (nf != null)
+                {
+                    string v = nf.GetValue(ad) as string;
+                    if (!string.IsNullOrEmpty(v)) return v;
+                }
+                PropertyInfo np = DollPartReflection.CachedProp(adNamePropByType, t, "Name");
+                if (np != null)
+                {
+                    try
+                    {
+                        string pv = np.GetValue(ad, null) as string;
+                        if (!string.IsNullOrEmpty(pv)) return pv;
+                    }
+                    catch (Exception) { }
+                }
+                return "";
+            }
+
+            internal static string BodyAddonPathOf(object ad)
+            {
+                if (ad == null) return "";
+                FieldInfo pf = DollPartReflection.CachedField(adPathFieldByType, ad.GetType(), "path");
+                return pf == null ? "" : (pf.GetValue(ad) as string ?? "");
+            }
+
+            internal static IList AlienNodePropsOf(object alienComp)
+            {
+                if (alienComp == null) return null;
+                if (!alienNodePropsLooked)
+                {
+                    alienNodePropsLooked = true;
+                    alienNodePropsField = AccessTools.Field(alienComp.GetType(), "nodeProps");
+                }
+                return alienNodePropsField == null ? null : alienNodePropsField.GetValue(alienComp) as IList;
+            }
+
+            internal static PawnAddonStateSig CurrentOrComputeStateSig(Pawn pawn)
+            {
+                if (pawn != null && ReferenceEquals(pawn, curPawn) && ReferenceEquals(pawn, lastInitPawn) && lastInitSet != null)
+                    return lastInitStateSig;
+                return ComputePawnAddonStateSig(pawn);
+            }
+
+            internal static Graphic ReadNodePropGraphic(object entry)
+            {
+                if (entry == null) return null;
+                if (!nodePropFieldsLooked)
+                {
+                    nodePropFieldsLooked = true;
+                    Type nt = entry.GetType();
+                    nodePropAddonField = AccessTools.Field(nt, "addon");
+                    nodePropGraphicField = AccessTools.Field(nt, "graphic");
+                    nodePropIndexField = AccessTools.Field(nt, "addonIndex");
+                }
+                return nodePropGraphicField == null ? null : (nodePropGraphicField.GetValue(entry) as Graphic);
+            }
+
+            internal static void ReadNodePropEntry(object entry, out object addon, out Graphic graphic, out int addonIndex)
+            {
+                addon = null;
+                graphic = null;
+                addonIndex = -1;
+                if (entry == null) return;
+                if (!nodePropFieldsLooked)
+                {
+                    nodePropFieldsLooked = true;
+                    Type nt = entry.GetType();
+                    nodePropAddonField = AccessTools.Field(nt, "addon");
+                    nodePropGraphicField = AccessTools.Field(nt, "graphic");
+                    nodePropIndexField = AccessTools.Field(nt, "addonIndex");
+                }
+                if (nodePropAddonField != null) addon = nodePropAddonField.GetValue(entry);
+                if (nodePropGraphicField != null) graphic = nodePropGraphicField.GetValue(entry) as Graphic;
+                if (nodePropIndexField != null)
+                {
+                    object iv = nodePropIndexField.GetValue(entry);
+                    if (iv is int) addonIndex = (int)iv;
+                }
+            }
+
+            internal static IList BodyAddonsOf(ThingDef raceDef)
+            {
+                if (raceDef == null) return null;
+                try
+                {
+                    object ar = AlienSettings(raceDef);
+                    if (ar == null) return null;
+                    FieldInfo gsF = DollPartReflection.CachedField(gsFieldByType, ar.GetType(), "generalSettings");
+                    object gs = gsF == null ? null : gsF.GetValue(ar);
+                    if (gs == null) return null;
+                    FieldInfo apgF = DollPartReflection.CachedField(apgFieldByType, gs.GetType(), "alienPartGenerator");
+                    object apg = apgF == null ? null : apgF.GetValue(gs);
+                    if (apg == null) return null;
+                    FieldInfo baF = DollPartReflection.CachedField(baFieldByType, apg.GetType(), "bodyAddons");
+                    return baF == null ? null : baF.GetValue(apg) as IList;
+                }
+                catch (Exception) { return null; }
+            }
+
+            internal static IList BodyAddonConditionsOf(object ad)
+            {
+                if (ad == null) return null;
+                FieldInfo cf = DollPartReflection.CachedField(adConditionsFieldByType, ad.GetType(), "conditions");
+                return cf == null ? null : cf.GetValue(ad) as IList;
+            }
+
+            internal static IList BodyAddonSkipFlagsOf(object ad)
+            {
+                if (ad == null) return null;
+                FieldInfo sf = DollPartReflection.CachedField(adSkipFlagsFieldByType, ad.GetType(), "useSkipFlags");
+                return sf == null ? null : sf.GetValue(ad) as IList;
+            }
+
+            private static void EnsureHarConditionReflection()
+            {
+                if (harCondInitDone) return;
+                harCondInitDone = true;
+                try
+                {
+                    Type wrapT = AccessTools.TypeByName("AlienRace.ExtendedGraphics.ExtendedGraphicsPawnWrapper");
+                    if (wrapT != null)
+                        harWrapperCtor = wrapT.GetConstructor(new Type[] { typeof(Pawn) });
+                    harResolveDataType = AccessTools.TypeByName("AlienRace.ExtendedGraphics.ResolveData");
+                    if (harResolveDataType != null)
+                    {
+                        harResolveDataCtor = harResolveDataType.GetConstructor(Type.EmptyTypes);
+                        harResolveDataBodyPartField = AccessTools.Field(harResolveDataType, "bodyPart");
+                        harResolveDataBodyPartLabelField = AccessTools.Field(harResolveDataType, "bodyPartLabel");
+                    }
+                    Type condT = AccessTools.TypeByName("AlienRace.ExtendedGraphics.Condition");
+                    if (condT != null)
+                        harCondSatisfiedMethod = condT.GetMethod("Satisfied", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    harCondBodyPartType = AccessTools.TypeByName("AlienRace.ExtendedGraphics.ConditionBodyPart");
+                    if (harCondBodyPartType != null)
+                    {
+                        harCondBpField = AccessTools.Field(harCondBodyPartType, "bodyPart");
+                        harCondBpLabelField = AccessTools.Field(harCondBodyPartType, "bodyPartLabel");
+                    }
+                    harCondLogicSingleType = AccessTools.TypeByName("AlienRace.ExtendedGraphics.ConditionLogicSingle");
+                    if (harCondLogicSingleType != null)
+                        harCondLogicSingleInnerField = AccessTools.Field(harCondLogicSingleType, "condition");
+                    harCondLogicNotType = AccessTools.TypeByName("AlienRace.ExtendedGraphics.ConditionLogicNot");
+                    harCondLogicColType = AccessTools.TypeByName("AlienRace.ExtendedGraphics.ConditionLogicCollection");
+                    if (harCondLogicColType != null)
+                        harCondLogicColListField = AccessTools.Field(harCondLogicColType, "conditions");
+                    harCondLogicAndType = AccessTools.TypeByName("AlienRace.ExtendedGraphics.ConditionLogicCollectionAnd");
+                    harCondLogicOrType = AccessTools.TypeByName("AlienRace.ExtendedGraphics.ConditionLogicCollectionOr");
+                }
+                catch (Exception) { }
+            }
+
+            internal static bool TryReadConditionBodyPart(object cond, out string bodyPartDefName, out string bodyPartLabel)
+            {
+                bodyPartDefName = null;
+                bodyPartLabel = null;
+                if (cond == null) return false;
+                EnsureHarConditionReflection();
+                if (harCondBodyPartType == null || !harCondBodyPartType.IsInstanceOfType(cond)) return false;
+                try
+                {
+                    BodyPartDef bpd = harCondBpField == null ? null : (harCondBpField.GetValue(cond) as BodyPartDef);
+                    if (bpd != null) bodyPartDefName = bpd.defName;
+                    bodyPartLabel = harCondBpLabelField == null ? null : (harCondBpLabelField.GetValue(cond) as string);
+                    return !string.IsNullOrEmpty(bodyPartDefName) || !string.IsNullOrEmpty(bodyPartLabel);
+                }
+                catch (Exception) { return false; }
+            }
+
+            private static bool IsTransientConditionName(string cn)
+            {
+                if (string.IsNullOrEmpty(cn)) return false;
+                return cn.IndexOf("Apparel", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Posture", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Moving", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Drafted", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Job", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Damage", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("RotStage", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Mood", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Need", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+
+            private static bool IsTransientConditionTree(object cond, int depth)
+            {
+                if (cond == null || depth > 8) return false;
+                string cn = cond.GetType().Name;
+                if (IsTransientConditionName(cn)) return true;
+                if (harCondLogicSingleType != null && harCondLogicSingleType.IsInstanceOfType(cond))
+                {
+                    object inner = harCondLogicSingleInnerField == null ? null : harCondLogicSingleInnerField.GetValue(cond);
+                    return IsTransientConditionTree(inner, depth + 1);
+                }
+                if (harCondLogicColType != null && harCondLogicColType.IsInstanceOfType(cond))
+                {
+                    IList list = harCondLogicColListField == null ? null : harCondLogicColListField.GetValue(cond) as IList;
+                    if (list == null || list.Count == 0) return false;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        if (!IsTransientConditionTree(list[i], depth + 1)) return false;
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            private static bool HasPositiveIdentityRestriction(object ad)
+            {
+                IList conds = BodyAddonConditionsOf(ad);
+                if (conds == null || conds.Count == 0) return false;
+                EnsureHarConditionReflection();
+                for (int i = 0; i < conds.Count; i++)
+                {
+                    object c = conds[i];
+                    if (c == null) continue;
+                    if (harCondLogicNotType != null && harCondLogicNotType.IsInstanceOfType(c)) continue;
+                    if (ContainsIdentityRestriction(c, 0)) return true;
+                }
+                return false;
+            }
+
+            private static bool ContainsIdentityRestriction(object cond, int depth)
+            {
+                if (cond == null || depth > 6) return false;
+                if (harCondLogicNotType != null && harCondLogicNotType.IsInstanceOfType(cond)) return false;
+                string cn = cond.GetType().Name;
+                if (cn.IndexOf("Backstory", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Trait", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Hediff", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("Gene", StringComparison.OrdinalIgnoreCase) >= 0
+                    || cn.IndexOf("CreepJoiner", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+                if (harCondLogicColType != null && harCondLogicColType.IsInstanceOfType(cond))
+                {
+                    IList list = harCondLogicColListField == null ? null : harCondLogicColListField.GetValue(cond) as IList;
+                    if (list != null)
+                    {
+                        for (int i = 0; i < list.Count; i++)
+                            if (ContainsIdentityRestriction(list[i], depth + 1)) return true;
+                    }
+                }
+                return false;
+            }
+
+            private static bool EvalHarCondition(object cond, object wrapper, ref object resolveData, bool ignoreBodyPartMissing, int depth)
+            {
+                if (cond == null || depth > 12) return true;
+                string cn = cond.GetType().Name;
+                if (IsTransientConditionName(cn)) return true;
+                if (harCondBodyPartType != null && harCondBodyPartType.IsInstanceOfType(cond))
+                {
+                    if (ignoreBodyPartMissing)
+                    {
+                        try
+                        {
+                            if (resolveData != null)
+                            {
+                                if (harCondBpField != null && harResolveDataBodyPartField != null)
+                                    harResolveDataBodyPartField.SetValue(resolveData, harCondBpField.GetValue(cond));
+                                if (harCondBpLabelField != null && harResolveDataBodyPartLabelField != null)
+                                    harResolveDataBodyPartLabelField.SetValue(resolveData, harCondBpLabelField.GetValue(cond));
+                            }
+                        }
+                        catch (Exception) { }
+                        return true;
+                    }
+                }
+                else if (harCondLogicNotType != null && harCondLogicNotType.IsInstanceOfType(cond))
+                {
+                    object inner = harCondLogicSingleInnerField == null ? null : harCondLogicSingleInnerField.GetValue(cond);
+                    if (inner == null || IsTransientConditionTree(inner, 0)) return true;
+                    return !EvalHarCondition(inner, wrapper, ref resolveData, ignoreBodyPartMissing, depth + 1);
+                }
+                else if (harCondLogicAndType != null && harCondLogicAndType.IsInstanceOfType(cond))
+                {
+                    IList list = harCondLogicColListField == null ? null : harCondLogicColListField.GetValue(cond) as IList;
+                    if (list == null) return true;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        if (!EvalHarCondition(list[i], wrapper, ref resolveData, ignoreBodyPartMissing, depth + 1)) return false;
+                    }
+                    return true;
+                }
+                else if (harCondLogicOrType != null && harCondLogicOrType.IsInstanceOfType(cond))
+                {
+                    IList list = harCondLogicColListField == null ? null : harCondLogicColListField.GetValue(cond) as IList;
+                    if (list == null || list.Count == 0) return true;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        if (IsTransientConditionTree(list[i], 0)) return true;
+                    }
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        object tmpData = resolveData;
+                        if (EvalHarCondition(list[i], wrapper, ref tmpData, ignoreBodyPartMissing, depth + 1))
+                        {
+                            resolveData = tmpData;
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+                if (harCondSatisfiedMethod == null || wrapper == null) return true;
+                object[] cargs = new object[] { wrapper, resolveData };
+                bool ok = Convert.ToBoolean(harCondSatisfiedMethod.Invoke(cond, cargs));
+                resolveData = cargs[1];
+                return ok;
+            }
 
             private static bool IsHairBackKeyword(string nm, string pt)
             {
@@ -360,6 +741,9 @@ namespace NHT_CustomDolls
                         || pt.IndexOf("HairBack", StringComparison.OrdinalIgnoreCase) >= 0
                         || pt.IndexOf("Hair_Back", StringComparison.OrdinalIgnoreCase) >= 0
                         || pt.IndexOf("Background", StringComparison.OrdinalIgnoreCase) >= 0
+                        || pt.EndsWith("_bg", StringComparison.OrdinalIgnoreCase)
+                        || pt.IndexOf("_bg_", StringComparison.OrdinalIgnoreCase) >= 0
+                        || pt.IndexOf("_bg/", StringComparison.OrdinalIgnoreCase) >= 0
                         || pt.IndexOf("/addonB/", StringComparison.OrdinalIgnoreCase) >= 0
                         || pt.IndexOf("/addonC/", StringComparison.OrdinalIgnoreCase) >= 0
                         || PathHasHairB(pt)
@@ -369,31 +753,48 @@ namespace NHT_CustomDolls
                 return false;
             }
 
-            private static bool AddonCanDrawForPawn(object ad, Pawn pawn)
+            private static MethodInfo CachedCanDrawMethod(Type adType)
+            {
+                MethodInfo m;
+                if (!adCanDrawMethodByType.TryGetValue(adType, out m))
+                {
+                    m = adType.GetMethod("CanDrawAddon",
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                        null, new Type[] { typeof(Pawn) }, null);
+                    adCanDrawMethodByType[adType] = m;
+                }
+                return m;
+            }
+
+            internal static bool AddonCanDrawForPawn(object ad, Pawn pawn)
+            {
+                return AddonCanDrawForPawn(ad, pawn, MissingPartRuntime.HeadMissing);
+            }
+
+            internal static bool AddonCanDrawForPawn(object ad, Pawn pawn, bool ignoreBodyPartMissing)
             {
                 if (ad == null || pawn == null) return true;
                 try
                 {
+                    Type adType = ad.GetType();
                     if (bodyAddonBaseType == null)
                     {
                         Type bt = AccessTools.TypeByName("AlienRace.AlienPartGenerator+BodyAddon");
                         if (bt == null)
                         {
-                            for (Type curT = ad.GetType(); curT != null; curT = curT.BaseType)
+                            for (Type curT = adType; curT != null; curT = curT.BaseType)
                             {
                                 if (curT.Name == "BodyAddon") { bt = curT; break; }
                             }
                         }
                         bodyAddonBaseType = bt;
                     }
-                    MethodInfo canDrawM = ad.GetType().GetMethod("CanDrawAddon",
-                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
-                        null, new Type[] { typeof(Pawn) }, null);
+                    MethodInfo canDrawM = CachedCanDrawMethod(adType);
                     if (canDrawM != null && bodyAddonBaseType != null && canDrawM.DeclaringType != bodyAddonBaseType)
                     {
-                        if (MissingPartRuntime.HeadMissing)
+                        if (ignoreBodyPartMissing)
                         {
-                            FieldInfo hdf = AccessTools.Field(ad.GetType(), "hairDefName");
+                            FieldInfo hdf = DollPartReflection.CachedField(adHairDefNameFieldByType, adType, "hairDefName");
                             if (hdf != null)
                             {
                                 string reqHair = hdf.GetValue(ad) as string;
@@ -406,33 +807,32 @@ namespace NHT_CustomDolls
                         }
                         return Convert.ToBoolean(canDrawM.Invoke(ad, new object[] { pawn }));
                     }
-                    if (canDrawM != null)
+                    IList conds = BodyAddonConditionsOf(ad);
+                    if (conds != null && conds.Count > 0)
                     {
-                        FieldInfo cf = AccessTools.Field(ad.GetType(), "conditions");
-                        System.Collections.IList conds = cf == null ? null : cf.GetValue(ad) as System.Collections.IList;
-                        if (conds != null && conds.Count > 0)
+                        EnsureHarConditionReflection();
+                        if (harWrapperCtor != null && harCondSatisfiedMethod != null)
                         {
-                            bool hasStyle = false;
+                            object wrapper = harWrapperCtor.Invoke(new object[] { pawn });
+                            object resolveData = null;
+                            if (harResolveDataCtor != null) resolveData = harResolveDataCtor.Invoke(null);
+                            else if (harResolveDataType != null) resolveData = Activator.CreateInstance(harResolveDataType);
+                            for (int i = 0; i < conds.Count; i++)
+                            {
+                                if (!EvalHarCondition(conds[i], wrapper, ref resolveData, ignoreBodyPartMissing, 0))
+                                    return false;
+                            }
+                            return true;
+                        }
+                        if (canDrawM != null)
+                        {
+                            bool hasTransient = false;
                             for (int i = 0; i < conds.Count; i++)
                             {
                                 object c = conds[i];
-                                if (c == null) continue;
-                                string cn = c.GetType().Name;
-                                if (cn == "ConditionStyle") hasStyle = true;
-                                if (cn.IndexOf("Apparel", StringComparison.OrdinalIgnoreCase) >= 0
-                                    || cn.IndexOf("Posture", StringComparison.OrdinalIgnoreCase) >= 0
-                                    || cn.IndexOf("Moving", StringComparison.OrdinalIgnoreCase) >= 0
-                                    || cn.IndexOf("Drafted", StringComparison.OrdinalIgnoreCase) >= 0
-                                    || cn.IndexOf("Job", StringComparison.OrdinalIgnoreCase) >= 0
-                                    || cn.IndexOf("BodyPart", StringComparison.OrdinalIgnoreCase) >= 0
-                                    || cn.IndexOf("Damage", StringComparison.OrdinalIgnoreCase) >= 0
-                                    || cn.IndexOf("RotStage", StringComparison.OrdinalIgnoreCase) >= 0)
-                                {
-                                    hasStyle = false;
-                                    break;
-                                }
+                                if (c != null && IsTransientConditionName(c.GetType().Name)) { hasTransient = true; break; }
                             }
-                            if (hasStyle) return Convert.ToBoolean(canDrawM.Invoke(ad, new object[] { pawn }));
+                            if (!hasTransient) return Convert.ToBoolean(canDrawM.Invoke(ad, new object[] { pawn }));
                         }
                     }
                 }
@@ -766,6 +1166,337 @@ namespace NHT_CustomDolls
                 catch (Exception) { return 0f; }
             }
 
+            private static readonly Dictionary<Type, FieldInfo> extHairOffsetFieldByType = new Dictionary<Type, FieldInfo>();
+            private static readonly Dictionary<Type, FieldInfo> extHairDrawSizeFieldByType = new Dictionary<Type, FieldInfo>();
+            private static readonly Dictionary<Type, FieldInfo> extFrontHairPathFieldByType = new Dictionary<Type, FieldInfo>();
+            private static readonly Dictionary<Type, FieldInfo> extBackHairPathFieldByType = new Dictionary<Type, FieldInfo>();
+
+            private static FieldInfo CachedFirstField(Dictionary<Type, FieldInfo> cache, Type t, string n1, string n2, string n3)
+            {
+                FieldInfo f;
+                if (cache.TryGetValue(t, out f)) return f;
+                BindingFlags bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                f = t.GetField(n1, bf);
+                if (f == null && n2 != null) f = t.GetField(n2, bf);
+                if (f == null && n3 != null) f = t.GetField(n3, bf);
+                cache[t] = f;
+                return f;
+            }
+
+            private static Vector2 ReadRaceHeadDrawSize(ThingDef raceDef)
+            {
+                if (raceDef == null) return Vector2.one;
+                Vector2 cached;
+                if (raceHeadDrawSizeCache.TryGetValue(raceDef, out cached)) return cached;
+                Vector2 res = Vector2.one;
+                try
+                {
+                    object ar = AlienSettings(raceDef);
+                    if (ar != null)
+                    {
+                        FieldInfo gsF = DollPartReflection.CachedField(gsFieldByType, ar.GetType(), "generalSettings");
+                        object gs = gsF == null ? null : gsF.GetValue(ar);
+                        if (gs != null)
+                        {
+                            FieldInfo apgF = DollPartReflection.CachedField(apgFieldByType, gs.GetType(), "alienPartGenerator");
+                            object apg = apgF == null ? null : apgF.GetValue(gs);
+                            if (apg != null)
+                            {
+                                FieldInfo chF = DollPartReflection.CachedField(apgHeadDrawSizeFieldByType, apg.GetType(), "customHeadDrawSize");
+                                if (chF != null)
+                                {
+                                    object hv = chF.GetValue(apg);
+                                    if (hv is Vector2)
+                                    {
+                                        Vector2 v = (Vector2)hv;
+                                        if (v.x > 0.01f && v.y > 0.01f) res = v;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                catch (Exception) { }
+                raceHeadDrawSizeCache[raceDef] = res;
+                return res;
+            }
+
+            private static VanillaHairExtInfo GetVanillaHairExtInfo(HairDef hd)
+            {
+                if (hd == null) return null;
+                VanillaHairExtInfo cached;
+                if (vanillaHairExtCache.TryGetValue(hd, out cached)) return cached;
+                VanillaHairExtInfo info = null;
+                try
+                {
+                    List<DefModExtension> exts = hd.modExtensions;
+                    for (int i = 0; exts != null && i < exts.Count; i++)
+                    {
+                        DefModExtension ext = exts[i];
+                        if (ext == null) continue;
+                        Type et = ext.GetType();
+                        FieldInfo offF = CachedFirstField(extHairOffsetFieldByType, et, "hairOffset", "southOffset", "offset");
+                        FieldInfo dsF = CachedFirstField(extHairDrawSizeFieldByType, et, "drawSize", "hairScale", "scale");
+                        FieldInfo fpF = CachedFirstField(extFrontHairPathFieldByType, et, "frontHairPath", "frontPath", null);
+                        FieldInfo bpF = CachedFirstField(extBackHairPathFieldByType, et, "backHairPath", "backPath", null);
+                        if (offF == null && dsF == null && fpF == null && bpF == null) continue;
+                        if (info == null) info = new VanillaHairExtInfo();
+                        if (offF != null && !info.hasOffset)
+                        {
+                            object ov = offF.GetValue(ext);
+                            if (ov is Vector3)
+                            {
+                                Vector3 v3 = (Vector3)ov;
+                                if (Math.Abs(v3.x) > 0.0005f || Math.Abs(v3.z) > 0.0005f)
+                                {
+                                    info.hasOffset = true;
+                                    info.offsetX = v3.x;
+                                    info.offsetZ = v3.z;
+                                }
+                            }
+                            else if (ov is Vector2)
+                            {
+                                Vector2 v2 = (Vector2)ov;
+                                if (Math.Abs(v2.x) > 0.0005f || Math.Abs(v2.y) > 0.0005f)
+                                {
+                                    info.hasOffset = true;
+                                    info.offsetX = v2.x;
+                                    info.offsetZ = v2.y;
+                                }
+                            }
+                        }
+                        if (dsF != null)
+                        {
+                            object dv = dsF.GetValue(ext);
+                            if (dv is Vector2)
+                            {
+                                Vector2 v2 = (Vector2)dv;
+                                if (v2.x > 0.01f && v2.y > 0.01f)
+                                {
+                                    info.scaleX = Mathf.Clamp(v2.x, 0.25f, 4f);
+                                    info.scaleY = Mathf.Clamp(v2.y, 0.25f, 4f);
+                                }
+                            }
+                            else if (dv is float)
+                            {
+                                float sf = (float)dv;
+                                if (sf > 0.01f)
+                                {
+                                    float cs = Mathf.Clamp(sf, 0.25f, 4f);
+                                    info.scaleX = cs;
+                                    info.scaleY = cs;
+                                }
+                            }
+                        }
+                        if (fpF != null && string.IsNullOrEmpty(info.frontHairPath))
+                        {
+                            string fp = fpF.GetValue(ext) as string;
+                            if (!string.IsNullOrEmpty(fp)) info.frontHairPath = fp;
+                        }
+                        if (bpF != null && string.IsNullOrEmpty(info.backHairPath))
+                        {
+                            string bp = bpF.GetValue(ext) as string;
+                            if (!string.IsNullOrEmpty(bp)) info.backHairPath = bp;
+                        }
+                    }
+                }
+                catch (Exception) { }
+                if (vanillaHairExtCache.Count > 512) vanillaHairExtCache.Clear();
+                vanillaHairExtCache[hd] = info;
+                return info;
+            }
+
+            private static void ApplyVanillaHairExtOffset(Pawn pawn, VanillaHairExtInfo ext, float sizePx, ref float cx, ref float cy, ref float w, ref float h)
+            {
+                if (ext == null) return;
+                if (ext.hasOffset)
+                {
+                    Vector2 headScale = ReadRaceHeadDrawSize(pawn != null ? pawn.def : null);
+                    float refWorldW = 1.5f * headScale.x;
+                    float refWorldH = 1.5f * headScale.y;
+                    if (refWorldW > 0.01f && Math.Abs(ext.offsetX) > 0.0005f)
+                        cx += Mathf.Clamp(ext.offsetX / refWorldW, -1.5f, 1.5f) * sizePx;
+                    if (refWorldH > 0.01f && Math.Abs(ext.offsetZ) > 0.0005f)
+                        cy += Mathf.Clamp(-ext.offsetZ / refWorldH, -1.5f, 1.5f) * sizePx;
+                }
+                if (Math.Abs(ext.scaleX - 1f) > 0.001f) w *= ext.scaleX;
+                if (Math.Abs(ext.scaleY - 1f) > 0.001f) h *= ext.scaleY;
+            }
+
+            private static Vector2 ReadAddonDrawSize(object ad)
+            {
+                if (ad == null) return Vector2.one;
+                try
+                {
+                    FieldInfo df = DollPartReflection.CachedField(adDrawSizeFieldByType, ad.GetType(), "drawSize");
+                    if (df != null)
+                    {
+                        object dv = df.GetValue(ad);
+                        if (dv is Vector2)
+                        {
+                            Vector2 v = (Vector2)dv;
+                            return new Vector2(v.x > 0.01f ? v.x : 1f, v.y > 0.01f ? v.y : 1f);
+                        }
+                    }
+                }
+                catch (Exception) { }
+                return Vector2.one;
+            }
+
+            private static bool ReadAddonScaleWithPawn(object ad)
+            {
+                if (ad == null) return true;
+                try
+                {
+                    FieldInfo sf = DollPartReflection.CachedField(adScaleWithPawnFieldByType, ad.GetType(), "scaleWithPawnDrawsize");
+                    if (sf != null) return Convert.ToBoolean(sf.GetValue(ad));
+                }
+                catch (Exception) { }
+                return true;
+            }
+
+            private static Vector3 EvalDirectionalSouthOffset(object dirOff, BodyTypeDef bodyType, HeadTypeDef headType)
+            {
+                if (dirOff == null) return Vector3.zero;
+                try
+                {
+                    FieldInfo southF = DollPartReflection.CachedField(adSouthFieldByType, dirOff.GetType(), "south");
+                    object south = southF == null ? null : southF.GetValue(dirOff);
+                    if (south == null) return Vector3.zero;
+                    Type st = south.GetType();
+                    MethodInfo gm;
+                    if (!rotOffGetOffsetMethodByType.TryGetValue(st, out gm))
+                    {
+                        gm = st.GetMethod("GetOffset", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                            null, new Type[] { typeof(bool), typeof(BodyTypeDef), typeof(HeadTypeDef) }, null);
+                        rotOffGetOffsetMethodByType[st] = gm;
+                    }
+                    if (gm != null)
+                    {
+                        object r = gm.Invoke(south, new object[] { false, bodyType, headType });
+                        if (r is Vector3) return (Vector3)r;
+                    }
+                }
+                catch (Exception) { }
+                return Vector3.zero;
+            }
+
+            private static Vector3 ReadAddonSouthOffset(object ad, Pawn pawn)
+            {
+                if (ad == null) return Vector3.zero;
+                try
+                {
+                    Type at = ad.GetType();
+                    BodyTypeDef bt = (pawn != null && pawn.story != null && pawn.story.bodyType != null) ? pawn.story.bodyType : BodyTypeDefOf.Male;
+                    HeadTypeDef ht = (pawn != null && pawn.story != null && pawn.story.headType != null) ? pawn.story.headType : HeadTypeDefOf.Skull;
+                    FieldInfo defOffF = DollPartReflection.CachedField(adDefaultOffsetsFieldByType, at, "defaultOffsets");
+                    object defOff = defOffF == null ? null : defOffF.GetValue(ad);
+                    object dirOff = null;
+                    if (pawn != null && pawn.gender == Gender.Female)
+                    {
+                        FieldInfo femF = DollPartReflection.CachedField(adFemaleOffsetsFieldByType, at, "femaleOffsets");
+                        if (femF != null) dirOff = femF.GetValue(ad);
+                    }
+                    if (dirOff == null)
+                    {
+                        FieldInfo offF = DollPartReflection.CachedField(adOffsetsFieldByType, at, "offsets");
+                        if (offF != null) dirOff = offF.GetValue(ad);
+                    }
+                    return EvalDirectionalSouthOffset(defOff, bt, ht) + EvalDirectionalSouthOffset(dirOff, bt, ht);
+                }
+                catch (Exception) { return Vector3.zero; }
+            }
+
+            private static RaceHairRefInfo GetRaceHairRefInfo(ThingDef raceDef, object apg, IList addons)
+            {
+                if (raceDef == null) return null;
+                RaceHairRefInfo info;
+                if (raceHairRefCache.TryGetValue(raceDef, out info)) return info;
+                info = new RaceHairRefInfo();
+                try
+                {
+                    if (apg != null)
+                    {
+                        FieldInfo chF = DollPartReflection.CachedField(apgHeadDrawSizeFieldByType, apg.GetType(), "customHeadDrawSize");
+                        if (chF != null)
+                        {
+                            object hv = chF.GetValue(apg);
+                            if (hv is Vector2)
+                            {
+                                Vector2 v = (Vector2)hv;
+                                if (v.x > 0.01f && v.y > 0.01f) info.customHeadDrawSize = v;
+                            }
+                        }
+                    }
+                    int fallbackMainIdx = -1;
+                    object fallbackMainAd = null;
+                    for (int i = 0; addons != null && i < addons.Count; i++)
+                    {
+                        object ad = addons[i];
+                        if (ad == null) continue;
+                        string nm = BodyAddonNameOf(ad);
+                        string pt = BodyAddonPathOf(ad);
+                        if (pt.StartsWith("Dummy/", StringComparison.OrdinalIgnoreCase)
+                            || pt.IndexOf("/Dummy/", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                        bool isAhoge = pt.IndexOf("Ahoge", StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (pt.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) < 0 && !isAhoge) continue;
+                        bool restricted = HasPositiveIdentityRestriction(ad);
+                        if (isAhoge)
+                        {
+                            if (!restricted && info.refAhogeIdx < 0) { info.refAhogeIdx = i; info.refAhogeAddon = ad; }
+                            continue;
+                        }
+                        if (IsHairBackKeyword(nm, pt))
+                        {
+                            if (!restricted && info.refBgIdx < 0) { info.refBgIdx = i; info.refBgAddon = ad; }
+                            continue;
+                        }
+                        if (nm.IndexOf("highlight", StringComparison.OrdinalIgnoreCase) >= 0
+                            || pt.IndexOf("highlight", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                        if (fallbackMainIdx < 0) { fallbackMainIdx = i; fallbackMainAd = ad; }
+                        if (!restricted && info.refMainIdx < 0) { info.refMainIdx = i; info.refMainAddon = ad; }
+                    }
+                    if (info.refMainIdx < 0 && fallbackMainIdx >= 0)
+                    {
+                        info.refMainIdx = fallbackMainIdx;
+                        info.refMainAddon = fallbackMainAd;
+                    }
+                }
+                catch (Exception) { }
+                raceHairRefCache[raceDef] = info;
+                return info;
+            }
+
+            private static void ApplyRelativeHairGeometry(AddonMeta meta, int idx, object curAd, object refAd, int refIdx, Vector2 customHeadDrawSize, Pawn pawn)
+            {
+                if (meta == null || curAd == null || refAd == null || idx == refIdx) return;
+                try
+                {
+                    Vector2 curDs = ReadAddonDrawSize(curAd);
+                    Vector2 refDs = ReadAddonDrawSize(refAd);
+                    bool curScalePawn = ReadAddonScaleWithPawn(curAd);
+                    bool refScalePawn = ReadAddonScaleWithPawn(refAd);
+                    Vector2 curHead = curScalePawn ? customHeadDrawSize : Vector2.one;
+                    Vector2 refHead = refScalePawn ? customHeadDrawSize : Vector2.one;
+                    float curWorldW = curDs.x * 1.5f * curHead.x;
+                    float curWorldH = curDs.y * 1.5f * curHead.y;
+                    float refWorldW = refDs.x * 1.5f * refHead.x;
+                    float refWorldH = refDs.y * 1.5f * refHead.y;
+                    if (refWorldW > 0.01f && refWorldH > 0.01f)
+                    {
+                        meta.relScaleX = Mathf.Clamp(curWorldW / refWorldW, 0.25f, 4f);
+                        meta.relScaleY = Mathf.Clamp(curWorldH / refWorldH, 0.25f, 4f);
+                        Vector3 curOff = ReadAddonSouthOffset(curAd, pawn);
+                        Vector3 refOff = ReadAddonSouthOffset(refAd, pawn);
+                        float dx = curOff.x - refOff.x;
+                        float dz = curOff.z - refOff.z;
+                        if (Math.Abs(dx) > 0.001f) meta.relOffFracX = Mathf.Clamp(dx / refWorldW, -1.5f, 1.5f);
+                        if (Math.Abs(dz) > 0.001f) meta.relOffFracY = Mathf.Clamp(-dz / refWorldH, -1.5f, 1.5f);
+                    }
+                }
+                catch (Exception) { }
+            }
+
             private static AddonMeta ReadAddonMeta(object ad)
             {
                 AddonMeta m = new AddonMeta();
@@ -805,8 +1536,10 @@ namespace NHT_CustomDolls
                 public readonly HeadTypeDef headType;
                 public readonly Gender gender;
                 public readonly DevelopmentalStage stage;
+                public readonly int lifeStageIndex;
+                public readonly int hediffSig;
 
-                public AddonPathKey(int pawnId, int index, int variant, HairDef hairDef, BodyTypeDef bodyType, HeadTypeDef headType, Gender gender, DevelopmentalStage stage)
+                public AddonPathKey(int pawnId, int index, int variant, HairDef hairDef, BodyTypeDef bodyType, HeadTypeDef headType, Gender gender, DevelopmentalStage stage, int lifeStageIndex, int hediffSig)
                 {
                     this.pawnId = pawnId;
                     this.index = index;
@@ -816,6 +1549,8 @@ namespace NHT_CustomDolls
                     this.headType = headType;
                     this.gender = gender;
                     this.stage = stage;
+                    this.lifeStageIndex = lifeStageIndex;
+                    this.hediffSig = hediffSig;
                 }
 
                 public bool Equals(AddonPathKey other)
@@ -824,7 +1559,9 @@ namespace NHT_CustomDolls
                         && ReferenceEquals(hairDef, other.hairDef)
                         && ReferenceEquals(bodyType, other.bodyType)
                         && ReferenceEquals(headType, other.headType)
-                        && gender == other.gender && stage == other.stage;
+                        && gender == other.gender && stage == other.stage
+                        && lifeStageIndex == other.lifeStageIndex
+                        && hediffSig == other.hediffSig;
                 }
 
                 public override bool Equals(object obj) { return obj is AddonPathKey && Equals((AddonPathKey)obj); }
@@ -841,6 +1578,8 @@ namespace NHT_CustomDolls
                         h = (h * 397) ^ (headType != null ? headType.GetHashCode() : 0);
                         h = (h * 397) ^ (int)gender;
                         h = (h * 397) ^ (int)stage;
+                        h = (h * 397) ^ lifeStageIndex;
+                        h = (h * 397) ^ hediffSig;
                         return h;
                     }
                 }
@@ -859,6 +1598,8 @@ namespace NHT_CustomDolls
                     AddonMeta am;
                     if (cur == null || cur.meta == null || !cur.meta.TryGetValue(index, out am) || am.addon == null) return null;
                     Pawn_StoryTracker story = pawn != null ? pawn.story : null;
+                    int lsIdx = (pawn != null && pawn.ageTracker != null) ? pawn.ageTracker.CurLifeStageIndex : 0;
+                    int hSig = (ReferenceEquals(pawn, lastInitPawn) && lastInitSet != null) ? lastInitStateSig.HediffSig : ComputePawnAddonStateSig(pawn).HediffSig;
                     AddonPathKey pk = new AddonPathKey(
                         pawn != null ? pawn.thingIDNumber : -1,
                         index,
@@ -867,7 +1608,9 @@ namespace NHT_CustomDolls
                         story != null ? story.bodyType : null,
                         story != null ? story.headType : null,
                         pawn != null ? pawn.gender : Gender.None,
-                        pawn != null ? pawn.DevelopmentalStage : DevelopmentalStage.Adult);
+                        pawn != null ? pawn.DevelopmentalStage : DevelopmentalStage.Adult,
+                        lsIdx,
+                        hSig);
                     string cachedPath;
                     if (resolvedAddonPathCache.TryGetValue(pk, out cachedPath)) return cachedPath;
 
@@ -1059,26 +1802,32 @@ namespace NHT_CustomDolls
                 {
                     varHash = -1;
                 }
+                PawnAddonStateSig stateSig = ComputePawnAddonStateSig(pawn);
+                bool headMissingNow = MissingPartRuntime.HeadMissing;
                 if (pawn != null && ReferenceEquals(pawn, lastInitPawn) && ReferenceEquals(hd, lastInitHairDef)
-                    && varHash == lastInitVarHash && lastInitSet != null)
+                    && varHash == lastInitVarHash && headMissingNow == lastInitHeadMissing
+                    && stateSig.Equals(lastInitStateSig) && lastInitSet != null)
                 {
                     cur = lastInitSet;
                     return;
                 }
-                string hairKey = hd == null ? "" : (hd.defName ?? "");
-                // 注意：这里不能在给 cur 赋值前提前 return。cur 是静态字段，提前返回会把上一个
-                string key = (raceDef == null ? "?" : raceDef.defName) + "|" + hairKey + "|" + AddonVariantSignature(pawn);
+                // 注意：这里不能在给 cur 赋值前提前 return。cur 是静态字段，提前返回会把上一个小人的数据串到当前帧
+                AddonSetCacheKey cacheKey = new AddonSetCacheKey(
+                    pawn != null ? pawn.thingIDNumber : -1, raceDef, hd, varHash, stateSig, headMissingNow);
                 AddonSet cached;
-                if (addonSets.TryGetValue(key, out cached))
+                if (addonSets.TryGetValue(cacheKey, out cached))
                 {
                     cur = cached;
-                    lastInitPawn = pawn; lastInitHairDef = hd; lastInitVarHash = varHash; lastInitSet = cached;
+                    lastInitPawn = pawn; lastInitHairDef = hd; lastInitVarHash = varHash;
+                    lastInitStateSig = stateSig; lastInitHeadMissing = headMissingNow; lastInitSet = cached;
                     WriteHairMap(raceDef, cached);
                     return;
                 }
+                if (addonSets.Count >= 256) addonSets.Clear();
                 cur = new AddonSet();
-                addonSets[key] = cur;
-                lastInitPawn = pawn; lastInitHairDef = hd; lastInitVarHash = varHash; lastInitSet = cur;
+                addonSets[cacheKey] = cur;
+                lastInitPawn = pawn; lastInitHairDef = hd; lastInitVarHash = varHash;
+                lastInitStateSig = stateSig; lastInitHeadMissing = headMissingNow; lastInitSet = cur;
                 try
                 {
                     object ar = AlienSettings(raceDef);
@@ -1092,6 +1841,7 @@ namespace NHT_CustomDolls
                     FieldInfo baF = DollPartReflection.CachedField(baFieldByType, apg.GetType(), "bodyAddons");
                     System.Collections.IList addons = baF == null ? null : baF.GetValue(apg) as System.Collections.IList;
                     if (addons == null) return;
+                    RaceHairRefInfo refInfo = GetRaceHairRefInfo(raceDef, apg, addons);
                     for (int i = 0; i < addons.Count; i++)
                     {
                         // 负数=没有（例如女性发、Black 基因发在普通个体上），必须跳过，
@@ -1102,11 +1852,9 @@ namespace NHT_CustomDolls
                         }
                         object ad = addons[i];
                         if (ad == null) continue;
-                        FieldInfo nmF = DollPartReflection.CachedField(adNameFieldByType, ad.GetType(), "name");
-                        FieldInfo ptF = DollPartReflection.CachedField(adPathFieldByType, ad.GetType(), "path");
-                        string nm = nmF == null ? "" : (nmF.GetValue(ad) as string ?? "");
-                        string pt = ptF == null ? "" : (ptF.GetValue(ad) as string ?? "");
-                        if (!AddonCanDrawForPawn(ad, pawn))
+                        string nm = BodyAddonNameOf(ad);
+                        string pt = BodyAddonPathOf(ad);
+                        if (!AddonCanDrawForPawn(ad, pawn, headMissingNow))
                         {
                             cur.skipped.Add(nm + " -> " + pt + " (CanDrawAddon=false)");
                             continue;
@@ -1136,7 +1884,16 @@ namespace NHT_CustomDolls
                                 if (n2 == lowNm)
                                 { dupAhoge = true; break; }
                             }
-                            if (!dupAhoge) { cur.over.Add(i); cur.overPath.Add(pt); cur.overNames.Add(lowNm); cur.meta[i] = meta; }
+                            if (!dupAhoge)
+                            {
+                                if (refInfo != null)
+                                {
+                                    object refAd = refInfo.refAhogeAddon ?? refInfo.refMainAddon;
+                                    int refIdx = refInfo.refAhogeAddon != null ? refInfo.refAhogeIdx : refInfo.refMainIdx;
+                                    ApplyRelativeHairGeometry(meta, i, ad, refAd, refIdx, refInfo.customHeadDrawSize, pawn);
+                                }
+                                cur.over.Add(i); cur.overPath.Add(pt); cur.overNames.Add(lowNm); cur.meta[i] = meta;
+                            }
                             else { cur.skipped.Add(nm + " -> " + pt + " (duplicate ahoge)"); }
                             continue;
                         }
@@ -1155,10 +1912,16 @@ namespace NHT_CustomDolls
                             bool thisA = PathHasHairA(pt);
                             bool thisB = PathHasHairB(pt);
                             bool bgIsA = cur.bg >= 0 && PathHasHairA(cur.bgPath);
+                            if (refInfo != null)
+                            {
+                                object refAd = refInfo.refBgAddon ?? refInfo.refMainAddon;
+                                int refIdx = refInfo.refBgAddon != null ? refInfo.refBgIdx : refInfo.refMainIdx;
+                                ApplyRelativeHairGeometry(meta, i, ad, refAd, refIdx, refInfo.customHeadDrawSize, pawn);
+                            }
                             if (!thisA && thisB && bgIsA)
                             {
                                 // t118：已经有 A（后脑层）时，B（hairB / SideHair）作为侧层单独画，不再被丢弃
-                                cur.side.Add(i); cur.sidePath.Add(pt);
+                                cur.side.Add(i); cur.sidePath.Add(pt); cur.meta[i] = meta;
                             }
                             else if (thisA && cur.bg >= 0 && PathHasHairB(cur.bgPath))
                             {
@@ -1172,7 +1935,7 @@ namespace NHT_CustomDolls
                                 // addonB/addonC 是同一套后层贴图的重复目录：只画一
                                 cur.skipped.Add(nm + " -> " + pt + " (duplicate bg)");
                             }
-                            else if (allLayersBg) { cur.backExtra.Add(i); cur.backExtraPath.Add(pt); }
+                            else if (allLayersBg) { cur.backExtra.Add(i); cur.backExtraPath.Add(pt); cur.meta[i] = meta; }
                             else { cur.skipped.Add(nm + " -> " + pt); }
                         }
                         else
@@ -1190,9 +1953,13 @@ namespace NHT_CustomDolls
                                       || pt.IndexOf("ahoge", StringComparison.OrdinalIgnoreCase) >= 0
                                       || pt.IndexOf("highlight", StringComparison.OrdinalIgnoreCase) >= 0;
                             bool allLayers = (CustomDollsMod.Settings != null && CustomDollsMod.Settings.drawAllHairLayers);
+                            if (refInfo != null)
+                            {
+                                ApplyRelativeHairGeometry(meta, i, ad, refInfo.refMainAddon, refInfo.refMainIdx, refInfo.customHeadDrawSize, pawn);
+                            }
                             if (small)
                             {
-                                if (allLayers || cur.extra.Count < 2) { cur.extra.Add(i); cur.extraPath.Add(pt); }
+                                if (allLayers || cur.extra.Count < 2) { cur.extra.Add(i); cur.extraPath.Add(pt); cur.meta[i] = meta; }
                                 else { cur.skipped.Add(nm + " -> " + pt); }
                             }
                             else if (cur.main < 0)
@@ -1203,7 +1970,7 @@ namespace NHT_CustomDolls
                             else if (allLayers)
                             {
                                 // 旧行为：其它发型也叠着
-                                cur.extra.Add(i); cur.extraPath.Add(pt); cur.meta[i] = meta; cur.meta[i] = meta;
+                                cur.extra.Add(i); cur.extraPath.Add(pt); cur.meta[i] = meta;
                             }
                             else
                             {
@@ -1214,18 +1981,17 @@ namespace NHT_CustomDolls
                     // t43：同时写一份到 Config/NHTCD_Debug.log（Player.log 的限流行为不变）
                     if (Dolls.DebugOn)
                     {
+                        string hairKey = hd == null ? "" : (hd.defName ?? "");
+                        string dbgKey = (raceDef == null ? "?" : raceDef.defName) + "|" + (pawn != null ? pawn.thingIDNumber.ToString() : "0") + "|" + hairKey;
                         StringBuilder dump = new StringBuilder("[NHT Custom Dolls] addon list:");
                         for (int i = 0; i < addons.Count; i++)
                         {
                             object ad2 = addons[i];
                             if (ad2 == null) continue;
-                            FieldInfo nm2 = DollPartReflection.CachedField(adNameFieldByType, ad2.GetType(), "name");
-                            FieldInfo pt2 = DollPartReflection.CachedField(adPathFieldByType, ad2.GetType(), "path");
-                            dump.Append("\n  [" + i + "] " + (nm2 == null ? "?" : (nm2.GetValue(ad2) as string))
-                                + " -> " + (pt2 == null ? "?" : (pt2.GetValue(ad2) as string)));
+                            dump.Append("\n  [" + i + "] " + BodyAddonNameOf(ad2) + " -> " + BodyAddonPathOf(ad2));
                         }
-                        Dolls.LogDebug("addons:" + key, dump.ToString());
-                        Dolls.LogDebug("addons:" + key + "|sum", "[NHT Custom Dolls] hair addons(" + key + "): main=" + cur.main + " bg=" + cur.bg
+                        Dolls.LogDebug("addons:" + dbgKey, dump.ToString());
+                        Dolls.LogDebug("addons:" + dbgKey + "|sum", "[NHT Custom Dolls] hair addons(" + dbgKey + "): main=" + cur.main + " bg=" + cur.bg
                         + " extra=" + cur.extra.Count + " over=" + cur.over.Count + " backExtra=" + cur.backExtra.Count
                         + " paths=" + cur.mainPath + " / " + cur.bgPath
                         + " 主发=" + (cur.mainPath ?? "-")
@@ -1264,6 +2030,20 @@ namespace NHT_CustomDolls
                 {
                     object c = FindAlienComp(pawn);
                     if (c == null) return null;
+                    IList nodeProps = AlienNodePropsOf(c);
+                    if (nodeProps != null && nodeProps.Count > 0)
+                    {
+                        List<string> npaths = new List<string>(nodeProps.Count);
+                        for (int i = 0; i < nodeProps.Count; i++)
+                        {
+                            object ad; Graphic g; int idx;
+                            ReadNodePropEntry(nodeProps[i], out ad, out g, out idx);
+                            if (ad != null && !AddonCanDrawForPawn(ad, pawn, false)) continue;
+                            string ap = (g != null && !string.IsNullOrEmpty(g.path)) ? g.path : BodyAddonPathOf(ad);
+                            if (!string.IsNullOrEmpty(ap)) npaths.Add(ap);
+                        }
+                        return npaths;
+                    }
                     FieldInfo agf = DollPartReflection.CachedField(addonGraphicsFieldByType, c.GetType(), "addonGraphics");
                     IList list = agf == null ? null : agf.GetValue(c) as IList;
                     if (list == null) return null;

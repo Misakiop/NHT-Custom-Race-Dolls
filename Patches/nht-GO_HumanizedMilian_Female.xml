@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-12-13 14:45
+  由 NHT Anatomy Editor 生成 · 2026-12-15 12:36
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：46 个 · 补丁操作：5 段
@@ -31,7 +31,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_GO_HumanizedMilian_Female</defName>
         <race>GO_HumanizedMilian_Female</race>
-        <scale>0.360</scale>
+        <scale>0.400</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.363</offsetY>
         <front>true</front>

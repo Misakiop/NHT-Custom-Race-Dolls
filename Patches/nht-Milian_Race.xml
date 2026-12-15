@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 04:39
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-15 12:36
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：46 个 · 补丁操作：8 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/ThingDef[defName='Milian_Race'] | Defs/AlienRace.ThingDef_AlienRace[defName='Milian_Race']</xpath>
+    <xpath>Defs/ThingDef[defName='Milian_Race'] | Defs/AlienRace.ThingDef_AlienRace[defName='Milian_Race'] | Defs/XenotypeDef[defName='Milian_Race']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Milian · HAR 头发参数（种族 Milian_Race） -->
@@ -31,7 +31,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_Milian_Race</defName>
         <race>Milian_Race</race>
-        <scale>0.360</scale>
+        <scale>0.400</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.363</offsetY>
         <front>true</front>
@@ -55,7 +55,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_Milian_Race_Milian</defName>
         <race>Milian</race>
-        <scale>0.360</scale>
+        <scale>0.400</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.363</offsetY>
         <front>true</front>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NHT_CustomDolls
-  由 NHT Anatomy Editor 生成 · 2026-12-14 00:42
+  由 NHT Anatomy Editor 生成 · 2026-12-15 12:35
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：29 个 · 补丁操作：11 段
@@ -31,7 +31,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_NHTCD_X_NY_SmeltedLoongTrueLoong_Race</defName>
         <race>真龙种</race>
-        <scale>0.380</scale>
+        <scale>0.400</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.350</offsetY>
         <front>true</front>
@@ -55,7 +55,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_NHTCD_X_NY_SmeltedLoongTrueLoong_NY_SmeltedLoongTrueLoong</defName>
         <race>NY_SmeltedLoongTrueLoong</race>
-        <scale>0.380</scale>
+        <scale>0.400</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.350</offsetY>
         <front>true</front>
@@ -79,7 +79,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_NHTCD_X_NY_SmeltedLoongTrueLoong</defName>
         <race>NHTCD_X_NY_SmeltedLoongTrueLoong</race>
-        <scale>0.380</scale>
+        <scale>0.400</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.350</offsetY>
         <front>true</front>
@@ -917,8 +917,8 @@
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>0.77</width>
-        <height>0.77</height>
+        <width>0.8</width>
+        <height>0.8</height>
         <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">
@@ -958,8 +958,8 @@
         <showArmorCover>false</showArmorCover>
         <visibleByDefault>true</visibleByDefault>
         <bondageScale>1.00</bondageScale>
-        <width>0.77</width>
-        <height>0.77</height>
+        <width>0.8</width>
+        <height>0.8</height>
         <hitboxScale><x>0</x><y>0</y></hitboxScale>
         <modExtensions>
         <li Class="NHT_CustomDolls.PartNameExtension">

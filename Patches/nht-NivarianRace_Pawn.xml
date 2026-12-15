@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 04:39
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-15 12:35
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：32 个 · 补丁操作：8 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/ThingDef[defName='NivarianRace_Pawn'] | Defs/AlienRace.ThingDef_AlienRace[defName='NivarianRace_Pawn']</xpath>
+    <xpath>Defs/ThingDef[defName='NivarianRace_Pawn'] | Defs/AlienRace.ThingDef_AlienRace[defName='NivarianRace_Pawn'] | Defs/XenotypeDef[defName='NivarianRace_Pawn']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Nivarian · HAR 头发参数（种族 NivarianRace_Pawn） -->
@@ -31,7 +31,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_NivarianRace_Pawn</defName>
         <race>NivarianRace_Pawn</race>
-        <scale>0.400</scale>
+        <scale>0.440</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.323</offsetY>
         <front>true</front>
@@ -55,7 +55,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_NivarianRace_Pawn_Nivarian</defName>
         <race>Nivarian</race>
-        <scale>0.400</scale>
+        <scale>0.440</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.323</offsetY>
         <front>true</front>
@@ -836,7 +836,7 @@
         <label>左角</label>
         <imagePath>Custom/Nivarian/Crop_NivarianHorn_L_Female_north_d017b1c4</imagePath>
         <position>
-        <x>45</x>
+        <x>48</x>
         <y>-389</y>
         </position>
         <layer>15</layer>
@@ -867,7 +867,7 @@
         <label>左角（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Nivarian/NivarianRace_Pawn_NivarianRace_Pawn_u5de6u89d2</imagePath>
         <position>
-        <x>45</x>
+        <x>48</x>
         <y>-389</y>
         </position>
         <layer>15</layer>
@@ -893,7 +893,7 @@
         <label>右角</label>
         <imagePath>Custom/Nivarian/Crop_NivarianHorn_L_Female_north_d017b1c4</imagePath>
         <position>
-        <x>-45</x>
+        <x>-48</x>
         <y>-389</y>
         </position>
         <layer>15</layer>
@@ -924,7 +924,7 @@
         <label>右角（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Nivarian/NivarianRace_Pawn_NivarianRacePawnNivarianHornRight</imagePath>
         <position>
-        <x>-45</x>
+        <x>-48</x>
         <y>-389</y>
         </position>
         <layer>15</layer>
