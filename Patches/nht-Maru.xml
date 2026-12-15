@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nice Health Tab · 体型补丁
-  由 NHT Anatomy Editor 生成 · 2026-12-05 04:39
+  NHT_CustomDolls
+  由 NHT Anatomy Editor 生成 · 2026-12-15 12:35
   基准模组：Nice Health Tab (Andromeda.NiceHealthTab) v1.6 · 创意工坊 3328729902
   RJW 层：Nice Health Tab - RJW Genitalia (zoc2k.nicehealthtab.rjwgenitalia) · 相关操作带 MayRequire rim.job.world
   画布：1 个 · 部位：30 个 · 补丁操作：5 段
@@ -20,7 +20,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationConditional">
-    <xpath>Defs/ThingDef[defName='Maru'] | Defs/AlienRace.ThingDef_AlienRace[defName='Maru']</xpath>
+    <xpath>Defs/ThingDef[defName='Maru'] | Defs/AlienRace.ThingDef_AlienRace[defName='Maru'] | Defs/XenotypeDef[defName='Maru']</xpath>
     <match Class="PatchOperationSequence">
       <operations>
         <!-- Maru · HAR 头发参数（种族 Maru） -->
@@ -31,7 +31,7 @@
         <NHT_CustomDolls.HairFitDef>
         <defName>NHTCD_HairFit_Maru</defName>
         <race>Maru</race>
-        <scale>0.400</scale>
+        <scale>0.420</scale>
         <offsetX>0.000</offsetX>
         <offsetY>-0.350</offsetY>
         <front>true</front>
@@ -663,8 +663,8 @@
         <label>左耳</label>
         <imagePath>Custom/Maru/Crop_MRleftEar_south_mw3hsywk</imagePath>
         <position>
-        <x>34</x>
-        <y>-413</y>
+        <x>35</x>
+        <y>-416</y>
         </position>
         <layer>15</layer>
         <dollName>Maru</dollName>
@@ -694,8 +694,8 @@
         <label>左耳（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Maru/Maru_MaruLeftEarEar</imagePath>
         <position>
-        <x>34</x>
-        <y>-413</y>
+        <x>35</x>
+        <y>-416</y>
         </position>
         <layer>15</layer>
         <dollName>Maru</dollName>
@@ -720,8 +720,8 @@
         <label>右耳</label>
         <imagePath>Custom/Maru/Crop_MRrightEar_south_mw3hssa8</imagePath>
         <position>
-        <x>-36</x>
-        <y>-413</y>
+        <x>-37</x>
+        <y>-416</y>
         </position>
         <layer>15</layer>
         <dollName>Maru</dollName>
@@ -751,8 +751,8 @@
         <label>右耳（灰）</label>
         <imagePath>Custom/NHTCD_Gray/Maru/Maru_MaruRightEarEar</imagePath>
         <position>
-        <x>-36</x>
-        <y>-413</y>
+        <x>-37</x>
+        <y>-416</y>
         </position>
         <layer>15</layer>
         <dollName>Maru</dollName>

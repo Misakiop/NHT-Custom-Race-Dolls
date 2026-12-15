@@ -5,7 +5,7 @@
 import { ASSETS, DETAILS } from '../core/data.js';
 import { CUSTOM, EXT, RT, S } from '../core/state.js';
 import { $, esc, icon } from '../core/utils.js';
-import { HAIR_FIT_KEY, hairFits, hairIsSideDirName, hairSubCatOf } from '../domain/hair.js';
+import { HAIR_FIT_KEY, hairFits, hairIsBackName, hairIsSideDirName, hairPathIsBackDir, hairSubCatOf } from '../domain/hair.js';
 import { variantExtraParts } from '../domain/variant.js';
 import { assetsCatFor } from './custom-textures.js';
 import { ensureSavePath } from './exporter.js';
@@ -236,7 +236,7 @@ export async function scanSavedHairAssets(force) {
       RT.HAIRS.push({
         p: key, n: hname, modKey: mod, sub: hairSubCatOf(key),
         a: /uppermore|ahoge/i.test(rel),
-        b: !hairIsSideDirName(rel) && (/(^|\/)(lower)(\/|_|$)/i.test(rel) || /(^|[\/_-])back([\/_.-]|$)/i.test(rel) || /backhair/i.test(rel)),
+        b: !hairIsSideDirName(rel) && (hairPathIsBackDir(rel) || hairIsBackName(base) || /(^|\/)(lower)(\/|_|$)/i.test(rel) || /(^|[\/_-])back([\/_.-]|$)/i.test(rel) || /backhair/i.test(rel)),
       });
       n++;
       return;
@@ -303,7 +303,8 @@ function loadLocalArt() {
           }
           if (r.cat === 'mask') { if (!EXT.has(r.key)) EXT.set(r.key, { url: src, w: r.w | 0 || 64, h: r.h | 0 || 64 }); return; }
           if (r.cat === 'hair' && !HAIR_JUNK.test(String(r.name || r.key.split('/').pop()).replace(/^Hair_?/i, '')) && !RT.HAIRS.some(h => h.p === r.key)) {
-            RT.HAIRS.push({ p: r.key, n: r.name || r.key.split('/').pop(), modKey: r.modKey || r.mod || '', sub: r.sub || hairSubCatOf(r.key || src), m: r.mask || '' });
+            const rFn = r.key.split('/').pop();
+            RT.HAIRS.push({ p: r.key, n: r.name || rFn, modKey: r.modKey || r.mod || '', sub: r.sub || hairSubCatOf(r.key || src), b: !hairIsSideDirName(r.key) && (hairPathIsBackDir(r.key) || hairIsBackName(rFn)), m: r.mask || '' });
             // an alignment saved with the assets folder is picked up on a fresh browser too
             if (r.fit && !hairFits()[r.key]) {
               const all = hairFits();
@@ -339,7 +340,8 @@ function hydrateFromLocalStorage() {
     }
     if (r.cat === 'mask') { if (!EXT.has(k)) EXT.set(k, { url: r.d, w: r.w | 0 || 64, h: r.h | 0 || 64 }); return; }
     if (r.cat === 'hair' && !HAIR_JUNK.test(String(r.n || k.split('/').pop()).replace(/^Hair_?/i, '')) && !RT.HAIRS.some(h => h.p === k)) {
-      RT.HAIRS.push({ p: k, n: r.n || k.split('/').pop(), modKey: r.m, sub: r.g || hairSubCatOf(k), m: r.mask || '' });
+      const kFn = k.split('/').pop();
+      RT.HAIRS.push({ p: k, n: r.n || kFn, modKey: r.m, sub: r.g || hairSubCatOf(k), b: !hairIsSideDirName(k) && (hairPathIsBackDir(k) || hairIsBackName(kFn)), m: r.mask || '' });
       n++;
     }
   });

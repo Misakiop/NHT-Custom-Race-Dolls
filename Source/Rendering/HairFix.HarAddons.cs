@@ -298,6 +298,8 @@ namespace NHT_CustomDolls
                 {
                     addonSets.Clear();
                     raceHairRefCache.Clear();
+                    raceHeadDrawSizeCache.Clear();
+                    vanillaHairExtCache.Clear();
                     cur = EmptyAddonSet;
                     curPawn = null;
                     curWidget = null;
@@ -1162,6 +1164,163 @@ namespace NHT_CustomDolls
                     return shift;
                 }
                 catch (Exception) { return 0f; }
+            }
+
+            private static readonly Dictionary<Type, FieldInfo> extHairOffsetFieldByType = new Dictionary<Type, FieldInfo>();
+            private static readonly Dictionary<Type, FieldInfo> extHairDrawSizeFieldByType = new Dictionary<Type, FieldInfo>();
+            private static readonly Dictionary<Type, FieldInfo> extFrontHairPathFieldByType = new Dictionary<Type, FieldInfo>();
+            private static readonly Dictionary<Type, FieldInfo> extBackHairPathFieldByType = new Dictionary<Type, FieldInfo>();
+
+            private static FieldInfo CachedFirstField(Dictionary<Type, FieldInfo> cache, Type t, string n1, string n2, string n3)
+            {
+                FieldInfo f;
+                if (cache.TryGetValue(t, out f)) return f;
+                BindingFlags bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                f = t.GetField(n1, bf);
+                if (f == null && n2 != null) f = t.GetField(n2, bf);
+                if (f == null && n3 != null) f = t.GetField(n3, bf);
+                cache[t] = f;
+                return f;
+            }
+
+            private static Vector2 ReadRaceHeadDrawSize(ThingDef raceDef)
+            {
+                if (raceDef == null) return Vector2.one;
+                Vector2 cached;
+                if (raceHeadDrawSizeCache.TryGetValue(raceDef, out cached)) return cached;
+                Vector2 res = Vector2.one;
+                try
+                {
+                    object ar = AlienSettings(raceDef);
+                    if (ar != null)
+                    {
+                        FieldInfo gsF = DollPartReflection.CachedField(gsFieldByType, ar.GetType(), "generalSettings");
+                        object gs = gsF == null ? null : gsF.GetValue(ar);
+                        if (gs != null)
+                        {
+                            FieldInfo apgF = DollPartReflection.CachedField(apgFieldByType, gs.GetType(), "alienPartGenerator");
+                            object apg = apgF == null ? null : apgF.GetValue(gs);
+                            if (apg != null)
+                            {
+                                FieldInfo chF = DollPartReflection.CachedField(apgHeadDrawSizeFieldByType, apg.GetType(), "customHeadDrawSize");
+                                if (chF != null)
+                                {
+                                    object hv = chF.GetValue(apg);
+                                    if (hv is Vector2)
+                                    {
+                                        Vector2 v = (Vector2)hv;
+                                        if (v.x > 0.01f && v.y > 0.01f) res = v;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                catch (Exception) { }
+                raceHeadDrawSizeCache[raceDef] = res;
+                return res;
+            }
+
+            private static VanillaHairExtInfo GetVanillaHairExtInfo(HairDef hd)
+            {
+                if (hd == null) return null;
+                VanillaHairExtInfo cached;
+                if (vanillaHairExtCache.TryGetValue(hd, out cached)) return cached;
+                VanillaHairExtInfo info = null;
+                try
+                {
+                    List<DefModExtension> exts = hd.modExtensions;
+                    for (int i = 0; exts != null && i < exts.Count; i++)
+                    {
+                        DefModExtension ext = exts[i];
+                        if (ext == null) continue;
+                        Type et = ext.GetType();
+                        FieldInfo offF = CachedFirstField(extHairOffsetFieldByType, et, "hairOffset", "southOffset", "offset");
+                        FieldInfo dsF = CachedFirstField(extHairDrawSizeFieldByType, et, "drawSize", "hairScale", "scale");
+                        FieldInfo fpF = CachedFirstField(extFrontHairPathFieldByType, et, "frontHairPath", "frontPath", null);
+                        FieldInfo bpF = CachedFirstField(extBackHairPathFieldByType, et, "backHairPath", "backPath", null);
+                        if (offF == null && dsF == null && fpF == null && bpF == null) continue;
+                        if (info == null) info = new VanillaHairExtInfo();
+                        if (offF != null && !info.hasOffset)
+                        {
+                            object ov = offF.GetValue(ext);
+                            if (ov is Vector3)
+                            {
+                                Vector3 v3 = (Vector3)ov;
+                                if (Math.Abs(v3.x) > 0.0005f || Math.Abs(v3.z) > 0.0005f)
+                                {
+                                    info.hasOffset = true;
+                                    info.offsetX = v3.x;
+                                    info.offsetZ = v3.z;
+                                }
+                            }
+                            else if (ov is Vector2)
+                            {
+                                Vector2 v2 = (Vector2)ov;
+                                if (Math.Abs(v2.x) > 0.0005f || Math.Abs(v2.y) > 0.0005f)
+                                {
+                                    info.hasOffset = true;
+                                    info.offsetX = v2.x;
+                                    info.offsetZ = v2.y;
+                                }
+                            }
+                        }
+                        if (dsF != null)
+                        {
+                            object dv = dsF.GetValue(ext);
+                            if (dv is Vector2)
+                            {
+                                Vector2 v2 = (Vector2)dv;
+                                if (v2.x > 0.01f && v2.y > 0.01f)
+                                {
+                                    info.scaleX = Mathf.Clamp(v2.x, 0.25f, 4f);
+                                    info.scaleY = Mathf.Clamp(v2.y, 0.25f, 4f);
+                                }
+                            }
+                            else if (dv is float)
+                            {
+                                float sf = (float)dv;
+                                if (sf > 0.01f)
+                                {
+                                    float cs = Mathf.Clamp(sf, 0.25f, 4f);
+                                    info.scaleX = cs;
+                                    info.scaleY = cs;
+                                }
+                            }
+                        }
+                        if (fpF != null && string.IsNullOrEmpty(info.frontHairPath))
+                        {
+                            string fp = fpF.GetValue(ext) as string;
+                            if (!string.IsNullOrEmpty(fp)) info.frontHairPath = fp;
+                        }
+                        if (bpF != null && string.IsNullOrEmpty(info.backHairPath))
+                        {
+                            string bp = bpF.GetValue(ext) as string;
+                            if (!string.IsNullOrEmpty(bp)) info.backHairPath = bp;
+                        }
+                    }
+                }
+                catch (Exception) { }
+                if (vanillaHairExtCache.Count > 512) vanillaHairExtCache.Clear();
+                vanillaHairExtCache[hd] = info;
+                return info;
+            }
+
+            private static void ApplyVanillaHairExtOffset(Pawn pawn, VanillaHairExtInfo ext, float sizePx, ref float cx, ref float cy, ref float w, ref float h)
+            {
+                if (ext == null) return;
+                if (ext.hasOffset)
+                {
+                    Vector2 headScale = ReadRaceHeadDrawSize(pawn != null ? pawn.def : null);
+                    float refWorldW = 1.5f * headScale.x;
+                    float refWorldH = 1.5f * headScale.y;
+                    if (refWorldW > 0.01f && Math.Abs(ext.offsetX) > 0.0005f)
+                        cx += Mathf.Clamp(ext.offsetX / refWorldW, -1.5f, 1.5f) * sizePx;
+                    if (refWorldH > 0.01f && Math.Abs(ext.offsetZ) > 0.0005f)
+                        cy += Mathf.Clamp(-ext.offsetZ / refWorldH, -1.5f, 1.5f) * sizePx;
+                }
+                if (Math.Abs(ext.scaleX - 1f) > 0.001f) w *= ext.scaleX;
+                if (Math.Abs(ext.scaleY - 1f) > 0.001f) h *= ext.scaleY;
             }
 
             private static Vector2 ReadAddonDrawSize(object ad)

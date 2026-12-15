@@ -188,7 +188,7 @@ export function setHairs(res, label) {
     // t144：之前导入过的条目可能名字是空的（Hair / Hair2 被剥成空串），重新导入时顺手修正，
     // 不再因为“key 已存在”就跳过 —— 否则用户永远看不到可读的发型名。
     const isSideDir = hairIsSideDirName(h.key);
-    const isBack = !!h.back && !isSideDir;
+    const isBack = !isSideDir && (!!h.back || hairPathIsBackDir(h.key) || hairIsBackName(base));
     const ex = byKey.get(h.key);
     if (ex) { ex.n = name; ex.g = group; ex.modKey = modKey; if (isBack) ex.b = true; else if (isSideDir) ex.b = false; return; }
     if (isBack) HAIR_BACK_KEYS.add(h.key);
@@ -899,19 +899,21 @@ export function hairNormBase(name) {
     .replace(/(hair)[_-]?a(?=\d*$)/i, '$1')
     // Koelime 这类：后层文件名是 Koelime_BackHair（BackHair = 前层 Hair 的后层）
     .replace(/(^|[_-])back(?=[_-]?hair)/i, '$1')
+    // Milira Imperium 这类：MiliraHairBGAmy ↔ MiliraHairAmy（BG/Back 紧跟 Hair 后、角色名前）
+    .replace(/(hair)[_-]?(?:bg|back)(?=[A-Z]|[_-])/i, '$1')
     // Monolyn 这类：HairF / HairB + 编号（HairF1 / HairB1）→ 都归一成 Hair + 编号
     .replace(/(hair)[_-]?[fb](?=\d*$)/i, '$1')
-    .replace(/BG(?=\d*$)/i, '')
-    .replace(/BackGround(?=\d*$)/i, '')
-    .replace(/Back(?=\d*$)/i, '')
-    .replace(/_back(?=\d*$)/i, '')
-    .replace(/_b(?=\d*$)/i, '');
+    // 注意：必须用可选分隔符 [_-]? 一次性剥离，避免先剥 Back/BG 留下尾随下划线导致 _back_south / _bg_south 无法配对
+    .replace(/[_-]?BackGround(?=\d*$)/i, '')
+    .replace(/[_-]?BG(?=\d*$)/i, '')
+    .replace(/[_-]?Back(?=\d*$)/i, '')
+    .replace(/[_-]b(?=\d*$)/i, '');
 }
 
 export function hairIsBackName(name) {
   if (hairIsSideDirName(name)) return false;
   const n = String(name || '').replace(/\.png$/i, '').replace(/_(north|south)$/i, '');
-  if (/back/i.test(n) || /bg\d*$/i.test(n)) return true;
+  if (/back/i.test(n) || /(?:^|[_-]|hair)bg(?=[A-Z0-9_-]|$)/i.test(n) || /bg\d*$/i.test(n)) return true;
   if (/^lower(\d|_|$)/i.test(n)) return true;          // Mincho: Lower0 / Lower_north0
   if (/_b\d*$/i.test(n)) return true;                 // hair1_b
   if (/\d+b$/i.test(n)) return true;                  // hair1b

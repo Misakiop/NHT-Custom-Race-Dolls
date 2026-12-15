@@ -182,8 +182,22 @@ namespace NHT_CustomDolls
             public readonly List<string> skipped = new List<string>();
         }
 
+        /* HairDef.modExtensions 动态元数据缓存（如 Nivarian.HairOffsetExtension 的 hairOffset/frontHairPath/backHairPath） */
+        private sealed class VanillaHairExtInfo
+        {
+            public bool hasOffset;
+            public float offsetX;
+            public float offsetZ;
+            public float scaleX = 1f;
+            public float scaleY = 1f;
+            public string frontHairPath;
+            public string backHairPath;
+        }
+
         private static readonly Dictionary<AddonSetCacheKey, AddonSet> addonSets = new Dictionary<AddonSetCacheKey, AddonSet>();
         private static readonly Dictionary<ThingDef, RaceHairRefInfo> raceHairRefCache = new Dictionary<ThingDef, RaceHairRefInfo>();
+        private static readonly Dictionary<ThingDef, Vector2> raceHeadDrawSizeCache = new Dictionary<ThingDef, Vector2>();
+        private static readonly Dictionary<HairDef, VanillaHairExtInfo> vanillaHairExtCache = new Dictionary<HairDef, VanillaHairExtInfo>();
         private static readonly AddonSet EmptyAddonSet = new AddonSet();
         private static AddonSet cur = EmptyAddonSet;
         private static Pawn lastInitPawn;
