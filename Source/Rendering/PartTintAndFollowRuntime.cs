@@ -129,6 +129,54 @@ namespace NHT_CustomDolls
             public object GraphicRef;
             public string Path;
             public Color Color;
+            public bool FromNodeProps;
+            public bool PartMissing;
+            public HairFix.PawnAddonStateSig StateSig;
+        }
+
+        private struct BaseAddonHintKey : IEquatable<BaseAddonHintKey>
+        {
+            public readonly ThingDef RaceDef;
+            public readonly string WantAddon;
+            public readonly string WantPath;
+
+            public BaseAddonHintKey(ThingDef raceDef, string wantAddon, string wantPath)
+            {
+                RaceDef = raceDef;
+                WantAddon = wantAddon ?? "";
+                WantPath = wantPath ?? "";
+            }
+
+            public bool Equals(BaseAddonHintKey other)
+            {
+                return ReferenceEquals(RaceDef, other.RaceDef)
+                    && string.Equals(WantAddon, other.WantAddon, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(WantPath, other.WantPath, StringComparison.OrdinalIgnoreCase);
+            }
+
+            public override bool Equals(object obj)
+            {
+                return obj is BaseAddonHintKey && Equals((BaseAddonHintKey)obj);
+            }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int h = RaceDef != null ? RaceDef.GetHashCode() : 0;
+                    h = (h * 397) ^ StringComparer.OrdinalIgnoreCase.GetHashCode(WantAddon);
+                    h = (h * 397) ^ StringComparer.OrdinalIgnoreCase.GetHashCode(WantPath);
+                    return h;
+                }
+            }
+        }
+
+        private sealed class BaseAddonHint
+        {
+            public string BodyPartDefName;
+            public string BodyPartLabel;
+            public List<string> SkipFlags;
+            public bool BaseIsHairLike;
         }
 
         // ---- 跟随发色 / 肤色 ----
@@ -153,6 +201,7 @@ namespace NHT_CustomDolls
         private static FieldInfo alienAddonGraphicsField;
         private static bool alienAddonGraphicsLooked;
         private static readonly Dictionary<HaloMatchKey, HaloMatchCache> haloMatchCache = new Dictionary<HaloMatchKey, HaloMatchCache>();
+        private static readonly Dictionary<BaseAddonHintKey, BaseAddonHint> baseAddonHintCache = new Dictionary<BaseAddonHintKey, BaseAddonHint>();
         private static readonly Dictionary<AddonFollowKey, AddonFollowPart> addonFollowPartCache = new Dictionary<AddonFollowKey, AddonFollowPart>();
         private static int addonFollowDefCountCache = -1;
 
@@ -181,6 +230,7 @@ namespace NHT_CustomDolls
             addonFollowPartCache.Clear();
             addonFollowDefCountCache = -1;
             haloMatchCache.Clear();
+            baseAddonHintCache.Clear();
         }
 
         private static bool TintRaceMatches(string defRace, string race, string xenotype)
@@ -343,12 +393,210 @@ namespace NHT_CustomDolls
             {
                 int pe = msg.IndexOf(' ', pi);
                 key = pe > pi ? msg.Substring(pi, pe - pi) : msg.Substring(pi);
+                int pti = msg.IndexOf("path=", StringComparison.Ordinal);
+                if (pti >= 0)
+                {
+                    int pte = msg.IndexOf(' ', pti);
+                    string ptok = pte > pti ? msg.Substring(pti, pte - pti) : msg.Substring(pti);
+                    key = key + "|" + ptok;
+                }
             }
             else if (key.Length > 48)
             {
                 key = key.Substring(0, 48);
             }
             Dolls.LogDebug("halo:" + key, "[NHTCD halo apply] " + msg);
+        }
+
+        private static bool IsGenericHeadPartName(string defName)
+        {
+            if (string.IsNullOrEmpty(defName)) return true;
+            return string.Equals(defName, "Head", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(defName, "Skull", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(defName, "Torso", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(defName, "Body", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsHairOrFaceAddonText(string nm, string pt)
+        {
+            if (!string.IsNullOrEmpty(nm))
+            {
+                if (nm.IndexOf("hair", StringComparison.OrdinalIgnoreCase) >= 0
+                    || nm.IndexOf("ahoge", StringComparison.OrdinalIgnoreCase) >= 0
+                    || nm.IndexOf("brow", StringComparison.OrdinalIgnoreCase) >= 0
+                    || nm.IndexOf("highlight", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            }
+            if (!string.IsNullOrEmpty(pt))
+            {
+                if (pt.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0
+                    || pt.IndexOf("Ahoge", StringComparison.OrdinalIgnoreCase) >= 0
+                    || pt.IndexOf("Eyebrow", StringComparison.OrdinalIgnoreCase) >= 0
+                    || pt.IndexOf("Highlight", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            }
+            return false;
+        }
+
+        private static bool IsHairSkipFlag(string flagName)
+        {
+            if (string.IsNullOrEmpty(flagName)) return false;
+            return flagName.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0
+                || flagName.IndexOf("Ahoge", StringComparison.OrdinalIgnoreCase) >= 0
+                || flagName.IndexOf("Beard", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static BaseAddonHint GetBaseAddonHint(ThingDef raceDef, string wantAddon, string wantPath)
+        {
+            if (raceDef == null) return null;
+            BaseAddonHintKey key = new BaseAddonHintKey(raceDef, wantAddon, wantPath);
+            BaseAddonHint cached;
+            if (baseAddonHintCache.TryGetValue(key, out cached)) return cached;
+            BaseAddonHint hint = new BaseAddonHint();
+            hint.BaseIsHairLike = IsHairOrFaceAddonText(wantAddon, wantPath);
+            try
+            {
+                IList addons = HairFix.BodyAddonsOf(raceDef);
+                if (addons != null)
+                {
+                    object baseAd = null;
+                    for (int i = 0; i < addons.Count; i++)
+                    {
+                        object ad = addons[i];
+                        if (ad == null) continue;
+                        string nm = HairFix.BodyAddonNameOf(ad);
+                        string pt = HairFix.BodyAddonPathOf(ad);
+                        if ((!string.IsNullOrEmpty(wantPath) && !string.IsNullOrEmpty(pt) && pt.IndexOf(wantPath, StringComparison.OrdinalIgnoreCase) >= 0)
+                            || (!string.IsNullOrEmpty(wantAddon) && string.Equals(nm, wantAddon, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            baseAd = ad;
+                            break;
+                        }
+                    }
+                    if (baseAd != null)
+                    {
+                        IList conds = HairFix.BodyAddonConditionsOf(baseAd);
+                        for (int ci = 0; conds != null && ci < conds.Count; ci++)
+                        {
+                            string bpDef, bpLbl;
+                            if (HairFix.TryReadConditionBodyPart(conds[ci], out bpDef, out bpLbl))
+                            {
+                                if (!string.IsNullOrEmpty(bpDef) && !IsGenericHeadPartName(bpDef))
+                                    hint.BodyPartDefName = bpDef;
+                                if (!string.IsNullOrEmpty(bpLbl))
+                                    hint.BodyPartLabel = bpLbl;
+                                break;
+                            }
+                        }
+                        IList sflags = HairFix.BodyAddonSkipFlagsOf(baseAd);
+                        if (sflags != null && sflags.Count > 0)
+                        {
+                            List<string> fl = new List<string>(sflags.Count);
+                            for (int fi = 0; fi < sflags.Count; fi++)
+                            {
+                                Def d = sflags[fi] as Def;
+                                if (d == null || string.IsNullOrEmpty(d.defName)) continue;
+                                if (!hint.BaseIsHairLike && IsHairSkipFlag(d.defName)) continue;
+                                fl.Add(d.defName);
+                            }
+                            if (fl.Count > 0) hint.SkipFlags = fl;
+                        }
+                    }
+                }
+            }
+            catch (Exception) { }
+            if (baseAddonHintCache.Count > 256) baseAddonHintCache.Clear();
+            baseAddonHintCache[key] = hint;
+            return hint;
+        }
+
+        private static int ScoreAddonFollowCandidate(object ad, string effPath, string wantPath, string wantAddon,
+            string wantLeaf, string wantAddonCompact, BaseAddonHint baseHint)
+        {
+            string adName = HairFix.BodyAddonNameOf(ad);
+            string adPath = HairFix.BodyAddonPathOf(ad);
+            string p = !string.IsNullOrEmpty(effPath) ? effPath : adPath;
+
+            // Tier 1 (100): 精确命中基础配置路径或完全一致的 addon 名称
+            if (!string.IsNullOrEmpty(wantPath))
+            {
+                if ((!string.IsNullOrEmpty(p) && p.IndexOf(wantPath, StringComparison.OrdinalIgnoreCase) >= 0)
+                    || (!string.IsNullOrEmpty(adPath) && adPath.IndexOf(wantPath, StringComparison.OrdinalIgnoreCase) >= 0))
+                    return 100;
+            }
+            if (!string.IsNullOrEmpty(wantAddon) && !string.IsNullOrEmpty(adName)
+                && string.Equals(adName, wantAddon, StringComparison.OrdinalIgnoreCase))
+                return 100;
+
+            // Tier 2 (80-85): 名称前缀/包含（如 "milira halo Amy" 含 "milira halo"）或叶子路径匹配（如 "MiliraHalo" 命中 "MiliraHaloAmy"）
+            if (!string.IsNullOrEmpty(wantAddon) && wantAddon.Length >= 4)
+            {
+                if (!string.IsNullOrEmpty(adName) && adName.IndexOf(wantAddon, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return 85;
+                if (!string.IsNullOrEmpty(p) && p.IndexOf(wantAddon, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return 82;
+            }
+            if (!string.IsNullOrEmpty(wantLeaf))
+            {
+                if ((!string.IsNullOrEmpty(p) && p.IndexOf(wantLeaf, StringComparison.OrdinalIgnoreCase) >= 0)
+                    || (!string.IsNullOrEmpty(adPath) && adPath.IndexOf(wantLeaf, StringComparison.OrdinalIgnoreCase) >= 0))
+                    return 80;
+            }
+            if (!string.IsNullOrEmpty(wantAddonCompact))
+            {
+                if ((!string.IsNullOrEmpty(p) && p.IndexOf(wantAddonCompact, StringComparison.OrdinalIgnoreCase) >= 0)
+                    || (!string.IsNullOrEmpty(adName) && adName.IndexOf(wantAddonCompact, StringComparison.OrdinalIgnoreCase) >= 0))
+                    return 78;
+            }
+
+            // Tier 3 (60-70): 附属模组即使起了完全不同的名称与路径，仍可通过共享非 Head 专属 BodyPart 或共享 SkipFlag 自动接管
+            if (baseHint != null && ad != null)
+            {
+                if (!baseHint.BaseIsHairLike && IsHairOrFaceAddonText(adName, p)) return 0;
+                bool bpHit = false;
+                bool sfHit = false;
+                if (!string.IsNullOrEmpty(baseHint.BodyPartDefName) || !string.IsNullOrEmpty(baseHint.BodyPartLabel))
+                {
+                    IList conds = HairFix.BodyAddonConditionsOf(ad);
+                    for (int ci = 0; conds != null && ci < conds.Count; ci++)
+                    {
+                        string bpDef, bpLbl;
+                        if (!HairFix.TryReadConditionBodyPart(conds[ci], out bpDef, out bpLbl)) continue;
+                        if (!string.IsNullOrEmpty(baseHint.BodyPartDefName) && !string.IsNullOrEmpty(bpDef)
+                            && string.Equals(baseHint.BodyPartDefName, bpDef, StringComparison.OrdinalIgnoreCase))
+                        {
+                            bpHit = true;
+                            break;
+                        }
+                        if (!string.IsNullOrEmpty(baseHint.BodyPartLabel) && !string.IsNullOrEmpty(bpLbl)
+                            && string.Equals(baseHint.BodyPartLabel, bpLbl, StringComparison.OrdinalIgnoreCase))
+                        {
+                            bpHit = true;
+                            break;
+                        }
+                    }
+                }
+                if (baseHint.SkipFlags != null && baseHint.SkipFlags.Count > 0)
+                {
+                    IList sflags = HairFix.BodyAddonSkipFlagsOf(ad);
+                    for (int fi = 0; sflags != null && fi < sflags.Count && !sfHit; fi++)
+                    {
+                        Def d = sflags[fi] as Def;
+                        if (d == null || string.IsNullOrEmpty(d.defName)) continue;
+                        for (int bi = 0; bi < baseHint.SkipFlags.Count; bi++)
+                        {
+                            if (string.Equals(baseHint.SkipFlags[bi], d.defName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                sfHit = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (bpHit && sfHit) return 70;
+                if (bpHit || sfHit) return 60;
+            }
+            return 0;
         }
 
         internal static void ApplyHalo(object[] args)
@@ -378,14 +626,26 @@ namespace NHT_CustomDolls
             {
                 object comp = HairFix.FindAlienComp(curPawn);
                 if (comp == null) return;
-                if (!alienAddonGraphicsLooked)
+                IList nodeProps = HairFix.AlienNodePropsOf(comp);
+                bool useNodeProps = nodeProps != null && nodeProps.Count > 0;
+                IList list = null;
+                if (!useNodeProps)
                 {
-                    alienAddonGraphicsLooked = true;
-                    alienAddonGraphicsField = AccessTools.Field(comp.GetType(), "addonGraphics");
+                    if (!alienAddonGraphicsLooked)
+                    {
+                        alienAddonGraphicsLooked = true;
+                        alienAddonGraphicsField = AccessTools.Field(comp.GetType(), "addonGraphics");
+                    }
+                    FieldInfo agf = alienAddonGraphicsField;
+                    list = agf == null ? null : agf.GetValue(comp) as IList;
+                    if (list == null || list.Count == 0) return;
                 }
-                FieldInfo agf = alienAddonGraphicsField;
-                IList list = agf == null ? null : agf.GetValue(comp) as IList;
-                if (list == null || list.Count == 0) return;
+                IList srcList = useNodeProps ? nodeProps : list;
+                bool ownParentMiss = false;
+                bool partMissingNow = (dp.bodyPartId >= 0 && MissingPartRuntime.IsSlotMissing(curPawn, MissingPartRuntime.CurCtx, dp.bodyPartId, out ownParentMiss))
+                    || (MissingPartRuntime.HeadMissing && MissingPartRuntime.PartFollowsHeadMissing(dp, DollPartReflection.DollOfArgs(args)));
+                HairFix.PawnAddonStateSig stateSig = HairFix.CurrentOrComputeStateSig(curPawn);
+
                 string path = null;
                 Color col = Color.white;
                 object graphic = null;
@@ -394,141 +654,223 @@ namespace NHT_CustomDolls
                 HaloMatchCache cached;
                 bool cacheHit = false;
                 if (haloMatchCache.TryGetValue(mkey, out cached)
-                    && ReferenceEquals(cached.ListRef, list) && cached.ListCount == list.Count)
+                    && cached.FromNodeProps == useNodeProps
+                    && ReferenceEquals(cached.ListRef, srcList) && cached.ListCount == srcList.Count
+                    && cached.PartMissing == partMissingNow
+                    && cached.StateSig.Equals(stateSig))
                 {
                     if (cached.Index < 0)
                     {
-                        if (ReferenceEquals(cached.FirstRef, list[0])) return;
+                        if (ReferenceEquals(cached.FirstRef, srcList[0])) return;
                     }
-                    else if (cached.Index < list.Count && ReferenceEquals(list[cached.Index], cached.GraphicRef))
+                    else if (cached.Index < srcList.Count)
                     {
-                        graphic = cached.GraphicRef;
-                        directG = graphic as Graphic;
-                        if (directG != null)
+                        if (useNodeProps)
                         {
-                            path = directG.path;
-                            col = directG.color;
+                            Graphic gHit = HairFix.ReadNodePropGraphic(srcList[cached.Index]);
+                            if (gHit != null && ReferenceEquals(gHit, cached.GraphicRef))
+                            {
+                                graphic = gHit;
+                                directG = gHit;
+                                path = gHit.path;
+                                col = gHit.color;
+                                cacheHit = true;
+                            }
                         }
-                        else
+                        else if (ReferenceEquals(srcList[cached.Index], cached.GraphicRef))
                         {
-                            path = cached.Path;
-                            col = cached.Color;
+                            graphic = cached.GraphicRef;
+                            directG = graphic as Graphic;
+                            if (directG != null)
+                            {
+                                path = directG.path;
+                                col = directG.color;
+                            }
+                            else
+                            {
+                                path = cached.Path;
+                                col = cached.Color;
+                            }
+                            cacheHit = true;
                         }
-                        cacheHit = true;
                     }
                 }
                 if (!cacheHit)
                 {
                     int matchedIdx = -1;
-                    // 优先直读 Graphic.path / Graphic.color，彻底避免每帧对 50+ 个 addon 调用 ToString() 和 float.Parse
+                    string wantLeaf = null;
                     if (!string.IsNullOrEmpty(wantPath))
                     {
-                        for (int i = 0; i < list.Count; i++)
+                        int slash = wantPath.LastIndexOf('/');
+                        if (slash >= 0 && slash + 1 < wantPath.Length)
                         {
-                            object e = list[i];
-                            Graphic g = e as Graphic;
-                            if (g != null && !string.IsNullOrEmpty(g.path) && g.path.IndexOf(wantPath, StringComparison.OrdinalIgnoreCase) >= 0)
+                            string lf = wantPath.Substring(slash + 1);
+                            if (lf.Length >= 4) wantLeaf = lf;
+                        }
+                    }
+                    string wantAddonCompact = null;
+                    if (!string.IsNullOrEmpty(wantAddon))
+                    {
+                        string cmp = wantAddon.Replace(" ", "");
+                        if (cmp.Length >= 4 && !string.Equals(cmp, wantAddon, StringComparison.OrdinalIgnoreCase))
+                            wantAddonCompact = cmp;
+                    }
+                    BaseAddonHint baseHint = GetBaseAddonHint(curPawn.def, wantAddon, wantPath);
+                    List<int> activeVariants = HairFix.AddonVariantsOf(curPawn);
+
+                    if (useNodeProps)
+                    {
+                        int bestScore = 0;
+                        for (int i = 0; i < nodeProps.Count; i++)
+                        {
+                            object ad; Graphic g; int adIdx;
+                            HairFix.ReadNodePropEntry(nodeProps[i], out ad, out g, out adIdx);
+                            if (ad == null) continue;
+                            if (activeVariants != null && adIdx >= 0 && adIdx < activeVariants.Count && activeVariants[adIdx] < 0)
+                                continue;
+                            if (!HairFix.AddonCanDrawForPawn(ad, curPawn, partMissingNow)) continue;
+                            string gp = g != null ? g.path : null;
+                            int sc = ScoreAddonFollowCandidate(ad, gp, wantPath, wantAddon, wantLeaf, wantAddonCompact, baseHint);
+                            if (sc > bestScore)
                             {
-                                directG = g;
-                                graphic = e;
-                                path = g.path;
-                                col = g.color;
+                                bestScore = sc;
                                 matchedIdx = i;
-                                break;
+                                directG = g;
+                                graphic = g;
+                                path = !string.IsNullOrEmpty(gp) ? gp : HairFix.BodyAddonPathOf(ad);
+                                col = g != null ? g.color : Color.white;
+                                if (bestScore >= 100) break;
                             }
                         }
                     }
-                    if (graphic == null)
+                    else
                     {
-                        string wantLeaf = null;
-                        if (!string.IsNullOrEmpty(wantPath))
+                        IList bodyAddons = HairFix.BodyAddonsOf(curPawn.def);
+                        bool aligned = bodyAddons != null && bodyAddons.Count == list.Count;
+                        if (aligned)
                         {
-                            int slash = wantPath.LastIndexOf('/');
-                            if (slash >= 0 && slash + 1 < wantPath.Length)
+                            int bestScore = 0;
+                            for (int i = 0; i < list.Count; i++)
                             {
-                                string lf = wantPath.Substring(slash + 1);
-                                if (lf.Length >= 4) wantLeaf = lf;
-                            }
-                        }
-                        string wantAddonCompact = null;
-                        if (!string.IsNullOrEmpty(wantAddon))
-                        {
-                            string cmp = wantAddon.Replace(" ", "");
-                            if (cmp.Length >= 4 && !string.Equals(cmp, wantAddon, StringComparison.OrdinalIgnoreCase))
-                                wantAddonCompact = cmp;
-                        }
-                        for (int i = 0; i < list.Count; i++)
-                        {
-                            object e = list[i];
-                            if (e == null) continue;
-                            Graphic g = e as Graphic;
-                            if (g != null)
-                            {
-                                if (!string.IsNullOrEmpty(g.path) && (
-                                    (!string.IsNullOrEmpty(wantAddon) && g.path.IndexOf(wantAddon, StringComparison.OrdinalIgnoreCase) >= 0)
-                                    || (!string.IsNullOrEmpty(wantLeaf) && g.path.IndexOf(wantLeaf, StringComparison.OrdinalIgnoreCase) >= 0)
-                                    || (!string.IsNullOrEmpty(wantAddonCompact) && g.path.IndexOf(wantAddonCompact, StringComparison.OrdinalIgnoreCase) >= 0)))
+                                object ad = bodyAddons[i];
+                                if (ad == null) continue;
+                                if (activeVariants != null && i < activeVariants.Count && activeVariants[i] < 0) continue;
+                                if (!HairFix.AddonCanDrawForPawn(ad, curPawn, partMissingNow)) continue;
+                                object e = list[i];
+                                Graphic g = e as Graphic;
+                                string gp = g != null ? g.path : null;
+                                int sc = ScoreAddonFollowCandidate(ad, gp, wantPath, wantAddon, wantLeaf, wantAddonCompact, baseHint);
+                                if (sc > bestScore)
                                 {
+                                    bestScore = sc;
+                                    matchedIdx = i;
                                     directG = g;
                                     graphic = e;
-                                    path = g.path;
-                                    col = g.color;
-                                    matchedIdx = i;
-                                    break;
+                                    path = !string.IsNullOrEmpty(gp) ? gp : HairFix.BodyAddonPathOf(ad);
+                                    col = g != null ? g.color : Color.white;
+                                    if (bestScore >= 100) break;
                                 }
-                                continue;
                             }
-                            string txt = e.ToString() ?? "";
-                            bool hitTxt = false;
-                            if (!string.IsNullOrEmpty(wantPath) && txt.IndexOf(wantPath, StringComparison.OrdinalIgnoreCase) >= 0) hitTxt = true;
-                            if (!hitTxt && !string.IsNullOrEmpty(wantAddon) && txt.IndexOf(wantAddon, StringComparison.OrdinalIgnoreCase) >= 0) hitTxt = true;
-                            if (!hitTxt && !string.IsNullOrEmpty(wantLeaf) && txt.IndexOf(wantLeaf, StringComparison.OrdinalIgnoreCase) >= 0) hitTxt = true;
-                            if (!hitTxt && !string.IsNullOrEmpty(wantAddonCompact) && txt.IndexOf(wantAddonCompact, StringComparison.OrdinalIgnoreCase) >= 0) hitTxt = true;
-                            if (!hitTxt) continue;
-                            int ipos = txt.IndexOf("initPath=", StringComparison.OrdinalIgnoreCase);
-                            if (ipos >= 0)
+                        }
+                        if (graphic == null && !aligned)
+                        {
+                            // 优先直读 Graphic.path / Graphic.color，彻底避免每帧对 50+ 个 addon 调用 ToString() 和 float.Parse
+                            if (!string.IsNullOrEmpty(wantPath))
                             {
-                                int istart = ipos + 9;
-                                int iend = txt.IndexOf(',', istart);
-                                if (iend < 0) iend = txt.Length;
-                                path = txt.Substring(istart, iend - istart).Trim();
-                            }
-                            int cpos = txt.IndexOf("color=RGBA(", StringComparison.OrdinalIgnoreCase);
-                            if (cpos >= 0)
-                            {
-                                int cstart = cpos + 11;
-                                int cend = txt.IndexOf(')', cstart);
-                                if (cend > cstart)
+                                for (int i = 0; i < list.Count; i++)
                                 {
-                                    string[] ps = txt.Substring(cstart, cend - cstart).Split(',');
-                                    if (ps.Length >= 3)
+                                    object e = list[i];
+                                    Graphic g = e as Graphic;
+                                    if (g != null && !string.IsNullOrEmpty(g.path) && g.path.IndexOf(wantPath, StringComparison.OrdinalIgnoreCase) >= 0)
                                     {
-                                        float cr = float.Parse(ps[0].Trim(), System.Globalization.CultureInfo.InvariantCulture);
-                                        float cg = float.Parse(ps[1].Trim(), System.Globalization.CultureInfo.InvariantCulture);
-                                        float cb = float.Parse(ps[2].Trim(), System.Globalization.CultureInfo.InvariantCulture);
-                                        float ca = ps.Length > 3 ? float.Parse(ps[3].Trim(), System.Globalization.CultureInfo.InvariantCulture) : 1f;
-                                        col = new Color(cr, cg, cb, ca);
+                                        directG = g;
+                                        graphic = e;
+                                        path = g.path;
+                                        col = g.color;
+                                        matchedIdx = i;
+                                        break;
                                     }
                                 }
                             }
-                            graphic = e;
-                            directG = null;
-                            matchedIdx = i;
-                            break;
+                            if (graphic == null)
+                            {
+                                for (int i = 0; i < list.Count; i++)
+                                {
+                                    object e = list[i];
+                                    if (e == null) continue;
+                                    Graphic g = e as Graphic;
+                                    if (g != null)
+                                    {
+                                        if (!string.IsNullOrEmpty(g.path) && (
+                                            (!string.IsNullOrEmpty(wantAddon) && g.path.IndexOf(wantAddon, StringComparison.OrdinalIgnoreCase) >= 0)
+                                            || (!string.IsNullOrEmpty(wantLeaf) && g.path.IndexOf(wantLeaf, StringComparison.OrdinalIgnoreCase) >= 0)
+                                            || (!string.IsNullOrEmpty(wantAddonCompact) && g.path.IndexOf(wantAddonCompact, StringComparison.OrdinalIgnoreCase) >= 0)))
+                                        {
+                                            directG = g;
+                                            graphic = e;
+                                            path = g.path;
+                                            col = g.color;
+                                            matchedIdx = i;
+                                            break;
+                                        }
+                                        continue;
+                                    }
+                                    string txt = e.ToString() ?? "";
+                                    bool hitTxt = false;
+                                    if (!string.IsNullOrEmpty(wantPath) && txt.IndexOf(wantPath, StringComparison.OrdinalIgnoreCase) >= 0) hitTxt = true;
+                                    if (!hitTxt && !string.IsNullOrEmpty(wantAddon) && txt.IndexOf(wantAddon, StringComparison.OrdinalIgnoreCase) >= 0) hitTxt = true;
+                                    if (!hitTxt && !string.IsNullOrEmpty(wantLeaf) && txt.IndexOf(wantLeaf, StringComparison.OrdinalIgnoreCase) >= 0) hitTxt = true;
+                                    if (!hitTxt && !string.IsNullOrEmpty(wantAddonCompact) && txt.IndexOf(wantAddonCompact, StringComparison.OrdinalIgnoreCase) >= 0) hitTxt = true;
+                                    if (!hitTxt) continue;
+                                    int ipos = txt.IndexOf("initPath=", StringComparison.OrdinalIgnoreCase);
+                                    if (ipos >= 0)
+                                    {
+                                        int istart = ipos + 9;
+                                        int iend = txt.IndexOf(',', istart);
+                                        if (iend < 0) iend = txt.Length;
+                                        path = txt.Substring(istart, iend - istart).Trim();
+                                    }
+                                    int cpos = txt.IndexOf("color=RGBA(", StringComparison.OrdinalIgnoreCase);
+                                    if (cpos >= 0)
+                                    {
+                                        int cstart = cpos + 11;
+                                        int cend = txt.IndexOf(')', cstart);
+                                        if (cend > cstart)
+                                        {
+                                            string[] ps = txt.Substring(cstart, cend - cstart).Split(',');
+                                            if (ps.Length >= 3)
+                                            {
+                                                float cr = float.Parse(ps[0].Trim(), System.Globalization.CultureInfo.InvariantCulture);
+                                                float cg = float.Parse(ps[1].Trim(), System.Globalization.CultureInfo.InvariantCulture);
+                                                float cb = float.Parse(ps[2].Trim(), System.Globalization.CultureInfo.InvariantCulture);
+                                                float ca = ps.Length > 3 ? float.Parse(ps[3].Trim(), System.Globalization.CultureInfo.InvariantCulture) : 1f;
+                                                col = new Color(cr, cg, cb, ca);
+                                            }
+                                        }
+                                    }
+                                    graphic = e;
+                                    directG = null;
+                                    matchedIdx = i;
+                                    break;
+                                }
+                            }
                         }
                     }
                     if (haloMatchCache.Count > 256) haloMatchCache.Clear();
                     HaloMatchCache entry = new HaloMatchCache();
-                    entry.ListRef = list;
-                    entry.ListCount = list.Count;
-                    entry.FirstRef = list[0];
+                    entry.ListRef = srcList;
+                    entry.ListCount = srcList.Count;
+                    entry.FirstRef = srcList[0];
                     entry.Index = matchedIdx;
                     entry.GraphicRef = graphic;
                     entry.Path = path;
                     entry.Color = col;
+                    entry.FromNodeProps = useNodeProps;
+                    entry.PartMissing = partMissingNow;
+                    entry.StateSig = stateSig;
                     haloMatchCache[mkey] = entry;
                 }
-                if (graphic == null) { if (Dolls.DebugOn) LogOnceHalo("no path; firstType=" + (list.Count > 0 && list[0] != null ? list[0].GetType().FullName : "?")); return; }
+                if (graphic == null) { if (Dolls.DebugOn) LogOnceHalo("no active match part=" + pn + " src=" + (useNodeProps ? "nodeProps" : "addonGraphics") + " count=" + srcList.Count); return; }
                 Texture2D src = null;
                 bool fromGraphic = false;
                 try

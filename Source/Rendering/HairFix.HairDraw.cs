@@ -92,7 +92,19 @@ namespace NHT_CustomDolls
                 {
                     Texture2D t = TextureEffects.CachedTex(set.mainPath + "_south");
                     if (t == null) t = TextureEffects.CachedTex(set.mainPath + "_north");
-                    return t != null;
+                    if (t != null) return true;
+                    List<int> vars = AddonVariantsOf(pawn);
+                    int v = (vars != null && set.main < vars.Count) ? vars[set.main] : 0;
+                    if (v < 0) return false;
+                    string rp = ResolveAddonPath(pawn, set.main, v);
+                    if (string.IsNullOrEmpty(rp) && v > 0) rp = set.mainPath + v;
+                    if (!string.IsNullOrEmpty(rp) && !string.Equals(rp, set.mainPath, StringComparison.Ordinal))
+                    {
+                        t = TextureEffects.CachedTex(rp + "_south");
+                        if (t == null) t = TextureEffects.CachedTex(rp + "_north");
+                        if (t != null) return true;
+                    }
+                    return false;
                 }
                 catch (Exception) { return false; }
             }
@@ -121,8 +133,8 @@ namespace NHT_CustomDolls
                 object comp = (ReferenceEquals(pawn, curPawn) && curAlienComp != null) ? curAlienComp : FindAlienComp(pawn);
                 if (comp == null) return;
                 List<int> variants = addonVariantsField.GetValue(comp) as List<int>;
-                if (variants == null || index >= variants.Count) return;
-                int variant = variants[index];
+                if (variants == null) return;
+                int variant = index < variants.Count ? variants[index] : 0;
                 if (variant < 0) return;              // 负数才是“没有”
 
                 string drawPath = ResolveAddonPath(pawn, index, variant);
@@ -154,17 +166,24 @@ namespace NHT_CustomDolls
                 float cx = dollRect.x + dollRect.width / 2f + HAIR_SHIFT_X * 1024f * k;
                 float cy = dollRect.y + dollRect.height / 2f + HAIR_SHIFT_Y * 1024f * k;
                 AddonMeta am;
-                if (cur.meta != null && cur.meta.TryGetValue(index, out am) && am.alignHead)
+                if (cur.meta != null && cur.meta.TryGetValue(index, out am) && am != null)
                 {
-                    float hx0 = 0f, hy0 = 0f, rx0 = 0f, ry0 = 0f;
-                    bool okHead = HeadCenterDelta(out hx0, out hy0);
-                    bool okRef = okHead && RefHead(pawn.def.defName, out rx0, out ry0);
-                    if (okRef)
+                    if (am.alignHead)
                     {
-                        // 相对默认娃娃的头部偏移：默认体型不变，其它体型/版本跟随真实头部
-                        cx += (hx0 - rx0) * k;
-                        cy += (hy0 - ry0) * k;
+                        float hx0 = 0f, hy0 = 0f, rx0 = 0f, ry0 = 0f;
+                        bool okHead = HeadCenterDelta(out hx0, out hy0);
+                        bool okRef = okHead && RefHead(pawn.def.defName, out rx0, out ry0);
+                        if (okRef)
+                        {
+                            // 相对默认娃娃的头部偏移：默认体型不变，其它体型/版本跟随真实头部
+                            cx += (hx0 - rx0) * k;
+                            cy += (hy0 - ry0) * k;
+                        }
                     }
+                    if (Math.Abs(am.relOffFracX) > 0.0005f) cx += am.relOffFracX * w;
+                    if (Math.Abs(am.relOffFracY) > 0.0005f) cy += am.relOffFracY * h;
+                    if (Math.Abs(am.relScaleX - 1f) > 0.001f) w *= am.relScaleX;
+                    if (Math.Abs(am.relScaleY - 1f) > 0.001f) h *= am.relScaleY;
                 }
                 Rect r = new Rect(cx - w / 2f, cy - h / 2f, w, h);
                 if (Dolls.DebugOn)
